@@ -14,6 +14,19 @@ export const metadata: Metadata = {
 export const CARD_NEWS_DATA: CardNewsItem[] = [
 /* TECH-NEWS-PIPELINE-DATA:START */
   {
+    id: 242,
+    slug: "ask-hn-anthropic-is-accusing-my-company-of-distilling-how-ca",
+    title: "Ask HN: Anthropic is accusing my company of distilling. How can I prove I'm not?",
+    summary: "Basically the title.Anthropic is accusing me and my company of using their API for distillation. We are not. We do not train our own models.Our only usage which I think could get us flagged is automated regression benchmarks whenever we cha",
+    content: "",
+    category: "news",
+    image_url: "/card-news/ask-hn-anthropic-is-accusing-my-company-of-distilling-how-ca.png",
+    external_link: "https://news.ycombinator.com/item?id=50630809",
+    tags: ["Ask", "HN", "Anthropic"],
+    created_at: "2026-11-29",
+    span: "",
+  },
+  {
     id: 241,
     slug: "datasette-charts-04a0",
     title: "datasette-charts 0.4a0",
