@@ -14,6 +14,19 @@ export const metadata: Metadata = {
 export const CARD_NEWS_DATA: CardNewsItem[] = [
 /* TECH-NEWS-PIPELINE-DATA:START */
   {
+    id: 243,
+    slug: "code-driven-ai-illustrations-are-more-useful-than-images-fro",
+    title: "Code-driven AI illustrations are more useful than images from dedicated image models",
+    summary: "An interesting trend in frontier LLMs released in the second half of 2026 is that they tend to be much better at visual reasoning and creative \"design\" than their predecessors. If you ask these text-output models to create a 2D image (or a ",
+    content: "",
+    category: "news",
+    image_url: "/card-news/code-driven-ai-illustrations-are-more-useful-than-images-fro.png",
+    external_link: "https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/",
+    tags: ["Code", "AI"],
+    created_at: "2026-11-30",
+    span: "",
+  },
+  {
     id: 242,
     slug: "ask-hn-anthropic-is-accusing-my-company-of-distilling-how-ca",
     title: "Ask HN: Anthropic is accusing my company of distilling. How can I prove I'm not?",
