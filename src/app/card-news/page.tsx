@@ -14,6 +14,19 @@ export const metadata: Metadata = {
 export const CARD_NEWS_DATA: CardNewsItem[] = [
 /* TECH-NEWS-PIPELINE-DATA:START */
   {
+    id: 244,
+    slug: "omnievaluator-ai-모델과-에이전트를-위한-통합-평가-프레임워크",
+    title: "OmniEvaluator: AI 모델과 에이전트를 위한 통합 평가 프레임워크",
+    summary: "네이버 사내 기술 교류 행사인 NAVER Engineering Day 10th 에서 발표되었던 세션을 공개합니다. ​ 발표 내용 AI 서비스를 만들 때 &quot;이 모델, 우리 서비스에 써도 될까?&quot;라는 질문은 도입 전(후보 모델·API·툴 조합 비교)과 도입 후(의도대로 서빙되는지, 패치·버전별 차이) 반복해서 돌아옵니다. 그런데 이 질문에 답하는 비용은 큽니다. 모달리티마다 평가 툴킷이 다르고, 같은 벤치마크라도",
+    content: "",
+    category: "news",
+    image_url: "/card-news/omnievaluator-ai-모델과-에이전트를-위한-통합-평가-프레임워크.png",
+    external_link: "https://d2.naver.com/helloworld/4331341",
+    tags: ["OmniEvaluator", "AI"],
+    created_at: "2026-12-02",
+    span: "",
+  },
+  {
     id: 243,
     slug: "code-driven-ai-illustrations-are-more-useful-than-images-fro",
     title: "Code-driven AI illustrations are more useful than images from dedicated image models",
