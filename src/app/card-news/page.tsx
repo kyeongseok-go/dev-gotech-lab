@@ -14,6 +14,19 @@ export const metadata: Metadata = {
 export const CARD_NEWS_DATA: CardNewsItem[] = [
 /* TECH-NEWS-PIPELINE-DATA:START */
   {
+    id: 245,
+    slug: "anthropic-and-openai-should-release-their-secret-internal-mo",
+    title: "Anthropic and OpenAI should release their secret internal models",
+    summary: "Article URL: https://www.dwarkesh.com/p/no-internal-external-gap Comments URL: https://news.ycombinator.com/item?id=50735572 Points: 177 # Comments: 57",
+    content: "",
+    category: "news",
+    image_url: "/card-news/anthropic-and-openai-should-release-their-secret-internal-mo.png",
+    external_link: "https://www.dwarkesh.com/p/no-internal-external-gap",
+    tags: ["Anthropic", "OpenAI"],
+    created_at: "2026-12-03",
+    span: "",
+  },
+  {
     id: 244,
     slug: "omnievaluator-ai-모델과-에이전트를-위한-통합-평가-프레임워크",
     title: "OmniEvaluator: AI 모델과 에이전트를 위한 통합 평가 프레임워크",
