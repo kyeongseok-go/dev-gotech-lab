@@ -14,6 +14,19 @@ export const metadata: Metadata = {
 export const CARD_NEWS_DATA: CardNewsItem[] = [
 /* TECH-NEWS-PIPELINE-DATA:START */
   {
+    id: 246,
+    slug: "introducing-mid-conversation-instructions-in-the-gemini-api",
+    title: "Introducing mid-conversation instructions in the Gemini API",
+    summary: "Mid-conversation instruction and tool changes preview",
+    content: "",
+    category: "news",
+    image_url: "/card-news/introducing-mid-conversation-instructions-in-the-gemini-api.png",
+    external_link: "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/",
+    tags: ["Introducing", "Gemini", "API"],
+    created_at: "2026-12-04",
+    span: "",
+  },
+  {
     id: 245,
     slug: "anthropic-and-openai-should-release-their-secret-internal-mo",
     title: "Anthropic and OpenAI should release their secret internal models",
