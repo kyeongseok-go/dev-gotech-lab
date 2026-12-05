@@ -14,6 +14,19 @@ export const metadata: Metadata = {
 export const CARD_NEWS_DATA: CardNewsItem[] = [
 /* TECH-NEWS-PIPELINE-DATA:START */
   {
+    id: 247,
+    slug: "fe-news-26년-12월-소식을-전해드립니다",
+    title: "FE News 26년 12월 소식을 전해드립니다.",
+    summary: "26년 12월 소식에서는 다음과 같은 유용한 정보들을 만나보실 수 있습니다. 주요소식 ​ critical-script, 배달의민족 웹뷰 로딩 성능을 30% 개선한 인라인 스크립트 로딩 전략 이야기 서버 렌더링 없이 정적 파일로 배포하는 React 웹뷰는 번들을 받아 실행하고 렌더링한 뒤에야 API를 요청하므로, LCP가 모든 단계의 시간을 합친 만큼 길어진다. 저자는 HTML에 넣은 인라인 스크립트로 번들보다 먼저 API를 요",
+    content: "",
+    category: "news",
+    image_url: "/card-news/fe-news-26년-12월-소식을-전해드립니다.png",
+    external_link: "https://d2.naver.com/news/4996935",
+    tags: ["FE", "News"],
+    created_at: "2026-12-05",
+    span: "",
+  },
+  {
     id: 246,
     slug: "introducing-mid-conversation-instructions-in-the-gemini-api",
     title: "Introducing mid-conversation instructions in the Gemini API",
