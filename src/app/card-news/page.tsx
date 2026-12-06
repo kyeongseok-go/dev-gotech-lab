@@ -14,6 +14,19 @@ export const metadata: Metadata = {
 export const CARD_NEWS_DATA: CardNewsItem[] = [
 /* TECH-NEWS-PIPELINE-DATA:START */
   {
+    id: 248,
+    slug: "datasette-llm-02a0",
+    title: "datasette-llm 0.2a0",
+    summary: "Release: datasette-llm 0.2a0 Installing Datasette Agent always pulls in the datasette-llm dependency, which itself pulls in LLM. datasette-llm now adds a datasette llm sub-command to Datasette which makes all of the standard LLM commands av",
+    content: "",
+    category: "news",
+    image_url: "/card-news/datasette-llm-02a0.png",
+    external_link: "https://simonwillison.net/2026/Dec/5/datasette-llm/",
+    tags: ["AI", "기술", "트렌드"],
+    created_at: "2026-12-06",
+    span: "",
+  },
+  {
     id: 247,
     slug: "fe-news-26년-12월-소식을-전해드립니다",
     title: "FE News 26년 12월 소식을 전해드립니다.",
