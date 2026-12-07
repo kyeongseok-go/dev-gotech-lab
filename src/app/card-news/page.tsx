@@ -14,6 +14,19 @@ export const metadata: Metadata = {
 export const CARD_NEWS_DATA: CardNewsItem[] = [
 /* TECH-NEWS-PIPELINE-DATA:START */
   {
+    id: 249,
+    slug: "quoting-joint-statement-from-openai-and-anthropic",
+    title: "Quoting Joint statement from OpenAI and Anthropic",
+    summary: "In recent months, while testing unreleased models, researchers at OpenAI and Anthropic separately found weaknesses in some of the cryptography that protects the internet. The weaknesses are in the underlying mathematics and have always exis",
+    content: "",
+    category: "news",
+    image_url: "/card-news/quoting-joint-statement-from-openai-and-anthropic.png",
+    external_link: "https://simonwillison.net/2026/Dec/5/joint-statement-from-openai-and-anthropic/",
+    tags: ["Quoting", "Joint", "OpenAI"],
+    created_at: "2026-12-07",
+    span: "",
+  },
+  {
     id: 248,
     slug: "datasette-llm-02a0",
     title: "datasette-llm 0.2a0",
