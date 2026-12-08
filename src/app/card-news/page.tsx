@@ -14,6 +14,19 @@ export const metadata: Metadata = {
 export const CARD_NEWS_DATA: CardNewsItem[] = [
 /* TECH-NEWS-PIPELINE-DATA:START */
   {
+    id: 250,
+    slug: "datasette-llm-03a0",
+    title: "datasette-llm 0.3a0",
+    summary: "Release: datasette-llm 0.3a0 Users with the new manage-llm-models permission can choose the default model for each purpose, and which models are allowed or blocked, at /-/llm. Settings in datasette.yaml take priority. Changes are stored in ",
+    content: "",
+    category: "news",
+    image_url: "/card-news/datasette-llm-03a0.png",
+    external_link: "https://simonwillison.net/2026/Dec/7/datasette-llm-2/",
+    tags: ["AI", "기술", "트렌드"],
+    created_at: "2026-12-08",
+    span: "",
+  },
+  {
     id: 249,
     slug: "quoting-joint-statement-from-openai-and-anthropic",
     title: "Quoting Joint statement from OpenAI and Anthropic",
