@@ -14,6 +14,19 @@ export const metadata: Metadata = {
 export const CARD_NEWS_DATA: CardNewsItem[] = [
 /* TECH-NEWS-PIPELINE-DATA:START */
   {
+    id: 251,
+    slug: "datasette-10a48",
+    title: "datasette 1.0a48",
+    summary: "Release: datasette 1.0a48 Another substantial feature release for the Datasette alpha series: A new table filter form, which now includes autocomplete search against foreign keys and common values. There's a video demo in the PR. A much imp",
+    content: "",
+    category: "news",
+    image_url: "/card-news/datasette-10a48.png",
+    external_link: "https://simonwillison.net/2026/Dec/9/datasette/",
+    tags: ["AI", "기술", "트렌드"],
+    created_at: "2026-12-09",
+    span: "",
+  },
+  {
     id: 250,
     slug: "datasette-llm-03a0",
     title: "datasette-llm 0.3a0",
