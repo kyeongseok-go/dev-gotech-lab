@@ -14,6 +14,19 @@ export const metadata: Metadata = {
 export const CARD_NEWS_DATA: CardNewsItem[] = [
 /* TECH-NEWS-PIPELINE-DATA:START */
   {
+    id: 252,
+    slug: "datasette-llama-server-mac-111a0",
+    title: "datasette-llama-server-mac 1.1.1a0",
+    summary: "Release: datasette-llama-server-mac 1.1.1a0 A cheeky little plugin that bundles the latest complied macOS binary of llama-server from llama.cpp - I built this so I could include this uvx one-liner in my demo video and have it start a workin",
+    content: "",
+    category: "news",
+    image_url: "/card-news/datasette-llama-server-mac-111a0.png",
+    external_link: "https://simonwillison.net/2026/Dec/9/datasette-llama-server-mac/",
+    tags: ["AI", "기술", "트렌드"],
+    created_at: "2026-12-10",
+    span: "",
+  },
+  {
     id: 251,
     slug: "datasette-10a48",
     title: "datasette 1.0a48",
