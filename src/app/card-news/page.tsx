@@ -14,6 +14,19 @@ export const metadata: Metadata = {
 export const CARD_NEWS_DATA: CardNewsItem[] = [
 /* TECH-NEWS-PIPELINE-DATA:START */
   {
+    id: 253,
+    slug: "anthropic-announces-explore-a-claude-artifacts-app-store",
+    title: "Anthropic announces Explore, a Claude artifacts app store",
+    summary: "Article URL: https://claude.com/resources/articles/explore-artifacts Comments URL: https://news.ycombinator.com/item?id=50829443 Points: 160 # Comments: 122",
+    content: "",
+    category: "news",
+    image_url: "/card-news/anthropic-announces-explore-a-claude-artifacts-app-store.png",
+    external_link: "https://claude.com/resources/articles/explore-artifacts",
+    tags: ["Anthropic", "Explore", "Claude"],
+    created_at: "2026-12-12",
+    span: "",
+  },
+  {
     id: 252,
     slug: "datasette-llama-server-mac-111a0",
     title: "datasette-llama-server-mac 1.1.1a0",
