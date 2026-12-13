@@ -54,6 +54,8 @@ export default async function Home() {
   const [leadProject, ...restProjects] = allProjects.slice(0, 4);
   const showcaseItems = allShowcase.slice(0, 3);
   const latestCards = CARD_NEWS_DATA.slice(0, 3).map(toCardView);
+  // 배열 순서가 날짜순이 아닐 수 있어(같은 날 2건 등) 최댓값으로 고른다.
+  const lastCardDate = CARD_NEWS_DATA.reduce((max, c) => (c.created_at > max ? c.created_at : max), "");
 
   const stats = [
     { value: allBlogs.length, unit: "편", label: "개발 기록" },
@@ -67,6 +69,7 @@ export default async function Home() {
       <HomeHero
         entryNumber={padNumber(allBlogs.length)}
         lastEntryDate={allBlogs[0] ? formatDateDot(allBlogs[0].date) : "—"}
+        lastCardDate={lastCardDate ? formatDateDot(lastCardDate) : "—"}
       />
       <LabStats stats={stats} />
       <StackTicker />
