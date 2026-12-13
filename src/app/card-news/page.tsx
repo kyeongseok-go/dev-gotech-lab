@@ -14,6 +14,19 @@ export const metadata: Metadata = {
 export const CARD_NEWS_DATA: CardNewsItem[] = [
 /* TECH-NEWS-PIPELINE-DATA:START */
   {
+    id: 255,
+    slug: "introducing-gpt63-astra",
+    title: "Introducing GPT‑6.3 Astra",
+    summary: "We’re introducing GPT‑6.3 Astra, our new flagship model for your hardest work.",
+    content: "",
+    category: "news",
+    image_url: "/card-news/introducing-gpt63-astra.png",
+    external_link: "https://openai.com/index/introducing-gpt-6-3-astra",
+    tags: ["Introducing", "GPT", "Astra"],
+    created_at: "2026-12-13",
+    span: "",
+  },
+  {
     id: 253,
     slug: "anthropic-announces-explore-a-claude-artifacts-app-store",
     title: "Anthropic announces Explore, a Claude artifacts app store",
