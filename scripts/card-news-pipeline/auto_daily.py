@@ -17,6 +17,9 @@
   --claude-caption     선정 항목에 Claude 문구 생성·검수를 추가로 돌려 승인 대기 파일만 남긴다.
                        게시 내용(page.tsx)은 바꾸지 않는 섀도 모드. 실패해도 데일리 흐름은 계속된다.
   --caption-out-dir    승인 대기 파일 위치(기본 /tmp/card_caption_<YYYY-MM-DD>)
+  --auto-publish       Claude 문구가 코드 검사와 판정을 모두 통과한 후보만 한국어로 게시한다.
+                       통과 못 하면 다음 후보(최대 --max-attempts, 기본 3)를 시도하고, 모두 실패하면
+                       그날은 게시하지 않는다. Claude 호출 경로(ANTHROPIC_API_KEY)가 없으면 exit 1.
 
 환경변수:
   REPO_ROOT   레포 루트 (기본: 스크립트 위치 기반)
@@ -31,6 +34,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import urlparse
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 LIB = SCRIPT_DIR / "lib"
@@ -61,6 +65,22 @@ def slugify(s: str) -> str:
     s = re.sub(r"[^a-zA-Z0-9가-힣\s-]", "", s)
     s = re.sub(r"\s+", "-", s.strip()).lower()
     return s[:60]
+
+
+def recent_hosts(limit: int = 2) -> list[str]:
+    """page.tsx 맨 위(최신) 카드들의 external_link 호스트. 같은 출처 연속 선정을 막는 데 쓴다."""
+    text = PAGE_TSX.read_text()
+    links = re.findall(r'external_link:\s*"([^"]+)"', text)[:limit]
+    return [host_of(u) for u in links]
+
+
+def host_of(url: str | None) -> str:
+    host = (urlparse(url or "").hostname or "").lower()
+    host = host.removeprefix("www.")
+    # i.redd.it, v.redd.it 는 reddit 으로 묶는다
+    if host.endswith("redd.it") or host.endswith("reddit.com"):
+        return "reddit.com"
+    return host
 
 
 def existing_slugs_and_max_id() -> tuple[set[str], int]:
@@ -112,6 +132,13 @@ PRIORITY_PENALTIES: list[tuple[int, list[str]]] = [
     (-10, [r"opinion", r"unpopular", r"\bmeme\b", r"\brant\b"]),
 ]
 
+# 제목이 "패키지명 버전"뿐인 소규모 릴리스 공지(예: "datasette 1.0a48", "v2.1.228").
+# 그날의 소식으로 고르기엔 정보가 적어 크게 감점한다.
+_VERSION_ONLY_RE = re.compile(r"^\s*(?:[\w.\-/]+\s+)?v?\d+(?:\.\d+)+[\w.\-]*\s*$", re.IGNORECASE)
+VERSION_ONLY_PENALTY = -40
+# 최근 카드와 같은 출처면 1건당 감점(최근 2건 기준). 2건 모두 같으면 -50.
+SAME_HOST_PENALTY = -25
+
 _BOOST_RE = [(pts, re.compile("|".join(pats), re.IGNORECASE)) for pts, pats in PRIORITY_BOOSTS]
 _PENALTY_RE = [(pts, re.compile("|".join(pats), re.IGNORECASE)) for pts, pats in PRIORITY_PENALTIES]
 
@@ -119,8 +146,8 @@ _REDDIT_SCORE_CAP = 40      # reddit upvote → 0~40 정규화 상한
 _RSS_WEIGHT_SCALE = 40      # rss feed weight(0.0~1.0) → 0~40
 
 
-def priority_score(c: dict) -> float:
-    """출처 기본 점수 + 키워드 가점/감점."""
+def priority_score(c: dict, recent: list[str] | None = None) -> float:
+    """출처 기본 점수 + 키워드 가점/감점 + 소규모 릴리스·같은 출처 감점."""
     if c.get("source") == "reddit":
         # 실제 upvote(수백~수천) 와 .rss 폴백 합성 score(999-i) 모두 40점 근처로 수렴
         base = min(c.get("score", 0) / 25, _REDDIT_SCORE_CAP)
@@ -131,11 +158,18 @@ def priority_score(c: dict) -> float:
     for points, pattern in _BOOST_RE + _PENALTY_RE:
         if pattern.search(blob):
             base += points
+    if _VERSION_ONLY_RE.match(c.get("title", "")):
+        base += VERSION_ONLY_PENALTY
+    if recent:
+        url = c.get("url") or c.get("permalink") or c.get("link")
+        host = "reddit.com" if c.get("source") == "reddit" else host_of(url)
+        base += SAME_HOST_PENALTY * sum(1 for h in recent if h and h == host)
     return base
 
 
-def pick_best(candidates: list[dict], existing_slugs: set[str]) -> dict | None:
-    """중복되지 않는 후보 중 개발자 우선순위 점수 최고 항목 선정."""
+def rank_candidates(candidates: list[dict], existing_slugs: set[str],
+                    recent: list[str] | None = None) -> list[dict]:
+    """중복되지 않는 후보를 개발자 우선순위 점수 내림차순으로."""
     def normalize(c: dict) -> dict | None:
         title = c.get("title", "").strip()
         if not title:
@@ -150,24 +184,40 @@ def pick_best(candidates: list[dict], existing_slugs: set[str]) -> dict | None:
             url = c.get("link") or c.get("url")
         else:
             return None
-        return {**c, "_slug": slug, "_url": url, "_score": priority_score(c)}
+        return {**c, "_slug": slug, "_url": url, "_score": priority_score(c, recent)}
 
     pool = [x for x in (normalize(c) for c in candidates) if x is not None]
     pool.sort(key=lambda x: x["_score"], reverse=True)
     if pool:
-        top = pool[0]
         print(
             f"[auto_daily] priority top3: "
             + " | ".join(f"{p['_score']:.0f}:{p['title'][:40]}" for p in pool[:3]),
             file=sys.stderr,
         )
-        return top
-    return None
+    return pool
+
+
+def pick_best(candidates: list[dict], existing_slugs: set[str],
+              recent: list[str] | None = None) -> dict | None:
+    """중복되지 않는 후보 중 개발자 우선순위 점수 최고 항목 선정."""
+    pool = rank_candidates(candidates, existing_slugs, recent)
+    return pool[0] if pool else None
+
+
+# Hacker News RSS 요약은 "Article URL: ... Comments URL: ... Points: 160 # Comments: 122" 형태의
+# 메타 문자열뿐이라 그대로 쓰면 카드 요약이 깨진다.
+_HN_META_RE = re.compile(
+    r"(Article URL:\s*\S+|Comments URL:\s*\S+|Points:\s*\d+|#\s*Comments:\s*\d+)", re.IGNORECASE
+)
+
+
+def clean_summary(text: str) -> str:
+    return re.sub(r"\s+", " ", _HN_META_RE.sub(" ", text)).strip()
 
 
 def build_entry(picked: dict, new_id: int, today: str) -> dict:
     title_raw = picked["title"].strip()
-    summary = (picked.get("selftext") or picked.get("summary") or "").strip()
+    summary = clean_summary(picked.get("selftext") or picked.get("summary") or "")
     if not summary:
         summary = title_raw
     summary = summary[:240]
@@ -198,6 +248,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                     help="(옵트인) Claude 문구 생성·검수 후 승인 대기 파일만 남김. 게시 내용은 바꾸지 않음")
     ap.add_argument("--caption-out-dir", type=Path, default=None,
                     help="승인 대기 파일 위치 (기본 /tmp/card_caption_<날짜>)")
+    ap.add_argument("--auto-publish", action="store_true", default=False,
+                    help="Claude 문구가 코드 검사와 판정을 모두 통과한 후보만 한국어로 게시. "
+                         "실패하면 다음 후보를 시도하고, 모두 실패하면 그날은 게시하지 않음")
+    ap.add_argument("--max-attempts", type=int, default=AUTO_PUBLISH_MAX_ATTEMPTS,
+                    help=f"--auto-publish 에서 Claude 에 보낼 후보 최대 수 (기본 {AUTO_PUBLISH_MAX_ATTEMPTS})")
     return ap.parse_args(argv)
 
 
@@ -217,6 +272,76 @@ def run_claude_caption(picked: dict, today: str, out_dir: Path | None) -> None:
         print(f"[auto_daily] claude-caption 실패(게시 영향 없음): {type(e).__name__}: {e}", file=sys.stderr)
 
 
+AUTO_PUBLISH_MAX_ATTEMPTS = 3
+
+
+class NoClaudeClient(RuntimeError):
+    """--auto-publish 인데 Claude 호출 경로가 없다(키 미등록 등). 설정 오류라 워크플로를 실패시킨다."""
+
+
+def apply_caption(entry: dict, patch: dict) -> dict:
+    """검사·판정을 통과한 Claude 문구로 엔트리의 표시 필드를 바꾼다. slug·링크·id 는 유지."""
+    out = dict(entry)
+    if patch.get("title"):
+        out["title"] = patch["title"]
+    if patch.get("summary"):
+        out["summary"] = patch["summary"]
+    if patch.get("tags"):
+        out["tags"] = list(patch["tags"])
+    if patch.get("category") in {"ai", "dev", "trend", "news"}:
+        out["category"] = patch["category"]
+    return out
+
+
+def select_with_caption(pool: list[dict], max_attempts: int, out_dir: Path,
+                        run_one=None, client_choice=None) -> tuple[dict, dict] | None:
+    """순위대로 Claude 문구를 만들어 approve_candidate 인 첫 후보와 patch 를 돌려준다.
+
+    Reddit 등 입력 제외 대상은 호출 없이 건너뛰고 시도 횟수에 넣지 않는다.
+    run_one(picked) -> result dict 는 테스트에서 바꿔 끼운다.
+    """
+    if str(LIB) not in sys.path:
+        sys.path.insert(0, str(LIB))
+    from caption.config import load_config
+    from caption.source_text import check_skip, item_from_candidate
+
+    cfg = load_config()
+    if run_one is None:
+        from caption.clients import select_client
+        from caption.flow import run_caption
+        from caption.report import write_outputs
+
+        choice = client_choice or select_client(cfg)
+        if choice.client is None:
+            raise NoClaudeClient(choice.reason)
+
+        def run_one(picked: dict) -> dict:
+            item = item_from_candidate(picked)
+            result, source_text = run_caption(item, cfg, choice.client, client_reason=choice.reason)
+            write_outputs(result, source_text, out_dir, item.item_id or item.title)
+            return result
+
+    attempts = 0
+    for picked in pool:
+        if attempts >= max_attempts:
+            break
+        if check_skip(item_from_candidate(picked), cfg.get("extra_blocked_domains") or []):
+            continue
+        attempts += 1
+        try:
+            result = run_one(picked)
+        except Exception as e:  # 한 후보 실패는 다음 후보로 넘어간다
+            print(f"[auto_daily] caption 예외 → 다음 후보: {type(e).__name__}: {e}", file=sys.stderr)
+            continue
+        rec = result.get("recommendation")
+        print(f"[auto_daily] caption {attempts}/{max_attempts} {picked['_slug']}: "
+              f"{result.get('status')} {rec or result.get('skip_reason') or result.get('error') or ''} "
+              f"cost=${result.get('cost_total_usd')}", file=sys.stderr)
+        if result.get("status") == "pending_review" and rec == "approve_candidate":
+            return picked, result["proposed_entry_patch"]
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     today = datetime.date.today().isoformat()
@@ -233,16 +358,30 @@ def main(argv: list[str] | None = None) -> int:
     print(f"[auto_daily] {len(candidates)} candidates", file=sys.stderr)
 
     existing_slugs, max_id = existing_slugs_and_max_id()
-    picked = pick_best(candidates, existing_slugs)
-    if not picked:
+    pool = rank_candidates(candidates, existing_slugs, recent_hosts())
+    if not pool:
         print("[auto_daily] no new candidate — skip", file=sys.stderr)
         return 0
 
-    entry = build_entry(picked, max_id + 1, today)
+    if args.auto_publish:
+        out_dir = args.caption_out_dir or Path(f"/tmp/card_caption_{today}")
+        try:
+            chosen = select_with_caption(pool, args.max_attempts, out_dir)
+        except NoClaudeClient as e:
+            print(f"[auto_daily] --auto-publish 인데 Claude 호출 경로 없음: {e}", file=sys.stderr)
+            return 1
+        if chosen is None:
+            print(f"[auto_daily] 검사 통과 후보 없음 — 오늘은 게시하지 않음 (기록: {out_dir})", file=sys.stderr)
+            return 0
+        picked, patch = chosen
+        entry = apply_caption(build_entry(picked, max_id + 1, today), patch)
+    else:
+        picked = pool[0]
+        entry = build_entry(picked, max_id + 1, today)
     entry_out.write_text(json.dumps([entry], ensure_ascii=False, indent=2))
     print(f"[auto_daily] picked: id={entry['id']} slug={entry['slug']}", file=sys.stderr)
 
-    if args.claude_caption:
+    if args.claude_caption and not args.auto_publish:
         run_claude_caption(picked, today, args.caption_out_dir)
 
     # 2) backfill image
@@ -255,6 +394,11 @@ def main(argv: list[str] | None = None) -> int:
     # 4) publish to page.tsx
     run(["uv", "run", "--quiet", str(LIB / "publish.py"),
          "--entries", str(all_entries)])
+
+    # 워크플로 커밋 메시지용. page.tsx 첫 항목은 정렬 때문에 새 카드가 아닐 수 있다.
+    title_file = os.environ.get("CARD_NEWS_TITLE_FILE")
+    if title_file:
+        Path(title_file).write_text(entry["title"], encoding="utf-8")
 
     print(f"[auto_daily] done: {entry['slug']}", file=sys.stderr)
     return 0

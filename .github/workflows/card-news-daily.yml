@@ -37,8 +37,32 @@ jobs:
       - name: uv 설치
         uses: astral-sh/setup-uv@v5
 
+      # 한국어 문구는 Claude 구독(OAuth 토큰)으로 claude CLI 를 호출해 만든다. API 사용료는 들지 않는다.
+      # 토큰은 로컬에서 `claude setup-token` 으로 발급해 저장소 Secret CLAUDE_CODE_OAUTH_TOKEN 에 넣는다.
+      - name: Claude Code CLI 설치
+        run: npm install -g @anthropic-ai/claude-code
+
       - name: 카드뉴스 파이프라인 실행
-        run: uv run scripts/card-news-pipeline/auto_daily.py
+        # --auto-publish: Claude 한국어 문구가 코드 검사와 판정을 통과한 후보만 게시한다.
+        # 통과 후보가 없으면 그날은 게시하지 않고, Claude 호출 경로가 없으면 이 단계가 실패한다.
+        run: |
+          if [ -z "${CLAUDE_CODE_OAUTH_TOKEN}" ]; then
+            echo "::error::CLAUDE_CODE_OAUTH_TOKEN Secret 이 없습니다. 로컬에서 claude setup-token 으로 발급해 등록하세요."
+            exit 1
+          fi
+          uv run scripts/card-news-pipeline/auto_daily.py --auto-publish --caption-out-dir "${RUNNER_TEMP}/card_caption"
+        env:
+          CARD_NEWS_TITLE_FILE: ${{ runner.temp }}/card_news_title.txt
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+
+      - name: 문구 검수 기록 보관 (비용·판정표)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: card-caption-${{ github.run_id }}
+          path: ${{ runner.temp }}/card_caption
+          if-no-files-found: ignore
+          retention-days: 30
 
       - name: 변경 여부 확인
         id: changes
@@ -76,7 +100,8 @@ jobs:
         if: steps.changes.outputs.changed == 'true'
         run: |
           TODAY=$(date '+%Y-%m-%d')
-          TITLE=$(grep -A2 'id: ' src/app/card-news/page.tsx | grep -m1 'title:' | sed 's/.*title: "\([^"]*\)".*/\1/')
+          # auto_daily.py 가 새로 추가한 카드 제목을 남긴다. page.tsx 첫 항목은 새 카드가 아닐 수 있다.
+          TITLE=$(cat "${RUNNER_TEMP}/card_news_title.txt" 2>/dev/null || echo "제목 확인 실패")
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore(card-news): ${TODAY} 자동 업데이트 — ${TITLE}"

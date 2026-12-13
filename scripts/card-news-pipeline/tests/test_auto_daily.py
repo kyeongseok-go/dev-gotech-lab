@@ -100,3 +100,128 @@ def test_run_claude_caption_never_raises(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(caption.runner, "run_items", boom)
     auto_daily.run_claude_caption(dict(PICKED), "1999-01-01", tmp_path)
     assert "claude-caption 실패" in capsys.readouterr().err
+
+
+# ── 4-2: 후보 선정 규칙 ─────────────────────────────────────
+
+@pytest.mark.parametrize("title", [
+    "datasette 1.0a48",
+    "datasette-llama-server-mac 1.1.1a0",
+    "datasette-llm 0.3a0",
+    "v2.1.228",
+])
+def test_version_only_title_penalized(title):
+    base = {"source": "rss", "weight": 1.0, "summary": ""}
+    assert auto_daily.priority_score({**base, "title": title}) < auto_daily.priority_score(
+        {**base, "title": "Datasette adds GraphQL support"}
+    )
+
+
+@pytest.mark.parametrize("title", [
+    "Introducing GPT‑6.3 Astra",
+    "Qwen/Qwen3.8-27B · released",
+    "DeepSeek V4 Pro 0813 (on OpenRouter)",
+])
+def test_normal_titles_not_version_only(title):
+    assert not auto_daily._VERSION_ONLY_RE.match(title)
+
+
+def test_same_host_penalty_prefers_other_source():
+    a = {"source": "rss", "weight": 1.0, "title": "Some agent framework launched",
+         "link": "https://simonwillison.net/2026/Dec/9/x/"}
+    b = {**a, "link": "https://openai.com/index/y", "weight": 0.9}
+    recent = ["simonwillison.net", "simonwillison.net"]
+    picked = auto_daily.pick_best([a, b], set(), recent)
+    assert auto_daily.host_of(picked["_url"]) == "openai.com"
+
+
+def test_host_of_groups_reddit():
+    assert auto_daily.host_of("https://i.redd.it/abc.png") == "reddit.com"
+    assert auto_daily.host_of("https://www.reddit.com/r/x") == "reddit.com"
+    assert auto_daily.host_of("https://www.anthropic.com/news") == "anthropic.com"
+
+
+def test_clean_summary_strips_hn_meta():
+    raw = ("Article URL: https://claude.com/resources/articles/explore-artifacts "
+           "Comments URL: https://news.ycombinator.com/item?id=50829443 Points: 160 # Comments: 122")
+    assert auto_daily.clean_summary(raw) == ""
+    picked = {**PICKED, "summary": raw}
+    assert auto_daily.build_entry(picked, 1, "2026-12-13")["summary"] == "Introducing Widget 2 for Agents"
+
+
+# ── 4-1: --auto-publish (검사 통과분만 게시) ─────────────────
+
+def _pool(*slugs, host="https://acme.dev/"):
+    return [{"source": "rss", "title": s, "link": host + s, "_url": host + s, "_slug": s} for s in slugs]
+
+
+PATCH = {"title": "위젯 2 공개", "summary": "사실 1. 사실 2.", "tags": ["위젯", "에이전트", "출시"], "category": "dev"}
+
+
+def _result(rec):
+    return {"status": "pending_review", "recommendation": rec, "proposed_entry_patch": PATCH, "cost_total_usd": 0.01}
+
+
+def test_auto_publish_flag_defaults_off():
+    args = auto_daily.parse_args([])
+    assert args.auto_publish is False
+    assert args.max_attempts == 3
+
+
+def test_select_returns_first_approved(tmp_path):
+    seen = []
+
+    def run_one(p):
+        seen.append(p["_slug"])
+        return _result("approve_candidate" if p["_slug"] == "b" else "needs_edit")
+
+    picked, patch = auto_daily.select_with_caption(_pool("a", "b", "c"), 3, tmp_path, run_one=run_one)
+    assert picked["_slug"] == "b" and patch == PATCH
+    assert seen == ["a", "b"]
+
+
+def test_select_gives_up_after_max_attempts(tmp_path):
+    seen = []
+
+    def run_one(p):
+        seen.append(p["_slug"])
+        return _result("reject")
+
+    assert auto_daily.select_with_caption(_pool("a", "b", "c", "d"), 3, tmp_path, run_one=run_one) is None
+    assert seen == ["a", "b", "c"]
+
+
+def test_select_skips_reddit_without_counting(tmp_path):
+    seen = []
+    pool = _pool("r1", "r2", host="https://www.reddit.com/r/x/") + _pool("a")
+
+    def run_one(p):
+        seen.append(p["_slug"])
+        return _result("approve_candidate")
+
+    picked, _ = auto_daily.select_with_caption(pool, 1, tmp_path, run_one=run_one)
+    assert picked["_slug"] == "a" and seen == ["a"]
+
+
+def test_select_continues_after_exception(tmp_path):
+    def run_one(p):
+        if p["_slug"] == "a":
+            raise TimeoutError("api timeout")
+        return _result("approve_candidate")
+
+    picked, _ = auto_daily.select_with_caption(_pool("a", "b"), 3, tmp_path, run_one=run_one)
+    assert picked["_slug"] == "b"
+
+
+def test_select_raises_without_client(tmp_path):
+    choice = types.SimpleNamespace(client=None, path="none", reason="키 없음")
+    with pytest.raises(auto_daily.NoClaudeClient):
+        auto_daily.select_with_caption(_pool("a"), 3, tmp_path, client_choice=choice)
+
+
+def test_apply_caption_keeps_identity_fields():
+    entry = auto_daily.build_entry(dict(PICKED), 300, "2026-12-14")
+    out = auto_daily.apply_caption(entry, PATCH)
+    assert (out["id"], out["slug"], out["external_link"]) == (entry["id"], entry["slug"], entry["external_link"])
+    assert out["title"] == "위젯 2 공개" and out["category"] == "dev" and out["tags"] == PATCH["tags"]
+    assert auto_daily.apply_caption(entry, {**PATCH, "category": "weird"})["category"] == entry["category"]

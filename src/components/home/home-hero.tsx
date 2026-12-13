@@ -7,14 +7,16 @@ import portraitHero from "../../../public/images/portrait-hero.webp";
 interface HomeHeroProps {
 	/** 최신 기록 번호 (공개 글 수) */
 	entryNumber: string;
-	/** 최신 기록 날짜 "2026.09.30" */
+	/** 최신 블로그 글 날짜 "2026.09.30" */
 	lastEntryDate: string;
+	/** 최신 카드뉴스 날짜 "2026.12.13". 블로그 날짜만 보이면 사이트가 멈춘 것처럼 읽혀서 따로 보여 준다. */
+	lastCardDate: string;
 }
 
 /**
  * 홈 히어로 — 연구 노트 첫 장.
  * 구조 참고: Tailark OSS Mist "features-5"(2:3 분할 제목/본문)·Veil hero 의 절제된 위계 (MIT).
- * ┌ 메타 스트립(모노): 노트 이름 · 기록 번호 · 마지막 기록 · 장소
+ * ┌ 메타 스트립(모노): 노트 이름 · 기록 번호 · 마지막 글 · 마지막 카드뉴스 · 장소
  * ├ 좌 7칸: 초대형 디스플레이 제목 → 리드(잉크 여백선 + 주홍 눈금) → CTA
  * └ 우 5칸: FIG.01 인물 도판 — 누끼 사진(4:5, WebP 1000×1250)을 인화지 모눈 위에.
  *    인화지는 두 테마 모두 밝은 종이라 검은 재킷·머리가 다크 바탕에서도 분리된다.
@@ -30,11 +32,11 @@ const CONTENTS = [
 	{ no: "05", label: "오늘의 카드뉴스", href: "#cardnews-title" },
 ] as const;
 
-export function HomeHero({ entryNumber, lastEntryDate }: HomeHeroProps) {
+export function HomeHero({ entryNumber, lastEntryDate, lastCardDate }: HomeHeroProps) {
 	const meta = [
-		{ k: "Vol.", v: "2026" },
 		{ k: "Entry", v: entryNumber },
-		{ k: "Last", v: lastEntryDate },
+		{ k: "Post", v: lastEntryDate },
+		{ k: "Card", v: lastCardDate },
 		{ k: "Loc.", v: "Seoul, KR" },
 	];
 

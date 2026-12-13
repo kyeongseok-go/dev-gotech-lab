@@ -55,7 +55,17 @@ OAuth 토큰을 발급받아 `oauth.reddit.com` 으로 수집하면 정상 동�
    자격증명이 없으면 공개 엔드포인트로 폴백(대개 403 → 해당 서브레딧 skip)하며,
    RSS 수집은 영향받지 않는다.
 
-## Claude 문구 파이프라인 (옵트인)
+## Claude 문구 파이프라인
+
+### 데일리 자동 게시 (`--auto-publish`, 2026-12 부터 기본)
+`card-news-daily.yml` 은 `auto_daily.py --auto-publish` 로 돈다. 순위대로 후보를 골라 아래 생성·검사·판정을 돌리고,
+`recommendation: approve_candidate` 인 첫 후보만 한국어 제목·요약·태그로 게시한다.
+- 통과 못 하면 다음 후보로 넘어간다(최대 `--max-attempts`, 기본 3). Reddit 후보는 호출 없이 건너뛰고 횟수에 넣지 않는다.
+- 모두 실패하면 그날은 게시하지 않는다(영어 원문 카드로 대체하지 않음).
+- Claude 호출은 구독 OAuth 토큰(`CLAUDE_CODE_OAUTH_TOKEN` Secret, 로컬에서 `claude setup-token` 으로 발급)으로 `claude -p` 를 쓴다. API 사용료는 없다.
+- 판정표와 원문은 Actions artifact `card-caption-<run_id>` 로 30일 보관한다.
+
+### 승인 대기 모드 (옵트인)
 
 기본 일일 자동화(`auto_daily.py` 기본 동작, `card-news-daily.sh`, `card-news-daily.yml`)는 이 단계를 쓰지 않는다.
 켜도 **게시하지 않고** 사람이 검토할 승인 대기 파일만 만든다.
