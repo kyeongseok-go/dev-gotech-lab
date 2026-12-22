@@ -11,6 +11,7 @@ const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/blog", label: "Blog" },
   { href: "/card-news", label: "카드뉴스" },
+  { href: "/graph", label: "지식 그래프" },
   { href: "/projects", label: "Projects" },
   { href: "/showcase", label: "Showcase" },
   { href: "/about", label: "About" },
@@ -44,7 +45,7 @@ export function SiteHeader() {
           <BrandLogo size="sm" priority />
         </Link>
 
-        <ul className="hidden md:flex items-center gap-1 lg:gap-2">
+        <ul className="hidden lg:flex items-center gap-1 xl:gap-2">
           {NAV_LINKS.map(({ href, label }, i) => {
             const active = isActive(href);
             return (
@@ -52,7 +53,7 @@ export function SiteHeader() {
                 <Link
                   href={href}
                   aria-current={active ? "page" : undefined}
-                  className={`group inline-flex items-baseline gap-1.5 px-2.5 py-2 text-[15px] font-medium transition-colors ${
+                  className={`group inline-flex items-baseline gap-1.5 px-2.5 py-2 text-[15px] font-medium whitespace-nowrap transition-colors ${
                     active ? "text-on-surface" : "text-on-surface-muted hover:text-on-surface"
                   }`}
                 >
@@ -74,7 +75,7 @@ export function SiteHeader() {
           <ThemeToggle />
           <button
             type="button"
-            className="inline-flex size-10 items-center justify-center text-on-surface md:hidden"
+            className="inline-flex size-10 items-center justify-center text-on-surface lg:hidden"
             onClick={() => setMobileOpen((open) => !open)}
             aria-label={mobileOpen ? "메뉴 닫기" : "메뉴 열기"}
             aria-expanded={mobileOpen}
@@ -86,7 +87,7 @@ export function SiteHeader() {
       </nav>
 
       {mobileOpen && (
-        <div id="mobile-nav" className="md:hidden border-t border-hairline bg-page px-[var(--gutter)] pb-6">
+        <div id="mobile-nav" className="lg:hidden border-t border-hairline bg-page px-[var(--gutter)] pb-6">
           <ul>
             {NAV_LINKS.map(({ href, label }, i) => {
               const active = isActive(href);
