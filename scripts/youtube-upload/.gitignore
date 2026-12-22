@@ -1,0 +1,6 @@
+__pycache__/
+# 설정 폴더를 잘못 잡아도 비밀이 저장소에 들어가지 않게
+token.*
+client_secret*.json
+uploads.*
+lock
