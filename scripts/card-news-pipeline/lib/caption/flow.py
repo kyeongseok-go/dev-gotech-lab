@@ -1,4 +1,4 @@
-"""원문 확보 → 생성 → 코드 검사 → 판정 → 승인 대기 산출물(dict).
+"""원문 확보 → 생성 → 코드 검사 → (걸리면 고쳐쓰기) → 판정 → 승인 대기 산출물(dict).
 
 게시는 하지 않는다. 결과의 status 는 항상 pending_review / skipped / error 중 하나다.
 """
@@ -17,11 +17,12 @@ STATUS_PENDING = "pending_review"
 STATUS_SKIPPED = "skipped"
 STATUS_ERROR = "error"
 
-REC_APPROVE = "approve_candidate"   # 검사·판정 모두 통과 — 사람이 훑고 승인하면 됨
+REC_APPROVE = "approve_candidate"   # 검사·판정 모두 통과(근거 없는 보조 문장은 뺀 상태) — 게시 가능
 REC_EDIT = "needs_edit"             # 위반·확인 불가가 있음 — 고친 뒤 승인
 REC_REJECT = "reject"               # 판정에 '틀림' 이 있음 — 쓰지 않음
 
 SCHEMA_VERSION = 1
+CORE_CLAIMS = frozenset({"title_ko", "hook"})  # 빼면 카드가 성립하지 않는 주장
 
 
 def _now() -> str:
@@ -111,12 +112,49 @@ def apply_exclusions(card: Mapping[str, Any], judge: Mapping[str, Any]) -> tuple
     return final, sorted(unknown)
 
 
-def recommend(checks: Mapping[str, Any], judge: Mapping[str, Any] | None, excluded: list[str]) -> str:
+def recommend(checks: Mapping[str, Any], judge: Mapping[str, Any] | None, excluded: list[str],
+              final_checks: Mapping[str, Any] | None = None) -> str:
+    """'확인 불가' 문장을 뺀 최종안이 여전히 검사를 통과하면 게시할 수 있다.
+
+    제목·표지는 뺄 수 없으므로 그 둘이 확인 불가면 게시하지 않는다.
+    사실 문장이 빠지면 개수(정확히 3개) 검사에서 걸린다.
+    """
     if judge is not None and not judge["passed"]:
         return REC_REJECT
-    if not checks["passed"] or judge is None or excluded:
+    if not checks["passed"] or judge is None:
+        return REC_EDIT
+    if excluded and (CORE_CLAIMS & set(excluded) or not (final_checks or {}).get("passed")):
         return REC_EDIT
     return REC_APPROVE
+
+
+def _checked(card: Mapping[str, Any], source: str, limits: Mapping[str, int]) -> dict[str, Any]:
+    checks = run_checks(card, source, limits)
+    return {**checks, "rule_counts": summarize_rules(checks["violations"])}
+
+
+def repair_card(card: dict[str, Any], checks: dict[str, Any], source: str, cfg: Mapping[str, Any],
+                client: ClaudeClient) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]], str]:
+    """검사에 걸린 문구를 최대 max_repairs 번 고친다. 위반이 줄지 않은 결과는 버린다.
+
+    (문구, 검사 결과, 호출 기록, 오류) 를 돌려준다. 호출이 실패하면 그때까지의 최선을 유지한다.
+    """
+    limits = cfg["limits"]
+    calls: list[dict[str, Any]] = []
+    for _ in range(int(cfg.get("max_repairs", 0))):
+        if checks["passed"]:
+            break
+        try:
+            res = client.complete_json(prompts.generation_system_prompt(limits),
+                                       prompts.repair_user_prompt(source, card, checks["violations"]),
+                                       prompts.GENERATION_SCHEMA)
+        except CallError as e:
+            return card, checks, calls, f"고쳐쓰기 호출 실패: {e}"
+        calls.append(_call_record("repair", res))
+        fixed = _checked(res.data, source, limits)
+        if len(fixed["violations"]) < len(checks["violations"]):
+            card, checks = res.data, fixed
+    return card, checks, calls, ""
 
 
 def proposed_entry_patch(card: Mapping[str, Any]) -> dict[str, Any]:
@@ -156,9 +194,9 @@ def run_caption(item: CaptionItem, cfg: Mapping[str, Any], client: ClaudeClient 
     except CallError as e:
         return {**result, "status": STATUS_ERROR, "error": f"생성 호출 실패: {e}", "calls": calls}, source.text
     calls.append(_call_record("generate", gen))
-    card = gen.data
-    checks = run_checks(card, source.text, limits)
-    checks = {**checks, "rule_counts": summarize_rules(checks["violations"])}
+    first_checks = _checked(gen.data, source.text, limits)
+    card, checks, repair_calls, repair_error = repair_card(gen.data, first_checks, source.text, cfg, client)
+    calls.extend(repair_calls)
 
     judge: dict[str, Any] | None = None
     judge_error = ""
@@ -180,11 +218,13 @@ def run_caption(item: CaptionItem, cfg: Mapping[str, Any], client: ClaudeClient 
         "status": STATUS_PENDING,
         "generated": card,
         "checks": checks,
+        "first_checks": first_checks,
+        "repair_error": repair_error,
         "judge": judge,
         "judge_error": judge_error,
         "excluded_claims": excluded,
         "final_card": final_card,
-        "recommendation": recommend(checks, judge, excluded),
+        "recommendation": recommend(checks, judge, excluded, run_checks(final_card, source.text, limits)),
         "proposed_entry_patch": proposed_entry_patch(final_card),
         "calls": calls,
         "cost_total_usd": round(total, 6),

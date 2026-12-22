@@ -25,6 +25,7 @@ DEFAULTS: dict[str, Any] = {
         "user_agent": "Mozilla/5.0 (compatible; gotech-card-news/1.0)",
     },
     "judge_even_if_checks_fail": True,
+    "max_repairs": 2,
     "extra_blocked_domains": [],
     "limits": {
         "title_max": 30,
