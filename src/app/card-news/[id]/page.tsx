@@ -43,6 +43,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${card.title} · 카드뉴스 ${card.serial}`,
     description,
     alternates: { canonical: `/card-news/${card.id}` },
+    // 외부 글의 짧은 요약이라 검색 결과에는 내지 않는다. 링크는 따라가게 둔다.
+    // robots.txt 로 막으면 검색 로봇이 이 표시를 읽지 못하므로 막지 않는다
+    robots: { index: false, follow: true },
     openGraph: {
       type: "article",
       title: card.title,

@@ -5,7 +5,6 @@ import {
   getPublishedShowcase,
 } from "@/lib/content";
 import { SITE_URL } from "@/lib/constants";
-import { CARD_NEWS_DATA } from "@/app/card-news/page";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages: MetadataRoute.Sitemap = [
@@ -38,12 +37,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }));
 
-  const cardPages: MetadataRoute.Sitemap = CARD_NEWS_DATA.map((card) => ({
-    url: `${SITE_URL}/card-news/${card.id}`,
-    lastModified: card.created_at,
-    changeFrequency: "yearly",
-    priority: 0.4,
-  }));
-
-  return [...staticPages, ...blogPages, ...projectPages, ...showcasePages, ...cardPages];
+  // 카드 상세는 noindex 라 싣지 않는다(card-news/[id]/page.tsx). 목록 /card-news 는 색인 대상이다
+  return [...staticPages, ...blogPages, ...projectPages, ...showcasePages];
 }
