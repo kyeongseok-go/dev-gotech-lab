@@ -12,7 +12,6 @@ import {
   getPublishedBlogs,
   getBlogBySlug,
   getAdjacentBlogs,
-  getReadingTime,
   extractToc,
   getSeriesForPost,
   getRelatedPosts,
@@ -96,7 +95,6 @@ export default async function BlogPostPage({ params }: Props) {
   const allPosts = getPublishedBlogs();
   const number = allPosts.length - allPosts.findIndex((p) => p.slug === slug);
   const { prev, next } = getAdjacentBlogs(slug);
-  const readingTime = getReadingTime(post.body);
   const toc = extractToc(post.body);
   const series = getSeriesForPost(slug);
   const related = getRelatedPosts(slug);
@@ -116,7 +114,7 @@ export default async function BlogPostPage({ params }: Props) {
         stamp={{ k: "Entry", v: `No.${padNumber(number)}` }}
         meta={[
           <time key="d" dateTime={post.date}>{formatDateDot(post.date)}</time>,
-          `${readingTime} min read`,
+          `${post.readingMinutes} min read`,
           ...(toc.length > 0 ? [`§ ${padNumber(toc.filter((t) => t.level === 2).length, 2)}`] : []),
         ]}
         kicker={

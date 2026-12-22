@@ -1,5 +1,6 @@
 import rehypePrettyCode from "rehype-pretty-code";
 import { defineCollection, defineConfig, s } from "velite";
+import { readingMinutes } from "./src/lib/reading-time";
 
 // ------------------------------------------------------------------ blog --
 const blogs = defineCollection({
@@ -15,6 +16,8 @@ const blogs = defineCollection({
     category: s.string().optional(),
     tags: s.array(s.string()).default([]),
     draft: s.boolean().default(false),
+    /** 원문 글자 수로 계산. 컴파일된 body 로 세면 코드까지 세어 몇 배로 부푼다 */
+    readingMinutes: s.raw().transform(readingMinutes),
     body: s.mdx(),
   }),
 });

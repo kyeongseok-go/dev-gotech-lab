@@ -1,6 +1,8 @@
 import { type ComponentPropsWithoutRef, type ComponentType, type ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { Callout } from "./callout";
+import { FlowSteps } from "./flow-steps";
+import { GlanceLab } from "./glance-lab";
 import { getMdxModule } from "@/generated/mdx/registry";
 
 /** children에서 텍스트만 추출하여 id용 slug 생성 */
@@ -112,6 +114,9 @@ const defaultComponents = {
     ),
   // Callout: <Callout type="info|warning|tip">
   Callout,
+  // 해설 글용 도판: 단계별 흐름도, 화면을 보는 간격 실험
+  FlowSteps,
+  GlanceLab,
 };
 
 interface MDXContentProps {

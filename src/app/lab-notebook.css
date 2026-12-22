@@ -432,3 +432,32 @@ a.fn-ref:hover { color: var(--do-primary); }
 	color: var(--do-on-surface);
 	white-space: pre;
 }
+
+/* 해설 글 흐름도(FlowSteps): 펼친 단계만 점이 화살표를 따라 흐른다 */
+.flow-arrow { position: absolute; top: 50%; height: 0; border-top: 1.5px solid var(--do-on-surface-muted); }
+.flow-arrow[data-reverse] { transform: scaleX(-1); }
+.flow-arrow::after {
+  content: "";
+  position: absolute;
+  top: -4.5px;
+  right: 0;
+  width: 7px;
+  height: 7px;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  color: var(--do-on-surface-muted);
+  transform: rotate(45deg);
+}
+.flow-inside { position: absolute; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border: 1.5px solid var(--do-on-surface-muted); background: var(--do-page, transparent); }
+.flow-dot { position: absolute; inset: 0; display: none; }
+.flow-dot::before { content: ""; position: absolute; left: -4px; top: -5px; width: 9px; height: 9px; border-radius: 50%; background: var(--do-primary); }
+.flow-step[open] .flow-arrow, .flow-step[open] .flow-arrow::after { border-color: var(--do-primary); }
+.flow-step[open] .flow-inside { border-color: var(--do-primary); background: var(--do-primary); }
+.flow-step[open] .flow-dot { display: block; animation: flow-travel 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+@keyframes flow-travel {
+  from { transform: translateX(0); }
+  70%, to { transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-step[open] .flow-dot { animation: none; }
+}

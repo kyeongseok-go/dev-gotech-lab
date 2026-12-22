@@ -28,7 +28,8 @@ const COLLECTIONS = ["blogs", "projects", "showcase"];
 // velite 는 minify 로 매번 변수명이 달라진다 (n/e/d, e/n/l ...).
 // 좌변 구조분해 내용을 그대로 캡처해 import 로 변환한다.
 const HEADER_RE = /^const\{([^}]*)\}=arguments\[0\];/;
-const FOOTER_RE = /return\{default:(.+)\};\s*$/s;
+// 글이 <Callout> 같은 컴포넌트를 쓰면 velite 가 return 뒤에 누락 검사 함수를 덧붙인다 → 그대로 남긴다.
+const FOOTER_RE = /return\{default:(.+)\};(function _missingMdxReference\(.+\})?\s*$/s;
 
 /** `Fragment:n,jsx:e,jsxs:d` → `Fragment as n,jsx as e,jsxs as d` */
 function destructureToImport(inner) {
@@ -58,7 +59,8 @@ function toEsmModule(body) {
   if (!m) {
     throw new Error("푸터 패턴 불일치 — velite 출력 형식이 바뀌었을 수 있음");
   }
-  src = src.replace(FOOTER_RE, `export default ${m[1]};`);
+  // 본문에 "$&" 같은 글자가 있어도 치환 기호로 읽히지 않게 함수로 바꾼다
+  src = src.replace(FOOTER_RE, () => `export default ${m[1]};${m[2] ?? ""}`);
   return src;
 }
 
