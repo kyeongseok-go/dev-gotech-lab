@@ -55,12 +55,6 @@ export function getAdjacentBlogs(slug: string) {
   };
 }
 
-/** 읽기 시간 추정 (한국어 기준 ~500자/분) */
-export function getReadingTime(body: string): number {
-  const text = body.replace(/<[^>]*>/g, "").replace(/[{}()\[\];=]/g, "");
-  return Math.max(1, Math.round(text.length / 500));
-}
-
 /** 컴파일된 MDX body에서 h2/h3 heading을 추출하여 TOC 생성 */
 export interface TocItem {
   level: 2 | 3;

@@ -4,7 +4,6 @@ import {
   getPublishedBlogs,
   getPublishedProjects,
   getPublishedShowcase,
-  getReadingTime,
   getSeriesLabel,
   STATUS_LABEL,
 } from "@/lib/content";
@@ -165,7 +164,7 @@ export default async function Home() {
                 post={post}
                 number={allBlogs.length - i}
                 dateLabel={formatDateDot(post.date)}
-                readingMinutes={getReadingTime(post.body)}
+                readingMinutes={post.readingMinutes}
                 seriesLabel={getSeriesLabel(post.slug)}
                 isLead={i === 0}
                 headingLevel="h3"

@@ -6,7 +6,6 @@ import {
   getPublishedBlogs,
   getAllCategories,
   getAllTags,
-  getReadingTime,
   getSeriesLabel,
 } from "@/lib/content";
 import { formatDateDot } from "@/lib/format";
@@ -36,7 +35,7 @@ export default function BlogPage() {
       post,
       number: allPosts.length - i,
       dateLabel: formatDateDot(post.date),
-      readingMinutes: getReadingTime(post.body),
+      readingMinutes: post.readingMinutes,
       seriesLabel: getSeriesLabel(post.slug),
     };
     return {
