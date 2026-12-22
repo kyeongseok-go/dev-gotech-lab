@@ -15,7 +15,7 @@
 
 ## 진행 중
 
-- Skydive 쇼츠 영상(`~/workspace/videos/skydive-explained`)
+- Skydive 쇼츠 영상: 48.6초, 업로드 설정 검사까지 통과(`~/workspace/videos/skydive-explained`). 사람이 소리를 들어 보고 유튜브 로그인하면 비공개로 올린다
 - 피클 해설 글: 조사 끝(`~/workspace/gotechy-loop/research/pickle-facts.md`, 1차 출처 13곳). 다음 회전에 쓴다. 이 PR이 5번째라 그 뒤에는 새 기능을 멈춘다
 
 ## 다음 후보
