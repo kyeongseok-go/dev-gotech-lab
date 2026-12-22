@@ -1,0 +1,110 @@
+/** 글 대표 이미지(1200×675)의 그림. 글 주소로 모양을 정해 언제 만들어도 같은 그림이 나온다 */
+
+const INK = "#16150F";
+const PAPER = "#F4F2EC";
+const RED = "#C23A0B";
+
+/** 분류마다 다른 바탕과 그림. 목록에 없는 분류는 general 을 쓴다 */
+const THEMES = {
+  explainer: { label: "기술 해설", panel: RED, line: PAPER, mark: INK, draw: orbits },
+  devlog: { label: "개발기", panel: INK, line: PAPER, mark: "#F0633A", draw: windows },
+  "knowledge-management": { label: "지식 관리", panel: "#24477E", line: PAPER, mark: "#F28A66", draw: network },
+  general: { label: "기록", panel: "#D9D3C4", line: INK, mark: RED, draw: bars },
+};
+
+/** 문자열에서 0~1 난수열을 만든다(mulberry32) */
+function seeded(text) {
+  let a = [...text].reduce((h, c) => Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0, 2166136261);
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const range = (n, fn) => Array.from({ length: n }, (_, i) => fn(i));
+
+function orbits(rnd, { line, mark }) {
+  const cx = 230 + rnd() * 60;
+  const cy = 290 + rnd() * 90;
+  const rings = range(5, (i) => {
+    const r = 70 + i * 62;
+    const turn = rnd() * 360;
+    const dot = (turn * Math.PI) / 180;
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${line}" stroke-width="3" ${i % 2 ? `stroke-dasharray="4 12" transform="rotate(${turn} ${cx} ${cy})"` : ""}/>
+      <circle cx="${cx + r * Math.cos(dot)}" cy="${cy + r * Math.sin(dot)}" r="${9 + rnd() * 12}" fill="${i % 2 ? mark : line}"/>`;
+  });
+  return `${rings.join("")}<circle cx="${cx}" cy="${cy}" r="38" fill="${mark}"/>`;
+}
+
+function windows(rnd, { panel, line, mark }) {
+  const count = 3 + Math.floor(rnd() * 2);
+  const marked = Math.floor(rnd() * count);
+  return range(count, (i) => {
+    const w = 270 + rnd() * 90;
+    const h = 190 + rnd() * 60;
+    const x = 30 + i * 42 + rnd() * 30;
+    const y = 50 + i * (430 / count) + rnd() * 24;
+    const rows = range(4, (r) => `<path d="M${x + 24} ${y + 70 + r * 28}h${60 + rnd() * (w - 130)}" stroke="${line}" stroke-width="6" stroke-linecap="square"/>`);
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${panel}" stroke="${line}" stroke-width="3"/>
+      <rect x="${x}" y="${y}" width="${w}" height="38" fill="${i === marked ? mark : "none"}" stroke="${line}" stroke-width="3"/>${rows.join("")}`;
+  }).join("");
+}
+
+function network(rnd, { line, mark, panel }) {
+  // 격자 칸마다 하나씩 두어 겹치지 않게 한다
+  const nodes = range(12, (i) => ({ x: 60 + (i % 3) * 150 + rnd() * 90, y: 60 + Math.floor(i / 3) * 155 + rnd() * 90, r: 9 + rnd() * 20 }));
+  const hub = Math.floor(rnd() * nodes.length);
+  const edges = nodes.flatMap((a, i) => {
+    const near = nodes
+      .map((b, j) => ({ b, j, d: Math.hypot(a.x - b.x, a.y - b.y) }))
+      .filter(({ j }) => j > i)
+      .sort((p, q) => p.d - q.d)
+      .slice(0, 2);
+    const long = i !== hub && rnd() > 0.45 ? [{ b: nodes[hub] }] : [];
+    return [...near, ...long].map(({ b }) => `<path d="M${a.x} ${a.y}L${b.x} ${b.y}" stroke="${line}" stroke-width="2.5" opacity="0.75"/>`);
+  });
+  const dots = nodes.map(({ x, y, r }, i) => `<circle cx="${x}" cy="${y}" r="${i === hub ? 40 : r}" fill="${i === hub ? mark : i % 3 ? line : panel}" stroke="${line}" stroke-width="3"/>`);
+  return edges.join("") + dots.join("");
+}
+
+function bars(rnd, { line, mark }) {
+  const marked = Math.floor(rnd() * 6);
+  return range(6, (i) => {
+    const h = 120 + rnd() * 430;
+    return `<rect x="${40 + i * 70}" y="${675 - h}" width="46" height="${h}" fill="${i === marked ? mark : "none"}" stroke="${line}" stroke-width="3"/>`;
+  }).join("");
+}
+
+const escape = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+/** 붙임표가 든 낱말(3-layer)이 줄 끝에서 끊기지 않게 묶는다 */
+const keepHyphens = (html) => html.replace(/\S+-\S+/g, '<span style="white-space:nowrap">$&</span>');
+
+/** "제목 — 부제", "질문? 부제" 를 큰 글과 작은 글로 나눈다 */
+export function splitTitle(title) {
+  const [, main, sub] = /^(.+?)\s+—\s+(.+)$/.exec(title) ?? /^(.+?\?)\s+(.+)$/.exec(title) ?? [null, title, ""];
+  return { main, sub };
+}
+
+export function ogHtml({ slug, title, date, category }) {
+  const theme = THEMES[category] ?? THEMES.general;
+  const { main, sub } = splitTitle(title);
+  return `<!doctype html><html lang="ko"><meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1200px; height: 675px; overflow: hidden; display: grid; grid-template-columns: 740px 460px; font-family: "Pretendard Variable"; color: ${INK}; background: ${PAPER}; }
+  main { display: flex; flex-direction: column; padding: 48px 44px 44px 56px; background: linear-gradient(rgba(44,82,140,.09) 1px, transparent 1px) 0 -1px / 32px 32px, linear-gradient(90deg, rgba(44,82,140,.09) 1px, transparent 1px) -1px 0 / 32px 32px; }
+  header { display: flex; justify-content: space-between; border-top: 4px solid ${INK}; padding-top: 16px; font-size: 26px; font-weight: 700; }
+  h1 { margin-top: auto; font-weight: 800; letter-spacing: -0.045em; line-height: 1.14; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+  p { margin-top: 22px; font-size: 31px; font-weight: 600; line-height: 1.35; letter-spacing: -0.02em; word-break: keep-all; color: #3B3830; }
+  footer { margin-top: auto; font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
+  footer::before { content: ""; display: inline-block; width: 20px; height: 20px; margin-right: 12px; background: ${RED}; }
+  svg { display: block; background: ${theme.panel}; }
+</style>
+<main><header><span>${theme.label}</span><span>${date.slice(0, 10).replaceAll("-", ".")}</span></header>
+<h1>${keepHyphens(escape(main))}</h1>${sub ? `<p>${escape(sub)}</p>` : ""}<footer>GoTechy</footer></main>
+<svg width="460" height="675" viewBox="0 0 460 675">${theme.draw(seeded(slug), theme)}</svg></html>`;
+}
