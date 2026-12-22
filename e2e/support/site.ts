@@ -80,6 +80,7 @@ export const STATIC_ROUTES = [
   "/",
   "/blog",
   "/card-news",
+  "/graph",
   "/projects",
   "/showcase",
   "/services",
