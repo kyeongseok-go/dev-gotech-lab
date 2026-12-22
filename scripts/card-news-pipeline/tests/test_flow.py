@@ -106,7 +106,7 @@ def test_missing_verdict_is_treated_as_unknown(cfg, card, source):
 def test_check_failure_still_judged_and_needs_edit(cfg, card, source):
     card["facts"][1]["text"] = "빌드 시간이 50% 줄었다."
     client = FakeClient(card)
-    result, _ = flow.run_caption(item(), cfg, client, html_fetcher(source))
+    result, _ = flow.run_caption(item(), {**cfg, "max_repairs": 0}, client, html_fetcher(source))
     assert result["checks"]["passed"] is False
     assert result["checks"]["rule_counts"] == {"numbers_in_source": 1}
     assert len(client.calls) == 2 and result["recommendation"] == flow.REC_EDIT
@@ -115,7 +115,7 @@ def test_check_failure_still_judged_and_needs_edit(cfg, card, source):
 def test_check_failure_skips_judge_when_configured(cfg, card, source):
     card["hook"][0] = "충격적인 발표"
     client = FakeClient(card)
-    result, _ = flow.run_caption(item(), {**cfg, "judge_even_if_checks_fail": False}, client, html_fetcher(source))
+    result, _ = flow.run_caption(item(), {**cfg, "judge_even_if_checks_fail": False, "max_repairs": 0}, client, html_fetcher(source))
     assert len(client.calls) == 1 and result["judge"] is None
     assert result["recommendation"] == flow.REC_EDIT
 

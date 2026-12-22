@@ -19,7 +19,7 @@
   --caption-out-dir    승인 대기 파일 위치(기본 /tmp/card_caption_<YYYY-MM-DD>)
   --auto-publish       Claude 문구가 코드 검사와 판정을 모두 통과한 후보만 한국어로 게시한다.
                        통과 못 하면 다음 후보(최대 --max-attempts, 기본 3)를 시도하고, 모두 실패하면
-                       그날은 게시하지 않는다. Claude 호출 경로(ANTHROPIC_API_KEY)가 없으면 exit 1.
+                       그날은 게시하지 않는다(3일 이상 이어지면 exit 1). Claude 호출 경로(ANTHROPIC_API_KEY)가 없으면 exit 1.
 
 환경변수:
   REPO_ROOT   레포 루트 (기본: 스크립트 위치 기반)
@@ -273,6 +273,25 @@ def run_claude_caption(picked: dict, today: str, out_dir: Path | None) -> None:
 
 
 AUTO_PUBLISH_MAX_ATTEMPTS = 3
+# 마지막 게시일로부터 이 일수가 지나도 게시할 카드가 없으면 워크플로를 실패시켜 알림이 가게 한다.
+STALE_AFTER_DAYS = 3
+
+
+def last_published_date() -> datetime.date | None:
+    """page.tsx 에서 가장 최근 게시일. 카드가 없으면 None."""
+    dates = re.findall(r'created_at:\s*"(\d{4}-\d{2}-\d{2})', PAGE_TSX.read_text(encoding="utf-8"))
+    return datetime.date.fromisoformat(max(dates)) if dates else None
+
+
+def no_publish_exit_code(last: datetime.date | None, today: datetime.date) -> int:
+    """게시하지 못한 날의 종료 코드. 하루 이틀은 경고, STALE_AFTER_DAYS 일부터는 실패."""
+    gap = (today - last).days if last else None
+    if gap is not None and gap < STALE_AFTER_DAYS:
+        print(f"::warning::카드뉴스를 게시하지 못함 (마지막 게시 {last}, {gap}일 전)")
+        return 0
+    print(f"::error::카드뉴스가 {gap if gap is not None else '?'}일째 게시되지 않음 (마지막 게시 {last}) — "
+          "card-caption 아티팩트에서 탈락 사유를 확인하세요")
+    return 1
 
 
 class NoClaudeClient(RuntimeError):
@@ -372,7 +391,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         if chosen is None:
             print(f"[auto_daily] 검사 통과 후보 없음 — 오늘은 게시하지 않음 (기록: {out_dir})", file=sys.stderr)
-            return 0
+            return no_publish_exit_code(last_published_date(), datetime.date.today())
         picked, patch = chosen
         entry = apply_caption(build_entry(picked, max_id + 1, today), patch)
     else:
