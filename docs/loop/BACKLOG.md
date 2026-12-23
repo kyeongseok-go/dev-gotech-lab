@@ -9,6 +9,7 @@
 | #23 | 피클 해설 글과 도판 3개 | "저라면" 절의 의견, 로고 사용 |
 | #24 | 글끼리 잇는 링크, 이웃 도판, 고친 기록 | 새로 넣은 연결 문장의 말투 |
 | #25 | RSS에 글 본문 전체 | 특별히 읽을 곳 없음 |
+| #26 | 카드뉴스 새 화면과 수집 개선 | 없어지거나 줄어든 것 목록 |
 
 이전 PR(#5, #10~#14)은 아래 결정 대기에 있다.
 
@@ -17,22 +18,16 @@
 ## 진행 중
 
 - Skydive 쇼츠 영상: 48.6초, 업로드 설정 검사까지 통과(`~/workspace/videos/skydive-explained`). 사람이 소리를 들어 보고 유튜브 로그인하면 비공개로 올린다
-- **AI 도구 지도**(경석님 요청, 가장 먼저): 14개 분야의 도구·모델·오픈소스를 조사해 3D 지도와 목록 페이지로 만든다. 지침과 자료는 `~/workspace/gotechy-loop/ai-map/`. 에이전트 네 분야(52개)와 모델·지식 다섯 분야(65개) 조사 끝. 창작·업무 다섯 분야 조사 중. 그다음 전용 페이지
-- AI 도구 지도 화면(`feat/ai-tool-map`, 워크트리 home3d): 3D 도판에 도구 자료를 넣고 `/ai-map`과 분야 페이지를 만드는 중
-- 카드뉴스 화면과 수집 개선(`feat/card-news-redesign`): 새 목록에서 대표 이미지가 빠진 것을 되살리고, 검토에서 나온 높음 4건(숫자 막대의 뜻이 뒤집힘)을 고치는 중. 이미지 새 디자인은 design-agent에게 맡길 예정(의뢰서 `~/workspace/gotechy-loop/card-image-brief.md`, 세션 위치 확인 대기)
-- 피클·뮤즈·버드 비교 글(`feat/compare-assistants`): 경석님 경험을 받아 쓰는 중
-- 매일 쇼츠 자동 제작기(`feat/daily-shorts`): 두 번째 검토에서도 보류. 허용한 문장 꼴만 그리는 방식으로 바꾸는 중(다시 시작). 그다음 경석님 목소리 해설(VoiceStudio 연결)과 모션 지침(`~/workspace/gotechy-loop/motion/MOTION-GUIDE.md`)을 넣는다. 매일 자동 실행은 유튜브 로그인과 승인 뒤
-
-- **글과 카드에 툴이 보이는 그림 넣기**(경석님 요청): 블로그 대표 이미지는 `feat/article-images`(워크트리 images)에서 진행 중. 카드 이미지는 256장 중 서로 다른 그림이 88장뿐이다. 시안 확인 뒤 최근 카드부터 바꾼다. 시안 http://100.106.3.128:3432/ , 자료 `~/workspace/gotechy-loop/image-pilot/`
-- 비교 글: 독립 검토에서 높음 4건. 고치는 중
-- 쇼츠 제작기: 문장 규칙과 목소리 연결 자리까지 끝(33aae8a). 재검토와 그림 넣기가 남음. 실제 목소리는 맥미니 연결 대기
+- **AI 도구 지도**(`feat/ai-tool-map`): 14개 분야 176개 도구, 홈 도판과 `/ai-map`, 분야 페이지까지 끝. 독립 검토 중. 통과하면 PR
+- **비교 글**(`feat/compare-assistants`)과 **Rattle 해설**(`feat/explainer-rattle`): 글과 도판 끝, 독립 검토 중. 둘 다 #23 위에 쌓여 있다
+- **툴이 보이는 그림 넣기**: 시안은 경석님이 "너무 좋았다"고 했다. 블로그 대표 이미지(`feat/article-images`)와 카드 이미지 시안(design-agent, `~/workspace/gotechy-loop/card-image-design/`) 진행 중. 그림은 ChatGPT 먼저, 한도가 끝나면 Genspark(`~/workspace/gotechy-loop/gen-image.sh`)
+- **내 목소리 쇼츠**(`feat/daily-shorts`): 맥미니의 VoiceStudio와 이어 실제 목소리로 첫 영상을 만드는 중. 남은 일은 그림 넣기, 독립 재검토, 매일 쓸 연결 방식 정하기
 
 ## 다음 후보
 
 | 점수 | 일 | 근거·완료 기준 |
 |---|---|---|
 | 11 | AI 도구 지도 매일 갱신 | 회전마다 분야 한둘을 다시 확인하고 새 도구를 더한다. 확인일을 화면에 보인다 |
-| 10 | 해설 글: AI가 쓴 코드를 어떻게 믿을까(Rattle, 테스트와 증명) | 자료 `~/workspace/gotechy-loop/research/rattle-facts.md`. 20:31에 시작했다가 AI 도구 지도를 먼저 하려고 잠시 멈춤 |
 | 9 | 해설 도판 코드를 필요한 글에서만 받기 | 글 페이지 JS가 191.3KB에서 196.0KB로 늘었다(원인 추정, 미확정) |
 | 9 | 공개 글 전체에 요약(`tldr`)과 읽을 사람·읽고 나면 할 수 있는 일 | 요약이 있는 글이 거의 없다. `feat/post-connections` 머지 뒤 |
 | 9 | 해설 글: 5달러 칩으로 4G 접속(NoModem) | 자료 `research/nomodem-facts.md`. 송신 방법은 쓰지 않는다 |
@@ -46,7 +41,7 @@
 - 이전 PR #5, #10~#14(#12는 충돌)
 - 로컬 `main`의 미커밋 변경(옛 모바일 히어로 손질)을 버릴지
 - 위키에서 공개할 페이지
-- design-agent 세션이 어느 컴퓨터에 있는지
-- VoiceStudio가 있는 컴퓨터에서 Tailscale 공유 켜기, 쓸 목소리와 모델 정하기
+- 쇼츠 목소리: 매일 쓸 연결 방식(홈서버 SSH 키 등록 또는 VoiceStudio의 Tailscale 공유)과 상업 이용 가능한 모델
+- Genspark 로그인 한 번
 - 유튜브 로그인(업로드 스크립트 README의 준비 1~5)
 - 구글·네이버 검색 도구 등록(로그인 필요)
