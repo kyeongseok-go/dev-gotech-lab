@@ -28,7 +28,8 @@ interface Props {
   point: number;
   /** 기둥을 부르는 말. "주제", "분야" 등 */
   noun: string;
-  onPillar: (index: number) => void;
+  /** byKey: 화살표 키로 옆 기둥으로 옮겼다 */
+  onPillar: (index: number, byKey?: boolean) => void;
   onPoint: (index: number) => void;
   /** 점을 골랐을 때 할 일. 없으면 점의 주소로 간다 */
   onOpen?: (index: number) => void;
@@ -114,7 +115,7 @@ export function MapStage({ model, labels, firstPillar, pillar, point, noun, onPi
   };
   const step = (by: number) => {
     const next = (pillar + by + model.pillars.length) % model.pillars.length;
-    onPillar(next);
+    onPillar(next, true);
     return next;
   };
   const onKeyDown = (e: KeyboardEvent) => {

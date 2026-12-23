@@ -10,10 +10,10 @@ import { pickViews } from "@/lib/ai-map/explorer";
 import { getAiMap } from "@/lib/ai-map/load";
 import { relatedPosts, type RelatedPost } from "@/lib/ai-map/select";
 import type { AiMap, MapField, Tool } from "@/lib/ai-map/types";
-import { fieldHref, KIND_NAME, limitsOf, SHARE_IMAGE, toolHref } from "@/lib/ai-map/view";
+import { checkedRange, fieldHref, KIND_NAME, SHARE_IMAGE, toolHref } from "@/lib/ai-map/view";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
 import { getPublishedBlogs } from "@/lib/content";
-import { formatDateDot, padNumber } from "@/lib/format";
+import { padNumber } from "@/lib/format";
 
 interface Props {
   params: Promise<{ field: string }>;
@@ -45,7 +45,8 @@ export default async function AiMapFieldPage({ params }: Props) {
   if (index < 0) notFound();
   const field = map.fields[index];
   const posts = relatedPosts(id, getPublishedBlogs());
-  const checkedOn = field.tools.map((t) => t.verifiedAt).sort().at(-1) ?? map.checkedOn;
+  const days = field.tools.map((t) => t.verifiedAt).sort();
+  const checked = checkedRange(days[0], days[days.length - 1]);
 
   return (
     <main className="mx-auto max-w-[84rem] px-[var(--gutter)] pb-24 pt-28 md:pt-32">
@@ -53,9 +54,9 @@ export default async function AiMapFieldPage({ params }: Props) {
       <DocHeader
         crumbs={[{ href: "/ai-map", label: "AI 도구 지도" }]}
         stamp={{ k: "분야", v: `${padNumber(index + 1, 2)} / ${padNumber(map.fields.length, 2)}` }}
-        meta={[`도구 ${field.tools.length}개`, `${formatDateDot(checkedOn)} 확인`]}
+        meta={[`도구 ${field.tools.length}개`, checked]}
         title={titleOf(field)}
-        lead={<>{field.summary}. 공식 문서로 확인한 정보이고, 모두 직접 써 본 것은 아니에요.</>}
+        lead={<>{field.summary}. 공식 문서와 보도로 확인한 정보이고, 직접 써 보고 쓴 평가는 아니에요.</>}
       >
         <p className="mt-6"><Link href={`/ai-map?field=${id}`} prefetch={false} className="text-link type-small">3D 지도에서 보기</Link></p>
       </DocHeader>
@@ -67,7 +68,7 @@ export default async function AiMapFieldPage({ params }: Props) {
       {posts.length > 0 && <Posts posts={posts} />}
       <Tools field={field} posts={posts} />
       <OtherFields map={map} current={id} />
-      <MapNote checkedOn={checkedOn} />
+      <MapNote checked={checked} />
     </main>
   );
 }
@@ -129,13 +130,12 @@ function Tools({ field, posts }: { field: MapField; posts: readonly RelatedPost[
 }
 
 function ToolArticle({ tool, posts }: { tool: Tool; posts: readonly RelatedPost[] }) {
-  const { limits } = limitsOf(tool);
   return (
     <article id={tool.id} aria-labelledby={`${tool.id}-name`} className="aimap-tool">
       <h3 id={`${tool.id}-name`} className="type-headline text-on-surface">{tool.name}</h3>
       <p className="mt-1.5 flex flex-wrap items-center gap-2 font-code text-xs text-on-surface-muted">
         {KIND_NAME[tool.kind]} · {tool.maker}
-        <LimitBadges limits={limits} />
+        <LimitBadges limits={tool.terms?.limits ?? []} />
       </p>
       <p className="mt-4 max-w-2xl type-body text-on-surface">{tool.oneLine}</p>
       <ToolFacts tool={tool} posts={posts} />

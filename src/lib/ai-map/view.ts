@@ -1,5 +1,5 @@
 import { formatDateDot } from "@/lib/format";
-import type { Kind, MapField, Tier, Tool } from "./types";
+import { isRestricted, type Kind, type Limit, type MapField, type Tier } from "./types";
 
 export const KIND_NAME: Record<Kind, string> = {
   app: "앱", agent: "에이전트", model: "모델", api: "API", opensource: "오픈소스", framework: "프레임워크", skill: "스킬", benchmark: "벤치마크", concept: "규격·개념",
@@ -13,23 +13,10 @@ export const MARK_NAMES = ["앱·에이전트", "모델·API", "오픈소스·�
 const MARK_OF: Record<Kind, number> = { app: 0, agent: 0, model: 1, api: 1, opensource: 2, framework: 2, skill: 3, benchmark: 3, concept: 3 };
 export const markOf = (kind: Kind) => MARK_OF[kind];
 
-export const LIMIT_NAME = { noncommercial: "비상업 조건", commercial: "상업 이용 조건", korea: "한국 제외" } as const;
-export type Limit = keyof typeof LIMIT_NAME;
+export const LIMIT_NAME: Record<Limit, string> = { korea: "한국 제외", noncommercial: "비상업 조건", commercial: "상업 이용 조건" };
 
-const isRestricted = (license: string | null) => /-(NC|ND)\b/.test(license ?? "");
-/** 비상업·변경 금지 라이선스는 공개돼 있어도 오픈소스로 세지 않는다 */
-const isOpenLicense = (license: string | null) => license !== null && !isRestricted(license);
-
-/** 자료에 적힌 문장에서 사용 조건을 찾는다. 조건만 따로 적는 칸이 자료에 없어서 정해진 낱말로 고른다 */
-export function limitsOf({ license, avoidWhen, price, korea }: Tool): { limits: Limit[]; limitNote: string | null } {
-  const texts = [avoidWhen, price.note, korea ?? ""];
-  const noncommercial = isRestricted(license) || texts.some((t) => t.includes("비상업"));
-  const commercial = !noncommercial && texts.some((t) => t.includes("상업"));
-  const isKoreaOut = texts.some((t) => /한국을 제외|제외 지역에 한국/.test(t));
-  const limits: Limit[] = [...(isKoreaOut ? (["korea"] as const) : []), ...(noncommercial ? (["noncommercial"] as const) : []), ...(commercial ? (["commercial"] as const) : [])];
-  const note = texts.find((t) => /상업|한국을 제외|제외 지역에 한국/.test(t));
-  return { limits, limitNote: limits.length > 0 ? (note ?? license) : null };
-}
+/** 라이선스 이름만 적힌 것을 오픈소스로 센다. 비상업·변경 금지와, 판마다 달라 말로 풀어 적은 것은 뺀다 */
+const isOpenLicense = (license: string | null) => license !== null && /^[\w.+ -]+$/.test(license) && !isRestricted(license);
 
 /** 목록과 지도에 싣는 짧은 정보. 전체 설명은 분야 페이지와 분야별 JSON 에 있다 */
 export interface ToolBrief {
@@ -57,7 +44,7 @@ export const briefsOf = (field: MapField): ToolBrief[] =>
   field.tools.map((t) => ({
     id: t.id, name: t.name, maker: t.maker, kind: t.kind, field: field.id, fieldName: field.name, also: t.also,
     line: t.oneLine, tier: t.price.tier, date: t.latest?.date ?? null, isOpen: isOpenLicense(t.license), hasKorea: t.korea !== null,
-    ...limitsOf(t),
+    limits: t.terms?.limits ?? [], limitNote: t.terms?.note ?? null,
   }));
 
 /** 공유할 때 보이는 기본 그림 */
@@ -66,3 +53,5 @@ export const SHARE_IMAGE = "/images/gotechy-logo.png";
 export const fieldHref = (field: string) => `/ai-map/${field}`;
 export const toolHref = (field: string, id: string) => `/ai-map/${field}#${id}`;
 export const checkedLabel = (day: string) => `${formatDateDot(day)} 확인`;
+/** 확인한 날이 서로 다르면 기간으로 적는다. 하나만 새로 확인해도 모두 최신처럼 보이지 않게 */
+export const checkedRange = (from: string, to: string) => (from === to ? checkedLabel(to) : `${formatDateDot(from)}~${checkedLabel(to)}`);

@@ -26,7 +26,7 @@
   {
    "situation": "한국 자료를 조사하는 에이전트를 볼 때",
    "pick": "k-browsecomp",
-   "why": "한국 웹 검색을 재며, 논문에서 최신 모델도 절반을 넘지 못했다",
+   "why": "한국 웹 검색을 재며, 논문이 잰 GPT-5.5도 절반을 넘지 못했다",
    "alternative": "osworld-2",
    "source": "https://arxiv.org/abs/2606.02404"
   },
@@ -668,7 +668,7 @@
      "url": "https://github.com/prometheus-eval/K-BrowseComp"
     }
    ],
-   "claim": "논문 결과: 최신 모델도 30~45.67%, 독자 AI 파운데이션 모델 사업의 국산 모델은 0~10.33%였다",
+   "claim": "논문 결과: GPT-5.5, DeepSeek-V4-Pro, GLM-5.1이 30~45.67%, 독자 AI 파운데이션 모델 사업의 국산 모델은 0~10.33%였다",
    "measures": "한국어 웹을 여러 번 검색하고 엮어야 나오는 짧은 답을 맞힌 비율",
    "misses": "긴 보고서의 질이나 네이버 로그인 안쪽 자료는 재지 못한다. 웹이 바뀌면 답도 달라질 수 있다",
    "verifiedAt": "2026-12-23"
@@ -686,6 +686,7 @@
     "note": "평가 자료 공개, 무료(모델 실행 비용 별도)"
    },
    "license": "CC-BY-NC-ND-4.0",
+   "terms": { "limits": ["noncommercial"], "note": "비상업, 변경 금지 라이선스" },
    "released": "2025-07",
    "latest": {
     "label": "첫 공개판",

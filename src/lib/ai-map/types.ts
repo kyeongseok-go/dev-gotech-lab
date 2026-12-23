@@ -3,6 +3,13 @@ export type Kind = (typeof KINDS)[number];
 export const TIERS = ["free", "freemium", "paid", "usage", "open", "unknown"] as const;
 export type Tier = (typeof TIERS)[number];
 
+/** 고르기 전에 알아야 할 사용 조건의 종류 */
+export const LIMITS = ["korea", "noncommercial", "commercial"] as const;
+export type Limit = (typeof LIMITS)[number];
+
+/** 비상업(NC)이나 변경 금지(ND) 라이선스 */
+export const isRestricted = (license: string) => /-(NC|ND)\b/.test(license);
+
 export interface Source {
   title: string;
   url: string;
@@ -18,6 +25,8 @@ export interface Tool {
   avoidWhen: string;
   price: { tier: Tier; note: string };
   license: string | null;
+  /** 사용 조건. 없으면 null */
+  terms: { limits: Limit[]; note: string } | null;
   released: string | null;
   latest: { label: string; date: string | null } | null;
   korea: string | null;
@@ -57,6 +66,8 @@ export interface MapField extends FieldData {
 export interface AiMap {
   /** fields.ts 의 순서 */
   fields: MapField[];
+  /** 자료에서 가장 이른 확인 날짜. 화면에는 가장 늦은 날과 함께 기간으로 적는다 */
+  checkedFrom: string;
   /** 자료에서 가장 늦은 확인 날짜. "최근 90일"은 이날부터 센다 */
   checkedOn: string;
   toolCount: number;

@@ -257,9 +257,10 @@
       "avoidWhen": "여러 회사 모델을 바꿔 가며 써야 할 때",
       "price": {
         "tier": "usage",
-        "note": "Claude 사용량만큼 낸다. MIT는 Python판이고 TypeScript판은 Anthropic 상용 약관"
+        "note": "Claude 사용량만큼 낸다. TypeScript판은 Anthropic 상용 약관을 따른다"
       },
-      "license": "MIT",
+      "license": "Python판만 MIT",
+      "terms": null,
       "released": "2025-09-27",
       "latest": {
         "label": "Python 0.2.204, TypeScript 0.3.357",
@@ -380,6 +381,7 @@
         "note": "무료. 모델 비용은 따로. ee 폴더 기능은 별도 라이선스"
       },
       "license": "Apache-2.0",
+      "terms": null,
       "released": "2024-10-02",
       "latest": {
         "label": "@mastra/core 1.91.0",

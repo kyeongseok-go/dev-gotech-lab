@@ -42,7 +42,7 @@ export function loadMap(dir: string = DATA_DIR): AiMap {
     return [{ ...data, name, intent, tools: byRecent(data.tools).map((t) => ({ ...t, also: t.also.filter((a) => known.has(a)) })) }];
   });
   const days = fields.flatMap((f) => f.tools.map((t) => t.verifiedAt)).sort();
-  return { fields, checkedOn: days.at(-1) ?? "", toolCount: days.length };
+  return { fields, checkedFrom: days[0] ?? "", checkedOn: days.at(-1) ?? "", toolCount: days.length };
 }
 
 let cached: AiMap | null = null;

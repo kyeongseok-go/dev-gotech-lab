@@ -136,7 +136,7 @@
     "tier": "open",
     "note": "저장소 무료. Claude 앱에서는 유료 요금제에 들어 있다"
    },
-   "license": null,
+   "license": "대부분 Apache-2.0",
    "released": "2025-09-22",
    "latest": {
     "label": "최근 커밋",
@@ -383,12 +383,12 @@
    "kind": "skill",
    "oneLine": "리액트 성능 규칙과 웹 화면 점검 기준을 담은 스킬 모음",
    "useWhen": "Next.js나 리액트 코드를 쓰고 고칠 때 성능과 접근성 기준을 함께 적용하고 싶을 때",
-   "avoidWhen": "회사 저장소에 복사해 넣어야 할 때. 12월 23일 기준 라이선스 표시를 찾지 못했다",
+   "avoidWhen": "리액트나 웹 화면을 다루지 않는 프로젝트일 때",
    "price": {
     "tier": "free",
-    "note": "무료로 공개. 라이선스 표시는 확인 못 함"
+    "note": "무료로 공개. README에 MIT로 적혀 있고 별도 LICENSE 파일은 없다"
    },
-   "license": null,
+   "license": "MIT",
    "released": "2025-12-08",
    "latest": {
     "label": "최근 커밋",

@@ -66,6 +66,7 @@
         "note": "무료 월 1만 크레딧, Starter $6, Creator $22, Pro $99(월)"
       },
       "license": null,
+      "terms": { "limits": ["commercial"], "note": "무료로 만든 목소리는 일에 쓸 수 없다. 상업 라이선스는 Starter부터 붙는다" },
       "released": null,
       "latest": {
         "label": "Lipsync와 Dubbing v2.5 공개. 음성 모델은 9월 28일에 나온 Eleven v4",
@@ -110,6 +111,7 @@
         "note": "무료(처음 3,000크레딧, 약 5분), 베이직 ₩9,900(약 60분), 플러스 ₩29,000, 프로 ₩39,000(월)"
       },
       "license": null,
+      "terms": { "limits": ["commercial"], "note": "무료 음성은 상업 이용이 안 되고 출처를 적어야 한다" },
       "released": null,
       "latest": {
         "label": "최신 음성 모델과 날짜는 공식 문서에서 확인 못 함",
@@ -188,6 +190,7 @@
         "note": "데스크톱 앱은 무료이고 계정이 필요 없다. 유료 Pro 금액은 확인 못 함. Cloud는 아직 열리지 않았다"
       },
       "license": "AGPL-3.0",
+      "terms": { "limits": ["noncommercial"], "note": "기본 모델 OmniVoice의 가중치가 비상업(CC-BY-NC)이다" },
       "released": null,
       "latest": {
         "label": "v0.6.2",
@@ -224,6 +227,7 @@
         "note": "가중치는 무료로 받는다. 연매출 $50만 미만만 상업 이용 가능"
       },
       "license": null,
+      "terms": { "limits": ["commercial"], "note": "연매출 $50만 미만만 상업 이용 가능" },
       "released": "2026-10",
       "latest": {
         "label": "Drama 3 가중치 공개. 한 번에 화자 16명까지",
@@ -458,6 +462,7 @@
         "note": "무료 하루 50크레딧(상업 이용 불가), Pro $8, Premier $24, Platinum $100(월, 연 결제 기준)"
       },
       "license": null,
+      "terms": { "limits": ["commercial"], "note": "무료는 상업 이용 불가. 유료도 내려받은 곡만 상업 이용 가능" },
       "released": null,
       "latest": {
         "label": "v6.1 공개(유료). 9월 3일부터 유료도 내려받은 곡만 상업 이용 가능",
@@ -542,6 +547,7 @@
         "note": "무료로 받는다. 코드는 Apache-2.0, 가중치는 연매출 $50만 초과면 별도 라이선스"
       },
       "license": null,
+      "terms": { "limits": ["commercial"], "note": "연매출 $50만을 넘으면 가중치 라이선스를 따로 받아야 한다" },
       "released": "2026-12-11",
       "latest": {
         "label": "v0.4.0",

@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import { formatDateDot } from "@/lib/format";
 import { FIELDS } from "@/lib/ai-map/fields";
 import type { RelatedPost } from "@/lib/ai-map/select";
-import type { Tool } from "@/lib/ai-map/types";
-import { checkedLabel, fieldHref, LIMIT_NAME, TIER_NAME, type Limit } from "@/lib/ai-map/view";
+import type { Limit, Tool } from "@/lib/ai-map/types";
+import { checkedLabel, fieldHref, LIMIT_NAME, TIER_NAME } from "@/lib/ai-map/view";
 
 const LINK_NAME = { site: "공식 사이트", docs: "문서", repo: "저장소" } as const;
 
@@ -49,6 +49,7 @@ export function ToolFacts({ tool, posts }: { tool: Tool; posts: readonly Related
       <dl className="aimap-facts">
         <Fact name="이럴 때 쓴다">{tool.useWhen}</Fact>
         <Fact name="이럴 때는 안 맞는다">{tool.avoidWhen}</Fact>
+        {tool.terms && <Fact name="사용 조건">{tool.terms.note}</Fact>}
         {tool.measures && <Fact name="재는 것">{tool.measures}</Fact>}
         {tool.misses && <Fact name="못 재는 것">{tool.misses}</Fact>}
         {tool.snapshot && <Snapshot {...tool.snapshot} />}

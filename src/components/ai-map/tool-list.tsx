@@ -28,7 +28,7 @@ export function ToolList({ fields, tools, checkedOn, query, onQuery }: Props) {
     <section aria-labelledby="all-tools" className="mt-20 md:mt-28">
       <h2 id="all-tools" className="type-headline text-on-surface">도구 전체 목록</h2>
       <p className="mt-3 max-w-2xl type-small text-on-surface-variant">
-        분야 안에서는 최근에 바뀐 순서로 놓았어요. 순위가 아니에요. 사용 조건은 자료에 적힌 문장에서 골라 표시했으니, 표시가 없어도 약관은 확인해 주세요.
+        분야 안에서는 최근에 바뀐 순서로 놓았어요. 순위가 아니에요. 사용 조건은 확인한 것만 표시했으니, 표시가 없어도 약관은 확인해 주세요.
       </p>
       <Filters query={query} onQuery={onQuery} />
       <p role="status" className="aimap-count">
@@ -36,7 +36,7 @@ export function ToolList({ fields, tools, checkedOn, query, onQuery }: Props) {
         {query.recent && <span className="text-on-surface-muted"> 최근 90일은 자료를 확인한 {formatDateDot(checkedOn)}부터 세었어요.</span>}
         {query.free && <span className="text-on-surface-muted"> 가격을 확인하지 못한 도구는 뺐어요.</span>}
       </p>
-      {found.length === 0 && <p className="py-12 type-body text-on-surface-variant">맞는 도구가 없어요. 거르기를 하나씩 풀어 보세요.</p>}
+      {found.length === 0 && <p className="py-12 type-body text-on-surface-variant">맞는 도구가 없어요. 검색어를 바꾸거나 거르기를 풀어 보세요.</p>}
       {fields.map(({ id, name }) => <Group key={id} id={id} name={name} tools={found.filter((t) => t.field === id)} />)}
     </section>
   );

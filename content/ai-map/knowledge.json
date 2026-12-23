@@ -12,7 +12,7 @@
   {
    "situation": "이미 PostgreSQL을 쓰는 서비스에 검색을 붙일 때",
    "pick": "pgvector",
-   "why": "새 데이터베이스를 늘리지 않아도 된다. 1.0.0부터 필터를 건 검색을 돕는 반복 탐색이 기본으로 켜진다",
+   "why": "새 데이터베이스를 늘리지 않아도 된다. 1.0.0부터 필터를 건 검색을 돕는 반복 탐색이 HNSW 색인에서 기본으로 켜진다",
    "alternative": "qdrant",
    "source": "https://github.com/pgvector/pgvector/blob/master/CHANGELOG.md"
   },

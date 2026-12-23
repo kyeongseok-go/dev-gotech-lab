@@ -63,7 +63,7 @@
       "avoidWhen": "무료로만 쓰려 할 때. 무료 요금제에는 Claude Code가 없다",
       "price": {
         "tier": "paid",
-        "note": "Pro 월 $20(연 결제 시 월 $17), Max 월 $100부터, Ultra 월 $200. API 키로 쓰면 쓴 만큼"
+        "note": "Pro 월 $20(연 결제 시 월 $17), Max 월 $100, Ultra 월 $200. API 키로 쓰면 쓴 만큼"
       },
       "license": null,
       "released": "2025-02-24",
@@ -236,6 +236,7 @@
         "note": "무료, Google AI Pro 월 $19.99, Ultra 월 $99.99부터, 팀 1인 월 $20부터"
       },
       "license": null,
+      "terms": null,
       "released": "2025-11-18",
       "latest": {
         "label": "v2.43.0. 12월 18일 Gemini Helium 추가",
@@ -438,8 +439,8 @@
       "name": "Junie",
       "maker": "JetBrains",
       "kind": "agent",
-      "oneLine": "JetBrains IDE와 CLI, GitHub·GitLab에서 쓰는 코딩 에이전트",
-      "useWhen": "IntelliJ, PyCharm 같은 JetBrains IDE가 주된 작업 공간일 때",
+      "oneLine": "JetBrains의 Air와 CLI, GitHub·GitLab에서 쓰는 코딩 에이전트",
+      "useWhen": "JetBrains 계정과 요금제를 쓰고 있어 같은 회사의 에이전트로 이어 가고 싶을 때",
       "avoidWhen": "JetBrains 제품을 쓰지 않는 팀일 때",
       "price": {
         "tier": "freemium",
@@ -448,8 +449,8 @@
       "license": null,
       "released": null,
       "latest": {
-        "label": "Junie Lite 무료 제공 중. 최신판 번호는 확인 못 함",
-        "date": null
+        "label": "JetBrains IDE용 Junie 플러그인은 끝나고 Air로 옮겨 갔다. 2026.2판에서도 12월 3일에 멈췄다",
+        "date": "2026-12-03"
       },
       "korea": null,
       "also": [],

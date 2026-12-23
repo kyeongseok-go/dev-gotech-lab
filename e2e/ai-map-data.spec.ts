@@ -8,7 +8,7 @@ import { FIELDS } from "../src/lib/ai-map/fields";
 import { loadMap } from "../src/lib/ai-map/load";
 import { EMPTY_QUERY, matchTool, parseQuery, toSearch } from "../src/lib/ai-map/query";
 import { byRecent, limitOf, picksForHome, relatedPosts } from "../src/lib/ai-map/select";
-import { briefsOf } from "../src/lib/ai-map/view";
+import { briefsOf, checkedRange } from "../src/lib/ai-map/view";
 import { expect, test } from "./support/fixtures";
 
 const tool = (id: string, over: Record<string, unknown> = {}) => ({
@@ -52,6 +52,9 @@ test.describe("AI 도구 지도 자료", () => {
     ["없는 날짜", { "coding.json": field("coding", [tool("a", { verifiedAt: "2026-13-45" })]) }, /a.*verifiedAt/],
     ["없는 도구를 가리키는 고르는 법", { "coding.json": field("coding", [tool("a")], [{ situation: "x", pick: "없음", why: "y", alternative: null, source: "https://example.com" }]) }, /없음/],
     ["겹친 id", { "coding.json": field("coding", [tool("a")]), "video.json": field("video", [tool("a")]) }, /a.*겹/],
+    ["조건 문장이 있는데 비어 있는 사용 조건 칸", { "coding.json": field("coding", [tool("a", { avoidWhen: "연매출이 큰 회사가 쓸 때" })]) }, /a.*terms/],
+    ["모르는 사용 조건", { "coding.json": field("coding", [tool("a", { terms: { limits: ["maybe"], note: "x" } })]) }, /a.*maybe/],
+    ["종류가 없는 사용 조건", { "coding.json": field("coding", [tool("a", { terms: { limits: [], note: "x" } })]) }, /a.*limits/],
     ["재는 것이 빠진 벤치마크", { "benchmark.json": field("benchmark", [tool("a", { kind: "benchmark" })]) }, /measures/],
   ];
   for (const [name, files, message] of broken) {
@@ -86,10 +89,24 @@ test.describe("AI 도구 지도 거르기", () => {
     expect(found({ free: true, recent: true })).toEqual([]);
   });
 
-  test("비상업, 상업 이용 조건, 한국 제외를 자료 문장에서 찾아 짧은 표시로 만든다", () => {
+  test("확인한 날이 서로 다르면 기간으로 적어, 오래된 자료가 모두 최신처럼 보이지 않게 한다", () => {
+    const { checkedFrom, checkedOn } = load({ "coding.json": field("coding", [tool("a", { verifiedAt: "2026-12-23" }), tool("b", { verifiedAt: "2027-01-10" })]) });
+    expect([checkedFrom, checkedOn]).toEqual(["2026-12-23", "2027-01-10"]);
+    expect(checkedRange(checkedFrom, checkedOn)).toBe("2026.12.23~2027.01.10 확인");
+    expect(checkedRange(checkedOn, checkedOn)).toBe("2027.01.10 확인");
+  });
+
+  test("라이선스가 섞인 도구는 오픈소스로 세지 않는다", () => {
+    const mixed = load({ "coding.json": field("coding", [tool("a", { license: "Python판만 MIT", terms: null }), tool("b", { license: "MIT OR Apache-2.0" })]) });
+    expect(briefsOf(mixed.fields[0]).map((t) => [t.id, t.isOpen])).toEqual([["a", false], ["b", true]]);
+  });
+
+  test("비상업, 상업 이용 조건, 한국 제외를 자료의 사용 조건 칸에서 읽는다", () => {
     const all = loadMap().fields.flatMap(briefsOf);
     const limitsOf = (id: string) => all.find((t) => t.id === id)?.limits;
-    expect(limitsOf("minimax-h3")).toEqual(["korea"]);
+    expect(limitsOf("minimax-h3")).toEqual(["korea", "commercial"]);
+    // 같은 매출 조건이면 어느 도구든 같은 표시가 붙는다
+    for (const id of ["fish-audio-drama", "ace-music", "ltx", "mistral-5-nano", "ideogram", "n8n", "dify", "kimi"]) expect(limitsOf(id), id).toEqual(["commercial"]);
     expect(limitsOf("qwen-image")).toEqual(["noncommercial"]);
     expect(limitsOf("suno")).toEqual(["commercial"]);
     expect(limitsOf("typecast")).toEqual(["commercial"]);

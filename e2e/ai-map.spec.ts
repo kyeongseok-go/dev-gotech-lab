@@ -74,6 +74,7 @@ test.describe("AI 도구 지도", () => {
     await page.goBack();
     await expect(box).toBeHidden();
     await expect(answer(page)).toBeVisible();
+    await expect(answer(page).getByRole("heading", { level: 2 })).toBeFocused();
     diag.assertClean();
   });
 
@@ -85,6 +86,25 @@ test.describe("AI 도구 지도", () => {
     await detail(page).getByRole("button", { name: /고르는 법/ }).click();
     await expect(answer(page).getByRole("heading", { level: 2 })).toHaveText(second.name);
     await expect(page).toHaveURL(new RegExp(`\\?field=${second.id}$`));
+    diag.assertClean();
+  });
+
+  test("분야가 빠진 도구 주소로 들어와도 그 도구의 분야가 열린다", async ({ page, diag }) => {
+    const last = map.fields.at(-1)!;
+    await gotoReady(page, `/ai-map?tool=${last.tools[0].id}`);
+    await expect(detail(page).getByRole("heading", { level: 2 })).toHaveText(last.tools[0].name);
+    await expect(detail(page).getByRole("button", { name: `${last.name} 고르는 법` })).toBeVisible();
+    await expect(chooser(page).locator("[aria-current]")).toContainText(last.intent);
+    diag.assertClean();
+  });
+
+  test("지도 이름표를 눌러 분야를 옮긴 뒤 뒤로 가면 앞의 분야로 돌아온다", async ({ page, diag }) => {
+    await gotoReady(page, "/ai-map");
+    await page.locator('.kmap-label[aria-checked="false"]:visible').first().dispatchEvent("click");
+    await expect(page).toHaveURL(/field=/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/ai-map$/);
+    await expect(answer(page).getByRole("heading", { level: 2 })).toHaveText(first.name);
     diag.assertClean();
   });
 
@@ -122,7 +142,7 @@ test.describe("AI 도구 지도", () => {
     const box = page.getByRole("searchbox", { name: "도구 찾기" });
     await box.fill("클로드 없는말");
     await expect(rows(page)).toHaveCount(0);
-    await expect(page.getByText("맞는 도구가 없어요")).toBeVisible();
+    await expect(page.getByText("검색어를 바꾸거나 거르기를 풀어 보세요")).toBeVisible();
     await box.fill(first.tools[0].name);
     await expect(rows(page)).toHaveCount(countOf({ q: first.tools[0].name }));
     await expect(page).toHaveURL(/q=/);
@@ -145,7 +165,7 @@ test.describe("AI 도구 지도", () => {
     const names = await page.locator(".aimap-recent li a").allTextContents();
     expect(names).toEqual(recentTools(map, names.length).map(({ tool }) => tool.name));
     expect(names.length).toBeGreaterThanOrEqual(4);
-    await expect(page.getByText("모두 직접 써 본 것은 아니에요")).toHaveCount(1);
+    await expect(page.getByText("직접 써 보고 쓴 평가는 아니에요")).toHaveCount(1);
     await expect(page.locator("main")).not.toContainText(/써 보니/);
   });
 

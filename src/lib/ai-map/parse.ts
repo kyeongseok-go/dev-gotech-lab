@@ -1,4 +1,4 @@
-import { KINDS, TIERS, type FieldData, type Pick, type Tool } from "./types";
+import { isRestricted, KINDS, LIMITS, TIERS, type FieldData, type Pick, type Tool } from "./types";
 
 /**
  * 자료 파일 검사. 밖에서 조사해 온 글이라 형식과 주소를 모두 확인하고, 틀리면 무엇이 틀렸는지 모아서 알린다.
@@ -72,6 +72,24 @@ function parseSnapshot(where: string, data: unknown, problems: string[]): Tool["
   return { date: r.day("date"), url: r.url("url"), top };
 }
 
+/** 이런 말이 문장에 있으면 사용 조건 칸(terms)을 꼭 적는다. 표시할 조건이 아니면 null 로 적는다 */
+const TERMS_WORDS = /상업|상용|연매출|라이선스|별도 계약|제외 지역/;
+
+function parseTerms(where: string, data: Json, problems: string[]): Tool["terms"] {
+  if (data.terms === undefined) {
+    const texts = [data.avoidWhen, data.korea, isObject(data.price) ? data.price.note : "", isObject(data.latest) ? data.latest.label : "", data.license];
+    const found = texts.find((t) => typeof t === "string" && (TERMS_WORDS.test(t) || isRestricted(t)));
+    if (found) problems.push(`${where}: 사용 조건이 적힌 문장이 있는데 terms 가 없습니다. 조건이 아니면 null 로 적으세요 (${String(found)})`);
+    return null;
+  }
+  if (data.terms === null) return null;
+  const r = reader(`${where} terms`, isObject(data.terms) ? data.terms : {}, problems);
+  const given = isObject(data.terms) && Array.isArray(data.terms.limits) ? data.terms.limits : [];
+  if (given.length === 0) r.fail("limits 가 하나는 있어야 합니다");
+  for (const v of given) if (!LIMITS.includes(v)) r.fail(`limits 값 ${JSON.stringify(v)} 은(는) ${LIMITS.join(", ")} 가운데 하나여야 합니다`);
+  return { limits: LIMITS.filter((l) => given.includes(l)), note: r.text("note") };
+}
+
 function parseTool(file: string, data: Json, field: string, problems: string[]): Tool {
   const where = `${file} ${typeof data.id === "string" ? data.id : "(id 없음)"}`;
   const r = reader(where, data, problems);
@@ -91,7 +109,7 @@ function parseTool(file: string, data: Json, field: string, problems: string[]):
     id, name: r.text("name"), maker: r.text("maker"), kind: r.oneOf("kind", KINDS),
     oneLine: r.text("oneLine"), useWhen: r.text("useWhen"), avoidWhen: r.text("avoidWhen"),
     price: { tier: price.oneOf("tier", TIERS, "price.tier"), note: price.text("note") },
-    license: r.orNull("license"), released: r.orNull("released"),
+    license: r.orNull("license"), terms: parseTerms(where, data, problems), released: r.orNull("released"),
     latest: latest && { label: latest.text("label"), date: latest.dayOrNull("date") },
     korea: r.orNull("korea"), also,
     links: { site: links.urlOrNull("site"), docs: links.urlOrNull("docs"), repo: links.urlOrNull("repo") },

@@ -57,10 +57,13 @@ export function MapExplorer({ fields, tools, checkedOn, labels, caption, between
   const toolTitle = useRef<HTMLHeadingElement>(null);
   /** 방금 손으로 연 것만 초점을 옮긴다 */
   const moving = useRef<"tool" | "answer" | null>(null);
+  const wasOpen = useRef(false);
 
-  const field = fields.find((f) => f.id === query.field) ?? fields[0];
   const picked = tools.findIndex((t) => t.id === query.tool);
   const tool = picked >= 0 ? tools[picked] : null;
+  // 줄여서 공유한 주소에는 분야가 없을 수 있다. 그때는 도구의 분야를 연다
+  const fieldOf = (id?: string) => fields.find((f) => f.id === id);
+  const field = fieldOf(query.field) ?? fieldOf(tool?.field) ?? fields[0];
 
   const openTool = (id: string) => {
     const next = tools.find((t) => t.id === id);
@@ -86,7 +89,10 @@ export function MapExplorer({ fields, tools, checkedOn, labels, caption, between
   useEffect(() => {
     if (moving.current) (moving.current === "tool" ? toolTitle : answerTitle).current?.focus();
     else if (query.tool) toolTitle.current?.scrollIntoView({ block: "nearest" });
+    // 뒤로 가기로 설명이 닫히면 초점이 있던 자리가 사라진다
+    else if (wasOpen.current && document.activeElement === document.body) answerTitle.current?.focus({ preventScroll: true });
     moving.current = null;
+    wasOpen.current = query.tool !== "";
   }, [query.tool]);
   const onFilter = useCallback((patch: Partial<MapQuery>) => go(patch, "replaceState"), [go]);
 
@@ -113,7 +119,8 @@ export function MapExplorer({ fields, tools, checkedOn, labels, caption, between
             pillar={model.pillars.findIndex((p) => p.id === field.id)}
             point={hover >= 0 ? hover : picked}
             noun="분야"
-            onPillar={(i) => go({ field: model.pillars[i].id, tool: "" }, "replaceState")}
+            // 화살표로 훑는 것은 기록에 남기지 않는다
+            onPillar={(i, byKey) => go({ field: model.pillars[i].id, tool: "" }, byKey ? "replaceState" : "pushState")}
             onPoint={setHover}
             onOpen={(i) => openTool(model.points[i].id)}
           >

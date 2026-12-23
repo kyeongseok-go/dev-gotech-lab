@@ -290,6 +290,7 @@
     "note": "자체 설치는 무료. 50명 초과 규모에서 상표를 바꾸려면 별도 계약"
    },
    "license": null,
+   "terms": null,
    "released": "2024-02-23",
    "latest": {
     "label": "v0.14.3",
@@ -404,7 +405,7 @@
     "note": "가중치 무료"
    },
    "license": "Apache-2.0",
-   "released": "2026-03",
+   "released": null,
    "latest": {
     "label": "E2B, E4B, 12B, 26B-A4B, 31B",
     "date": null
@@ -446,6 +447,7 @@
     "note": "가중치 무료(연매출 10억 달러 초과나 모델 서비스 사업은 별도 계약). API는 1M 토큰당 $0.105/$0.30"
    },
    "license": null,
+   "terms": { "limits": ["commercial"], "note": "연매출 10억 달러를 넘거나 모델 서비스로 팔면 별도 계약" },
    "released": "2026-12-17",
    "latest": {
     "label": "Mistral 5 Nano 미리보기",
@@ -488,6 +490,7 @@
     "note": "가중치 무료. 모델 재판매는 별도 상업 허가"
    },
    "license": null,
+   "terms": { "limits": ["commercial"], "note": "모델 자체를 되팔려면 카카오의 상업 허가를 따로 받아야 한다" },
    "released": "2026-07-27",
    "latest": {
     "label": "kanana-2-3b-instruct",

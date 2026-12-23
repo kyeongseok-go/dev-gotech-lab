@@ -9,7 +9,7 @@ import { getAiMap } from "@/lib/ai-map/load";
 import { fullModel } from "@/lib/ai-map/model";
 import { recentTools } from "@/lib/ai-map/select";
 import type { AiMap } from "@/lib/ai-map/types";
-import { SHARE_IMAGE, toolHref } from "@/lib/ai-map/view";
+import { checkedRange, SHARE_IMAGE, toolHref } from "@/lib/ai-map/view";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
 import { formatDateDot } from "@/lib/format";
 import { STAGE } from "@/lib/graph/home-camera";
@@ -46,7 +46,7 @@ export default function AiMapPage() {
         <div className="mb-5 flex items-baseline justify-between gap-6 border-t border-on-surface pt-3">
           <span className="section-label">{TITLE}</span>
           <span className="font-code text-xs tabular text-on-surface-muted">
-            도구 <span className="text-on-surface">{map.toolCount}</span>개, {formatDateDot(map.checkedOn)} 확인
+            도구 <span className="text-on-surface">{map.toolCount}</span>개, {checkedRange(map.checkedFrom, map.checkedOn)}
           </span>
         </div>
         <div className="grid grid-cols-12 items-end gap-x-6 gap-y-4">
@@ -54,7 +54,7 @@ export default function AiMapPage() {
             AI로 <span className="marker whitespace-nowrap">무슨 일</span>을 하려고 하나요?
           </h1>
           <p className="col-span-12 type-small text-on-surface-variant lg:col-span-5">
-            하려는 일을 고르면 상황마다 먼저 볼 도구와 그 이유를 보여 줘요. 공식 문서로 확인한 정보이고, 모두 직접 써 본 것은 아니에요.
+            하려는 일을 고르면 상황마다 먼저 볼 도구와 그 이유를 보여 줘요. 공식 문서와 보도로 확인한 정보이고, 직접 써 보고 쓴 평가는 아니에요.
           </p>
         </div>
       </header>
@@ -73,7 +73,7 @@ export default function AiMapPage() {
         {/* 빌드 때 우리 좌표로 만든 문자열이라 외부 입력이 섞이지 않는다 */}
         <svg aria-hidden className="kmap-svg" viewBox={`0 0 ${STAGE.width} ${STAGE.height}`} dangerouslySetInnerHTML={{ __html: svg }} />
       </MapExplorer>
-      <MapNote checkedOn={map.checkedOn} />
+      <MapNote checked={checkedRange(map.checkedFrom, map.checkedOn)} />
     </main>
   );
 }

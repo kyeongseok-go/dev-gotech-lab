@@ -309,6 +309,7 @@
         "note": "무료 요금제 있음(템플릿 5만 개 이상, 1GB). Pro 금액은 공식 페이지에서 확인 못 함"
       },
       "license": null,
+      "terms": { "limits": ["commercial"], "note": "상업 이용 범위는 라이선스 정책 문서를 따로 읽어야 한다" },
       "released": null,
       "latest": {
         "label": "최근 변경 기록은 확인 못 함",
@@ -383,8 +384,8 @@
       "useWhen": "앱을 만드는 일부터 서버 실행과 배포까지 한곳에서 끝내고 싶을 때",
       "avoidWhen": "화면 시안만 필요할 때. 실행과 배포까지 묶인 개발 도구다",
       "price": {
-        "tier": "freemium",
-        "note": "Core $20, Pro $100(월)"
+        "tier": "paid",
+        "note": "Core $20, Pro $100(월). 요금 페이지에 무료 요금제는 보이지 않는다"
       },
       "license": null,
       "released": null,

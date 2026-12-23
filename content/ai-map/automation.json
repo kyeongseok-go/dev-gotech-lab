@@ -66,6 +66,7 @@
         "note": "직접 설치 Community는 무료. 클라우드 Starter €20(2,500회), Pro €50(1만 회)(월, 연 결제)"
       },
       "license": null,
+      "terms": { "limits": ["commercial"], "note": "고객에게 n8n 자체를 서비스로 파는 것은 라이선스가 제한한다" },
       "released": null,
       "latest": {
         "label": "안정판 3.7.5. 큰 판올림인 3.0은 2026-10-27에 나왔다",
@@ -190,6 +191,7 @@
         "note": "직접 설치 Community 무료. 클라우드 Sandbox 무료, Professional 연 $590, Team 연 $1,590"
       },
       "license": null,
+      "terms": { "limits": ["commercial"], "note": "여러 고객사가 나눠 쓰는 서비스로 파는 것은 라이선스가 막는다" },
       "released": null,
       "latest": {
         "label": "1.21.0",
@@ -225,7 +227,7 @@
       "kind": "opensource",
       "oneLine": "직접 설치할 수 있는 MIT 기반 업무 자동화 도구",
       "useWhen": "조건이 단순한 오픈소스로 업무 앱 연결을 직접 운영하고 싶을 때",
-      "avoidWhen": "AI 에이전트 기능을 무료로 쓰려 할 때. 에이전트와 채팅은 유료 요금제에 있다",
+      "avoidWhen": "직접 설치한 무료판에서 AI 에이전트를 쓰려 할 때. 에이전트와 채팅은 클라우드 무료 요금제나 유료 요금제에 있다",
       "price": {
         "tier": "freemium",
         "note": "직접 설치 Community 무료. 클라우드 무료 월 1,000크레딧, Plus $20, Team $200(월)"
@@ -345,7 +347,7 @@
       "license": "Apache-2.0",
       "released": null,
       "latest": {
-        "label": "4.1.20",
+        "label": "5.0.12. 4.x 유지보수판은 4.1.20",
         "date": "2026-12-18"
       },
       "korea": null,

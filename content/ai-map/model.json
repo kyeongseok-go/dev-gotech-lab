@@ -371,6 +371,7 @@
     "note": "1M 토큰당 $2/$10, 고속판 $4/$20"
    },
    "license": null,
+   "terms": { "limits": ["commercial"], "note": "모델을 파는 사업은 라이선스의 별도 조건을 봐야 한다" },
    "released": null,
    "latest": {
     "label": "Kimi K3.1 Pro (모델 카드 생성일 기준)",

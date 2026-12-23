@@ -109,9 +109,10 @@
       "avoidWhen": "무료 결과물을 상업용으로 쓸 때. 서면 허락이나 유료 회원 조건이 있어야 한다",
       "price": {
         "tier": "usage",
-        "note": "초당 480p 초안 $0.014, 1080p $0.072부터(출시 주간 할인은 12-21까지였다). 회원 요금은 확인 못 함"
+        "note": "초당 480p 초안 $0.014, 1080p $0.072부터. 12-21에 끝난 출시 할인 때의 가격이라 지금 가격과 회원 요금은 확인 못 함"
       },
       "license": null,
+      "terms": { "limits": ["commercial"], "note": "무료 결과물을 상업용으로 쓰려면 서면 허락이나 유료 회원이어야 한다" },
       "released": null,
       "latest": {
         "label": "Kling 4.5 Preview. 3~45초를 한 번에 생성(날짜는 보도 기준)",
@@ -200,6 +201,7 @@
         "note": "무료 125크레딧(1회), Standard $15, Pro $35, Max $95(월). 워터마크 제거는 Standard부터"
       },
       "license": null,
+      "terms": null,
       "released": null,
       "latest": {
         "label": "Kling 4.5 Preview에 이어 ACE Music 1.0 추가",
@@ -511,6 +513,7 @@
         "note": "가중치는 내려받을 수 있으나 지역 제한이 있다. 연매출 $2,000만 초과는 사전 허락. API 요금은 확인 못 함"
       },
       "license": null,
+      "terms": { "limits": ["korea", "commercial"], "note": "가중치 라이선스가 한국을 제외한다. 연매출 $2,000만을 넘으면 사전 허락도 받아야 한다" },
       "released": "2026-07-28",
       "latest": {
         "label": "MiniMax H3 가중치 공개",
@@ -551,6 +554,7 @@
         "note": "코드는 Apache-2.0. 가중치는 별도 라이선스로, 연매출 $1,000만 이상이면 유료 계약"
       },
       "license": null,
+      "terms": { "limits": ["commercial"], "note": "가중치는 연매출 $1,000만 이상이면 유료 계약" },
       "released": "2026-07",
       "latest": {
         "label": "추론 패키지 v1.6.3",
