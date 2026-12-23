@@ -19,10 +19,10 @@ interface LeadPostProps {
 export function LeadPost({ post, number, dateLabel, readingMinutes, seriesLabel }: LeadPostProps) {
   return (
     <Link href={`/blog/${post.slug}`} className="lead-post group">
-      <span className="lead-post-art">
+      <div className="lead-post-art">
         <Image src={`/images/og/${post.slug}.jpg`} alt="" width={1200} height={675} priority sizes="(min-width: 768px) 1050px, 262vw" />
-      </span>
-      <span className="flex min-w-0 flex-col">
+      </div>
+      <div className="flex min-w-0 flex-col">
         <span className="meta-line">
           <span className="text-do-primary">No.{padNumber(number)}</span>
           <time dateTime={post.date}>{dateLabel}</time>
@@ -36,7 +36,7 @@ export function LeadPost({ post, number, dateLabel, readingMinutes, seriesLabel 
           최신 글 읽기
           <ArrowUpRight aria-hidden size={18} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </span>
-      </span>
+      </div>
     </Link>
   );
 }

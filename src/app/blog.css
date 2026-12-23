@@ -1,6 +1,7 @@
 /* ──────────────────────────────────────────────────────
    블로그 — 이웃 글 도판
-   선은 헤어라인, 지금 글만 주홍 점. 가리키는 글은 실선, 이 글을 가리키는 글은 점선.
+   선은 헤어라인, 지금 글만 주홍 점. 가리키는 글은 실선, 이 글을 가리키는 글은 점선,
+   본문 링크 없이 연재로만 이어진 편은 옅은 선.
 ────────────────────────────────────────────────────── */
 .neighbor-map ul { position: relative; }
 .neighbor-map li { border-bottom: 1px solid var(--do-hairline); }
@@ -27,8 +28,18 @@
 .neighbor-link:focus-visible .neighbor-title { color: var(--do-primary); }
 
 @media (min-width: 1024px) {
-	/* 목차가 길면 목차가 줄어들고 이웃 글은 늘 보인다 */
-	.post-rail { display: flex; flex-direction: column; gap: 1.5rem; max-height: calc(100vh - 8rem); }
+	/* 목차가 길면 목차부터 줄어든다. 그래도 넘치는 낮은 화면에서는 칸 전체를 스크롤해 끝까지 닿는다.
+	   좌우 여백은 스크롤 칸이 초점 테두리를 자르지 않게 둔 것 */
+	.post-rail {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+		max-height: calc(100vh - 8rem);
+		margin-inline: -0.5rem;
+		padding: 0 0.5rem 0.5rem;
+		overflow-y: auto;
+		scrollbar-width: thin;
+	}
 	.post-rail > * { flex: none; }
 	.post-rail > .post-rail-toc { flex: 0 1 auto; min-height: 8rem; display: flex; }
 	.post-rail-toc > nav { flex: 1; }
@@ -58,6 +69,8 @@
 		transition: stroke var(--dur-fast) ease-out;
 	}
 	.neighbor-wire path[data-direction="in"] { stroke-dasharray: 2 3; }
+	/* 본문에서 서로 언급하지 않은 연재 앞뒤 편 */
+	.neighbor-wire path[data-direction="none"] { stroke: var(--do-hairline); }
 	.neighbor-wire circle {
 		fill: var(--do-page);
 		stroke: var(--do-on-surface);

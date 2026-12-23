@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { getBlogBySlug, getBodyLinks, getSeriesForPost } from "@/lib/content";
-import type { DocLink } from "@/lib/graph/build-graph";
+import { getBacklinks, getBlogBySlug, getBodyLinks, getSeriesForPost } from "@/lib/content";
 import { localNeighbors, type LinkDirection } from "@/lib/graph/neighbors";
 
 const MAX_NEIGHBORS = 8;
@@ -12,7 +11,7 @@ const WIRE = 44;
 const ORIGIN_X = 7;
 const NODE_X = WIRE - 6;
 
-const RELATION: Record<LinkDirection, string> = { both: "서로 언급", out: "이 글이 언급", in: "이 글을 언급" };
+const RELATION: Record<LinkDirection, string> = { both: "서로 언급", out: "이 글이 언급", in: "이 글을 언급", none: "연재" };
 
 /**
  * 이웃 글과 관계 이름. 같은 연재면 편 번호를 쓰고 순서대로 맨 앞에 둔다.
@@ -20,12 +19,16 @@ const RELATION: Record<LinkDirection, string> = { both: "서로 언급", out: "�
  */
 function neighborsFor(slug: string) {
   const series = getSeriesForPost(slug)?.posts ?? [];
-  const inSeries = series.slice(1).map((p, i): DocLink => [`post:${series[i].slug}`, `post:${p.slug}`]);
-  const neighbors = localNeighbors(`post:${slug}`, [...inSeries, ...getBodyLinks()], MAX_NEIGHBORS).flatMap(({ id, direction }) => {
+  const here = series.findIndex((p) => p.slug === slug);
+  const beside = series.filter((_, i) => Math.abs(i - here) === 1).map((p) => `post:${p.slug}`);
+  const mentions = new Set(getBacklinks(slug).map((p) => p.slug));
+  const neighbors = localNeighbors(`post:${slug}`, getBodyLinks(), MAX_NEIGHBORS, beside).flatMap(({ id, direction }) => {
     const post = getBlogBySlug(id.slice("post:".length));
     if (!post || post.draft) return [];
     const part = series.findIndex((p) => p.slug === post.slug) + 1;
-    return [{ post, direction, part, relation: part > 0 ? `연재 ${part}편` : RELATION[direction] }];
+    // 좁은 화면에서는 바로 위 연재 목록과 바로 아래 "이 글을 언급한 글"에 같은 링크가 있다
+    const repeated = part > 0 || mentions.has(post.slug);
+    return [{ post, direction, part, repeated, relation: part > 0 ? `연재 ${part}편` : RELATION[direction] }];
   });
   return neighbors.sort((a, b) => (a.part || NOT_IN_SERIES) - (b.part || NOT_IN_SERIES));
 }
@@ -39,21 +42,21 @@ function wirePath(i: number, count: number): string {
 }
 
 /**
- * 이웃 글 도판. 데스크톱은 선으로 이은 정적 SVG, 모바일은 같은 링크의 목록이다.
+ * 이웃 글 도판. 데스크톱은 선으로 이은 정적 SVG, 모바일은 다른 목록에 없는 글만 남긴 목록이다.
  * 마크업이 하나라 링크가 두 번 읽히지 않고, 스크립트도 더 싣지 않는다.
  */
 export function NeighborMap({ slug }: { slug: string }) {
   const neighbors = neighborsFor(slug);
   if (neighbors.length === 0) return null;
   return (
-    <nav aria-labelledby="neighbors-title" className="neighbor-map">
+    <nav aria-labelledby="neighbors-title" className={`neighbor-map mt-16 lg:mt-0 ${neighbors.every((n) => n.repeated) ? "max-lg:hidden" : ""}`}>
       <div className="mb-2 flex items-baseline justify-between border-t border-on-surface pt-3 font-code text-xs tracking-[0.12em]">
         <h2 id="neighbors-title" className="text-on-surface">이웃 글</h2>
         <Link href={`/graph?node=post:${slug}`} className="text-link tracking-normal">그래프에서 보기</Link>
       </div>
       <ul style={{ "--row": `${ROW}px`, "--wire": `${WIRE}px` } as React.CSSProperties}>
-        {neighbors.map(({ post, direction, relation }, i) => (
-          <li key={post.slug}>
+        {neighbors.map(({ post, direction, relation, repeated }, i) => (
+          <li key={post.slug} className={repeated ? "max-lg:hidden" : undefined}>
             <Link href={`/blog/${post.slug}`} className="neighbor-link">
               <svg aria-hidden width={WIRE} height={ROW} className="neighbor-wire">
                 <path d={wirePath(i, neighbors.length)} data-direction={direction} />

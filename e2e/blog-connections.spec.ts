@@ -1,9 +1,9 @@
 /** 글과 글 사이의 연결 — 본문 링크 추출, "이 글을 언급한 글", 이웃 글 도판, 지식 그래프 반영 */
 import type { Page } from "@playwright/test";
 import { localNeighbors } from "../src/lib/graph/neighbors";
-import { extractPostLinks } from "../src/lib/post-links";
+import { postSlugFromHref } from "../src/lib/post-links";
 import { SERIES } from "../src/lib/series";
-import { blogs } from "./support/site";
+import { PRODUCTION_ORIGIN, blogs } from "./support/site";
 import { expect, gotoReady, horizontalOverflow, test } from "./support/fixtures";
 
 const hrefOf = (slug: string) => `/blog/${slug}`;
@@ -11,16 +11,10 @@ const backlinksOf = (slug: string) => blogs.filter((b) => b.slug !== slug && b.l
 const hrefsIn = (page: Page, selector: string) =>
   page.locator(`${selector} a`).evaluateAll((els) => els.map((e) => e.getAttribute("href")));
 
-test.describe("본문 링크 추출", () => {
-  test("마크다운 링크와 href 를 한 번씩만 뽑고, 앵커는 뗀다", () => {
-    const raw = `[가](/blog/a) 와 [나](/blog/b#둘째-절), 다시 [가](/blog/a "제목")\n<Card href="/blog/c" />`;
-    expect(extractPostLinks(raw)).toEqual(["a", "b", "c"]);
-  });
-
-  test("코드 속 주소, 목록 필터 주소, 바깥 주소는 세지 않는다", () => {
-    const raw = "```md\n[가](/blog/a)\n```\n`[나](/blog/b)` [태그](/blog?tag=x) [밖](https://example.com/blog/c) [목록](/blog)";
-    expect(extractPostLinks(raw)).toEqual([]);
-  });
+test("글 주소에서 slug 를 적힌 그대로 뽑고, 글이 아닌 주소는 거른다", () => {
+  for (const href of ["/blog/a", "/blog/a/", "/blog/a#절", "/blog/a?x=1", `${PRODUCTION_ORIGIN}/blog/a`]) expect(postSlugFromHref(href), href).toBe("a");
+  expect(postSlugFromHref("/blog/hello_World")).toBe("hello_World");
+  for (const href of ["/blog", "/blog/", "/blog?tag=x", "#절", "/projects/a", "https://example.com/blog/a", "mailto:a@example.com"]) expect(postSlugFromHref(href), href).toBeNull();
 });
 
 test("본문 링크는 공개된 다른 글만 가리킨다", () => {
@@ -62,18 +56,30 @@ test.describe("이웃 글", () => {
     expect(localNeighbors("post:none", links, 8)).toEqual([]);
   });
 
-  test("최대 개수를 넘기지 않는다", () => {
-    const many = Array.from({ length: 12 }, (_, i): [string, string] => ["post:a", `post:n${i}`]);
-    expect(localNeighbors("post:a", many, 8)).toHaveLength(8);
+  test("연재의 앞뒤 편은 먼저 고르되 방향은 본문 링크로만 정한다", () => {
+    expect(localNeighbors("post:a", links, 8, ["post:prev", "post:b"])).toEqual([
+      { id: "post:prev", direction: "none" },
+      { id: "post:b", direction: "out" },
+      { id: "post:d", direction: "both" },
+      { id: "post:c", direction: "in" },
+    ]);
   });
 
-  /** 화면에 나와야 할 이웃 — 본문 링크(양방향)와 연재의 앞뒤 편 */
+  test("최대 개수를 넘기지 않고, 넘칠 때도 연재의 앞뒤 편은 남긴다", () => {
+    const many = Array.from({ length: 12 }, (_, i): [string, string] => ["post:a", `post:n${i}`]);
+    const found = localNeighbors("post:a", many, 8, ["post:prev"]);
+    expect(found).toHaveLength(8);
+    expect(found[0].id).toBe("post:prev");
+  });
+
+  const MAX_NEIGHBORS = 8;
+  /** 이웃이 될 수 있는 글 — 연재의 앞뒤 편(늘 나와야 함)과 본문 링크(양방향, 8개까지) */
   const neighborsOf = (slug: string) => {
     const def = SERIES.find((s) => s.pattern.test(slug));
     const order = (s: string) => Number(def!.pattern.exec(s)![1]);
     const beside = def ? blogs.filter((b) => def.pattern.test(b.slug) && Math.abs(order(b.slug) - order(slug)) === 1).map((b) => b.slug) : [];
     const mine = blogs.find((b) => b.slug === slug)!.links;
-    return [...new Set([...beside, ...mine, ...backlinksOf(slug)])];
+    return { beside, all: [...new Set([...beside, ...mine, ...backlinksOf(slug)])] };
   };
 
   test("모든 글에서 이웃이 이름 있는 링크로 나오고 8개를 넘지 않는다", async ({ page, diag }) => {
@@ -82,8 +88,11 @@ test.describe("이웃 글", () => {
       await page.goto(hrefOf(post.slug));
       const items = page.getByRole("navigation", { name: "이웃 글" }).locator("li a");
       const found = await items.evaluateAll((els) => els.map((e) => ({ href: e.getAttribute("href")!, text: e.textContent! })));
-      expect(found.length, post.slug).toBeLessThanOrEqual(8);
-      expect(found.map((f) => f.href).sort(), post.slug).toEqual(neighborsOf(post.slug).map(hrefOf).sort());
+      const { beside, all } = neighborsOf(post.slug);
+      const hrefs = found.map((f) => f.href);
+      expect(new Set(hrefs).size, post.slug).toBe(Math.min(all.length, MAX_NEIGHBORS));
+      expect(all.map(hrefOf), post.slug).toEqual(expect.arrayContaining(hrefs));
+      expect(hrefs, post.slug).toEqual(expect.arrayContaining(beside.map(hrefOf)));
       for (const f of found) expect(f.text).toContain(blogs.find((b) => hrefOf(b.slug) === f.href)!.title);
       await expect(page.getByRole("navigation", { name: "글 목차" })).toBeInViewport();
     }
@@ -118,13 +127,41 @@ test.describe("이웃 글", () => {
     })).toBe(true);
   });
 
-  test("모바일은 선 없이 목록으로 나오고 320px 에서 넘치지 않는다", async ({ page }) => {
+  test("낮은 화면에서도 모든 이웃 글이 초점을 받으면 화면 안에 다 보인다", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 600 });
+    const most = [...blogs].sort((a, b) => neighborsOf(b.slug).all.length - neighborsOf(a.slug).all.length)[0];
+    await gotoReady(page, hrefOf(most.slug));
+    await page.locator("#article-body h2").nth(1).scrollIntoViewIfNeeded();
+    const items = page.getByRole("navigation", { name: "이웃 글" }).locator("li a");
+    await items.first().focus();
+    for (let i = 0; i < (await items.count()); i++) {
+      if (i > 0) await page.keyboard.press("Tab");
+      await expect(items.nth(i)).toBeFocused();
+      await expect(items.nth(i)).toBeInViewport({ ratio: 1 });
+    }
+  });
+
+  test("모바일은 연재 목록·언급한 글에 없는 글만 선 없이 보여 주고, 남는 글이 없으면 그리지 않는다", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 });
-    await gotoReady(page, hrefOf("building-with-claude-day0-day1"));
-    const nav = page.getByRole("navigation", { name: "이웃 글" });
-    await expect(nav.locator("li a").first()).toBeVisible();
-    await expect(nav.locator("svg:visible")).toHaveCount(0);
-    expect((await horizontalOverflow(page)).overflow).toBeLessThanOrEqual(0);
+    const counts: number[] = [];
+    for (const post of blogs) {
+      await page.goto(hrefOf(post.slug));
+      const nav = page.getByRole("navigation", { name: "이웃 글" });
+      const shown = await nav.locator("li a:visible").evaluateAll((els) => els.map((e) => e.getAttribute("href")!));
+      const def = SERIES.find((s) => s.pattern.test(post.slug));
+      const elsewhere = [...blogs.filter((b) => def?.pattern.test(b.slug)).map((b) => b.slug), ...backlinksOf(post.slug)];
+      const { all } = neighborsOf(post.slug);
+      const rest = all.filter((s) => !elsewhere.includes(s)).map(hrefOf);
+      expect(rest, post.slug).toEqual(expect.arrayContaining(shown));
+      if (all.length <= MAX_NEIGHBORS) expect(shown.length, post.slug).toBe(rest.length);
+      await expect(nav, post.slug).toHaveCount(shown.length > 0 ? 1 : 0);
+      await expect(nav.locator("svg:visible")).toHaveCount(0);
+      expect((await horizontalOverflow(page)).overflow, post.slug).toBeLessThanOrEqual(0);
+      counts.push(shown.length);
+    }
+    // 두 경우가 모두 실제 글로 확인됐는지
+    expect(Math.min(...counts)).toBe(0);
+    expect(Math.max(...counts)).toBeGreaterThan(0);
   });
 
   test("본문 링크가 지식 그래프의 선으로도 이어진다", async ({ page }) => {

@@ -1,5 +1,14 @@
 import { formatDateDot } from "@/lib/format";
 
+/** 머리줄의 고친 날짜. 누르면 고친 기록으로 간다 */
+export function UpdatedLink({ date }: { date: string }) {
+  return (
+    <a href="#changes" className="underline underline-offset-4 hover:text-on-surface">
+      고침 <time dateTime={date}>{formatDateDot(date)}</time>
+    </a>
+  );
+}
+
 /** 발행 뒤 무엇을 고쳤는지 (최신순). 고친 적이 없으면 그리지 않는다 */
 export function ChangeLog({ changes }: { changes: readonly { date: string; note: string }[] }) {
   if (changes.length === 0) return null;

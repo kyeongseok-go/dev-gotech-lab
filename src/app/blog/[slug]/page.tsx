@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { MDXContent } from "@/components/mdx/mdx-content";
 import { Toc } from "@/components/mdx/toc";
 import { Backlinks } from "@/components/blog/backlinks";
-import { ChangeLog } from "@/components/blog/change-log";
+import { ChangeLog, UpdatedLink } from "@/components/blog/change-log";
 import { NeighborMap } from "@/components/blog/neighbor-map";
 import { ReadingProgress } from "@/components/blog/reading-progress";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -126,9 +126,7 @@ export default async function BlogPostPage({ params }: Props) {
         stamp={{ k: "Entry", v: `No.${padNumber(number)}` }}
         meta={[
           <time key="d" dateTime={post.date}>{formatDateDot(post.date)}</time>,
-          ...(post.updated
-            ? [<a key="u" href="#changes" className="underline underline-offset-4 hover:text-on-surface">고침 <time dateTime={post.updated}>{formatDateDot(post.updated)}</time></a>]
-            : []),
+          ...(post.updated ? [<UpdatedLink key="u" date={post.updated} />] : []),
           `${post.readingMinutes} min read`,
           ...(toc.length > 0 ? [`§ ${padNumber(toc.filter((t) => t.level === 2).length, 2)}`] : []),
         ]}
@@ -240,8 +238,8 @@ export default async function BlogPostPage({ params }: Props) {
           </section>
         </article>
 
-        {/* 데스크톱: 목차와 이웃 글이 따라오는 사이드바 / 모바일: 글 아래 이웃 글 목록만 */}
-        <aside className="col-span-12 mt-16 lg:col-span-3 lg:col-start-10 lg:mt-0">
+        {/* 데스크톱: 목차와 이웃 글이 따라오는 사이드바 / 모바일: 글 아래 이웃 글 목록만 (연재 목록·언급한 글과 겹치면 없음) */}
+        <aside className="col-span-12 lg:col-span-3 lg:col-start-10">
           <div className="post-rail lg:sticky lg:top-28">
             {toc.length > 0 && (
               <div className="post-rail-toc hidden lg:flex">
