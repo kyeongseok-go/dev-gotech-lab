@@ -10,7 +10,7 @@ export type NumberKind = "share" | "cut" | "multiple" | "plain";
 /* ── 사실로 굳지 않은 문장 ── */
 
 const HEDGE_KO =
-  /않|못[하했한할해]|아니[다며라고었]|아닌|없(?!이)|(?:감소|절감|단축|축소|인하|할인) 없이|부인|반박|철회|취소|보류|연기|중단|백지화|무산|계획|예정|방침|목표|전망|예상|예측|추정|추산|관측|검토|요구|요청|촉구|제안|협상|논의|[할될일] 것|겠다|가능성|수 있|려고|려는|다면|만약|주장|소문|루머|우려|[해돼]야/;
+  /않|못[하했한할해]|아니[다며라고었]|아닌|없(?!이)|(?:감소|절감|단축|축소|인하|할인) 없이|부인|반박|철회|취소|보류|연기|중단|백지화|무산|계획|예정|방침|목표|전망|예상|예측|추정|추산|관측|검토|요구|요청|촉구|제안|협상|논의|[할될일] 것|겠다|가능성|수 있|려고|려는|다면|만약|주장|소문|루머|우려|[해돼]야|것처럼|듯|보이지만|대신|과장|오해|착각|착시/;
 const HEDGE_EN =
   /n['’]t\b|\b(?:not|no|never|without|den(?:y|ies|ied)|plan(?:s|ned|ning)?|will|would|could|may|might|should|if|expect(?:s|ed)?|forecasts?|project(?:ed|s) to|predict(?:s|ed)?|aim(?:s|ed)?|target(?:s|ed)?|propos\w+|considering|withdr\w+|cancel\w*|retract\w*|refut\w*|reject\w*|demand(?:s|ed)?|rumou?r\w*|alleged\w*|claim(?:s|ed)?)\b/i;
 /** 앞에서 말한 내용까지 뒤집는 말 — 다른 문장에 있어도 카드 전체에 미친다 */
