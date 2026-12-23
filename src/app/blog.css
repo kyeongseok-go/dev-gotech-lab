@@ -89,3 +89,48 @@
 		background: var(--do-primary);
 	}
 }
+
+/* ── 블로그 목록의 맨 위 글 ─────────────────────────── */
+.lead-post {
+	display: grid;
+	gap: 1.5rem;
+	padding: 0.5rem 0 2.5rem;
+}
+.lead-post-art {
+	position: relative;
+	display: block;
+	overflow: hidden;
+	aspect-ratio: 3 / 2;
+	box-shadow: 0 0 0 1px var(--do-hairline);
+}
+/* 대표 이미지(1200×675)의 오른쪽 460px 이 그림판이다(scripts/og-template.mjs). 1200 ÷ 460 ≒ 261% 로 키워 그 부분만 보인다 */
+.lead-post-art img {
+	position: absolute;
+	right: 0;
+	top: 50%;
+	width: 262%;
+	max-width: none;
+	height: auto;
+	transform: translateY(-50%);
+	transform-origin: 81% 50%;
+	transition: transform var(--dur-slow) var(--ease-out-expo);
+}
+.lead-post-title {
+	margin-top: 1rem;
+	font-size: clamp(1.875rem, 1.1rem + 2.9vw, 3.375rem);
+	font-weight: 700;
+	line-height: 1.12;
+	letter-spacing: -0.035em;
+	text-wrap: balance;
+	color: var(--do-on-surface);
+	transition: color var(--dur-normal) ease-out;
+}
+.lead-post:hover .lead-post-title,
+.lead-post:focus-visible .lead-post-title { color: var(--do-primary); }
+@media (min-width: 768px) {
+	.lead-post { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 2.5rem; padding-bottom: 3.5rem; }
+	.lead-post-art { aspect-ratio: 460 / 480; }
+}
+@media (prefers-reduced-motion: no-preference) {
+	.lead-post:hover .lead-post-art img { transform: translateY(-50%) scale(1.03); }
+}

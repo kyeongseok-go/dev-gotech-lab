@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ALL_CATEGORIES, BlogCount, BlogFilter, BlogFilterView, type BlogEntry } from "@/components/blog/blog-filter";
+import { LeadPost } from "@/components/blog/lead-post";
 import { PostRow } from "@/components/blog/post-row";
 import {
   getPublishedBlogs,
@@ -43,7 +44,7 @@ export default function BlogPage() {
       category: post.category,
       tags: post.tags,
       row: <PostRow {...rowProps} />,
-      leadRow: i === 0 ? <PostRow {...rowProps} isLead /> : undefined,
+      leadRow: i === 0 ? <LeadPost {...rowProps} /> : undefined,
     };
   });
 
