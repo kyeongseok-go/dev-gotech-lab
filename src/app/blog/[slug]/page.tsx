@@ -8,6 +8,7 @@ import { Toc } from "@/components/mdx/toc";
 import { Backlinks } from "@/components/blog/backlinks";
 import { ChangeLog, UpdatedLink } from "@/components/blog/change-log";
 import { NeighborMap } from "@/components/blog/neighbor-map";
+import { PostCoverFigure } from "@/components/blog/post-cover";
 import { ReadingProgress } from "@/components/blog/reading-progress";
 import { JsonLd } from "@/components/seo/json-ld";
 import { DocHeader } from "@/components/section/doc-header";
@@ -162,6 +163,8 @@ export default async function BlogPostPage({ params }: Props) {
 
       <div className="grid grid-cols-12 gap-x-6 lg:gap-x-10">
         <article className="col-span-12 lg:col-span-8 min-w-0">
+          {post.cover && <PostCoverFigure cover={post.cover} />}
+
           {/* 요약 박스 — tldr(3줄)이 있으면 그것, 없으면 description 그대로 (지어내지 않음) */}
           {(tldr || post.description) && (
             <section aria-labelledby="summary-title" className="abstract-box mb-12">

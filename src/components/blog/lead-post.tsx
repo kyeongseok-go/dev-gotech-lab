@@ -1,27 +1,14 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import type { PostRowData } from "@/components/blog/post-row";
+import type { ListRowProps } from "@/components/blog/list-row";
+import { CoverImage, coverCredit } from "@/components/blog/post-cover";
 import { padNumber } from "@/lib/format";
+import type { PostCover } from "@/lib/post-cover";
 
-interface LeadPostProps {
-  post: PostRowData;
-  number: number;
-  dateLabel: string;
-  readingMinutes: number;
-  seriesLabel?: string | null;
-}
-
-/**
- * 블로그 목록의 맨 위 글. 대표 이미지에서 글마다 다른 오른쪽 그림판만 잘라 크게 보여 준다
- * (왼쪽 제목 글자는 바로 옆의 진짜 제목과 겹치므로 가린다 — 자르는 비율은 blog.css).
- */
-export function LeadPost({ post, number, dateLabel, readingMinutes, seriesLabel }: LeadPostProps) {
+/** 블로그 목록의 맨 위 글. 대표 그림을 크게 보여 준다. 그림이 없는 글은 ListRow 로 그린다 */
+export function LeadPost({ post, cover, number, dateLabel, readingMinutes, seriesLabel }: ListRowProps & { cover: PostCover }) {
   return (
     <Link href={`/blog/${post.slug}`} className="lead-post group">
-      <div className="lead-post-art">
-        <Image src={`/images/og/${post.slug}.jpg`} alt="" width={1200} height={675} priority sizes="(min-width: 768px) 1050px, 262vw" />
-      </div>
       <div className="flex min-w-0 flex-col">
         <span className="meta-line">
           <span className="text-do-primary">No.{padNumber(number)}</span>
@@ -36,6 +23,13 @@ export function LeadPost({ post, number, dateLabel, readingMinutes, seriesLabel 
           최신 글 읽기
           <ArrowUpRight aria-hidden size={18} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </span>
+      </div>
+      {/* 읽는 순서는 제목 먼저, 화면에서는 그림 먼저 (blog.css) */}
+      <div className="lead-post-art">
+        <div className="cover-frame" data-kind={cover.kind}>
+          <CoverImage cover={cover} alt="" sizes="(min-width: 1440px) 724px, (min-width: 768px) 56vw, 94vw" priority />
+        </div>
+        <span className="mt-2 block font-code text-[11px] text-on-surface-muted">{coverCredit(cover)}</span>
       </div>
     </Link>
   );

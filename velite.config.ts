@@ -1,6 +1,8 @@
 import { relative } from "node:path";
 import rehypePrettyCode from "rehype-pretty-code";
 import { defineCollection, defineConfig, s } from "velite";
+import { readCoverSize } from "./src/lib/cover-files";
+import { COVER_DIR, coverSourceProblem, reusedCovers } from "./src/lib/post-cover";
 import { brokenPostLinks, rehypePostLinks } from "./src/lib/post-links";
 import { parseDay, publishProblems, updateProblems } from "./src/lib/post-updates";
 import { readingMinutes } from "./src/lib/reading-time";
@@ -18,6 +20,24 @@ const day = () =>
     return iso ?? text;
   });
 
+/** 대표 그림. 파일·대체 글·출처가 빠지면 빌드를 멈추고, 화면이 자리를 미리 잡을 크기를 함께 내보낸다 */
+const cover = () =>
+  s
+    .object({
+      src: s.string().regex(new RegExp(`^${COVER_DIR}[a-z0-9-]+\\.webp$`), `그림은 저장소에 받아 두고 ${COVER_DIR}이름.webp 로 적어 주세요`),
+      alt: s.string().trim().min(1, "그림의 대체 글(alt)을 적어 주세요").max(200),
+      kind: s.enum(["official", "generated"]),
+      source: s.object({ name: s.string().trim().min(1), url: s.string().regex(/^https:\/\/\S+$/, "출처 주소(source.url)는 https:// 로 적어 주세요"), license: s.string().trim().min(1) }).strict().optional(),
+      note: s.string().min(1).max(120).optional(),
+    })
+    .strict()
+    .transform(async (value, { addIssue }) => {
+      const size = await readCoverSize(value.src);
+      const problem = coverSourceProblem(value) ?? ("problem" in size ? size.problem : null);
+      if (problem) addIssue({ code: "custom", message: problem });
+      return { ...value, width: "width" in size ? size.width : 0, height: "height" in size ? size.height : 0 };
+    });
+
 // ------------------------------------------------------------------ blog --
 const blogs = defineCollection({
   name: "Blog",
@@ -34,6 +54,8 @@ const blogs = defineCollection({
       description: s.string().max(999).optional(),
       /** 3줄 요약 (선택). 없으면 상세의 요약 박스는 description 을 보여준다 */
       tldr: s.array(s.string().max(200)).max(3).optional(),
+      /** 대표 그림 (선택). 글 머리와 블로그 목록, 공유 이미지에 쓴다 */
+      cover: cover().optional(),
       category: s.string().optional(),
       tags: s.array(s.string()).default([]),
       draft: s.boolean().default(false),
@@ -114,6 +136,7 @@ export default defineConfig({
     const problems = [
       ...posts.flatMap((post) => [...publishProblems(post), ...updateProblems(post)].map((message) => ({ from: post.slug, message }))),
       ...brokenPostLinks(posts),
+      ...reusedCovers(posts),
     ].map(({ from, message }) => `  ${relative(process.cwd(), fileBySlug.get(from) ?? from)}: ${message}`);
     if (problems.length > 0) throw new Error(`글을 고쳐 주세요\n${problems.join("\n")}`);
   },
