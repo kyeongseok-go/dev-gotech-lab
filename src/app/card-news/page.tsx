@@ -14,6 +14,19 @@ export const metadata: Metadata = {
 export const CARD_NEWS_DATA: CardNewsItem[] = [
 /* TECH-NEWS-PIPELINE-DATA:START */
   {
+    id: 256,
+    slug: "quoting-artificial-analysis",
+    title: "Claude Opus 5.6, 지능 지수 1위 올라",
+    summary: "Anthropic이 Claude Opus 5.6과 Claude Sonnet 5.6을 공개했다. Opus 5.6이 Artificial Analysis 지능 지표에서 1위를 했다. Task당 비용은 Fable 5.2의 절반에도 못 미친다고 한다.",
+    content: "",
+    category: "ai",
+    image_url: "/card-news/quoting-artificial-analysis.png",
+    external_link: "https://simonwillison.net/2026/Dec/21/artificial-analysis/",
+    tags: ["Anthropic", "Claude Opus 5.6", "벤치마크"],
+    created_at: "2026-12-23",
+    span: "",
+  },
+  {
     id: 255,
     slug: "introducing-gpt63-astra",
     title: "Introducing GPT‑6.3 Astra",
