@@ -43,7 +43,8 @@ export function CompareStops() {
     <PickLab
       label="세 서비스가 멈추고 묻는 자리" title="어디에서 나에게 물을까요? 단계를 눌러 보세요" legend="단계 고르기"
       group="compare-stage" picks="stops" options={STAGES.map(({ name }) => name)}
-      foot="세 회사의 도움말에 적힌 규칙이에요. 실제 앱이 늘 이대로 멈추는지는 시험하지 않았어요."
+      says={STAGES.map(({ name, stops }) => `${name}: ${SERVICE_ORDER.map((service) => `${SERVICES[service]} ${STOP_NAMES[stops[service].stop]}`).join(", ")}`)}
+      foot="세 회사의 도움말에 적힌 규칙이고, 체험기에서 옮긴 것은 매체 이름을 적었어요. 실제 앱이 늘 이대로 멈추는지는 시험하지 않았어요."
     >
       {STAGES.map((stage, i) => <StagePanel key={stage.name} stage={stage} index={i} />)}
     </PickLab>

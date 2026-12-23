@@ -19,7 +19,7 @@ test.describe("비교 자료", () => {
     }
   });
 
-  test("써 봤다는 표시는 글쓴이가 말한 네 가지에만 붙는다", () => {
+  test("써 봤다는 표시는 글쓴이가 말한 자리에만 붙는다", () => {
     const used = ERRANDS.flatMap(({ name, routes }) => SERVICE_ORDER.filter((s) => routes[s].proofs.includes("used")).map((s) => `${name}/${s}`));
     expect(used).toEqual([
       "네이버에서 장소·상품 찾기/bird",
@@ -27,8 +27,11 @@ test.describe("비교 자료", () => {
       "데이트 코스 짜기/pickle",
       "데이트 코스 짜기/muse",
       "데이트 코스 짜기/bird",
-      "여러 곳에 걸친 귀찮은 일/pickle",
+      "한국에서 좀 귀찮은 작업들/pickle",
     ]);
+    // 지도는 문서와 보도를 옮긴 그림이라 써 봤다는 표시가 없다
+    const onMap = SERVICE_ORDER.flatMap((s) => LAND_ORDER.filter((land) => REACHES[s].lands[land].proofs.includes("used")));
+    expect(onMap).toEqual([]);
   });
 
   test("데이트 코스에서는 한 서비스를 앞세우지 않는다", () => {
@@ -82,7 +85,14 @@ test.describe("비교 도판", () => {
       await lab.getByText(SERVICES[service], { exact: true }).first().click();
       await expect(lab.getByText(REACHES[service].summary)).toBeVisible();
       await expect(lab.locator("svg.cmp-map:visible")).toHaveCount(1);
-      await expect(lab.getByRole("listitem")).toHaveCount(LAND_ORDER.length);
+      const rows = lab.getByRole("listitem");
+      await expect(rows).toHaveCount(LAND_ORDER.length);
+      for (const [i, land] of LAND_ORDER.entries()) {
+        const { way, text } = REACHES[service].lands[land];
+        await expect(rows.nth(i)).toContainText(LANDS[land].name);
+        await expect(rows.nth(i)).toContainText(WAY_NAMES[way]);
+        await expect(rows.nth(i)).toContainText(text);
+      }
     }
   });
 
@@ -112,6 +122,28 @@ test.describe("비교 도판", () => {
     await expect(lab.getByText(ERRANDS[1].why)).toBeVisible();
     const outline = await lab.locator("label:has(:focus-visible)").evaluate((el) => getComputedStyle(el).outlineStyle);
     expect(outline).toBe("solid");
+  });
+
+  test("고르면 판 전체가 아니라 짧은 요약만 소리로 알린다", async ({ page }) => {
+    await page.goto(POST);
+    await waitForHydration(page);
+    const live = page.locator(".cmp-lab [aria-live]");
+    await expect(live).toHaveCount(3);
+    await page.getByRole("figure", { name: ERRAND }).getByText(ERRANDS[2].name, { exact: true }).click();
+    const said = await live.first().innerText();
+    expect(said).toContain(ERRANDS[2].name);
+    expect(said).toContain(ERRANDS[2].first);
+    for (const i of [0, 1, 2]) expect((await live.nth(i).innerText()).length).toBeLessThan(80);
+  });
+
+  test("고대비 모드에서도 고른 칸이 구별된다", async ({ page }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    await page.goto(POST);
+    await waitForHydration(page);
+    for (const name of [ERRAND, GROUND, STOPS]) {
+      const colors = await page.getByRole("figure", { name }).locator(".cmp-pick").evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor));
+      expect(colors[0]).not.toBe(colors[1]);
+    }
   });
 
   test("움직임을 줄이면 멈춘 채로 바뀐다", async ({ page }) => {
@@ -145,6 +177,32 @@ test.describe("비교 도판", () => {
         expect(await seriousA11yViolations(page)).toEqual([]);
       });
     }
+  }
+});
+
+test.describe("모든 판", () => {
+  const PANELS = Math.max(ERRANDS.length, SERVICE_ORDER.length, STAGES.length);
+
+  for (const theme of ["light", "dark"] as const) {
+    test(`320px ${theme} 에서 어느 칸을 골라도 넘치지 않고 접근성 위반이 없다`, async ({ page }) => {
+      test.slow();
+      await presetTheme(page, theme);
+      await page.setViewportSize({ width: 320, height: 844 });
+      await page.goto(POST);
+      await waitForHydration(page);
+      // 세 도판의 i 번째 칸을 함께 골라 한 번에 본다
+      for (let i = 0; i < PANELS; i++) {
+        for (const name of [ERRAND, GROUND, STOPS]) {
+          const lab = page.getByRole("figure", { name });
+          const pick = lab.locator(".cmp-pick").nth(i);
+          if ((await pick.count()) === 0) continue;
+          await pick.click();
+          await expect(lab.locator(`.cmp-body [data-panel="${i}"]:visible`)).toHaveCount(1);
+        }
+        expect(await horizontalOverflow(page), `${i}번째 칸`).toEqual({ overflow: 0, culprits: [] });
+        expect(await seriousA11yViolations(page), `${i}번째 칸`).toEqual([]);
+      }
+    });
   }
 });
 

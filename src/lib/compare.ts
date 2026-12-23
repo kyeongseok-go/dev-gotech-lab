@@ -49,7 +49,7 @@ export const ERRANDS: Errand[] = [
   {
     name: "요즘 뜨는 곳 찾기",
     routes: {
-      pickle: { way: "browser", proofs: ["company"], text: "웹을 검색하고 브라우저로 사이트를 열어 봐요. 인스타그램과 공식으로 연결되는지는 확인하지 못했어요." },
+      pickle: { way: "browser", proofs: ["company"], text: "브라우저로 웹사이트를 열어 일해요. 인스타그램과 공식으로 연결되는지는 확인하지 못했어요." },
       muse: { way: "link", proofs: ["used", "company"], text: "인스타그램, 스레드, 페이스북과 연결돼 있어서 핫한 장소와 요즘 정보를 가져올 때 유용했어요." },
       bird: { way: "link", proofs: ["company"], text: "네이버 플레이스와 지도에서 찾아요. 도움말의 연결 목록에는 네이버 서비스만 있어요." },
     },
@@ -69,9 +69,9 @@ export const ERRANDS: Errand[] = [
   {
     name: "데이트 코스 짜기",
     routes: {
-      pickle: { way: "browser", proofs: ["used"], text: "써 보니 셋이 비슷했어요. 피클은 웹에서 후보를 모아요." },
-      muse: { way: "link", proofs: ["used"], text: "써 보니 셋이 비슷했어요. 뮤즈는 인스타그램에 저장한 곳도 참고한다고 해요." },
-      bird: { way: "link", proofs: ["used"], text: "써 보니 셋이 비슷했어요. 버드는 네이버 예약까지 이어 갈 수 있다고 해요." },
+      pickle: { way: "browser", proofs: ["used", "company"], text: "써 보니 셋이 비슷했어요. 도움말에는 브라우저로 사람처럼 웹사이트에서 일한다고 적혀 있어요." },
+      muse: { way: "link", proofs: ["used", "press"], text: "써 보니 셋이 비슷했어요. 인스타그램 활동 기록을 바탕으로 식당을 추천했다는 체험기가 있어요(헤럴드경제)." },
+      bird: { way: "link", proofs: ["used", "company"], text: "써 보니 셋이 비슷했어요. 도움말에는 네이버 예약의 신청, 변경, 취소까지 해 준다고 적혀 있어요." },
     },
     first: "이미 쓰고 있는 것",
     why: "결과가 비슷했으니 이 일 하나 때문에 새로 가입할 이유는 없어요.",
@@ -87,14 +87,14 @@ export const ERRANDS: Errand[] = [
     why: "네이버 메일이면 버드, Gmail이면 피클이나 뮤즈부터 보세요. 공식 연결은 브라우저에 로그인해 두지 않아도 되고, 설정에서 끊을 수 있어요.",
   },
   {
-    name: "여러 곳에 걸친 귀찮은 일",
+    name: "한국에서 좀 귀찮은 작업들",
     routes: {
-      pickle: { way: "browser", proofs: ["used", "company"], text: "귀찮은 일을 대신해 줘서 편했어요. 다 닿지는 못해도 웬만한 것은 해결해 줘요." },
+      pickle: { way: "browser", proofs: ["used"], text: "귀찮은 작업을 대신해 줘서 편했어요. 다 닿지는 못해도 웬만한 것은 해결해 줘요." },
       muse: { way: "browser", proofs: ["company", "press"], text: "브라우저로 일해요. 쿠팡과 캐치테이블은 접속부터 막혔다고 해요(아시아경제)." },
-      bird: { way: "browser", proofs: ["company"], text: "네이버 밖의 사이트는 버드 브라우저로 들어가요. 어디까지 되는지는 확인하지 못했어요." },
+      bird: { way: "browser", proofs: ["company", "press"], text: "네이버 밖의 사이트는 버드 브라우저로 들어가요. 라스베이거스 식당도 예약할 수 있다고 보도됐어요(MTN)." },
     },
     first: "피클",
-    why: "한 서비스에 매이지 않은 일은 피클이 편했어요. 맡기려는 사이트가 막혀 있지 않은지부터 확인하세요.",
+    why: "제가 써 보고 편했던 쪽이에요. 맡기려는 사이트가 막혀 있지 않은지부터 확인하세요.",
   },
 ];
 
@@ -138,8 +138,8 @@ export const REACHES: Record<Service, Reach> = {
     summary: "인스타그램, 페이스북, 스레드 위에 서 있어요. 국내 쇼핑몰은 제휴로 넓히고 있어요.",
     lands: {
       naver: { way: "half", proofs: ["press"], text: "검색과 조회까지 되고 로그인에서 막혔다고 해요." },
-      meta: { way: "link", proofs: ["used", "company"], text: "같은 계정 센터에 있으면 저절로 연결돼요." },
-      mall: { way: "link", proofs: ["company"], text: "11번가, G마켓, 무신사·29CM, 올리브영 등과 제휴했어요." },
+      meta: { way: "link", proofs: ["company"], text: "같은 계정 센터에 있으면 저절로 연결돼요." },
+      mall: { way: "link", proofs: ["company", "press"], text: "제휴를 발표한 곳은 11번가, G마켓, 무신사·29CM, 올리브영 등이에요. 다른 몰은 접속을 막지 않은 일부만 됐다고 해요(아시아경제)." },
       coupang: { way: "shut", proofs: ["press"], text: "접속 자체가 막혔다고 해요." },
       gmail: { way: "link", proofs: ["company"], text: "커넥터로 연결해요." },
       phone: { way: "none", proofs: ["company"], text: "미국에 사는 사람만 쓸 수 있어요." },
@@ -149,15 +149,21 @@ export const REACHES: Record<Service, Reach> = {
     home: "naver",
     summary: "네이버 위에 서 있어요. 쇼핑, 플레이스, 예약, 지도, 메일, 캘린더, 네이버페이가 한 땅이에요.",
     lands: {
-      naver: { way: "link", proofs: ["used", "company"], text: "네이버가 자기 서비스를 직접 연결했어요." },
+      naver: { way: "link", proofs: ["company"], text: "네이버가 자기 서비스를 직접 연결했어요." },
       meta: { way: "unknown", proofs: ["unknown"], text: "연결 목록에 없어요. 브라우저로 되는지는 찾지 못했어요." },
-      mall: { way: "browser", proofs: ["company"], text: "네이버 밖은 버드 브라우저로 들어가요. 몰마다 되는지는 확인하지 못했어요." },
+      mall: { way: "unknown", proofs: ["unknown"], text: "네이버 밖은 버드 브라우저로 들어간다고 하는데, 어느 쇼핑몰이 되는지는 찾지 못했어요." },
       coupang: { way: "unknown", proofs: ["unknown"], text: "되는지 막히는지 근거를 찾지 못했어요." },
       gmail: { way: "browser", proofs: ["press"], text: "브라우저에서 로그인하는 방식이었다고 해요." },
       phone: { way: "none", proofs: ["company"], text: "맡길 수 있는 일에 전화가 없어요." },
     },
   },
 };
+
+/** 어떻게든 닿는 땅의 이름들 */
+export function reachedBy(service: Service): string[] {
+  const { lands } = REACHES[service];
+  return LAND_ORDER.filter((land) => ["link", "browser", "call"].includes(lands[land].way)).map((land) => LANDS[land].name);
+}
 
 /** 서비스가 서 있는 자리 */
 export function standOf(service: Service): { x: number; y: number } {
@@ -221,7 +227,7 @@ export const STAGES: Stage[] = [
     name: "예약",
     stops: {
       pickle: { stop: "maybe", text: "조건을 카드로 보여 주고 물어요. 이미 정한 내용은 다시 묻지 않아요." },
-      muse: { stop: "maybe", text: "보내거나 바꾸는 행동 전에 물어요. '항상 허용'을 누른 행동은 다시 묻지 않아요." },
+      muse: { stop: "maybe", text: "보내거나 바꾸는 행동 전에 물어요. '항상 허용'을 누르면 그 연결 서비스에서 같은 종류의 행동은 다시 묻지 않아요." },
       bird: { stop: "ask", text: "예약을 확정하거나 바꾸거나 취소하기 전에 확인받아요. 약관 동의는 직접 해요." },
     },
     note: "예약은 돈이 안 나가도 노쇼 책임이 생겨요. 날짜와 인원을 카드에서 다시 읽으세요.",
@@ -229,8 +235,8 @@ export const STAGES: Stage[] = [
   {
     name: "결제",
     stops: {
-      pickle: { stop: "maybe", text: "동의한 상품과 금액 안이면 다시 묻지 않아요. 금액이 늘거나 상품이 바뀌면 물어요." },
-      muse: { stop: "ask", text: "구매를 끝내기 전에 항상 승인을 받는다고 해요." },
+      pickle: { stop: "maybe", text: "동의한 상품과 금액 안이면 다시 묻지 않아요. 금액이 늘거나 상품이 바뀌면 물어요. Link로 결제하면 결제마다 승인해요. 결제 비밀번호는 직접 넣었다는 체험기도 있어요(ZDNet Korea)." },
+      muse: { stop: "ask", text: "구매를 끝내기 전에 항상 승인을 받는다고 해요. 결제는 화면을 넘겨받아 직접 했다는 체험기가 있어요(아시아경제)." },
       bird: { stop: "you", text: "확인 카드로 묻고, 결제수단 고르기와 결제 비밀번호 입력은 내가 직접 해요." },
     },
     note: "피클에게는 부탁한 말이 곧 승인이 될 수 있어요. 상품과 금액의 상한을 함께 적으세요.",

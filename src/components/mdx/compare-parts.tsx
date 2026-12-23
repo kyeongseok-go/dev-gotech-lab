@@ -21,6 +21,8 @@ interface LabProps {
   /** 고르는 칸의 모양 */
   picks: "rows" | "tabs" | "stops";
   foot: string;
+  /** 고른 결과를 한 줄로. 화면 읽기 프로그램에는 판 전체 대신 이것만 알린다 */
+  says: string[];
   children: React.ReactNode[];
 }
 
@@ -28,9 +30,9 @@ interface LabProps {
  * 고르면 판이 바뀌는 도판의 뼈대. 고른 값은 라디오가 갖고, 보이는 판은 CSS(:has)가 정한다.
  * 그래서 브라우저로 보내는 JS 가 없고, JS 를 꺼도 고를 수 있다.
  */
-export function PickLab({ label, title, legend, group, options, picks, foot, children }: LabProps) {
+export function PickLab({ label, title, legend, group, options, picks, foot, says, children }: LabProps) {
   return (
-    <figure className="cmp-lab my-8 border border-hairline" aria-label={label}>
+    <figure className="cmp-lab relative my-8 border border-hairline" aria-label={label}>
       <figcaption className="border-b border-hairline px-4 py-3 text-sm font-semibold text-on-surface">{title}</figcaption>
       <div className="cmp-body" data-picks={picks}>
         <fieldset className="cmp-picks">
@@ -42,9 +44,12 @@ export function PickLab({ label, title, legend, group, options, picks, foot, chi
             </label>
           ))}
         </fieldset>
-        <div aria-live="polite" className="min-w-0">
-          {children.map((panel, i) => <div key={options[i]} data-panel={i}>{panel}</div>)}
+        <div className="min-w-0">
+          {children.map((panel, i) => <div key={options[i]} data-panel={i} data-name={options[i]}>{panel}</div>)}
         </div>
+      </div>
+      <div aria-live="polite" className="sr-only">
+        {says.map((say, i) => <p key={options[i]} data-panel={i}>{say}</p>)}
       </div>
       <p className="border-t border-hairline px-4 py-3 text-sm leading-relaxed text-on-surface-muted">{foot}</p>
     </figure>

@@ -1,4 +1,4 @@
-import { between, bridgeOf, type Land, LAND_ORDER, LANDS, REACHES, type Service, SERVICE_ORDER, SERVICES, standOf, SURFACE, THICKNESS, type Way, WAY_NAMES } from "@/lib/compare";
+import { between, bridgeOf, type Land, LAND_ORDER, LANDS, REACHES, reachedBy, type Service, SERVICE_ORDER, SERVICES, standOf, SURFACE, THICKNESS, type Way, WAY_NAMES } from "@/lib/compare";
 import { PickLab, Proofs } from "./compare-parts";
 
 type Point = { x: number; y: number };
@@ -113,7 +113,8 @@ export function CompareGround() {
     <PickLab
       label="세 서비스가 어디까지 닿는지 그린 지도" title="어느 땅에 서 있을까요? 하나씩 눌러 보세요" legend="서비스 고르기"
       group="compare-ground" picks="tabs" options={SERVICE_ORDER.map((service) => SERVICES[service])}
-      foot="굵은 선은 공식 연결, 끊어진 선은 브라우저 대행, ×는 막힌 곳, 선이 없으면 길이 없다는 뜻이에요. 문서와 보도를 옮긴 그림이라 지금 앱에서는 다를 수 있어요."
+      says={SERVICE_ORDER.map((service) => `${SERVICES[service]}, 닿는 곳: ${reachedBy(service).join(", ")}`)}
+      foot="굵은 선은 공식 연결, 끊어진 선은 브라우저 대행, 전화기가 놓인 점선은 전화예요. ×는 막힌 곳, ?는 확인하지 못한 곳이고, 선이 없으면 길이 없다는 뜻이에요. 문서와 보도를 옮긴 그림이라 지금 앱에서는 다를 수 있어요."
     >
       {SERVICE_ORDER.map((service) => <GroundPanel key={service} service={service} />)}
     </PickLab>

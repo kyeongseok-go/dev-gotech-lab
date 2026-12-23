@@ -57,6 +57,7 @@ export function CompareErrands() {
     <PickLab
       label="맡길 일에 따라 먼저 시도해 볼 서비스 찾기" title="무슨 일을 맡길래요?" legend="맡길 일 고르기"
       group="compare-errand" picks="rows" options={ERRANDS.map(({ name }) => name)}
+      says={ERRANDS.map(({ name, first }) => `${name}: 먼저 시도해 볼 것은 ${first}`)}
       foot="'써 봄'은 제가 쓰면서 느낀 것, '회사 설명'은 공식 문서, '보도'는 기사예요. 2026년 12월 23일에 확인했고, 순위를 매긴 것이 아니에요."
     >
       {ERRANDS.map((errand) => <ErrandPanel key={errand.name} errand={errand} />)}

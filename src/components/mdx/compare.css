@@ -1,7 +1,14 @@
 /* 비교 글 도판 — 맡길 일(CompareErrands) · 딛고 선 땅(CompareGround) · 멈추는 자리(CompareStops)
    고른 라디오에 맞는 판만 보인다. 그림 선과 색은 explainer.css 의 공통 클래스를 쓴다. */
 
-.cmp-lab [data-panel] { display: none; }
+/* :has 를 모르는 브라우저에서는 고르는 칸을 숨기고 모든 판을 이름과 함께 펼친다 */
+@supports selector(:has(*)) {
+	.cmp-lab [data-panel] { display: none; }
+}
+@supports not selector(:has(*)) {
+	.cmp-lab .cmp-picks, .cmp-lab [aria-live] { display: none; }
+	.cmp-lab [data-name]::before { content: attr(data-name); display: block; padding: 1rem 1rem 0; font-weight: 700; color: var(--do-on-surface); }
+}
 .cmp-lab:has([data-pick="0"]:checked) [data-panel="0"],
 .cmp-lab:has([data-pick="1"]:checked) [data-panel="1"],
 .cmp-lab:has([data-pick="2"]:checked) [data-panel="2"],
@@ -99,6 +106,13 @@
 	.cmp-lane { grid-template-columns: 3rem 13rem minmax(0, 1fr); }
 	.cmp-lane-text { grid-column: auto; }
 	.cmp-lane-text strong { display: block; }
+}
+
+/* 고대비 모드는 배경과 그림자를 지우므로 고른 칸을 시스템 색으로 칠하고, 그림은 제 종이색 위에 둔다 */
+@media (forced-colors: active) {
+	.cmp-lab .cmp-pick:has(:checked) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+	.cmp-lab .cmp-pick:has(:focus-visible) { outline-color: CanvasText; }
+	.cmp-map, .cmp-way, .cmp-track { forced-color-adjust: none; background: var(--do-page); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
