@@ -155,6 +155,35 @@ test.describe("Rattle 도판", () => {
     await lab.getByRole("checkbox", { name: "결과는 둘 중 하나" }).focus();
     await page.keyboard.press("Space");
     await expect(row("늘 255")).toContainText("틀렸는데 통과");
+    // 약속을 모두 끈 상태
+    await lab.getByRole("checkbox", { name: "결과는 둘보다 작지 않음" }).focus();
+    await page.keyboard.press("Space");
+    await expect(status).toContainText("약속이 없으니 무엇이든 통과해요");
+    await expect(status).not.toContainText("약속을 정말로 지켰어요");
+    await expect(lab).toContainText("실제 검증기는 반례를 찾아서가 아니라 증명을 확인하지 못해서 거절해요");
+  });
+
+  test("닫힌 층은 증명됨으로도 믿는 것으로도 읽히지 않는다", async ({ page }) => {
+    await page.goto(POST);
+    const lab = page.getByRole("figure", { name: TRUST });
+    await expect(lab).toContainText("물음표는 아직 열지 않은 층");
+    const lookOf = (name: string) => lab.locator("details").filter({ has: page.locator("summary").getByText(name, { exact: true }) })
+      .locator(".trust-rail").evaluate((el) => {
+        const { borderLeftWidth, borderLeftStyle } = getComputedStyle(el);
+        // 굵기가 0 이면 모양이 solid 여도 보이지 않는다
+        return { line: borderLeftWidth === "0px" ? "none" : borderLeftStyle, mark: getComputedStyle(el, "::before").content };
+      });
+    const layers = [...TRUST_LAYERS, TRUST_BASE].slice(1);
+    for (const { name } of layers) expect(await lookOf(name), name).toEqual({ line: "none", mark: '"?"' });
+    await lab.locator("details").evaluateAll((all: HTMLDetailsElement[]) => all.forEach((el) => { el.open = true; }));
+    for (const { name, isProved } of layers) expect(await lookOf(name), name).toEqual({ line: isProved ? "solid" : "dashed", mark: "none" });
+  });
+
+  test("실행 파일 층은 검증되지 않은 컴파일러 실행 파일도 알린다", async ({ page }) => {
+    await page.goto(POST);
+    const layer = page.getByRole("figure", { name: TRUST }).locator("details").nth(2);
+    await layer.locator("summary").click();
+    await expect(layer).toContainText("내가 돌리는 컴파일러 실행 파일은 검증되지 않아서 믿어야 해요");
   });
 
   test("층을 누르면 증명됨과 믿는 것이 갈리고 원문이 나온다", async ({ page }) => {

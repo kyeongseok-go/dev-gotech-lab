@@ -10,10 +10,10 @@ type Verdict = ReturnType<typeof judge>[number];
 
 const stampOf = ({ breach, isRight }: Verdict) => (breach ? "거절" : isRight ? "통과" : "틀렸는데 통과");
 
-function summaryOf(verdicts: readonly Verdict[]) {
+function summaryOf(verdicts: readonly Verdict[], hasPromise: boolean) {
   const slipped = verdicts.filter(({ breach, isRight }) => !breach && !isRight).length;
   return slipped > 0
-    ? { title: `틀린 구현 ${slipped}개가 통과했어요`, body: "코드는 약속을 정말로 지켰어요. 약속이 바라는 것을 다 말하지 않았을 뿐이에요." }
+    ? { title: `틀린 구현 ${slipped}개가 통과했어요`, body: hasPromise ? "코드는 약속을 정말로 지켰어요. 약속이 바라는 것을 다 말하지 않았을 뿐이에요." : "약속이 없으니 무엇이든 통과해요." }
     : { title: "큰 값만 남았어요", body: "두 약속을 모두 지키는 결과는 두 수 가운데 큰 값 하나뿐이에요." };
 }
 
@@ -38,7 +38,7 @@ function CandidateRow({ verdict }: { verdict: Verdict }) {
 export function ContractLab() {
   const [picked, setPicked] = useState<readonly PromiseId[]>(["either"]);
   const verdicts = useMemo(() => judge(picked), [picked]);
-  const { title, body } = summaryOf(verdicts);
+  const { title, body } = summaryOf(verdicts, picked.length > 0);
   const toggle = (id: PromiseId) => setPicked((now) => (now.includes(id) ? now.filter((other) => other !== id) : [...now, id]));
 
   return (
@@ -77,7 +77,8 @@ export function ContractLab() {
         </p>
       </noscript>
       <p className="border-t border-hairline px-4 py-3 text-sm leading-relaxed text-on-surface-muted">
-        ⊎는 &quot;또는&quot;, ×는 &quot;그리고&quot;예요. 조항은 Rattle 안내서의 표기를 따라 제가 적었고 Rattle로 돌려 보지는 않았어요. 통과와 거절은 이 페이지가 입력 65,536쌍을 모두 계산한 결과예요.
+        ⊎는 &quot;또는&quot;, ×는 &quot;그리고&quot;예요. 조항은 Rattle 안내서의 표기를 따라 제가 적었고 Rattle로 돌려 보지는 않았어요. 통과와 거절은 이 페이지가 입력 65,536쌍을 모두 계산한 결과예요.{" "}
+        실제 검증기는 반례를 찾아서가 아니라 증명을 확인하지 못해서 거절해요. 그래서 맞는 코드도 증명이 없으면 거절돼요.
       </p>
     </figure>
   );

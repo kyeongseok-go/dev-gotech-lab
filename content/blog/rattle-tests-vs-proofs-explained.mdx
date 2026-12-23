@@ -2,7 +2,7 @@
 title: "AI가 쓴 코드를 어떻게 믿을까: 테스트와 증명, 그리고 Rattle"
 slug: rattle-tests-vs-proofs-explained
 date: 2026-12-23
-description: "테스트를 모두 통과한 코드가 입력의 절반에서 틀리는 모습을 직접 찍어 보고, 증명은 무엇이 다른지 풀었어요. Anthropic의 연구용 언어 Rattle이 증명한 것과 여전히 믿어야 하는 것도 원문으로 확인했어요."
+description: "테스트를 모두 통과한 코드가 입력의 거의 절반에서 틀리는 모습을 직접 찍어 보고, 증명은 무엇이 다른지 풀었어요. Anthropic의 연구용 언어 Rattle이 증명한 것과 여전히 믿어야 하는 것도 원문으로 확인했어요."
 tldr:
   - "테스트는 내가 고른 입력만 확인하고, 증명은 조건에 맞는 모든 입력을 한꺼번에 다뤄요."
   - "증명은 적어 둔 약속만 지켜 줘요. 약속이 느슨하면 틀린 코드도 통과하니, 사람이 읽을 것은 약속이에요."
@@ -64,7 +64,7 @@ pub fn max(x: u8, y: u8) -> u8
 
 계약은 실행되지 않아요. 예를 들어 목록에서 값을 꺼내는 함수가 "번호는 길이보다 작다"를 `requires`로 적으면, 부르는 쪽이 이미 증명했으니 함수 안에서 [번호를 다시 검사하지 않아요](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.md#overview).
 
-계약을 아예 안 쓰면요? 메모리를 망가뜨리는 것 같은 '정의되지 않은 동작'은 없다고 증명하지만, 프로그램이 멈추거나 끝없이 돌거나 [틀린 답을 낼 수는 있어요](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/GUIDE.md#starting-without-proofs).
+계약을 아예 안 쓰면요? 메모리를 망가뜨리는 것 같은 '정의되지 않은 동작'은 없다고 증명하지만, 프로그램이 멈추거나 끝없이 돌거나 [틀린 답을 낼 수는 있어요](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/GUIDE.md#starting-without-proofs). 증명을 끄고 빌드하면 [이 보장마저 없어요](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md#building-without-proofs).
 
 ## 약속이 느슨하면 틀린 코드도 통과해요
 
@@ -86,7 +86,9 @@ Rattle이 AI 에이전트에게 주는 [안내문](https://github.com/anthropics
 
 <TrustLayers />
 
-증명된 것은 가운데 두 층이에요. 위아래와 받침은 믿어야 해요. 특히 세 가지를 기억해 두세요.
+증명된 것은 가운데 두 층이에요. 위아래와 받침은 믿어야 해요. 실행 파일 층에도 단서가 있어요. 증명된 것은 뒷단의 소스예요. 내가 돌리는 컴파일러 실행 파일은 [검증되지 않아서](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md#what-is-trusted) 믿어야 해요.
+
+특히 세 가지를 기억해 두세요.
 
 **증명은 내가 읽은 소스에 대한 것이 아니에요.** 컴파일러는 소스를 MIR이라는 중간 코드로 먼저 바꿔요. 증명은 이 MIR을 봐요. 바꾸는 앞단이 예상과 다른 함수를 골라도, 바뀐 코드가 약속을 지키면 [검증을 통과할 수 있어요](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md#known-bugs-in-the-front-end). 공개 전 AI 에이전트의 점검에서 앞단 버그가 [40개쯤](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL_DETAILS.md#how-it-has-been-tested) 나왔고, 일부는 아직 고치지 않았다고 해요.
 
@@ -103,7 +105,7 @@ README 첫머리에는 목표와 결과가 가까이 붙어 있어서 섞어 읽
 | Rust보다 10배 빠른 디버그 빌드 | [목표](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.md#rattle)예요 |
 | 고친 뒤 0.1초 안에 실행 파일 만들기 | [목표](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.md#rattle)예요 |
 | MIR에서 실행 파일까지 뜻을 지키는 뒷단 | 증명했다고 해요. 외부 코드를 부르면 적용되지 않아요 |
-| 검증한 zlib이 libdeflate보다 약 1.5배 빠르게 압축을 풂 | [회사의 예비 측정](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/README.md#performance-preliminary)이에요. AMD Zen 5 프로세서 한 종류에 맞춰 다듬은 결과예요 |
+| 검증한 zlib이 libdeflate보다 약 1.5배 빠르게 압축을 풂 | [회사의 예비 측정](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.md#demos)이에요. [AMD Zen 5 프로세서 한 종류](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/README.md#performance-preliminary)에 맞춰 다듬은 결과예요 |
 
 zlib은 널리 쓰는 압축 형식이에요. 이 예제의 문서는 더 나은 zlib을 내놓으려는 것이 아니라 [가능하다는 것을 보이려는 실험](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/README.md)이라고 설명해요.
 
@@ -130,7 +132,7 @@ Rattle이 힘을 준 곳은 아래쪽이에요. Verus는 검증기 자신과 Rus
 
 **"무엇을 읽어야 다 읽은 건가?"** 저장소의 [이슈 하나](https://github.com/anthropics/rattle/issues/24)는 사람이 읽어야 할 명세가 여러 파일에 흩어져 있고, 충분히 읽었는지 알 방법이 없다고 짚었어요. 약속만 읽으면 된다는 방식에서는 가장 아픈 질문이에요.
 
-**"명세가 틀리면?"** Rattle의 파서는 명세대로 움직인다고 증명된 부분이에요. 파서는 글자로 된 소스를 읽어 구조로 바꿔요. 그런데 한 개발자가 여기서 [버그 세 개](https://modulovalue.com/blog/bugs-in-a-verified-parser/)를 찾았어요. 증명이 깨진 것은 아니에요. 명세에 적힌 내용이 만든 사람의 뜻과 조금 달랐을 거라고 봤어요. 다만 명세대로 움직였으니 버그가 아니라고 볼 수도 있다고 덧붙였어요.
+**"명세가 틀리면?"** Rattle의 앞단 전체는 검증되지 않았지만, 그 안의 파서는 명세대로 움직인다고 증명됐어요. 파서는 글자로 된 소스를 읽어 구조로 바꿔요. 그런데 한 개발자가 여기서 [버그 세 개](https://modulovalue.com/blog/bugs-in-a-verified-parser/)를 찾았어요. 증명이 깨진 것은 아니에요. 명세에 적힌 내용이 만든 사람의 뜻과 조금 달랐을 거라고 봤어요. 다만 명세대로 움직였으니 버그가 아니라고 볼 수도 있다고 덧붙였어요.
 
 세 번째 사례는 위에서 계약을 골라 본 것과 같은 이야기예요. **증명은 약속을 지키는지 보고, 약속이 옳은지는 보지 않아요.**
 

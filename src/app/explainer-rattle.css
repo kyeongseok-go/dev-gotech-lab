@@ -27,13 +27,16 @@
 @media (max-width: 379px) { .contract-row { grid-template-columns: minmax(0, 1fr) 1rem minmax(0, 6.5rem); gap: 0.5rem; } }
 @keyframes contract-in { from { opacity: 0; transform: translateX(-0.75rem); } }
 
-/* 믿어야 하는 층 — 열기 전에는 가는 회색 줄, 열면 이어진 줄(증명)이나 끊어진 줄(믿음)로 갈린다 */
+/* 믿어야 하는 층 — 열기 전에는 줄 대신 물음표, 열면 이어진 줄(증명)이나 끊어진 줄(믿음)로 갈린다 */
 .trust-layer { border-bottom: 1px solid var(--do-hairline); }
 .trust-layer summary { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) auto; gap: 0.75rem; align-items: center; padding-inline: 1rem; cursor: pointer; list-style: none; }
 .trust-layer summary::-webkit-details-marker { display: none; }
 .trust-layer summary:hover { background: var(--do-surface-container-low); }
 .trust-layer summary:focus-visible { outline: 2px solid var(--do-primary); outline-offset: -2px; }
-.trust-rail { justify-self: center; align-self: stretch; border-left: 2px solid var(--do-outline); }
+.trust-rail { justify-self: center; align-self: center; }
+.trust-rail::before { content: "?"; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--do-outline); font-size: 0.875rem; font-weight: 600; color: var(--do-on-surface-muted); }
+.trust-layer[open] .trust-rail { align-self: stretch; }
+.trust-layer[open] .trust-rail::before { content: none; }
 .trust-layer[open] .trust-rail { border-left: 6px dashed var(--do-primary); }
 .trust-layer[open][data-proved] .trust-rail { border-left: 6px solid var(--do-on-surface); }
 .trust-stamp, .trust-hint { font-size: 0.875rem; font-weight: 600; white-space: nowrap; }

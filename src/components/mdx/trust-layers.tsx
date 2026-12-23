@@ -41,7 +41,7 @@ export function TrustLayers() {
         <Layer layer={TRUST_BASE} />
       </div>
       <p className="border-t border-hairline px-4 py-3 text-sm leading-relaxed text-on-surface-muted">
-        이어진 줄은 증명됨, 끊어진 줄은 믿는 것이에요. 2026년 12월 17일 공개된 문서를 제가 여섯 층으로 나눠 그렸고, 증명을 직접 돌려 확인하지는 않았어요. 믿어야 하는 것의 전체 목록은 원문이 더 길어요.
+        물음표는 아직 열지 않은 층이에요. 열었을 때 이어진 줄은 증명됨, 끊어진 줄은 믿는 것이에요. 2026년 12월 17일 공개된 문서를 제가 여섯 층으로 나눠 그렸고, 증명을 직접 돌려 확인하지는 않았어요. 믿어야 하는 것의 전체 목록은 원문이 더 길어요.
       </p>
     </figure>
   );

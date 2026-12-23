@@ -32,7 +32,7 @@ export const TRUST_LAYERS: readonly TrustLayer[] = [
     name: "실행 파일",
     what: "모형 위에서 돌아갈 기계어",
     isProved: true,
-    body: "MIR을 기계어로 바꾸는 뒷단이 원래 뜻을 지킨다는 증명이 있어요. C 같은 외부 코드를 부르면 이 증명은 적용되지 않아요. 스택이 넘쳐 멈추는 경우도 허용해요.",
+    body: "MIR을 기계어로 바꾸는 뒷단이 원래 뜻을 지킨다는 증명이 있어요. 증명된 것은 뒷단의 소스예요. 내가 돌리는 컴파일러 실행 파일은 검증되지 않아서 믿어야 해요. C 같은 외부 코드를 부르면 이 증명은 적용되지 않아요. 스택이 넘쳐 멈추는 경우도 허용해요.",
     quote: "each backend has to prove that it preserves the original program's semantics",
     source: { label: "README", href: `${SOURCE}/README.md#overview` },
   },
