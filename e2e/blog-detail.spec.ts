@@ -234,3 +234,21 @@ test("초안·없는 글은 404 다", async ({ page, diag }) => {
   }
   diag.assertClean();
 });
+
+test("글마다 자기 제목이 든 대표 이미지가 있다(og:image · 큰 트위터 카드 · JSON-LD)", async ({ page, request }) => {
+  const seen = new Set<string>();
+  for (const post of blogs) {
+    const url = `${PRODUCTION_ORIGIN}/images/og/${post.slug}.jpg`;
+    const html = await (await request.get(`/blog/${post.slug}`)).text();
+    expect(html, post.slug).toContain(`<meta property="og:image" content="${url}"/>`);
+    expect(html, post.slug).toContain('<meta name="twitter:card" content="summary_large_image"/>');
+    expect(html, post.slug).toContain(`"image":"${url}"`);
+    const image = await request.get(new URL(url).pathname);
+    expect(image.headers()["content-type"], post.slug).toBe("image/jpeg");
+    seen.add((await image.body()).toString("base64"));
+  }
+  // 같은 그림을 돌려쓰지 않는다
+  expect(seen.size).toBe(blogs.length);
+  await page.goto(`/images/og/${blogs[0].slug}.jpg`);
+  expect(await page.locator("img").evaluate((el: HTMLImageElement) => [el.naturalWidth, el.naturalHeight])).toEqual([1200, 675]);
+});

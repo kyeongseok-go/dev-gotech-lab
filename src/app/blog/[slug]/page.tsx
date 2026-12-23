@@ -27,6 +27,9 @@ interface Props {
 
 const AUTHOR = { name: "고경석", url: `${SITE_URL}/about` } as const;
 
+/** pnpm og 가 미리 만든 1200×675 그림. 빠지면 pnpm content 가 실패한다 */
+const ogImageOf = (slug: string) => ({ url: `/images/og/${slug}.jpg`, width: 1200, height: 675 });
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = getBlogBySlug(slug);
@@ -42,7 +45,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       publishedTime: post.date,
       authors: [AUTHOR.name],
       tags: post.tags,
+      images: [{ ...ogImageOf(slug), alt: post.title }],
     },
+    twitter: { card: "summary_large_image" },
   };
 }
 
@@ -61,6 +66,7 @@ function buildJsonLd(post: NonNullable<ReturnType<typeof getBlogBySlug>>, series
     "@type": "BlogPosting",
     headline: post.title,
     description: post.description,
+    image: `${SITE_URL}${ogImageOf(post.slug).url}`,
     datePublished: post.date,
     dateModified: post.date,
     inLanguage: "ko-KR",
