@@ -5,6 +5,7 @@
 @import "./lab-notebook.css";
 /* 해설 글의 움직이는 도판 */
 @import "./explainer.css";
+@import "./card-news/card-news.css";
 
 @custom-variant dark (&:is(.dark *));
 

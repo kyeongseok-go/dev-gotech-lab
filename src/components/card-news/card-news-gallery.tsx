@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   CATEGORY_LABEL,
-  GALLERY_BENTO_COUNT as BENTO_COUNT,
+  GALLERY_LEAD_COUNT as LEAD_COUNT,
   GALLERY_PAGE_SIZE as PAGE_SIZE,
   SOURCE_KIND_LABEL,
+  isMeaningfulTag,
   type CardNewsItem,
   type GalleryCard,
   type SourceKind,
@@ -74,76 +75,48 @@ function matches(card: GalleryCard, f: Filters): boolean {
   return true;
 }
 
-/* ── 카드 ── */
-function SourceLine({ card }: { card: GalleryCard }) {
-  if (!card.source) return null;
+/* ── 목록 한 줄 ── */
+
+/** 그 카드의 주제 — 자주 쓰는 태그, 없으면 분류. 드문 태그는 제목에서 뽑힌 낱말("Adding")일 때가 많아 쓰지 않는다 */
+function topicOf(card: GalleryCard, popular: string[]): string {
+  const tags = card.tags.filter(isMeaningfulTag);
+  return popular.find((t) => tags.includes(t)) ?? CATEGORY_LABEL[card.category] ?? card.category;
+}
+
+function CardRow({ card, topic }: { card: GalleryCard; topic: string }) {
   return (
-    <span className="inline-flex flex-wrap items-center gap-1.5">
-      <span className="font-bold text-on-surface">{card.source.name}</span>
-      {card.source.isMediaLink && (
-        <span className="border border-outline px-1 text-[10px] uppercase tracking-[0.06em] text-on-surface-muted">원문 미디어</span>
-      )}
-    </span>
+    <li>
+      <Link href={`/card-news/${card.id}`} className="cn-row">
+        <span className="cn-row-date">{card.dateDot.slice(5)}</span>
+        <span className="cn-row-topic">{topic}</span>
+        <span className="cn-row-title">{card.title}</span>
+        <span className="cn-row-source">{card.source?.name}</span>
+      </Link>
+    </li>
   );
 }
 
-function CardNewsCard({ card, variant }: { card: GalleryCard; variant: "lead" | "bento" | "archive" }) {
-  const isLead = variant === "lead";
-  return (
-    <Link
-      href={`/card-news/${card.id}`}
-      className={cn(
-        "group flex h-full w-full flex-col bg-page transition-colors hover:bg-surface-container-low focus-visible:bg-surface-container-low focus-visible:outline-offset-[-2px] active:bg-surface-container",
-        isLead ? "p-4 md:p-5" : "p-3 md:p-4",
-      )}
-    >
-      <div className="relative overflow-hidden bg-surface-container">
-        {card.image_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={card.image_url}
-            alt={`${card.title} 카드 썸네일`}
-            loading={isLead ? "eager" : "lazy"}
-            fetchPriority={isLead ? "high" : "auto"}
-            decoding="async"
-            width={600}
-            height={600}
-            className="aspect-square w-full object-cover"
-          />
-        ) : (
-          <div className="lab-grid aspect-square w-full" />
-        )}
-        {isLead && (
-          <span className="absolute left-0 top-0 bg-do-primary px-2 py-1 font-code text-[11px] font-bold uppercase tracking-[0.08em] text-on-primary">
-            Latest
-          </span>
-        )}
-      </div>
-      <div className={cn("flex flex-1 flex-col", isLead ? "pt-5" : "pt-3")}>
-        <p className="font-code text-[11px] tabular text-on-surface-muted">
-          <span className={isLead ? "" : "hidden sm:inline"}>{card.serial} · </span>
-          {card.dateDot} · {CATEGORY_LABEL[card.category] ?? card.category}
-        </p>
-        <h3
-          className={cn(
-            "mt-2 text-on-surface transition-colors group-hover:text-do-primary",
-            isLead ? "type-headline line-clamp-3" : "text-[15px] font-semibold leading-snug line-clamp-3",
-          )}
-        >
-          {card.title}
-        </h3>
-        {isLead && card.excerpt && <p className="mt-3 type-small text-on-surface-variant line-clamp-3">{card.excerpt}</p>}
-        <p className="mt-auto pt-3 font-code text-[11px] text-on-surface-muted">
-          <SourceLine card={card} />
-        </p>
-      </div>
-    </Link>
-  );
+interface MonthGroup {
+  month: string;
+  cards: GalleryCard[];
+}
+
+/** 날짜순 목록을 달마다 묶는다 */
+function groupByMonth(cards: GalleryCard[]): MonthGroup[] {
+  return cards.reduce<MonthGroup[]>((groups, card) => {
+    const month = card.dateDot.slice(0, 7);
+    const last = groups[groups.length - 1];
+    return last?.month === month
+      ? [...groups.slice(0, -1), { month, cards: [...last.cards, card] }]
+      : [...groups, { month, cards: [card] }];
+  }, []);
 }
 
 /* ── 메인 갤러리 ── */
 interface CardNewsGalleryProps {
-  /** 첫 화면 카드(벤토 + 아카이브 1쪽) — 서버(빌드 시점)에서 계산 */
+  /** 최신 카드 — 서버에서 그린 채로 받는다 */
+  lead: ReactNode;
+  /** 첫 화면 카드(최신 1 + 목록 1쪽) — 서버(빌드 시점)에서 계산 */
   initialCards: GalleryCard[];
   /** 전체 카드 수 */
   total: number;
@@ -156,11 +129,13 @@ interface CardNewsGalleryProps {
  * 목록 응답에는 첫 화면 카드만 싣고(카드 수와 무관한 크기), 필터·검색·더 보기를 처음 쓰면
  * 정적 인덱스(/card-news/index.json)를 한 번 불러와 그 뒤로는 클라이언트에서 거른다.
  */
-export default function CardNewsGallery({ initialCards, total, categoryCounts, popularTags }: CardNewsGalleryProps) {
+export default function CardNewsGallery({ lead, initialCards, total, categoryCounts, popularTags }: CardNewsGalleryProps) {
   const { all, failed, ensureAll } = useCardIndex(initialCards, total);
   const [filters, setFilters] = useState<Filters>(EMPTY);
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [ready, setReady] = useState(false);
+  /** 필터가 붙은 주소로 들어온 사람에게는 최신 카드 대신 결과부터 보여 준다 */
+  const [arrivedFiltered, setArrivedFiltered] = useState(false);
 
   // 첫 렌더 후 URL 의 필터를 반영 (서버 HTML 은 기본 필터 그대로 정적 생성) — 필터가 있으면 전체 카드를 불러온다
   useEffect(() => {
@@ -168,7 +143,9 @@ export default function CardNewsGallery({ initialCards, total, categoryCounts, p
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setFilters(fromUrl);
     setReady(true);
-    if (!isEmptyFilters(fromUrl)) void ensureAll();
+    if (isEmptyFilters(fromUrl)) return;
+    setArrivedFiltered(true);
+    void ensureAll();
   }, [ensureAll]);
 
   useEffect(() => {
@@ -189,16 +166,18 @@ export default function CardNewsGallery({ initialCards, total, categoryCounts, p
   /** 필터를 썼는데 전체 카드를 아직 못 불러온 상태 — 일부 카드로 거른 틀린 결과를 보여 주지 않는다 */
   const loading = !all && !isEmptyFilters(filters);
   const filtered = cards.filter((c) => matches(c, filters));
-  const isNarrowed = Boolean(filters.q || filters.tag || filters.src !== "all");
-  const bento = isNarrowed ? [] : filtered.slice(0, BENTO_COUNT);
-  const archive = isNarrowed ? filtered : filtered.slice(BENTO_COUNT);
-  // 전체를 안 불러온 기본 화면에서는 아카이브 총수를 서버가 준 전체 수로 계산
-  const archiveTotal = all ? archive.length : total - BENTO_COUNT;
-  const shownArchive = archive.slice(0, visible);
+  const isNarrowed = !isEmptyFilters(filters);
+  // 위에 크게 나온 최신 카드는 거르지 않은 목록에서 되풀이하지 않는다
+  const rows = isNarrowed || arrivedFiltered ? filtered : filtered.slice(LEAD_COUNT);
+  // 전체를 안 불러온 기본 화면에서는 총수를 서버가 준 전체 수로 계산
+  const rowTotal = all ? rows.length : total - LEAD_COUNT;
+  const months = groupByMonth(rows.slice(0, visible));
   const countOf = (key: string) => categoryCounts[key] ?? 0;
 
   return (
     <div>
+      {!arrivedFiltered && lead}
+
       {/* 필터 막대 */}
       <div className="border-y border-hairline">
         <div className="flex flex-col gap-0 md:flex-row md:items-stretch">
@@ -238,17 +217,17 @@ export default function CardNewsGallery({ initialCards, total, categoryCounts, p
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 py-4 md:flex-row md:items-start md:gap-6">
-        <div role="group" aria-label="출처 유형" className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 font-code text-[11px] font-bold uppercase tracking-[0.1em] text-on-surface-muted">Source</span>
+      <div className="cn-chips">
+        <div role="group" aria-label="출처 유형" className="cn-chip-row">
+          <span className="cn-chip-label">출처</span>
           {SOURCE_FILTERS.map((s) => (
             <button key={s.key} type="button" aria-pressed={filters.src === s.key} onClick={() => update({ src: s.key })} className="tag-chip">
               {s.label}
             </button>
           ))}
         </div>
-        <div role="group" aria-label="태그" className="flex flex-wrap items-center gap-1.5 md:ml-auto md:max-w-[52%] md:justify-end">
-          <span className="mr-1 font-code text-[11px] font-bold uppercase tracking-[0.1em] text-on-surface-muted">Tags</span>
+        <div role="group" aria-label="태그" className="cn-chip-row">
+          <span className="cn-chip-label">주제</span>
           {popularTags.map((tag) => (
             <button
               key={tag}
@@ -268,7 +247,7 @@ export default function CardNewsGallery({ initialCards, total, categoryCounts, p
           <span className="tabular">
             결과 <span className="font-bold text-on-surface">{filtered.length}</span>건
           </span>
-          <button type="button" onClick={() => update({ ...EMPTY, cat: filters.cat })} className="text-link inline-flex items-center gap-1">
+          <button type="button" onClick={() => update(EMPTY)} className="text-link inline-flex items-center gap-1">
             <X aria-hidden size={12} /> 필터 해제
           </button>
         </div>
@@ -285,47 +264,33 @@ export default function CardNewsGallery({ initialCards, total, categoryCounts, p
       ) : filtered.length === 0 ? (
         <p className="py-20 text-center type-body text-on-surface-variant">조건에 맞는 카드뉴스가 없습니다.</p>
       ) : (
-        <>
-          {bento.length > 0 && (
-            <section aria-labelledby="latest-title" className="mt-4 grid grid-cols-2 lg:grid-cols-12 gap-px bg-hairline border border-hairline">
-              <h2 id="latest-title" className="sr-only">최신 카드뉴스</h2>
-              {bento.map((card, i) => (
-                <div key={card.id} className={cn(i === 0 ? "col-span-2 lg:col-span-6 lg:row-span-2" : "col-span-1 lg:col-span-3")}>
-                  <CardNewsCard card={card} variant={i === 0 ? "lead" : "bento"} />
-                </div>
-              ))}
-            </section>
-          )}
-
-          {archive.length > 0 && (
-            <section aria-labelledby="archive-title" className={bento.length > 0 ? "mt-16" : "mt-2"}>
-              <div className="lab-head mb-6">
-                <span className="lab-index">§A</span>
-                <h2 id="archive-title" className="type-label text-on-surface">
-                  {isNarrowed ? "Results · 검색 결과" : "Archive · 지난 카드"}
-                </h2>
-                <span className="font-code text-xs text-on-surface-muted tabular">
-                  {Math.min(visible, archiveTotal)} / {archiveTotal}
-                </span>
-              </div>
-              <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 border-l border-t border-hairline">
-                {shownArchive.map((card) => (
-                  <li key={card.id} className="border-r border-b border-hairline">
-                    <CardNewsCard card={card} variant="archive" />
-                  </li>
+        <section aria-labelledby="archive-title" className="cn-list">
+          <div className="lab-head">
+            <span className="lab-index">§A</span>
+            <h2 id="archive-title" className="type-label text-on-surface">{isNarrowed ? "검색 결과" : "지난 카드"}</h2>
+            <span className="font-code text-xs text-on-surface-muted tabular">
+              {Math.min(visible, rowTotal)} / {rowTotal}
+            </span>
+          </div>
+          {months.map(({ month, cards: monthCards }) => (
+            <section key={month} aria-label={`${month.replace(".", "년 ")}월`} className="cn-month">
+              <h3>{month}</h3>
+              <ul>
+                {monthCards.map((card) => (
+                  <CardRow key={card.id} card={card} topic={topicOf(card, popularTags)} />
                 ))}
               </ul>
-              {visible < archiveTotal && (
-                <div className="mt-8 flex justify-center">
-                  <button type="button" onClick={showMore} className="btn-outline inline-flex h-11 px-6 text-sm">
-                    더 보기
-                    <span className="font-code text-xs tabular">+{Math.min(PAGE_SIZE, archiveTotal - visible)}</span>
-                  </button>
-                </div>
-              )}
             </section>
+          ))}
+          {visible < rowTotal && (
+            <div className="mt-8 flex justify-center">
+              <button type="button" onClick={showMore} className="btn-outline inline-flex h-11 px-6 text-sm">
+                더 보기
+                <span className="font-code text-xs tabular">+{Math.min(PAGE_SIZE, rowTotal - visible)}</span>
+              </button>
+            </div>
           )}
-        </>
+        </section>
       )}
     </div>
   );

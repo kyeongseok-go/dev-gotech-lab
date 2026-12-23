@@ -1,0 +1,322 @@
+/* ──────────────────────────────────────────────────────
+   카드뉴스 전용 — 상세 슬라이드(한 장에 질문 하나) · 도판 · 목록
+   색은 토큰만 쓴다. 주홍은 "지금 위치"와 도판의 주인공 하나에만.
+────────────────────────────────────────────────────── */
+
+/* 첫 화면에 소식이 바로 보이도록 머리 여백을 줄인다 */
+.cn-page > header { margin-bottom: clamp(1.5rem, 1rem + 2vw, 3rem); }
+.cn-page > header > :first-child { margin-bottom: clamp(1rem, 0.75rem + 1vw, 2rem); }
+.cn-page > header > :last-child { row-gap: 0.75rem; }
+.cn-detail > header { margin-bottom: clamp(1.5rem, 1rem + 1.6vw, 2.5rem); }
+.cn-detail > header h1 { margin-top: 1.25rem; }
+
+/* ── 상세 무대 ─────────────────────────────────────── */
+.cn-stage { display: grid; gap: 0.75rem; }
+.cn-stage > * { min-width: 0; }
+
+/* 레일: 한 번에 한 장 */
+.cn-rail {
+	overflow-x: auto;
+	scroll-snap-type: x mandatory;
+	overscroll-behavior-x: contain;
+	scrollbar-width: none;
+	background: var(--do-surface-container-low);
+	box-shadow: inset 0 1px 0 var(--do-on-surface), inset 0 0 0 1px var(--do-hairline);
+}
+.cn-rail::-webkit-scrollbar { display: none; }
+.cn-rail:focus-visible { outline: 2px solid var(--do-primary); outline-offset: 2px; }
+.cn-rail > ol { display: flex; height: 100%; }
+
+.cn-slide {
+	container-type: inline-size;
+	flex: 0 0 100%;
+	min-width: 0;
+	min-height: 24rem;
+	display: grid;
+	align-content: center;
+	gap: 1.75rem;
+	padding: clamp(1.25rem, 0.6rem + 2.6vw, 3rem);
+	scroll-snap-align: start;
+	scroll-snap-stop: always;
+}
+.cn-question {
+	font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.375rem);
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: -0.03em;
+	color: var(--do-on-surface);
+}
+.cn-answer,
+.cn-points {
+	margin-top: 1rem;
+	max-width: 34rem;
+	font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+	line-height: 1.7;
+	color: var(--do-on-surface-variant);
+	overflow-wrap: anywhere;
+}
+/* 글만 있는 짧은 장은 답이 주인공이다 */
+.cn-slide[data-big] .cn-answer,
+.cn-slide[data-big] .cn-points { max-width: 44rem; font-size: clamp(1.25rem, 1.05rem + 1vw, 1.875rem); line-height: 1.55; color: var(--do-on-surface); }
+.cn-slide[data-big] .cn-question { font-size: clamp(1.125rem, 1rem + 0.5vw, 1.5rem); color: var(--do-on-surface-variant); }
+.cn-points > li { padding: 0.75rem 0; border-top: 1px solid var(--do-hairline); }
+.cn-points > li:first-child { border-top-color: var(--do-on-surface); }
+.cn-note { margin-top: 0.875rem; font-size: 0.8125rem; line-height: 1.6; color: var(--do-on-surface-muted); }
+
+/* 목차 — 좁은 화면은 진행 막대, 넓은 화면은 질문 목록 */
+.cn-index { display: flex; gap: 0.375rem; }
+.cn-index > li { flex: 1; }
+.cn-index button {
+	display: block;
+	position: relative;
+	width: 100%;
+	min-height: 1.75rem;
+	color: var(--do-on-surface-muted);
+	cursor: pointer;
+}
+.cn-index button::before {
+	content: "";
+	position: absolute;
+	inset: calc(50% - 1.5px) 0 auto;
+	height: 3px;
+	background: var(--do-outline);
+	transition: background-color var(--dur-fast) ease-out;
+}
+.cn-index button[data-seen]::before { background: var(--do-on-surface); }
+.cn-index button[aria-current]::before { background: var(--do-primary); }
+.cn-index-no,
+.cn-index-title {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+.cn-controls { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+
+@media (min-width: 1024px) {
+	.cn-stage {
+		grid-template: "rail index" auto "rail action" 1fr "controls action" auto / minmax(0, 1fr) 18rem;
+		column-gap: 2.5rem;
+	}
+	.cn-rail { grid-area: rail; }
+	.cn-controls { grid-area: controls; }
+	.cn-action { grid-area: action; align-self: start; margin-top: 0.75rem; }
+	.cn-slide { min-height: 27rem; }
+
+	.cn-index { grid-area: index; display: block; border-top: 1px solid var(--do-on-surface); }
+	.cn-index button {
+		display: flex;
+		align-items: baseline;
+		gap: 0.875rem;
+		padding: 0.8125rem 0 0.8125rem 0.875rem;
+		border-bottom: 1px solid var(--do-hairline);
+		text-align: left;
+		transition: color var(--dur-fast) ease-out;
+	}
+	.cn-index button::before { inset: 0 auto 0 0; width: 3px; height: auto; }
+	.cn-index button[data-seen]::before,
+	.cn-index button::before { background: transparent; }
+	.cn-index button:hover,
+	.cn-index button[aria-current] { color: var(--do-on-surface); }
+	.cn-index button[aria-current] { font-weight: 600; }
+	.cn-index-no,
+	.cn-index-title { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
+	.cn-index-no { font-family: var(--font-code); font-size: var(--ts-label); }
+	.cn-index-title { font-size: var(--ts-small); }
+}
+
+/* 도판이 있는 장은 폭이 넉넉하면 글과 도판을 나란히 */
+@media (min-width: 768px) {
+	.cn-slide[data-figure] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 3rem; }
+}
+
+/* ── 도판 ──────────────────────────────────────────── */
+.cn-figure { min-width: 0; color: var(--do-on-surface); }
+.cn-fig-cap { font-size: 0.8125rem; line-height: 1.6; color: var(--do-on-surface-muted); }
+.cn-big {
+	display: block;
+	font-size: clamp(1.625rem, 1.3rem + 1.4vw, 2.375rem);
+	font-weight: 700;
+	line-height: 1.1;
+	letter-spacing: -0.03em;
+	overflow-wrap: anywhere;
+}
+[data-single] .cn-big { font-size: clamp(3.25rem, 2.4rem + 3.6vw, 5.5rem); line-height: 1; }
+.cn-clause { margin-top: 0.5rem; font-size: var(--ts-small); line-height: 1.6; color: var(--do-on-surface-variant); overflow-wrap: anywhere; }
+.cn-clause b { font-weight: 700; color: var(--do-on-surface); }
+
+.cn-bars,
+.cn-shares,
+.cn-numbers { display: grid; gap: 1.25rem; }
+.cn-fig-cap + .cn-bars { margin-top: 1rem; }
+.cn-shares + .cn-fig-cap { margin-top: 1rem; }
+.cn-bars > li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 1rem; row-gap: 0.375rem; }
+.cn-bar-name { font-size: var(--ts-small); color: var(--do-on-surface-variant); }
+.cn-bar-value { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* 막대: 0에서 시작, 끝만 살짝 둥글게 */
+.cn-track { grid-column: 1 / -1; display: block; height: 0.875rem; }
+.cn-track::before {
+	content: "";
+	display: block;
+	width: max(2px, var(--len));
+	height: 100%;
+	border-radius: 0 3px 3px 0;
+	background: var(--do-on-surface-muted);
+}
+.cn-bars > li[data-main] .cn-track::before { background: var(--do-primary); }
+
+/* 몫: 테두리 전체가 100% */
+.cn-share {
+	display: block;
+	position: relative;
+	height: 1.125rem;
+	margin-top: 0.75rem;
+	box-shadow: inset 0 0 0 1px var(--do-on-surface-muted);
+}
+.cn-share::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--len); background: var(--do-primary); }
+/* 줄어든 몫: 남은 부분은 잉크, 빠진 부분은 빗금 */
+.cn-share[data-cut] { background: linear-gradient(var(--do-on-surface-muted), var(--do-on-surface-muted)) left / calc(100% - var(--len)) 100% no-repeat; }
+.cn-share[data-cut]::before {
+	inset: 0 0 0 auto;
+	background: repeating-linear-gradient(135deg, var(--do-primary) 0 2px, transparent 2px 7px);
+}
+
+.cn-numbers:not([data-single]) > li { padding-top: 0.875rem; border-top: 1px solid var(--do-outline); }
+.cn-numbers[data-single] .cn-clause { margin-top: 0.875rem; }
+
+/* 순서 · 바뀐 값 */
+.cn-flow { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; }
+.cn-flow > li {
+	position: relative;
+	padding: 0.5rem 0.75rem;
+	font-size: var(--ts-small);
+	font-weight: 600;
+	box-shadow: inset 0 0 0 1px var(--do-on-surface-muted);
+}
+.cn-flow > li:not(:last-child)::after {
+	content: "→" / "";
+	position: absolute;
+	left: 100%;
+	top: 50%;
+	width: 2rem;
+	text-align: center;
+	font-weight: 400;
+	color: var(--do-on-surface-muted);
+	transform: translateY(-50%);
+}
+.cn-flow > li:last-child { box-shadow: inset 0 0 0 2px var(--do-primary); }
+.cn-flow[data-changed] > li { font-size: clamp(1.0625rem, 0.9rem + 0.6vw, 1.375rem); font-variant-numeric: tabular-nums; }
+
+/* 원문이 온 길 */
+.cn-route > li { position: relative; padding: 0 0 1.5rem 1.75rem; }
+.cn-route > li:last-child { padding-bottom: 0; }
+.cn-route > li::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 0.4375rem;
+	width: 0.75rem;
+	height: 0.75rem;
+	box-shadow: inset 0 0 0 2px var(--do-on-surface-muted);
+}
+.cn-route > li:last-child::before { background: var(--do-primary); box-shadow: none; }
+.cn-route > li:not(:last-child)::after {
+	content: "";
+	position: absolute;
+	left: calc(0.375rem - 0.5px);
+	top: 1.4375rem;
+	bottom: -0.1875rem;
+	width: 1px;
+	background: var(--do-on-surface-muted);
+}
+.cn-route b { display: block; font-size: 1.1875rem; line-height: 1.4; }
+.cn-route span { display: block; font-family: var(--font-code); font-size: 0.8125rem; line-height: 1.6; color: var(--do-on-surface-muted); overflow-wrap: anywhere; }
+
+/* ── 목록: 최신 한 장 ───────────────────────────────── */
+.cn-lead {
+	position: relative;
+	display: grid;
+	gap: 1.5rem;
+	margin-bottom: 2rem;
+	padding: clamp(1.25rem, 0.6rem + 2.4vw, 2.75rem);
+	background: var(--do-surface-container-low);
+	box-shadow: inset 0 1px 0 var(--do-on-surface), inset 0 0 0 1px var(--do-hairline);
+	transition: background-color var(--dur-fast) ease-out;
+}
+.cn-lead:hover { background: var(--do-surface-container); }
+.cn-lead .cn-lead-mark { color: var(--do-primary); }
+.cn-lead-title {
+	margin-top: 0.875rem;
+	font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3.25rem);
+	font-weight: 700;
+	line-height: 1.14;
+	letter-spacing: -0.035em;
+	text-wrap: balance;
+	overflow-wrap: anywhere;
+}
+/* 카드 전체가 링크 */
+.cn-lead-title a::after { content: ""; position: absolute; inset: 0; }
+.cn-lead-title a:focus-visible { outline: none; }
+.cn-lead:has(a:focus-visible) { outline: 2px solid var(--do-primary); outline-offset: 2px; }
+.cn-lead-text { margin-top: 0.875rem; max-width: 38rem; font-size: 1.0625rem; line-height: 1.7; color: var(--do-on-surface-variant); overflow-wrap: anywhere; }
+.cn-lead-text b { color: var(--do-on-surface); }
+.cn-lead-more { margin-top: 1.25rem; font-size: var(--ts-small); font-weight: 600; }
+@media (min-width: 768px) {
+	.cn-lead[data-figure] { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; gap: 3rem; }
+}
+
+/* ── 목록: 거르기 ───────────────────────────────────── */
+.cn-chips { display: grid; gap: 0.5rem; padding: 0.875rem 0; }
+/* 좁은 화면은 한 줄로 밀어 보고, 넓은 화면은 펼친다 */
+.cn-chip-row {
+	display: flex;
+	align-items: center;
+	gap: 0.375rem;
+	margin-inline: calc(var(--gutter) * -1);
+	padding: 0.1875rem var(--gutter);
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+.cn-chip-row > * { flex: none; }
+.cn-chip-label { width: 2.25rem; font-size: 0.8125rem; font-weight: 600; color: var(--do-on-surface-muted); }
+@media (min-width: 768px) {
+	.cn-chip-row { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; overflow: visible; }
+}
+
+/* ── 목록: 달마다 한 줄씩 ───────────────────────────── */
+.cn-list { margin-top: 1.5rem; }
+/* 제목이 짧아 좁은 화면에서도 개수를 같은 줄에 둔다 */
+.cn-list .lab-head { grid-template-columns: auto 1fr auto; }
+.cn-list .lab-head > :last-child { grid-column: auto; }
+.cn-month { margin-top: 1.75rem; }
+.cn-month > h3 { padding-bottom: 0.5rem; font-family: var(--font-code); font-size: 0.875rem; font-weight: 600; border-bottom: 1px solid var(--do-on-surface); }
+.cn-row {
+	display: grid;
+	grid-template: "date topic source" auto "title title title" auto / auto minmax(0, 1fr) auto;
+	align-items: baseline;
+	column-gap: 0.75rem;
+	row-gap: 0.25rem;
+	padding: 0.875rem 0;
+	border-bottom: 1px solid var(--do-hairline);
+	transition: background-color var(--dur-fast) ease-out;
+}
+.cn-row:hover { background: var(--do-surface-container-low); }
+.cn-row:active { background: var(--do-surface-container); }
+.cn-row > span { min-width: 0; }
+.cn-row-date,
+.cn-row-source { font-size: 0.8125rem; color: var(--do-on-surface-muted); }
+.cn-row-date { grid-area: date; font-family: var(--font-code); font-variant-numeric: tabular-nums; }
+.cn-row-topic { grid-area: topic; font-size: 0.8125rem; font-weight: 600; color: var(--do-on-surface-variant); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cn-row-title { grid-area: title; font-size: 1.0625rem; font-weight: 600; line-height: 1.45; color: var(--do-on-surface); overflow-wrap: anywhere; }
+.cn-row:hover .cn-row-title { text-decoration: underline; text-decoration-color: var(--do-primary); text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+.cn-row-source { grid-area: source; max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
+@media (min-width: 768px) {
+	.cn-row {
+		grid-template: "date topic title source" auto / 3.5rem 7.5rem minmax(0, 1fr) 9rem;
+		column-gap: 1.25rem;
+		padding-inline: 0.5rem;
+	}
+}

@@ -6,6 +6,7 @@ import type { Page } from "@playwright/test";
 import { isMeaningfulTag } from "../src/lib/card-news";
 import { PRODUCTION_ORIGIN, blogs, cardViews } from "./support/site";
 import { expect, test, gotoReady } from "./support/fixtures";
+import { buildStory } from "../src/components/card-news/story";
 
 const counter = (page: Page) => page.locator("p[aria-live=polite]", { hasText: "/" }).first();
 const rail = (page: Page) => page.getByRole("region", { name: "카드 슬라이드 — 좌우로 넘겨 보기" });
@@ -201,4 +202,82 @@ test("없는 카드 번호·비정규 표기(0185, 문자)는 404 다", async ({
     diag.allowedStatusUrls.add(res!.url());
   }
   diag.assertClean();
+});
+
+test.describe("한 장에 질문 하나", () => {
+  const card = cardViews.find((c) => buildStory(c).length === 4)!;
+  const slides = buildStory(card);
+  const two = (n: number) => String(n).padStart(2, "0");
+  const tocButton = (page: Page, i: number) => page.getByRole("list", { name: "카드 목차" }).getByRole("button").nth(i);
+  const atSlide = async (page: Page, i: number) => {
+    await expect(counter(page)).toContainText(`${two(i + 1)} / ${two(slides.length)}`);
+    await expect(tocButton(page, i)).toHaveAttribute("aria-current", "step");
+    await expect(page.locator("li[data-slide]").nth(i)).toBeInViewport({ ratio: 0.9 });
+  };
+
+  test("장마다 질문이 하나씩 있고, 넓은 화면에서도 한 번에 한 장만 보인다", async ({ page, diag }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await gotoReady(page, `/card-news/${card.id}`);
+    await expect(page.locator("li[data-slide] h3")).toHaveText(slides.map((s) => s.question));
+    await atSlide(page, 0);
+    await expect(page.locator("li[data-slide]").nth(1)).not.toBeInViewport({ ratio: 0.05 });
+    diag.assertClean();
+  });
+
+  test("목차를 누르거나 Home·End 를 누르면 그 장으로 간다", async ({ page, diag }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await gotoReady(page, `/card-news/${card.id}`);
+    await tocButton(page, 2).click();
+    await atSlide(page, 2);
+    await page.keyboard.press("Home");
+    await atSlide(page, 0);
+    await page.keyboard.press("End");
+    await atSlide(page, slides.length - 1);
+    diag.assertClean();
+  });
+
+  test("다음 장을 빠르게 두 번 누르면 두 장 넘어간다", async ({ page, diag }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await gotoReady(page, `/card-news/${card.id}`);
+    const next = page.getByRole("button", { name: "다음 장" });
+    await next.click();
+    await next.click();
+    await atSlide(page, 2);
+    diag.assertClean();
+  });
+
+  test("모션 줄이기 설정이면 부드러운 이동 없이 바로 넘어간다", async ({ page, diag }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await gotoReady(page, `/card-news/${card.id}`);
+    const moved = await page.evaluate(() => {
+      const rail = document.querySelector<HTMLElement>(".cn-rail")!;
+      document.querySelector<HTMLButtonElement>('button[aria-label="다음 장"]')!.click();
+      return rail.scrollLeft / rail.clientWidth;
+    });
+    expect(moved).toBeCloseTo(1, 1);
+    await atSlide(page, 1);
+    diag.assertClean();
+  });
+});
+
+test.describe("손가락으로 밀기", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test("왼쪽으로 밀면 다음 장으로 넘어가고 위치 표시가 바뀐다", async ({ page, browserName, diag }) => {
+    test.skip(browserName !== "chromium", "터치 밀기 흉내는 크로미움 프로토콜로만 낸다");
+    await gotoReady(page, `/card-news/${cardViews[0].id}`);
+    await rail(page).scrollIntoViewIfNeeded();
+    const box = (await rail(page).boundingBox())!;
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Input.synthesizeScrollGesture", {
+      x: box.x + box.width * 0.8,
+      y: box.y + box.height / 2,
+      xDistance: -box.width * 0.6,
+      gestureSourceType: "touch",
+    });
+    await expect(counter(page)).toContainText("02 / ");
+    await expect(page.locator("li[data-slide]").nth(1)).toBeInViewport({ ratio: 0.9 });
+    diag.assertClean();
+  });
 });
