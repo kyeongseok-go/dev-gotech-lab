@@ -16,12 +16,15 @@ draft: false
 
 결론부터 말하면요, 네 프로그램 모두 하는 일의 뼈대는 같아요. 화면을 보고, 할 일을 정하고, 클릭하고, 다시 화면을 봐요. 차이는 **화면을 얼마나 자주 보느냐**와 **누구에게 보내느냐**에서 나요.
 
+<ProductLineup />
+
 이 글은 공식 문서와 공개된 소스 코드를 읽고 정리했어요. 프로그램을 설치해서 써 본 후기는 아니니, 속도나 정확도가 어떻더라는 이야기는 하지 않을게요.
 
 ## 클릭 한 번에 아홉 단계가 필요해요
 
-"이 메일에 답장해 줘"라고 말했다고 해 볼게요. 사람은 바로 답장 버튼을 누르지만, 프로그램은 아래 순서를 거쳐요. 오픈소스 세 개의 코드에서 공통된 부분만 뽑았어요. 단계를 눌러 보세요.
+"이 메일에 답장해 줘"라고 말했다고 해 볼게요. 사람은 바로 답장 버튼을 누르지만, 프로그램은 아래 순서를 거쳐요. 오픈소스 세 개의 코드에서 공통된 부분만 뽑았어요. 재생을 누르거나 단계를 하나씩 눌러 보세요.
 
+<ClickStage>
 <FlowSteps
   title="오픈소스 3종이 클릭 한 번을 하는 과정"
   actors={["나", "앱", "AI 모델", "운영체제"]}
@@ -37,6 +40,7 @@ draft: false
     { from: 3, to: 1, title: "바뀐 화면을 확인한다", body: "새 화면을 찍어 제대로 됐는지 보고, 끝나지 않았으면 두 번째 단계로 돌아가요.", data: "새 화면 사진" },
   ]}
 />
+</ClickStage>
 
 여기서 하나만 기억하면 돼요. **AI 모델은 제안하고, 클릭은 앱이 해요.** 그래서 앱이 중간에서 막거나 물어볼 수 있어요. 안전장치가 전부 이 틈에 들어가요.
 
@@ -50,7 +54,7 @@ OpenAI는 이 반복을 없앴다고 [설명해요](https://openai.com/index/mee
 
 <GlanceLab />
 
-오픈소스 세 개도 실시간 음성 모드에서는 더 자주 봐요. Opensky와 DeskDive의 코드에는 화면을 1초에 한 장 정도 보내도록 적혀 있어요. 사진 간격이 일 하나 길이에서 1초로 줄어드는 셈이죠.
+오픈소스 세 개도 실시간 음성 모드에서는 더 자주 봐요. Opensky와 DeskDive의 코드에는 화면을 1초에 한 장 정도 보내도록 적혀 있어요. 사진 간격이 판단 한 번에 걸리는 시간에서 1초로 줄어드는 셈이죠.
 
 Skydive가 1초에 몇 장을 보는지는 공개된 문서에서 찾지 못했어요. "영상"이라는 말만으로 모든 순간을 본다고 믿지는 마세요.
 
@@ -98,7 +102,11 @@ Skydive는 유럽 경제 지역과 영국, 스위스를 뺀 지역의 Pro 사용
 - OpenAI는 사람이 공격해서 찾아낸 문제 24건을 고친 뒤 [다시 시험했어요](https://deploymentsafety.openai.com/gpt-6-1-terra/skydive). 16건은 사라졌고, 2건은 일부, 6건은 그대로 다시 나왔어요. 해로운 부탁과 화면에 숨긴 지시를 함께 시험한 결과이고, 일부러 공격한 것이라 평소 사용에서 이 비율로 문제가 생긴다는 뜻은 아니에요.
 - Opensky는 페이지가 위험한 버튼에 평범한 이름을 붙여 두면 놓칠 수 있다고 스스로 밝혔어요.
 
-승인 창은 앱이 "이건 위험하다"고 알아챘을 때만 떠요. 창이 있다는 사실보다 **무엇을 알아채는지**가 중요해요.
+승인 창은 앱이 "이건 위험하다"고 알아챘을 때만 떠요. 버튼 이름과 확인 설정을 바꿔 보세요.
+
+<ApprovalLab />
+
+창이 있다는 사실보다 **무엇을 알아채는지**가 중요해요.
 
 ## 자주 헷갈리는 네 가지
 
@@ -128,6 +136,7 @@ Skydive는 유럽 경제 지역과 영국, 스위스를 뺀 지역의 Pro 사용
 - Freefall 소스, [설정 기본값](https://github.com/walidboulanouar/freefall/blob/67d375713405aab12cea4bc5eadab121d822af71/src/freefall/config.py)과 [비밀번호 칸 가리기](https://github.com/walidboulanouar/freefall/blob/67d375713405aab12cea4bc5eadab121d822af71/app/Sources/FreefallClient/SecureFieldMask.swift)
 - Opensky 소스, [화면 전송 간격](https://github.com/saadkamal/opensky/blob/752f7c0a0640e33fab4a26a5b00c2406d78a6e6e/app/gemini.js)과 [승인 창](https://github.com/saadkamal/opensky/blob/752f7c0a0640e33fab4a26a5b00c2406d78a6e6e/app/controls/review.js)
 - DeskDive 소스, [모델에게 주는 지시](https://github.com/lymvista/DeskDive/blob/c1702349ab7a44d4620791fa909a64d99befdc9c/src/models/brain/mod.rs)와 [Wayland 안내](https://github.com/lymvista/DeskDive/blob/c1702349ab7a44d4620791fa909a64d99befdc9c/docs/wayland.md)
+- 로고 원본: [OpenAI 브랜드 페이지](https://openai.com/brand/)와 [Freefall](https://github.com/walidboulanouar/freefall), [Opensky](https://github.com/saadkamal/opensky), [DeskDive](https://github.com/lymvista/DeskDive) 저장소
 
 자료 조사와 초안은 Claude Code와 함께 했어요. 네 프로그램의 실제 동작과 성능은 시험하지 않았어요. 나온 지 열흘도 안 된 것들이라 버전이 오르면 내용이 달라질 수 있어요.
 

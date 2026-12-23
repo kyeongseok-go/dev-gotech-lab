@@ -14,3 +14,13 @@ export function isSeen(interval: number, start: number, length: number): boolean
 export function missChance(interval: number, length: number): number {
   return Math.max(0, 1 - length / interval);
 }
+
+/** t 초에 모델이 갖고 있는 가장 최근 사진이 찍힌 시각 */
+export function lastGlance(interval: number, t: number): number {
+  return Math.floor(t / interval + 1e-9) * interval;
+}
+
+/** start 초에 떠서 length 초 머문 알림이 t 초에 떠 있는가 */
+export function isShowing(t: number, start: number, length: number): boolean {
+  return t >= start - 1e-9 && t <= start + length + 1e-9;
+}

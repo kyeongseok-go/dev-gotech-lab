@@ -3,6 +3,8 @@
 @import "shadcn/tailwind.css";
 /* 연구 노트 확장 부품(문서 머리·표본 칩·도판·각주·사양 표) */
 @import "./lab-notebook.css";
+/* 해설 글의 움직이는 도판 */
+@import "./explainer.css";
 
 @custom-variant dark (&:is(.dark *));
 
