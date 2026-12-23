@@ -385,8 +385,8 @@ def main(argv: list[str] | None = None) -> int:
     existing_slugs, max_id = existing_slugs_and_max_id()
     pool = rank_candidates(candidates, existing_slugs, recent_hosts())
     if not pool:
-        print("[auto_daily] no new candidate — skip", file=sys.stderr)
-        return 0
+        print("[auto_daily] 새 후보 없음 — 오늘은 게시하지 않음", file=sys.stderr)
+        return no_publish_exit_code(last_published_date(), datetime.date.today())
 
     if args.auto_publish:
         out_dir = args.caption_out_dir or Path(f"/tmp/card_caption_{today}")

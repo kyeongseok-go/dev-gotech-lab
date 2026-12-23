@@ -72,6 +72,50 @@ def test_number_value_must_come_from_its_own_evidence(card, source):
     assert [(v["rule"], v["field"]) for v in found] == [(checks.RULE_NUMBERS, "numbers[0].value")]
 
 
+@pytest.mark.parametrize("value, evidence", [
+    ("40%", "40 members joined"),
+    ("40", "It grew 40 percent"),
+    ("3배", "It rose 3 percent"),
+    ("5%", "Revenue changed -5 percent"),
+    ("5%", "영업이익률은 −5%"),
+    ("-5%", "It rose 5 percent"),
+    ("3%", "지지율이 3%p 올랐다"),
+    ("3%p", "It rose 3 percent"),
+    ("5달러", "It costs €5"),
+    ("300억 원", "It raised $30 billion"),
+])
+def test_unit_and_sign_must_match_evidence(card, value, evidence):
+    card["numbers"] = [{"value": value, "label": "값", "evidence": evidence}]
+    found = checks.run_checks(card, evidence, LIMITS)["violations"]
+    assert (checks.RULE_UNIT, "numbers[0].value") in {(v["rule"], v["field"]) for v in found}
+
+
+@pytest.mark.parametrize("value, evidence", [
+    ("40%", "It grew 40 percent"),
+    ("40명", "40 members joined"),
+    ("3배", "It is 3x faster"),
+    ("3배", "It is 3 times faster"),
+    ("3배", "a 3-fold increase"),
+    ("-5%", "영업이익률은 −5%"),
+    ("5%", "down 5% from last year"),
+    ("0.5%p", "금리를 0.5%포인트 내렸다"),
+    ("2%p", "It rose 2 percentage points"),
+    ("300억 달러", "It raised $30 billion"),
+    ("$5", "It costs 5 dollars"),
+    ("20%", "It saves 10-20% of tokens"),
+])
+def test_same_unit_in_another_spelling_passes(card, value, evidence):
+    card["numbers"] = [{"value": value, "label": "값", "evidence": evidence}]
+    found = checks.run_checks(card, evidence, LIMITS)["violations"]
+    assert [v for v in found if v["field"] == "numbers[0].value"] == []
+
+
+def test_swapped_comparison_names_are_caught(card):
+    swapped = with_comparison(card, name="Widget 1")
+    swapped["comparison"]["items"][1]["name"] = "Widget 2"
+    assert {(checks.RULE_COMPARE, f"comparison.items[{i}].name") for i in (0, 1)} <= comparison_violations(swapped)
+
+
 def test_number_label_is_checked_too(card, source):
     card["numbers"][0]["label"] = "빌드 시간 단축(팀 9000곳)"
     found = checks.run_checks(card, source, LIMITS)["violations"]

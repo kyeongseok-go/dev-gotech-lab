@@ -91,6 +91,18 @@ def test_main_with_flag_adds_caption_but_keeps_publish_steps(fake_daily, tmp_pat
     assert len(cmds) == 4  # 게시 단계는 그대로
 
 
+@pytest.mark.parametrize("flags", [[], ["--auto-publish"]])
+@pytest.mark.parametrize("days_ago, code", [(1, 0), (30, 1)])
+def test_empty_pool_fails_only_when_cards_are_stale(fake_daily, monkeypatch, flags, days_ago, code):
+    """수집이 0건인 날이 이어지는데 초록불로 끝나던 문제."""
+    cmds, _ = fake_daily
+    today = real_datetime.date(1999, 1, 1)
+    monkeypatch.setattr(auto_daily, "rank_candidates", lambda *a: [])
+    monkeypatch.setattr(auto_daily, "last_published_date", lambda: today - real_datetime.timedelta(days=days_ago))
+    assert auto_daily.main(flags) == code
+    assert len(cmds) == 1  # 수집만 하고 게시 단계로 가지 않는다
+
+
 def test_run_claude_caption_never_raises(monkeypatch, tmp_path, capsys):
     import caption.runner
 

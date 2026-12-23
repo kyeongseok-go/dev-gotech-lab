@@ -1,8 +1,8 @@
-"""코드 검사 5종(Claude 없이 동작).
+"""코드 검사 7종(Claude 없이 동작).
 
 ① evidence 원문 존재  ② 숫자 원문 존재  ③ 25자 이상 연속 겹침
 ④ 과장어 사전          ⑤ 길이 제한
-⑥ 비교 값이 같은 단위인지
+⑥ 비교 값이 같은 단위인지  ⑦ 값의 단위·부호가 근거와 같은지
 결과: {"passed": bool, "violations": [{"rule", "field", "detail"}]}
 
 선택 필드(왜 중요한가·숫자·비교)도 똑같이 검사하지만, 끝내 걸리면 카드가 아니라 그 필드만 뺀다(drop_optional).
@@ -17,6 +17,7 @@ from typing import Any, Iterable, Mapping
 
 RULE_EVIDENCE = "evidence_in_source"
 RULE_NUMBERS = "numbers_in_source"
+RULE_UNIT = "unit_matches_evidence"
 RULE_OVERLAP = "verbatim_overlap"
 RULE_HYPE = "hype_word"
 RULE_LENGTH = "length"
@@ -114,6 +115,32 @@ def _source_number_values(source: str) -> set[Decimal]:
         if scaled is not None:
             values.add(scaled.normalize())
     return values
+
+
+# 숫자가 무엇을 재는지 갈라 주는 표기. 사람 수·개수처럼 언어마다 다르게 적는 단위는 보지 않는다(None)
+_MEASURE_AFTER = (
+    ("%p", re.compile(r"^\s?(?:%\s?(?:p\b|포인트)|퍼센트\s?포인트|percentage[ -]points?\b|pp\b|pts?\b)", re.IGNORECASE)),
+    ("%", re.compile(r"^\s?(?:%|퍼센트|per\s?cent\b)", re.IGNORECASE)),
+    ("배", re.compile(r"^(?:\s?배(?![가-힣]*[송포치])|\s?[x×](?![A-Za-z])|[ -]?(?:fold|times)\b)", re.IGNORECASE)),
+    ("$", re.compile(r"^\s?(?:달러|dollars?\b|USD\b)", re.IGNORECASE)),
+    ("€", re.compile(r"^\s?(?:유로|euros?\b|EUR\b|€)", re.IGNORECASE)),
+    ("₩", re.compile(r"^\s?(?:원(?![가-힣]*문)|won\b|KRW\b)", re.IGNORECASE)),
+)
+_SCALE_WORD_RE = re.compile(r"^\s?(?:[천만억조]+|(?:thousand|million|billion|trillion|mn|bn|[kmbt])\b)\s?", re.IGNORECASE)
+_LEAD_RE = re.compile(r"(?:^|(?<=[\s(]))(-)?([$€₩])?(-)?$")
+
+
+def _measures(text: str) -> list[tuple[str, Decimal, Decimal | None, str]]:
+    """(원문 표기, 값, 단위 적용 값, "부호+재는 것") 목록. "-5 percent" → "-%", "40 members" → ""."""
+    norm = normalize(text)
+    out = []
+    for m, (raw, value, scaled) in zip(_NUM_RE.finditer(norm), extract_numbers(text)):
+        lead = _LEAD_RE.search(norm[:m.start()])
+        sign = "-" if lead and (lead.group(1) or lead.group(3)) else ""
+        rest = _SCALE_WORD_RE.sub("", norm[m.end():m.end() + 30], count=1)
+        after = next((name for name, pattern in _MEASURE_AFTER if pattern.match(rest)), "")
+        out.append((raw, value, scaled, sign + (after or (lead and lead.group(2)) or "")))
+    return out
 
 
 def number_in_source(raw: str, value: Decimal, scaled: Decimal | None,
@@ -215,12 +242,32 @@ def _check_quoted_values(card: Mapping[str, Any], source_values: set[Decimal]) -
         found = extract_numbers(str(obj.get("value", "")))
         if not found:
             violations.append(_v(RULE_NUMBERS, f"{field}.value", "숫자가 없음"))
+        evidence = _measures(str(obj.get("evidence", "")))
         evidence_values = _source_number_values(str(obj.get("evidence", "")))
-        for raw, value, scaled in found:
-            if (number_in_source(raw, value, scaled, source_values)
-                    and not number_in_source(raw, value, scaled, evidence_values)):
+        for raw, value, scaled, measure in _measures(str(obj.get("value", ""))):
+            if not number_in_source(raw, value, scaled, source_values):
+                continue  # 원문에도 없는 숫자는 check_numbers 가 이미 잡았다
+            if not number_in_source(raw, value, scaled, evidence_values):
                 violations.append(_v(RULE_NUMBERS, f"{field}.value", f"근거 구절에 없는 숫자: {raw}"))
+            elif not any(kind == measure and number_in_source(raw, value, scaled, _values_of(v, s))
+                         for _raw, v, s, kind in evidence):
+                violations.append(_v(RULE_UNIT, f"{field}.value", f"근거 구절과 단위나 부호가 다름: {obj.get('value')}"))
     return violations
+
+
+def _values_of(value: Decimal, scaled: Decimal | None) -> set[Decimal]:
+    return {v.normalize() for v in (value, scaled) if v is not None}
+
+
+def _check_swapped_names(items: list[Any]) -> list[dict[str, str]]:
+    """이름이 자기 근거에는 없고 다른 항목의 근거에만 있으면 이름과 값이 엇갈린 것이다."""
+    names = [_fold(str(x.get("name", ""))) for x in items]
+    evidence = [_fold(str(x.get("evidence", ""))) for x in items]
+    return [
+        _v(RULE_COMPARE, f"comparison.items[{i}].name", f"이름이 다른 항목의 근거에만 있음: {items[i].get('name')}")
+        for i, name in enumerate(names)
+        if name and name not in evidence[i] and any(name in ev for j, ev in enumerate(evidence) if j != i)
+    ]
 
 
 # 화면(src/components/card-news/numbers.ts 의 parseAmount)과 같은 규칙: 통화 기호 + 숫자 하나 + 규모 + 단위
@@ -255,7 +302,7 @@ def check_comparison(card: Mapping[str, Any]) -> list[dict[str, str]]:
         out.append(_v(RULE_COMPARE, "comparison", f"단위가 같은 값이 아님: {', '.join(str(x.get('value', '')) for x in items)}"))
     if len(set(names)) < len(names) or not all(names):
         out.append(_v(RULE_COMPARE, "comparison", "항목 이름이 비었거나 겹침"))
-    return out
+    return out + _check_swapped_names(items)
 
 
 def longest_overlap(generated: str, source: str, min_len: int) -> str:

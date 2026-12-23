@@ -60,10 +60,13 @@ def test_apply_caption_copies_new_fields_only_when_present():
 def test_braces_and_quotes_inside_text_do_not_break_next_day_read(tmp_path):
     target = tmp_path / "page.tsx"
     target.write_text(PAGE.read_text(encoding="utf-8"), encoding="utf-8")
-    tricky = 'JSON 의 "{" 하나와 C:\\new 경로를 다룬다.'
+    tricky = f'JSON 의 "{{" 하나와 C:\\new 경로, [1, ] 와 {{"a": 1, }} 그리고 {publish.END_MARKER} 를 다룬다.'
     entries = merge_and_publish.extract_existing(target.read_text(encoding="utf-8"))
     new = {**entries[0], "id": 9999, "slug": "tricky", "created_at": "2999-01-01", "summary": tricky, "why": tricky}
     publish.write_to_page_tsx([new, *entries], target)
     again = merge_and_publish.extract_existing(target.read_text(encoding="utf-8"))
     assert len(again) == len(entries) + 1
     assert again[0]["summary"] == again[0]["why"] == tricky
+    before = target.read_text(encoding="utf-8")
+    publish.write_to_page_tsx(again, target)
+    assert target.read_text(encoding="utf-8") == before

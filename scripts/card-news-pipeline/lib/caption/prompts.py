@@ -102,7 +102,8 @@ def repair_user_prompt(source_text: str, card: Mapping[str, Any], violations: li
 - verbatim_overlap: 원문과 이어지는 구간이 20자를 넘지 않도록 어순과 표현을 바꾼다. 긴 행사명·조직명은 꼭 필요한 부분만 남긴다.
 - evidence_in_source: 원문에 있는 연속 구절을 그대로 다시 복사한다. 근거가 없으면 그 주장을 원문에 있는 다른 사실로 바꾼다.
 - numbers_in_source: 원문에 있는 숫자로 고치거나 숫자를 뺀다.
-- comparable: 단위 표기가 똑같은 값끼리만 남기고 이름을 서로 다르게 한다. 안 되면 comparison 을 비운다(label 빈 문자열, items 빈 배열).
+- unit_matches_evidence: value 의 단위(%, %p, 배, 통화)와 부호(-)를 evidence 에 적힌 것과 똑같이 맞춘다. 맞출 수 없으면 그 항목을 뺀다.
+- comparable: 단위 표기가 똑같은 값끼리만 남기고 이름을 서로 다르게 하며, 이름과 값이 같은 evidence 에서 나온 짝인지 확인한다. 안 되면 comparison 을 비운다(label 빈 문자열, items 빈 배열).
 - hype_word: 그 표현을 빼고 사실로 바꾼다.
 - 위반이 없는 필드는 한 글자도 바꾸지 않는다. 원문에 없는 내용을 새로 넣지 않는다.
 
