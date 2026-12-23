@@ -5,6 +5,7 @@
 @import "./lab-notebook.css";
 /* 해설 글의 움직이는 도판 */
 @import "./explainer.css";
+@import "./home-graph.css";
 
 @custom-variant dark (&:is(.dark *));
 
