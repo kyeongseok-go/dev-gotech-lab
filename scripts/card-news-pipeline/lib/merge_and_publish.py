@@ -28,8 +28,16 @@ def extract_existing(src_text: str) -> list[dict]:
     objs: list[str] = []
     depth = 0
     cur = []
+    in_string = escaped = False  # 문자열 안의 중괄호는 세지 않는다
     for ch in block:
-        if ch == "{":
+        if in_string:
+            cur.append(ch)
+            in_string = escaped or ch != '"'
+            escaped = ch == "\\" and not escaped
+        elif ch == '"' and depth > 0:
+            cur.append(ch)
+            in_string = True
+        elif ch == "{":
             if depth == 0:
                 cur = ["{"]
             else:

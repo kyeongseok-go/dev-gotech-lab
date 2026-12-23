@@ -28,10 +28,15 @@ def _ts(value: object) -> str:
     return json.dumps(value, ensure_ascii=False)
 
 
+# 있을 때만 쓰는 필드. 중첩 값도 한 줄 JSON 으로 써야 merge_and_publish 가 다시 읽는다
+OPTIONAL_FIELDS = ("why", "key_numbers", "comparison")
+
+
 def render_entries(entries: list[dict]) -> str:
     lines: list[str] = []
     for e in entries:
         legacy_field = "    legacy: true,\n" if e.get("legacy") else ""
+        optional = "".join(f"    {key}: {_ts(e[key])},\n" for key in OPTIONAL_FIELDS if e.get(key))
         lines.append(
             "  {\n"
             f"    id: {int(e['id'])},\n"
@@ -46,6 +51,7 @@ def render_entries(entries: list[dict]) -> str:
             f"    created_at: {_ts(e['created_at'])},\n"
             f"    span: \"\",\n"
             f"{legacy_field}"
+            f"{optional}"
             "  }"
         )
     return ",\n".join(lines)
@@ -63,7 +69,7 @@ def write_to_page_tsx(entries: list[dict], target: Path = DEFAULT_TARGET) -> Non
             re.escape(START_MARKER) + r".*?" + re.escape(END_MARKER),
             re.DOTALL,
         )
-        new_src = pattern.sub(marker_block, src)
+        new_src = pattern.sub(lambda _: marker_block, src)  # 문자열로 넘기면 역슬래시가 풀린다
     else:
         # 첫 적용: CARD_NEWS_DATA 배열을 통째로 교체
         pattern = re.compile(

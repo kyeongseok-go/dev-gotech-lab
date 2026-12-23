@@ -298,6 +298,9 @@ class NoClaudeClient(RuntimeError):
     """--auto-publish 인데 Claude 호출 경로가 없다(키 미등록 등). 설정 오류라 워크플로를 실패시킨다."""
 
 
+CAPTION_EXTRA_FIELDS = ("why", "key_numbers", "comparison")
+
+
 def apply_caption(entry: dict, patch: dict) -> dict:
     """검사·판정을 통과한 Claude 문구로 엔트리의 표시 필드를 바꾼다. slug·링크·id 는 유지."""
     out = dict(entry)
@@ -309,7 +312,8 @@ def apply_caption(entry: dict, patch: dict) -> dict:
         out["tags"] = list(patch["tags"])
     if patch.get("category") in {"ai", "dev", "trend", "news"}:
         out["category"] = patch["category"]
-    return out
+    # 왜 중요한가·숫자·비교는 검사를 통과한 것만 patch 에 들어 있다. 없으면 엔트리에도 만들지 않는다
+    return {**out, **{key: patch[key] for key in CAPTION_EXTRA_FIELDS if patch.get(key)}}
 
 
 def select_with_caption(pool: list[dict], max_attempts: int, out_dir: Path,
@@ -356,6 +360,8 @@ def select_with_caption(pool: list[dict], max_attempts: int, out_dir: Path,
         print(f"[auto_daily] caption {attempts}/{max_attempts} {picked['_slug']}: "
               f"{result.get('status')} {rec or result.get('skip_reason') or result.get('error') or ''} "
               f"cost=${result.get('cost_total_usd')}", file=sys.stderr)
+        for d in result.get("dropped_fields") or []:
+            print(f"[auto_daily]   뺀 필드 {d['field']} [{d['rule']}]: {d['detail']}", file=sys.stderr)
         if result.get("status") == "pending_review" and rec == "approve_candidate":
             return picked, result["proposed_entry_patch"]
     return None

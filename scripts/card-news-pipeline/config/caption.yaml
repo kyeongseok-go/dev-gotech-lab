@@ -48,12 +48,17 @@ limits:
   hook_line_max: 16
   fact_count: 3
   fact_max: 60
-  why_lines_min: 2
-  why_lines_max: 3
-  why_line_max: 60
+  # 왜 중요한가: 한 문장. 원문으로 답할 수 없으면 비워 둔다
+  why_lines_max: 1
+  why_line_max: 80
   numbers_max: 3
   number_value_max: 16
   number_label_max: 24
+  # 같은 단위 값 비교(화면에서 막대로 그린다)
+  comparison_items_min: 2
+  comparison_items_max: 4
+  comparison_label_max: 24
+  comparison_name_max: 16
   tag_count: 3
   tag_max: 16
   source_name_max: 40

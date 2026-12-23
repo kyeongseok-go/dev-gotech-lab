@@ -31,6 +31,10 @@ GENERATION_SCHEMA: dict[str, Any] = _obj({
     "facts": {"type": "array", "items": _obj({"text": _STR, "evidence": _STR})},
     "why_it_matters": {"type": "array", "items": _STR},
     "numbers": {"type": "array", "items": _obj({"value": _STR, "label": _STR, "evidence": _STR})},
+    "comparison": _obj({
+        "label": _STR,
+        "items": {"type": "array", "items": _obj({"name": _STR, "value": _STR, "evidence": _STR})},
+    }),
     "tags": {"type": "array", "items": _STR},
     "category": {"type": "string", "enum": list(CATEGORIES)},
     "source_name": _STR,
@@ -58,19 +62,20 @@ def generation_system_prompt(limits: Mapping[str, int]) -> str:
 카드 구성(프론트 템플릿과 같음)
 1. 표지: title_ko(30자 이내 한국어 제목) + hook(표지 문구 {limits['hook_lines_max']}줄 이내, 줄당 {limits['hook_line_max']}자 이내)
 2. 무슨 일인가: facts 정확히 {limits['fact_count']}개. 각 text 는 {limits['fact_max']}자 이내 한 문장.
-3. 왜 중요한가: why_it_matters {limits['why_lines_min']}~{limits['why_lines_max']}줄, 줄당 {limits['why_line_max']}자 이내. 개발자 관점의 의견('고텍이 의견' 라벨이 붙는 자리).
+3. 왜 중요한가: why_it_matters {limits['why_lines_max']}문장, {limits['why_line_max']}자 이내. 이 소식으로 개발자가 무엇을 다르게 할 수 있거나 무엇을 다시 따져 봐야 하는지 구체적으로 쓴다. facts 를 되풀이하거나 "주목된다" 같은 말로 채우지 않는다. 원문만으로 답할 수 없으면 빈 배열.
 4. 핵심 숫자: numbers 0~{limits['numbers_max']}개. 원문에 숫자가 없으면 빈 배열.
+   비교: 원문이 같은 단위의 값을 {limits['comparison_items_min']}~{limits['comparison_items_max']}개 견주면 comparison 에 담는다(예: 새 버전과 이전 버전의 처리 시간). label 은 무엇을 재는 값인지 {limits['comparison_label_max']}자 이내, name 은 {limits['comparison_name_max']}자 이내로 서로 다르게, value 는 숫자 하나와 단위({limits['number_value_max']}자 이내)만 쓰고 단위 표기를 똑같이 맞춘다. 원문에 견줄 값이 없으면 label 은 빈 문자열, items 는 빈 배열로 둔다. 억지로 만들지 않는다.
 5. 출처: source_name(매체·회사 이름).
 그 밖에 tags 정확히 {limits['tag_count']}개(각 {limits['tag_max']}자 이내), category 는 ai | dev | trend | news 중 하나.
 
 반드시 지킬 규칙
 - 원문에 없는 주장·숫자·날짜·인용을 만들지 않는다. 확실하지 않으면 쓰지 않는다.
-- facts[].evidence 와 numbers[].evidence 에는 그 내용을 뒷받침하는 원문 구절을 한 글자도 바꾸지 말고 그대로 복사한다(원문 언어 그대로, 120자 이내의 연속 구절).
+- facts[].evidence, numbers[].evidence, comparison.items[].evidence 에는 그 내용을 뒷받침하는 원문 구절을 한 글자도 바꾸지 말고 그대로 복사한다(원문 언어 그대로, 120자 이내의 연속 구절).
 - evidence 를 제외한 모든 문장은 원문 문장을 그대로 옮기지 말고 한국어로 새로 쓴다. 원문과 20자 넘게 똑같이 이어지는 구간을 만들지 않는다.
 - 과장어를 쓰지 않는다: 혁명, 충격, 미쳤다, 완전히, 역대급, 게임체인저, 대박, 압도적, 놀라운 등. '최초', '유일', '최대', '최고'는 원문에 그 뜻이 명시된 경우에만 쓴다.
 - 영문 고유명사(회사·제품·모델·기술 이름)는 원어 표기를 유지한다.
 - 의견·평가·전망은 why_it_matters 에만 쓴다. title_ko, hook, facts 는 원문 사실만 담는다.
-- numbers[].value 는 원문 숫자 표기를 그대로 쓰고(단위·% 포함, 환산하지 않음), label 은 짧은 한국어 설명.
+- numbers[].value 와 comparison.items[].value 는 원문 숫자 표기를 그대로 쓰고(단위·% 포함, 환산·계산하지 않음), 그 숫자는 같은 항목의 evidence 안에 있어야 한다. label 은 짧은 한국어 설명.
 - 길이 제한은 공백 포함 글자 수 기준이다."""
 
 
@@ -97,6 +102,7 @@ def repair_user_prompt(source_text: str, card: Mapping[str, Any], violations: li
 - verbatim_overlap: 원문과 이어지는 구간이 20자를 넘지 않도록 어순과 표현을 바꾼다. 긴 행사명·조직명은 꼭 필요한 부분만 남긴다.
 - evidence_in_source: 원문에 있는 연속 구절을 그대로 다시 복사한다. 근거가 없으면 그 주장을 원문에 있는 다른 사실로 바꾼다.
 - numbers_in_source: 원문에 있는 숫자로 고치거나 숫자를 뺀다.
+- comparable: 단위 표기가 똑같은 값끼리만 남기고 이름을 서로 다르게 한다. 안 되면 comparison 을 비운다(label 빈 문자열, items 빈 배열).
 - hype_word: 그 표현을 빼고 사실로 바꾼다.
 - 위반이 없는 필드는 한 글자도 바꾸지 않는다. 원문에 없는 내용을 새로 넣지 않는다.
 
@@ -139,6 +145,10 @@ def build_claims(card: Mapping[str, Any]) -> list[dict[str, str]]:
     for i, num in enumerate(card.get("numbers") or []):
         claims.append({"claim_id": f"numbers[{i}]", "kind": "fact",
                        "text": f"{num.get('label', '')}: {num.get('value', '')}"})
+    comparison = card.get("comparison") or {}
+    if comparison.get("items"):
+        pairs = " / ".join(f"{x.get('name', '')} {x.get('value', '')}" for x in comparison["items"])
+        claims.append({"claim_id": "comparison", "kind": "fact", "text": f"{comparison.get('label', '')}: {pairs}"})
     for i, line in enumerate(card.get("why_it_matters") or []):
         claims.append({"claim_id": f"why_it_matters[{i}]", "kind": "opinion", "text": str(line)})
     return claims

@@ -33,6 +33,11 @@ def _card_md(card: Mapping[str, Any]) -> list[str]:
     lines += [f"- {_cell(n.get('value'))} — {_cell(n.get('label'))} (근거: \"{_cell(n.get('evidence'))}\")" for n in nums]
     if not nums:
         lines.append("- (원문에 쓸 만한 숫자 없음)")
+    comparison = card.get("comparison") or {}
+    if comparison.get("items"):
+        lines.append(f"- 비교 — {_cell(comparison.get('label'))}")
+        lines += [f"  - {_cell(x.get('name'))}: {_cell(x.get('value'))} (근거: \"{_cell(x.get('evidence'))}\")"
+                  for x in comparison["items"]]
     lines += ["", f"**⑤ 출처** — {_cell(card.get('source_name'))}",
               "", f"태그: {', '.join(map(str, card.get('tags') or []))} · 카테고리: {card.get('category', '')}", ""]
     return lines
@@ -74,6 +79,11 @@ def render_markdown(result: Mapping[str, Any]) -> str:
         out += [f"| {_cell(v['rule'])} | {_cell(v['field'])} | {_cell(v['detail'])} |" for v in checks["violations"]]
         out.append("")
 
+    if result.get("dropped_fields"):
+        out += ["검사에 걸려 뺀 필드(카드는 그대로 진행):", ""]
+        out += [f"- `{_cell(d['field'])}` [{_cell(d['rule'])}] {_cell(d['detail'])}" for d in result["dropped_fields"]]
+        out.append("")
+
     judge = result.get("judge")
     out += ["## 판정표 (별도 호출)", ""]
     if not judge:
@@ -89,7 +99,7 @@ def render_markdown(result: Mapping[str, Any]) -> str:
             out += ["", f"판정 메모: {judge['overall_note']}"]
         out.append("")
     if result.get("excluded_claims"):
-        out += [f"제외한 문장(확인 불가): {', '.join(result['excluded_claims'])}", ""]
+        out += [f"판정에서 제외한 문장(확인 불가, 선택 필드의 틀림): {', '.join(result['excluded_claims'])}", ""]
 
     out += ["## 호출 기록", "", "| 단계 | 모델 | 비용(USD) | 출처 | 소요(초) | 입력 토큰(캐시 포함) | 출력 토큰 |",
             "|---|---|---|---|---|---|---|"]

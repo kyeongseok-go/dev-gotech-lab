@@ -221,28 +221,52 @@ def fetch_subreddit(subreddit: str, limit: int = 10, time_filter: str = "day") -
     return posts
 
 
+# 이만큼 연달아 실패하면 Reddit 전체가 막힌 것으로 보고 그날은 그만둔다.
+# 2026-12 자동 실행에서 7곳이 모두 404 였고, 재시도와 간격만으로 매일 6~7분을 썼다.
+MAX_CONSECUTIVE_FAILURES = 2
+
+
+def _rotated(items: list[str], today: _dt.date) -> list[str]:
+    """날마다 시작하는 곳을 바꾼다. 늘 같은 두 곳만 사라져도 나머지까지 영영 건너뛰는 일을 막는다."""
+    start = today.toordinal() % len(items) if items else 0
+    return items[start:] + items[:start]
+
+
 def fetch_all(
     subreddits: Iterable[str] = DEFAULT_SUBREDDITS,
     limit_per_sub: int = 5,
     time_filter: str = "day",
     min_score: int = 50,
+    today: _dt.date | None = None,
 ) -> list[RedditPost]:
     """모든 서브레딧을 순회하며 핫 글을 수집. 서브레딧 간 간격으로 rate-limit 회피.
 
     비인증 `.rss` 폴백은 rate-limit 이 훨씬 빡빡해서(연속 요청 시 429) 간격을 늘린다.
+    MAX_CONSECUTIVE_FAILURES 번 연달아 실패하면 남은 곳은 건너뛰고 로그에 남긴다.
+    실행 사이에는 상태를 저장하지 않으므로, 복구되면 다음 날 바로 다시 수집된다.
     """
     delay_s = 1 if _get_token() else 15
     all_posts: list[RedditPost] = []
-    for sr in subreddits:
+    order = _rotated(list(subreddits), today or _dt.date.today())
+    failures = 0
+    for i, sr in enumerate(order):
+        if failures >= MAX_CONSECUTIVE_FAILURES:
+            print(f"[reddit] {failures}곳 연속 실패 — 남은 {len(order) - i}곳 건너뜀: {', '.join(order[i:])}",
+                  file=sys.stderr)
+            break
+        if i > 0:
+            time.sleep(delay_s)
         try:
             posts = fetch_subreddit(sr, limit=limit_per_sub, time_filter=time_filter)
             filtered = [p for p in posts if p.score >= min_score]
             all_posts.extend(filtered)
+            failures = 0
         except requests.exceptions.RequestException as e:
             print(f"[reddit] {sr} skipped: {e}", file=sys.stderr)
+            failures += 1
         except ET.ParseError as e:
             print(f"[reddit] {sr} skipped (rss parse): {e}", file=sys.stderr)
-        time.sleep(delay_s)
+            failures += 1
     all_posts.sort(key=lambda p: p.score, reverse=True)
     return all_posts
 

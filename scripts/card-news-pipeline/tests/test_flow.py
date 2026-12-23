@@ -91,7 +91,7 @@ def test_unknown_verdict_excludes_sentence(cfg, card, source):
                                  html_fetcher(source))
     assert result["excluded_claims"] == ["facts[1]", "why_it_matters[0]"]
     assert [f["text"] for f in result["final_card"]["facts"]] == [card["facts"][0]["text"], card["facts"][2]["text"]]
-    assert len(result["final_card"]["why_it_matters"]) == 1
+    assert result["final_card"]["why_it_matters"] == []
     assert len(result["generated"]["facts"]) == 3  # 원본 생성 결과는 그대로 보존
     assert result["recommendation"] == flow.REC_EDIT
 
