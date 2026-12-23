@@ -112,10 +112,12 @@ test("sitemap: 모든 공개 페이지를 운영 주소로 담고, 각 URL 이 2
   expect(res.status()).toBe(200);
   const xml = await res.text();
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  expect(locs.length).toBe(8 + blogs.length + projects.length + showcase.length + cards.length);
+  expect(locs.length).toBe(8 + blogs.length + projects.length + showcase.length);
   expect(new Set(locs).size).toBe(locs.length);
   for (const loc of locs) expect(loc.startsWith(PRODUCTION_ORIGIN), loc).toBe(true);
   const paths = locs.map((l) => decodeURI(l.slice(PRODUCTION_ORIGIN.length)) || "/");
+  // 카드 상세는 검색에 내지 않으므로 사이트맵에도 없다
+  expect(paths.filter((p) => /^\/card-news\/\d+$/.test(p))).toEqual([]);
   // 사이트맵 경로 ⊆ 공개 페이지, 공개 페이지(구독·뉴스 제외) ⊆ 사이트맵
   for (const p of paths) expect(ALL_ROUTES).toContain(p);
   const failures: string[] = [];
@@ -129,6 +131,13 @@ test("sitemap: 모든 공개 페이지를 운영 주소로 담고, 각 URL 이 2
     }),
   );
   expect(failures).toEqual([]);
+});
+
+test("카드 상세만 noindex 이고, 목록과 글은 색인된다", async ({ request }) => {
+  const robots = async (path: string) =>
+    /<meta name="robots" content="([^"]+)"/.exec(await (await request.get(path)).text())?.[1] ?? "";
+  for (const card of [cards[0], cards[cards.length - 1]]) expect(await robots(`/card-news/${card.id}`)).toBe("noindex, follow");
+  for (const path of ["/", "/card-news", "/graph", `/blog/${blogs[0].slug}`]) expect(await robots(path)).not.toContain("noindex");
 });
 
 test("robots.txt: 전체 허용·/api 차단·운영 사이트맵 주소", async ({ request }) => {
