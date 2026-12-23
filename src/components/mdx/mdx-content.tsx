@@ -3,9 +3,12 @@ import { notFound } from "next/navigation";
 import { ApprovalLab } from "./approval-lab";
 import { Callout } from "./callout";
 import { ClickStage } from "./click-stage";
+import { ConsentLab } from "./consent-lab";
 import { FlowSteps } from "./flow-steps";
 import { GlanceLab } from "./glance-lab";
+import { PickleStage } from "./pickle-stage";
 import { ProductLineup } from "./product-lineup";
+import { SeesLab } from "./sees-lab";
 import { getMdxModule } from "@/generated/mdx/registry";
 
 /** children에서 텍스트만 추출하여 id용 slug 생성 */
@@ -123,6 +126,9 @@ const defaultComponents = {
   GlanceLab,
   ProductLineup,
   ApprovalLab,
+  PickleStage,
+  SeesLab,
+  ConsentLab,
 };
 
 interface MDXContentProps {
