@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import { ApprovalLab } from "./approval-lab";
 import { Callout } from "./callout";
 import { ClickStage } from "./click-stage";
+import { CompareErrands } from "./compare-errands";
+import { CompareGround } from "./compare-ground";
+import { CompareStops } from "./compare-stops";
 import { ConsentLab } from "./consent-lab";
 import { FlowSteps } from "./flow-steps";
 import { GlanceLab } from "./glance-lab";
@@ -129,6 +132,10 @@ const defaultComponents = {
   PickleStage,
   SeesLab,
   ConsentLab,
+  // 비교 글 도판. 서버에서만 그려서 브라우저로 보내는 JS 가 없다
+  CompareErrands,
+  CompareGround,
+  CompareStops,
 };
 
 interface MDXContentProps {
