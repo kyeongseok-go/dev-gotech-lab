@@ -1,43 +1,69 @@
-import { neighborsOf, type GraphData, type NodeKind } from "./build-graph";
-import { TALLEST } from "./home-camera";
+import { ceilingAt, TALLEST } from "./home-camera";
 import type { Vec3 } from "./layout";
 
 /**
- * 홈 도판(Fig. 02)의 입체 모형 데이터.
- * 주제 = 원판 위 기둥(높이 = 이어진 기록 수), 기록 = 기둥 머리 사이에 실로 걸린 구슬.
+ * 홈 도판(Fig. 02)의 입체 모형. 원판 위에 기둥을 세우고, 점을 기둥 머리 사이에 실로 건다.
+ * 무엇을 싣는지는 모른다. 기둥 목록과 점 목록만 받는다(글 데이터를 넣는 쪽은 home-records.ts).
  * 좌표는 빌드 때 한 번 정하고 브라우저는 받아서 그리기만 한다. y 는 위쪽이 +, 원판은 y = 0.
  */
-export interface ModelTopic {
+export interface PillarInput {
   id: string;
-  label: string;
+  name: string;
+  /** 기둥 높이가 되는 수. 0 이상 */
+  value: number;
   blurb: string;
+}
+
+export interface PointInput {
+  id: string;
+  title: string;
+  /** 화면에 그대로 보이는 종류 이름. 처음 나온 순서대로 기호가 정해진다 */
+  kind: string;
+  /** 이어진 기둥의 id */
+  pillars: readonly string[];
+  href: string;
+}
+
+export interface ModelPillar extends PillarInput {
   /** 기둥 머리. x·z 는 원판 위 자리, y 는 높이 */
   head: Vec3;
-  /** docs 배열의 위치 */
-  docs: number[];
+  /** points 배열의 위치 */
+  points: number[];
 }
 
-export interface ModelDoc {
-  kind: Exclude<NodeKind, "topic" | "card">;
+export interface ModelPoint {
+  id: string;
   title: string;
+  /** kinds 배열의 위치 */
+  kind: number;
   href: string;
-  date?: string;
   pos: Vec3;
-  /** topics 배열의 위치. 기록이 많은 주제가 앞 */
-  topics: number[];
+  /** pillars 배열의 위치. 높은 기둥이 앞 */
+  pillars: number[];
 }
 
-export interface HomeModel {
-  /** 기록 한 건이 올리는 기둥 높이 — 눈금자도 같은 값을 쓴다 */
-  step: number;
-  topics: ModelTopic[];
-  docs: ModelDoc[];
+export interface MapModel {
+  /** 값이 큰 순서 */
+  pillars: ModelPillar[];
+  points: ModelPoint[];
+  kinds: string[];
+  /** 눈금 한 칸이 나타내는 값과 그 높이 */
+  tick: { value: number; height: number };
+  /** 구슬 크기 배율. 점이 많으면 작아진다 */
+  bead: number;
 }
 
 const PLAN_RADIUS = 1;
 const POST_GAP = 0.4;
 const BEAD_GAP = 0.15;
+/** 구슬이 원판 가운데에서 벗어날 수 있는 거리 */
+const BEAD_REACH = 1.06;
+/** 이보다 점이 많으면 구슬과 간격을 줄인다 */
+const ROOMY = 45;
+const BEAD_MIN = 0.62;
+const MAX_TICKS = 15;
 const STEPS = 260;
+const GOLDEN = Math.PI * (3 - Math.sqrt(5));
 
 type Point = [number, number, number];
 const round = (v: number) => Math.round(v * 1000) / 1000;
@@ -54,22 +80,22 @@ function separate(a: Point, b: Point, gap: number, axes: readonly number[], shar
   });
 }
 
-/** 기둥 자리: 같은 기록을 나눠 가진 주제끼리 가깝게, 기록이 많은 주제는 가운데로 */
-function placePosts(starts: readonly Vec3[], docsOf: readonly number[][]): Point[] {
-  const n = starts.length;
-  const p = starts.map(([x, , z]): Point => [x, 0, z]);
-  const most = Math.max(1, ...docsOf.map((d) => d.length));
-  const shared = docsOf.map((a) => docsOf.map((b) => a.filter((d) => b.includes(d)).length));
+/** 기둥 자리: 같은 점을 나눠 가진 기둥끼리 가깝게, 높은 기둥은 가운데로. 난수 없이 늘 같은 결과가 나온다 */
+function placePosts(values: readonly number[], pointsOf: readonly number[][]): Point[] {
+  const n = values.length;
+  const most = Math.max(...values, 1e-6);
+  const wanted = values.map((v) => PLAN_RADIUS * (1 - v / most) ** 0.5);
+  const p = values.map((_, i): Point => [Math.cos(i * GOLDEN) * (wanted[i] + 0.02), 0, Math.sin(i * GOLDEN) * (wanted[i] + 0.02)]);
+  const shared = pointsOf.map((a) => pointsOf.map((b) => a.filter((d) => b.includes(d)).length));
   for (let step = 0; step < STEPS; step++) {
     const heat = 1 - step / STEPS;
     for (let i = 0; i < n; i++) {
-      const wanted = PLAN_RADIUS * (1 - docsOf[i].length / most) ** 0.5;
       const r = Math.hypot(p[i][0], p[i][2]) || 1e-6;
-      const pull = ((wanted - r) / r) * 0.12 * heat;
+      const pull = ((wanted[i] - r) / r) * 0.12 * heat;
       p[i][0] += p[i][0] * pull;
       p[i][2] += p[i][2] * pull;
       for (let j = i + 1; j < n; j++) {
-        const tie = (shared[i][j] / Math.min(docsOf[i].length, docsOf[j].length)) * 0.02 * heat;
+        const tie = (shared[i][j] / Math.max(1, Math.min(pointsOf[i].length, pointsOf[j].length))) * 0.02 * heat;
         for (const k of [0, 2]) {
           const gap = p[j][k] - p[i][k];
           p[i][k] += gap * tie;
@@ -85,54 +111,60 @@ function placePosts(starts: readonly Vec3[], docsOf: readonly number[][]): Point
 }
 
 /** 구슬 자리: 이어진 기둥 머리들의 가운데. 서로, 그리고 기둥과 겹치지 않게 조금씩 비킨다 */
-function placeBeads(heads: readonly Vec3[], topicsOf: readonly number[][]): Point[] {
-  const beads = topicsOf.map((ts, i): Point => {
-    const mean = [0, 1, 2].map((k) => ts.reduce((s, t) => s + heads[t][k], 0) / Math.max(1, ts.length));
-    const angle = i * Math.PI * (3 - Math.sqrt(5));
-    return [mean[0] + Math.cos(angle) * 0.05, mean[1] + 0.06, mean[2] + Math.sin(angle) * 0.05];
+function placeBeads(heads: readonly Vec3[], pillarsOf: readonly number[][], scale: number): Point[] {
+  const beads = pillarsOf.map((ps, i): Point => {
+    const mean = [0, 1, 2].map((k) => ps.reduce((s, t) => s + heads[t][k], 0) / Math.max(1, ps.length));
+    return [mean[0] + Math.cos(i * GOLDEN) * 0.05, mean[1] + 0.06, mean[2] + Math.sin(i * GOLDEN) * 0.05];
   });
   for (let step = 0; step < 80; step++) {
     for (let i = 0; i < beads.length; i++) {
-      for (let j = i + 1; j < beads.length; j++) separate(beads[i], beads[j], BEAD_GAP, [0, 1, 2]);
+      for (let j = i + 1; j < beads.length; j++) separate(beads[i], beads[j], BEAD_GAP * scale, [0, 1, 2]);
       for (const h of heads) {
         if (beads[i][1] < h[1] + 0.08) separate(beads[i], [h[0], 0, h[2]], 0.1, [0, 2], 1);
       }
-      beads[i][1] = Math.max(0.08, beads[i][1]);
+      const out = Math.hypot(beads[i][0], beads[i][2]);
+      if (out > BEAD_REACH) for (const k of [0, 2]) beads[i][k] *= BEAD_REACH / out;
+      // 점이 늘어 서로 밀어내도 천장을 넘지 않는다
+      beads[i][1] = Math.min(ceilingAt(Math.min(out, BEAD_REACH)), Math.max(0.08, beads[i][1]));
     }
   }
   return beads;
 }
 
-export function buildHomeModel(graph: GraphData): HomeModel {
-  const neighbors = neighborsOf(graph);
-  const isDoc = (i: number) => graph.nodes[i].kind !== "topic" && graph.nodes[i].kind !== "card";
-  const topicNodes = graph.nodes
-    .map((_, i) => i)
-    .filter((i) => graph.nodes[i].kind === "topic" && neighbors[i].some(isDoc))
-    .sort((a, b) => neighbors[b].filter(isDoc).length - neighbors[a].filter(isDoc).length || a - b);
-  // 주제가 없는 기록은 걸 기둥이 없어 뺀다(e2e/graph.spec.ts 가 그런 글이 없는지 지킨다)
-  const docNodes = graph.nodes.map((_, i) => i).filter((i) => isDoc(i) && neighbors[i].some((j) => topicNodes.includes(j)));
-  const topicsOf = docNodes.map((i) => topicNodes.map((_, t) => t).filter((t) => neighbors[i].includes(topicNodes[t])));
-  const docsOf = topicNodes.map((_, t) => docNodes.map((_, d) => d).filter((d) => topicsOf[d].includes(t)));
+/** 눈금이 MAX_TICKS 칸을 넘지 않는 1·2·5 계열 간격 */
+function niceTick(most: number): number {
+  for (let base = 1; ; base *= 10) {
+    const fit = [1, 2, 5].map((m) => m * base).find((v) => most / v <= MAX_TICKS);
+    if (fit) return fit;
+  }
+}
 
-  const step = TALLEST / Math.max(1, ...docsOf.map((d) => d.length));
-  const posts = placePosts(topicNodes.map((i) => graph.nodes[i].pos), docsOf);
-  const heads = posts.map(([x, , z], t): Vec3 => [round(x), round(docsOf[t].length * step), round(z)]);
-  const beads = placeBeads(heads, topicsOf);
+export function buildMapModel(pillars: readonly PillarInput[], points: readonly PointInput[]): MapModel {
+  const sorted = pillars.map((p, i) => ({ p, i })).sort((a, b) => b.p.value - a.p.value || a.i - b.i).map(({ p }) => p);
+  const indexOf = new Map(sorted.map((p, i) => [p.id, i]));
+  // 이어진 기둥이 없는 점은 걸 곳이 없어 뺀다
+  const hung = points
+    .map((point) => ({ point, at: [...new Set(point.pillars.flatMap((id) => indexOf.get(id) ?? []))].sort((a, b) => a - b) }))
+    .filter(({ at }) => at.length > 0);
+  const kinds = [...new Set(hung.map(({ point }) => point.kind))];
+  const pillarsOf = hung.map(({ at }) => at);
+  const pointsOf = sorted.map((_, t) => hung.flatMap(({ at }, d) => (at.includes(t) ? [d] : [])));
+  const most = Math.max(...sorted.map((p) => p.value), 1e-6);
+  const perValue = TALLEST / most;
+  const bead = round(Math.min(1, Math.max(BEAD_MIN, Math.sqrt(ROOMY / Math.max(1, hung.length)))));
+
+  const posts = placePosts(sorted.map((p) => p.value), pointsOf);
+  const heads = posts.map(([x, , z], t): Vec3 => [round(x), round(sorted[t].value * perValue), round(z)]);
+  const beads = placeBeads(heads, pillarsOf, bead);
+  const tick = niceTick(most);
 
   return {
-    step,
-    topics: topicNodes.map((i, t) => {
-      const { id, label, blurb } = graph.nodes[i];
-      return { id, label, blurb, head: heads[t], docs: docsOf[t] };
-    }),
-    docs: docNodes.map((i, d) => {
-      const { kind, label, href, date } = graph.nodes[i];
-      const [x, y, z] = beads[d];
-      return {
-        kind: kind as ModelDoc["kind"], title: label, href: href!, ...(date ? { date } : {}),
-        pos: [round(x), round(y), round(z)] as const, topics: topicsOf[d],
-      };
-    }),
+    pillars: sorted.map(({ id, name, value, blurb }, t) => ({ id, name, value, blurb, head: heads[t], points: pointsOf[t] })),
+    points: hung.map(({ point: { id, title, kind, href } }, d) => ({
+      id, title, kind: kinds.indexOf(kind), href, pos: [round(beads[d][0]), round(beads[d][1]), round(beads[d][2])] as const, pillars: pillarsOf[d],
+    })),
+    kinds,
+    tick: { value: tick, height: round(tick * perValue) },
+    bead,
   };
 }

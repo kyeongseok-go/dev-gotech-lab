@@ -1,4 +1,5 @@
 import type { Spot } from "./home-camera";
+import type { MapModel } from "./home-model";
 
 export interface LabelSize {
   w: number;
@@ -28,16 +29,19 @@ export function labelOffset(slot: LabelSlot, { w, h }: LabelSize): { x: number; 
   return { x: 0, y: -LABEL_LIFT - h / 2 };
 }
 
+/** 자리를 다툴 때 높은 기둥이 이기는 정도. 값의 단위와 상관없이 0..14 */
+export const labelWeights = ({ pillars }: MapModel): number[] => pillars.map((p) => (14 * p.value) / Math.max(pillars[0].value, 1e-6));
+
 export const clampLabel = (x: number, w: number, width: number) => Math.min(width - w / 2, Math.max(w / 2, x));
 
 /**
- * 겹치지 않는 이름표만 남긴다. 고른 주제 → 이미 보이던 것 → 기록이 많고 앞에 있는 것 순으로 자리를 주고,
+ * 겹치지 않는 이름표만 남긴다. 고른 기둥 → 올려 본 기둥 → 이미 보이던 것 → 높고 앞에 있는 것 순으로 자리를 주고,
  * 위가 막히면 옆에 붙인다. 보이던 자리를 우대해야 천천히 돌 때 이름표가 깜빡이지 않는다.
  */
 export function placeLabels(
-  heads: readonly Spot[], sizes: readonly LabelSize[], weight: readonly number[], width: number, chosen: number, before?: readonly LabelSlot[],
+  heads: readonly Spot[], sizes: readonly LabelSize[], weight: readonly number[], width: number, chosen: number, before?: readonly LabelSlot[], hovered = -1,
 ): LabelSlot[] {
-  const rank = heads.map((h, i) => (i === chosen ? 1000 : 0) + ((before?.[i] ?? -1) >= 0 ? 4 : 0) + weight[i] + h.depth * 3);
+  const rank = heads.map((h, i) => (i === chosen ? 1000 : i === hovered ? 500 : 0) + ((before?.[i] ?? -1) >= 0 ? 4 : 0) + weight[i] + h.depth * 3);
   const order = heads.map((_, i) => i).sort((a, b) => rank[b] - rank[a]);
   const boxes: [number, number, number, number][] = [];
   const margin = marginFor(width);
@@ -60,4 +64,10 @@ export function placeLabels(
     }
   }
   return placed;
+}
+
+/** 겹침을 따지지 않고 무대 안에 들어가는 쪽. 숨어 있던 이름표를 골랐을 때 쓴다 */
+export function slotInside(x: number, { w }: LabelSize, width: number): 0 | 1 | 2 {
+  if (x - w / 2 < 0) return 1;
+  return x + w / 2 > width ? 2 : 0;
 }

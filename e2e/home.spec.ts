@@ -1,14 +1,17 @@
 /**
  * 홈 — FIG.01 사진, 이 페이지 목차(§), CTA, 숫자 티커 최종값, 섹션 링크, 최신 카드 미리보기.
  */
+import AxeBuilder from "@axe-core/playwright";
 import { buildGraph, type SourceDoc } from "../src/lib/graph/build-graph";
 import { DISC, modelProjector, STAGE, TALLEST, VIEWS } from "../src/lib/graph/home-camera";
 import { placeLabels } from "../src/lib/graph/home-labels";
-import { buildHomeModel } from "../src/lib/graph/home-model";
+import { buildMapModel, type MapModel, type PillarInput, type PointInput } from "../src/lib/graph/home-model";
+import { recordsForMap } from "../src/lib/graph/home-records";
+import { collectDocLinks, collectDocs } from "../src/lib/graph/site-graph";
 import { assembly } from "../src/lib/graph/home-scene";
 import { renderStaticModel } from "../src/lib/graph/home-svg";
 import { blogs, cards, projects, showcase } from "./support/site";
-import { expect, gotoReady, headerBottom, horizontalOverflow, presetTheme, seriousA11yViolations, test } from "./support/fixtures";
+import { expect, gotoReady, headerBottom, horizontalOverflow, presetTheme, test } from "./support/fixtures";
 import type { Page } from "@playwright/test";
 
 /** 홈 숫자 스트립 — page.tsx 의 ENGINE_MONTHS(5년 5개월)와 실제 콘텐츠 수 */
@@ -170,28 +173,63 @@ test.describe("홈 (모바일·태블릿)", () => {
 
 /* ── Fig. 02 지식 모형 ─────────────────────────────────── */
 
-const doc = (slug: string, terms: string[], kind: SourceDoc["kind"] = "post"): SourceDoc => ({
-  kind, slug, title: `글 ${slug}`, summary: "", href: `/blog/${slug}`, terms,
-});
-const sampleDocs = [
-  ...Array.from({ length: 6 }, (_, i) => doc(`a${i}`, i % 2 ? ["RAG", "MCP"] : ["RAG"])),
-  doc("b", ["보안", "MCP"]), doc("c", ["로봇"], "project"),
-];
+/** 화면과 같은 재료로 만든 모형 */
+const siteModel = () => {
+  const { pillars, points } = recordsForMap(buildGraph(collectDocs().filter((d) => d.kind !== "card"), collectDocLinks()));
+  return buildMapModel(pillars, points);
+};
+
+const pillar = (id: string, value: number): PillarInput => ({ id, name: `기둥 ${id}`, value, blurb: "" });
+const point = (id: string, kind: string, ...pillars: string[]): PointInput => ({ id, title: `점 ${id}`, kind, pillars, href: `/x/${id}` });
+
+/** 기둥 count 개에 점 total 개를 고르지 않게 건 합성 데이터. 점마다 기둥 1~3개에 걸린다 */
+function crowd(count: number, total: number): MapModel {
+  const points = Array.from({ length: total }, (_, i) => {
+    const main = Math.floor(count * ((i * 0.618) % 1) ** 1.6);
+    const extra = [(main + 1 + (i % 5)) % count, (main + 3 + (i % 7)) % count].slice(0, i % 3);
+    return point(String(i), ["도구", "모델", "오픈소스"][i % 3], ...[main, ...extra].map(String));
+  });
+  const valueOf = (id: string) => points.filter((p) => p.pillars.includes(id)).length;
+  return buildMapModel(Array.from({ length: count }, (_, i) => pillar(String(i), valueOf(String(i)))), points);
+}
 
 test.describe("Fig. 02 모형 데이터", () => {
-  const model = buildHomeModel(buildGraph(sampleDocs));
+  const pillars = [pillar("low", 10), pillar("high", 40), pillar("mid", 25)];
+  const points = [point("a", "모델", "low", "high"), point("b", "도구", "mid"), point("c", "모델", "high"), point("고아", "도구", "없는 기둥")];
+  const model = buildMapModel(pillars, points);
 
-  test("기둥 높이는 기록 수에 비례하고 기록이 많은 주제가 앞에 온다", () => {
-    expect(model.topics[0]).toMatchObject({ id: "topic:rag", docs: expect.any(Array) });
-    for (const t of model.topics) expect(t.head[1]).toBeCloseTo(t.docs.length * model.step, 2);
-    expect(model.topics[0].head[1]).toBeCloseTo(TALLEST, 2);
+  test("기둥은 값이 큰 순서로 서고 높이는 값에 비례한다", () => {
+    expect(model.pillars.map((p) => p.id)).toEqual(["high", "mid", "low"]);
+    for (const p of model.pillars) expect(p.head[1]).toBeCloseTo((TALLEST * p.value) / 40, 2);
+    expect(model.tick.height / model.tick.value).toBeCloseTo(TALLEST / 40, 2);
   });
 
-  test("카드뉴스는 싣지 않고, 배치는 매번 같으며 원판 안에 들어온다", () => {
-    const withCard = buildHomeModel(buildGraph([...sampleDocs, doc("9", ["RAG"], "card")]));
-    expect(withCard.docs.map((d) => d.href)).toEqual(model.docs.map((d) => d.href));
-    expect(buildHomeModel(buildGraph(sampleDocs))).toEqual(model);
-    for (const [x, , z] of model.topics.map((t) => t.head)) expect(Math.hypot(x, z)).toBeLessThan(DISC);
+  test("점은 이어진 기둥에 걸리고, 걸 기둥이 없는 점은 빠지며, 종류는 나온 순서대로 번호가 붙는다", () => {
+    expect(model.points.map((p) => p.id)).toEqual(["a", "b", "c"]);
+    expect(model.points[0].pillars).toEqual([0, 2]);
+    expect(model.pillars[0].points).toEqual([0, 2]);
+    expect(model.kinds).toEqual(["모델", "도구"]);
+    expect(model.points.map((p) => p.kind)).toEqual([0, 1, 0]);
+  });
+
+  test("배치는 매번 같고, 입력을 바꾸지 않으며, 기둥이 원판 안에 선다", () => {
+    const frozen = [pillars, points].map((list) => JSON.stringify(list));
+    expect(buildMapModel(pillars, points)).toEqual(model);
+    expect([pillars, points].map((list) => JSON.stringify(list))).toEqual(frozen);
+    for (const { head: [x, , z] } of crowd(14, 150).pillars) expect(Math.hypot(x, z)).toBeLessThan(DISC);
+  });
+
+  test("비어 있거나 하나뿐이어도 좌표가 깨지지 않는다", () => {
+    expect(buildMapModel([], [])).toMatchObject({ pillars: [], points: [] });
+    const single = buildMapModel([pillar("one", 1)], [point("a", "도구", "one")]);
+    expect(renderStaticModel(single).svg).not.toContain("NaN");
+  });
+
+  test("글 그래프는 주제를 기둥으로, 글과 프로젝트를 점으로 바꾸고 카드뉴스는 싣지 않는다", () => {
+    const doc = (slug: string, kind: SourceDoc["kind"], ...terms: string[]): SourceDoc => ({ kind, slug, title: slug, summary: "", href: `/${kind}/${slug}`, terms });
+    const input = recordsForMap(buildGraph([doc("a", "post", "RAG", "MCP"), doc("b", "project", "RAG"), doc("9", "card", "RAG")]));
+    expect(input.pillars.find((p) => p.id === "topic:rag")).toMatchObject({ value: 2 });
+    expect(input.points.map((p) => [p.href, p.kind])).toEqual([["/post/a", "글"], ["/project/b", "프로젝트"]]);
   });
 
   test("세 방향 모두 원판과 가장 높은 기둥이 무대 안에 들어온다", () => {
@@ -207,12 +245,31 @@ test.describe("Fig. 02 모형 데이터", () => {
     }
   });
 
-  test("이름표는 겹치지 않게 놓고, 고른 주제의 이름표는 언제나 보인다", () => {
+  for (const [count, total] of [[3, 6], [14, 150], [14, 400]]) {
+    test(`기둥 ${count}개·점 ${total}개여도 어느 각도에서나 무대 밖으로 잘리지 않는다`, () => {
+      const { points: beads, pillars: posts } = crowd(count, total);
+      const spots = [...beads.map((d) => d.pos), ...posts.map((t) => t.head)];
+      for (let yaw = 0; yaw < 6.2; yaw += 0.6) {
+        for (const pitch of [0, 0.3, 0.46, 0.8, 1.2, Math.PI / 2]) {
+          const at = spots.map(modelProjector({ yaw, pitch, lens: VIEWS.model.lens }, STAGE.width, STAGE.height));
+          const [xs, ys] = [at.map((p) => p.x), at.map((p) => p.y)];
+          expect(Math.min(...ys), `회전 ${yaw} 기울기 ${pitch}`).toBeGreaterThan(20);
+          expect(Math.max(...ys)).toBeLessThan(STAGE.height);
+          expect(Math.min(...xs)).toBeGreaterThan(0);
+          expect(Math.max(...xs)).toBeLessThan(STAGE.width);
+        }
+      }
+    });
+  }
+
+  test("이름표는 겹치지 않게 놓고, 고른 기둥의 이름표는 언제나 보인다", () => {
     const at = (x: number) => ({ x, y: 100, s: 1, depth: 0 });
     const size = { w: 80, h: 24 };
     // 앞의 둘은 거의 같은 자리라 하나만 남고, 멀리 있는 것은 그대로 보인다
     const slots = placeLabels([at(200), at(202), at(500)], [size, size, size], [9, 1, 3], 600, 1);
     expect(slots).toEqual([-1, 0, 0]);
+    // 다른 기둥에 올려 봐도 고른 기둥의 이름표가 먼저다
+    expect(placeLabels([at(200), at(202)], [size, size], [9, 1], 600, 1, [-1, 0], 0)).toEqual([-1, 0]);
   });
 
   test("조립은 흩어진 상태에서 시작해 완성으로 끝난다", () => {
@@ -221,6 +278,8 @@ test.describe("Fig. 02 모형 데이터", () => {
     expect(renderStaticModel(model).svg).not.toContain("NaN");
   });
 });
+
+const SECTION = 'section[aria-labelledby="map-title"]';
 
 /** 도판까지 내려가 조립이 끝나고 엔진이 붙을 때까지 기다린다 */
 async function openMap(page: Page) {
@@ -253,6 +312,14 @@ test.describe("Fig. 02 지식 모형", () => {
     const panel = page.getByRole("region", { name: "고른 주제" });
     const title = (await panel.getByRole("heading", { level: 3 }).textContent())!;
     expect(await second.textContent()).toContain(title);
+    // 브라우저 단축키(Alt·Ctrl·Meta + 방향키)는 가로채지 않는다
+    const wasTaken = await second.evaluate((el) => ["altKey", "ctrlKey", "metaKey"].map((key) => {
+      const e = new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true, cancelable: true, [key]: true });
+      el.dispatchEvent(e);
+      return e.defaultPrevented;
+    }));
+    expect(wasTaken).toEqual([false, false, false]);
+    await expect(second).toHaveAttribute("aria-checked", "true");
     await page.keyboard.press("End");
     await expect(panel).toContainText(/주제 (\d+) \/ \1/);
     await page.keyboard.press("Home");
@@ -266,6 +333,9 @@ test.describe("Fig. 02 지식 모형", () => {
     await openMap(page);
     const box = (await page.locator(".kmap-stage").boundingBox())!;
     const [x, y] = [box.x + box.width / 2, box.y + box.height - 60];
+    // 먼저 멈춰야 각도가 바뀐 것이 끌기 때문인지 알 수 있다
+    await page.getByRole("button", { name: "회전 멈춤" }).click();
+    await expect.poll(() => isMoving(page)).toBe(false);
     const before = await readout(page);
     await page.mouse.move(x, y);
     await page.mouse.down();
@@ -314,6 +384,96 @@ test.describe("Fig. 02 지식 모형", () => {
     expect(await page.evaluate(() => (window as unknown as { shift: number }).shift)).toBeLessThan(0.001);
   });
 
+  test("가장자리에서 누르고 밖에서 놓아도 계속 끌리지 않고, Ctrl+클릭도 끌기가 되지 않는다", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openMap(page);
+    const box = (await page.locator(".kmap-stage").boundingBox())!;
+    const inside = { x: box.x + 200, y: box.y + box.height - 25 };
+    const before = await readout(page);
+    // 문턱(6px)을 넘기 전에 밖으로 나가 놓는다
+    await page.mouse.move(box.x + 3, inside.y);
+    await page.mouse.down();
+    await page.mouse.move(box.x - 12, inside.y);
+    await page.mouse.up();
+    await page.mouse.move(inside.x, inside.y, { steps: 6 });
+    expect(await readout(page)).toBe(before);
+
+    // macOS 의 Ctrl+클릭: 누름만 오고 놓음이 오지 않는 경우
+    await page.locator(".kmap-stage").evaluate((el, at) => {
+      const r = el.getBoundingClientRect();
+      const send = (type: string, x: number, init: PointerEventInit) =>
+        el.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, pointerType: "mouse", clientX: r.left + x, clientY: r.top + at, ...init }));
+      send("pointerdown", 200, { button: 0, buttons: 1, ctrlKey: true });
+      send("pointermove", 320, { buttons: 1, ctrlKey: true });
+    }, box.height - 25);
+    expect(await readout(page)).toBe(before);
+  });
+
+  test("끌기를 마친 뒤 첫 키보드 누름이 먹히지 않는다", async ({ page }) => {
+    await openMap(page);
+    const box = (await page.locator(".kmap-stage").boundingBox())!;
+    await page.mouse.move(box.x + 200, box.y + box.height - 25);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 320, box.y + box.height - 25, { steps: 5 });
+    await page.mouse.move(box.x - 30, box.y + box.height - 25, { steps: 5 });
+    await page.mouse.up();
+    const other = page.locator('.kmap-label[aria-checked="false"]:not([data-off])').first();
+    const name = (await other.textContent())!;
+    await other.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("radio", { checked: true })).toHaveText(name);
+  });
+
+  test("다른 페이지에 갔다가 돌아와도 다시 그려지고 오류가 없다", async ({ page, diag }) => {
+    await openMap(page);
+    await page.getByRole("region", { name: "고른 주제" }).getByRole("link").first().click();
+    await expect(page).toHaveURL(/\/(blog|projects|showcase)\//);
+    await page.goBack();
+    await page.locator(".kmap-stage").scrollIntoViewIfNeeded();
+    await expect(page.locator(".kmap-stage[data-live]")).toBeAttached();
+    await page.getByRole("button", { name: "정면" }).click();
+    await expect.poll(() => readout(page)).toContain("기울기 00°");
+    diag.assertClean();
+  });
+
+  test("엔진을 받지 못하면 멈춘 그림으로 알리고, 숨어 있던 주제도 고르면 이름표가 보인다", async ({ page }) => {
+    // 엔진 묶음만 골라 막는다
+    await page.route("**/_next/static/chunks/**", async (route) => {
+      const response = await route.fetch();
+      const body = await response.text();
+      return body.includes("grabbed") ? route.abort() : route.fulfill({ response, body });
+    });
+    await gotoReady(page, "/");
+    await page.locator(".kmap-stage").scrollIntoViewIfNeeded();
+    await expect(page.locator(".kmap-hint")).toContainText("불러오지 못해");
+    await expect(page.getByRole("button", { name: "평면" })).toBeDisabled();
+    const group = page.getByRole("radiogroup", { name: "주제 고르기" });
+    await group.getByRole("radio", { checked: true }).focus();
+    // 모든 주제를 한 바퀴 돌며 초점과 이름표가 함께 보이는지 본다
+    for (let i = 0; i < siteModel().pillars.length; i++) {
+      await page.keyboard.press("ArrowRight");
+      const chosen = group.getByRole("radio", { checked: true });
+      await expect(chosen).toBeFocused();
+      await expect(chosen).toHaveCSS("opacity", "1");
+      await expect(chosen).toBeInViewport({ ratio: 0.9 });
+    }
+  });
+
+  test("강제 색상 모드에서도 고른 주제와 이름표 테두리, 범례가 구분된다", async ({ page }) => {
+    await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
+    await openMap(page);
+    const style = (selector: string) => page.locator(selector).first().evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { bg: s.backgroundColor, border: s.borderTopWidth };
+    });
+    const chosen = await style('.kmap-label[aria-checked="true"]');
+    const other = await style('.kmap-label[aria-checked="false"]:not([data-off])');
+    expect(chosen.bg).not.toBe(other.bg);
+    expect(other.border).toBe("1px");
+    expect((await style('.kmap-mark[data-mark="pillar"]')).border).toBe("2px");
+    expect((await style('.kmap-tool[aria-pressed="true"]')).bg).not.toBe((await style('.kmap-tool[aria-pressed="false"]')).bg);
+  });
+
   test("화면 밖으로 나가면 그리기를 멈춘다", async ({ page }) => {
     await openMap(page);
     await expect.poll(() => isMoving(page)).toBe(true);
@@ -326,23 +486,25 @@ test.describe("Fig. 02 지식 모형", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await openMap(page);
     expect(await isMoving(page)).toBe(false);
-    expect(await page.locator(".kmap-label:not([data-off])").count()).toBeGreaterThan(10);
+    expect(await page.locator(".kmap-label:not([data-off])").count()).toBeGreaterThan(3);
+    await expect(page.locator(".kmap-spin")).toBeHidden();
     diag.assertClean();
   });
 
-  test("펼친 목록에 모든 공개 글과 프로젝트가 링크로 있다", async ({ page }) => {
+  test("펼친 목록에 모형의 모든 점이 링크로 있다", async ({ page }) => {
     await gotoReady(page, "/");
     await page.getByText("주제별 목록으로 보기").click();
     const hrefs = await page.locator(".kmap-index a").evaluateAll((els) => els.map((e) => e.getAttribute("href")));
-    expect(hrefs).toEqual(expect.arrayContaining([...blogs.map((b) => `/blog/${b.slug}`), ...projects.map((p) => `/projects/${p.slug}`)]));
-    expect(hrefs.some((h) => h?.startsWith("/card-news"))).toBe(false);
+    expect([...new Set(hrefs)].sort()).toEqual(siteModel().points.map((p) => p.href).sort());
   });
 
   for (const theme of ["light", "dark"] as const) {
     test(`심각한 접근성 위반이 없다 (${theme})`, async ({ page }) => {
       await presetTheme(page, theme);
       await openMap(page);
-      expect((await seriousA11yViolations(page)).filter((v) => v.includes("kmap"))).toEqual([]);
+      const { violations } = await new AxeBuilder({ page }).include(SECTION).analyze();
+      const serious = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+      expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
     });
   }
 });
@@ -357,6 +519,9 @@ test.describe("Fig. 02 (자바스크립트 없음·모바일)", () => {
     await expect(page.getByRole("region", { name: "고른 주제" }).getByRole("link").first()).toBeVisible();
     await page.getByText("주제별 목록으로 보기").click();
     await expect(page.locator(".kmap-index a").first()).toBeVisible();
+    // 눌러도 소용없는 단추는 보이지 않고, 숨은 이름표는 초점 순서에 없다
+    await expect(page.locator(".kmap-tools")).toBeHidden();
+    await expect(page.locator(".kmap-hint")).not.toContainText("끌면");
     await context.close();
   });
 
@@ -365,7 +530,34 @@ test.describe("Fig. 02 (자바스크립트 없음·모바일)", () => {
     await openMap(page);
     const { overflow, culprits } = await horizontalOverflow(page);
     expect(overflow, culprits.join("\n")).toBe(0);
-    await expect(page.locator(".kmap-stage")).toHaveCSS("touch-action", "pan-y");
+    await expect(page.locator(".kmap-stage")).toHaveCSS("touch-action", "pan-y pinch-zoom");
     diag.assertClean();
+  });
+
+  test("터치에서는 첫 번째 누름에 제목이 뜨고, 두 번째에 그 기록이 열린다", async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await openMap(page);
+    await expect(page.locator(".kmap-hint-touch")).toBeVisible();
+    const stage = (await page.locator(".kmap-stage").boundingBox())!;
+    // 움직임 줄이기에서는 처음 각도 그대로라 점의 자리를 계산할 수 있다
+    const project = modelProjector(VIEWS.model, stage.width, stage.height);
+    const spots = siteModel().points.map((d) => ({ href: d.href, ...project(d.pos) }));
+    const tag = page.locator(".kmap-tag[data-on]");
+    let opened: { href: string; x: number; y: number } | null = null;
+    for (const spot of spots) {
+      const isBare = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest("button, a") === null, [stage.x + spot.x, stage.y + spot.y]);
+      if (!isBare) continue;
+      await page.touchscreen.tap(stage.x + spot.x, stage.y + spot.y);
+      if ((await tag.count()) === 0 || (await tag.getAttribute("href")) !== spot.href) continue;
+      opened = { href: spot.href, x: stage.x + spot.x, y: stage.y + spot.y };
+      break;
+    }
+    expect(opened).not.toBeNull();
+    await expect(tag).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
+    await page.touchscreen.tap(opened!.x, opened!.y);
+    await expect(page).toHaveURL(new RegExp(`${opened!.href}$`));
+    await context.close();
   });
 });

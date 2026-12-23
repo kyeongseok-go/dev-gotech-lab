@@ -1,6 +1,6 @@
 import { VIEWS, LENS, yawToFront, type ModelCamera, type ViewName } from "@/lib/graph/home-camera";
-import { clampLabel, labelOffset, placeLabels, type LabelSize, type LabelSlot } from "@/lib/graph/home-labels";
-import type { HomeModel } from "@/lib/graph/home-model";
+import { clampLabel, labelOffset, labelWeights, placeLabels, type LabelSize, type LabelSlot } from "@/lib/graph/home-labels";
+import type { MapModel } from "@/lib/graph/home-model";
 import { assembly, drawModel, type SceneSpots, type ScenePose } from "@/lib/graph/home-scene";
 import { nearestTurn } from "@/lib/graph/camera";
 import { canvasPen, readTones } from "./map-pen";
@@ -9,25 +9,25 @@ import { trackPointer } from "./map-pointer";
 export interface EngineOptions {
   stage: HTMLElement;
   canvas: HTMLCanvasElement;
-  /** 이름표 버튼. model.topics 와 같은 순서 */
+  /** 이름표 버튼. model.pillars 와 같은 순서 */
   labels: readonly HTMLElement[];
-  /** 짚은 기록의 제목 표 */
+  /** 짚은 점의 제목 표 */
   tag: HTMLAnchorElement;
   readout: HTMLElement;
-  model: HomeModel;
+  model: MapModel;
   /** 서버가 정한 처음 이름표 자리 — 넘겨받아야 바뀌는 순간 튀지 않는다 */
   slots: readonly LabelSlot[];
-  topic: number;
+  pillar: number;
   isSpinning: boolean;
-  onDoc: (index: number) => void;
-  onTopic: (index: number) => void;
+  onPoint: (index: number) => void;
+  onPillar: (index: number) => void;
   /** 방문자가 손댔다 — 자동 회전을 끈다 */
   onGrab: () => void;
 }
 
 export interface Engine {
-  setTopic: (index: number, turnToFront: boolean) => void;
-  setDoc: (index: number) => void;
+  setPillar: (index: number, turnToFront: boolean) => void;
+  setPoint: (index: number) => void;
   setView: (name: ViewName) => void;
   setSpin: (isOn: boolean) => void;
   destroy: () => void;
@@ -53,7 +53,7 @@ export function startEngine(o: EngineOptions): Engine {
   const { stage, canvas, labels, tag, model } = o;
   const ctx = canvas.getContext("2d")!;
   const calm = motionQuery();
-  const weight = model.topics.map((t) => t.docs.length);
+  const weight = labelWeights(model);
 
   let cam: ModelCamera = VIEWS.model;
   let goal: Partial<ModelCamera> | null = null;
@@ -61,8 +61,8 @@ export function startEngine(o: EngineOptions): Engine {
   let velocity = { yaw: 0, pitch: 0 };
   let spinRate = 0;
   let isSpinning = o.isSpinning;
-  let pose: ScenePose = { topic: o.topic, doc: -1 };
-  let hoveredTopic = -1;
+  let pose: ScenePose = { pillar: o.pillar, point: -1 };
+  let hoveredPillar = -1;
   let spots: SceneSpots = { heads: [], beads: [] };
   let slots = o.slots;
   let sizes: LabelSize[] = [];
@@ -88,7 +88,7 @@ export function startEngine(o: EngineOptions): Engine {
   function moveCamera(dt: number): boolean {
     const step = calm.matches ? 1 : 1 - Math.exp(-SETTLE_PER_SECOND * dt);
     const toward = (from: number, to: number) => (Math.abs(to - from) < 0.0008 ? to : from + (to - from) * step);
-    const wantsSpin = isSpinning && !calm.matches && pose.doc < 0 && hoveredTopic < 0 && !pointer.isHeld() && assembledAt === "done";
+    const wantsSpin = isSpinning && !calm.matches && pose.point < 0 && hoveredPillar < 0 && !pointer.isHeld() && assembledAt === "done";
     // 멈출 때는 바로, 돌기 시작할 때는 서서히
     spinRate = wantsSpin ? spinRate + (SPIN_PER_SECOND - spinRate) * (1 - Math.exp(-1.4 * dt)) : 0;
     const next = {
@@ -107,7 +107,7 @@ export function startEngine(o: EngineOptions): Engine {
 
   /** 이름표를 기둥 머리에 붙인다. 붙는 쪽이 바뀌면 짧게 미끄러진다 */
   function moveLabels(dt: number, rise?: readonly number[]): boolean {
-    slots = placeLabels(spots.heads, sizes, weight, size.width, hoveredTopic >= 0 ? hoveredTopic : pose.topic, slots);
+    slots = placeLabels(spots.heads, sizes, weight, size.width, pose.pillar, slots, hoveredPillar);
     const ease = calm.matches ? 1 : 1 - Math.exp(-LABEL_EASE_PER_SECOND * dt);
     let isSliding = false;
     offsets = labels.map((el, i) => {
@@ -130,7 +130,7 @@ export function startEngine(o: EngineOptions): Engine {
   }
 
   function moveTag() {
-    const at = spots.beads[pose.doc];
+    const at = spots.beads[pose.point];
     if (!at) return;
     const { offsetWidth: w, offsetHeight: h } = tag;
     const x = clampLabel(at.x, w + EDGE * 2, size.width) - w / 2;
@@ -166,15 +166,15 @@ export function startEngine(o: EngineOptions): Engine {
   const pointer = trackPointer(stage, {
     spots: () => spots,
     tag,
-    pinned: () => pose.doc,
-    onHover: ({ doc, topic }) => {
-      if (doc !== pose.doc) o.onDoc(doc);
-      if (topic !== hoveredTopic) {
-        hoveredTopic = topic;
+    pinned: () => pose.point,
+    onHover: ({ point, pillar }) => {
+      if (point !== pose.point) o.onPoint(point);
+      if (pillar !== hoveredPillar) {
+        hoveredPillar = pillar;
         wake();
       }
     },
-    onTopic: o.onTopic,
+    onPillar: o.onPillar,
     onGrab: () => {
       goal = null;
       lensGoal = LENS;
@@ -218,10 +218,13 @@ export function startEngine(o: EngineOptions): Engine {
     wake();
   }, { threshold: [0, 0.32] });
   sight.observe(stage);
-  const theme = new MutationObserver(() => {
+  const repaint = () => {
     tones = readTones(stage);
     wake();
-  });
+  };
+  const theme = new MutationObserver(repaint);
+  const forced = window.matchMedia("(forced-colors: active)");
+  forced.addEventListener("change", repaint);
   theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   document.addEventListener("visibilitychange", wake);
   const onCalm = () => {
@@ -237,16 +240,16 @@ export function startEngine(o: EngineOptions): Engine {
   });
 
   return {
-    setTopic: (topic, turnToFront) => {
-      pose = { ...pose, topic };
+    setPillar: (pillar, turnToFront) => {
+      pose = { ...pose, pillar };
       if (turnToFront) {
-        goal = { ...goal, yaw: nearestTurn(yawToFront(model.topics[topic].head), cam.yaw) };
+        goal = { ...goal, yaw: nearestTurn(yawToFront(model.pillars[pillar].head), cam.yaw) };
         velocity = { yaw: 0, pitch: 0 };
       }
       wake();
     },
-    setDoc: (doc) => {
-      pose = { ...pose, doc };
+    setPoint: (point) => {
+      pose = { ...pose, point };
       wake();
     },
     setView: (name) => {
@@ -270,6 +273,7 @@ export function startEngine(o: EngineOptions): Engine {
       theme.disconnect();
       document.removeEventListener("visibilitychange", wake);
       calm.removeEventListener("change", onCalm);
+      forced.removeEventListener("change", repaint);
       delete stage.dataset.live;
     },
   };

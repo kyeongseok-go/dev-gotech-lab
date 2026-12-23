@@ -36,10 +36,10 @@
 .kmap-stage {
 	position: relative;
 	width: 100%;
-	max-width: 54rem;
+	max-width: 50rem;
 	margin: 0 auto;
 	aspect-ratio: 1000 / 840;
-	touch-action: pan-y;
+	touch-action: pan-y pinch-zoom;
 	cursor: grab;
 	user-select: none;
 	-webkit-user-select: none;
@@ -50,7 +50,8 @@
 .kmap-svg,
 .kmap-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .kmap-svg path { fill: none; vector-effect: non-scaling-stroke; }
-.kmap-svg path[style] { stroke-width: calc(var(--r) * var(--km-dot)); }
+.kmap-svg path[style] { stroke-linecap: round; stroke-width: calc(var(--r) * var(--km-dot)); }
+.kmap-svg path.q { stroke-linecap: square; }
 .kmap-svg text { font-size: 14px; text-anchor: end; dominant-baseline: middle; fill: var(--km-ink); }
 .kmap-svg .s-shadow { stroke: var(--km-shadow); }
 .kmap-svg .s-ink { stroke: var(--km-ink); }
@@ -59,6 +60,8 @@
 .kmap-svg .s-grid { stroke: var(--km-grid); }
 .kmap-svg .f-board { fill: var(--km-board); }
 .kmap-svg .f-edge { fill: var(--km-edge); }
+/* 멈춘 그림에서 다른 주제를 고르면 처음 주제의 주홍을 거둔다(엔진이 없으면 선을 다시 그릴 수 없다) */
+.kmap-stage[data-other] .kmap-svg .s-accent { stroke: var(--km-ink); }
 .kmap-stage[data-live] .kmap-svg { visibility: hidden; }
 
 /* 주제 이름표 — 기둥 머리에 붙은 종이 쪽지 */
@@ -77,7 +80,7 @@
 	border-radius: 1px;
 	cursor: pointer;
 	transform: translate(-50%, calc(-100% - 10px));
-	transition: opacity 160ms ease-out, background-color var(--dur-fast) ease-out, color var(--dur-fast) ease-out;
+	transition: opacity 160ms ease-out, visibility 160ms, background-color var(--dur-fast) ease-out, color var(--dur-fast) ease-out;
 }
 .dark .kmap-label { background: var(--do-surface-container-high); }
 .kmap-label span {
@@ -92,6 +95,8 @@
 	color: var(--do-on-primary);
 	background: var(--do-primary);
 	box-shadow: none;
+	/* visibility 에 전환을 걸면 막 고른 이름표가 초점을 받지 못한다 */
+	transition: opacity 160ms ease-out;
 }
 .kmap-label[aria-checked="true"] span { color: inherit; }
 .kmap-label:focus-visible { outline-offset: 2px; }
@@ -103,14 +108,17 @@
 @media (min-width: 640px) {
 	.kmap-stage:not([data-live]) .kmap-label[data-wide="1"] { transform: translate(10px, -50%); }
 	.kmap-stage:not([data-live]) .kmap-label[data-wide="2"] { transform: translate(calc(-100% - 10px), -50%); }
-	.kmap-stage:not([data-live]) .kmap-label[data-wide="-1"] { opacity: 0; pointer-events: none; }
+	.kmap-stage:not([data-live]) .kmap-label[data-wide-off]:not([aria-checked="true"]) { opacity: 0; visibility: hidden; }
 }
 @media (max-width: 639.98px) {
 	.kmap-stage:not([data-live]) .kmap-label[data-narrow="1"] { transform: translate(10px, -50%); }
 	.kmap-stage:not([data-live]) .kmap-label[data-narrow="2"] { transform: translate(calc(-100% - 10px), -50%); }
-	.kmap-stage:not([data-live]) .kmap-label[data-narrow="-1"] { opacity: 0; pointer-events: none; }
+	.kmap-stage:not([data-live]) .kmap-label[data-narrow-off]:not([aria-checked="true"]) { opacity: 0; visibility: hidden; }
 }
-.kmap-label[data-off] { opacity: 0; pointer-events: none; }
+.kmap-label[data-off] { opacity: 0; visibility: hidden; }
+/* 고른 이름표는 조립을 기다리는 동안에만 투명하다. 초점은 받을 수 있어야 키보드로 들어올 때 화면이 따라온다 */
+.kmap-label[data-off][aria-checked="true"] { visibility: visible; pointer-events: none; }
+.kmap-label[data-off]:focus-visible { opacity: 1; }
 
 @media (max-width: 639.98px) {
 	.kmap { --km-dot: 0.72; }
@@ -151,12 +159,29 @@
 /* 터치에서는 뜬 제목을 눌러도 글로 간다 */
 @media (hover: none) { .kmap-tag[data-on] { pointer-events: auto; } }
 
+/* 다루는 법. 상태에 따라 글이 바뀌어도 높이가 그대로다 */
+.kmap-hint {
+	display: flex;
+	align-items: center;
+	min-height: 2.25rem;
+	margin-top: auto;
+	padding: 0 1rem;
+	font-size: 0.8125rem;
+	line-height: 1.5;
+	color: var(--do-on-surface-muted);
+}
+.kmap-hint-touch { display: none; }
+@media (hover: none) {
+	.kmap-hint-mouse { display: none; }
+	.kmap-hint-touch { display: inline; }
+}
+@media (max-width: 639.98px) { .kmap-hint { min-height: 3.5rem; } }
+
 /* 도면 아래 도구 줄 */
 .kmap-tools {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: stretch;
-	margin-top: auto;
 	border-top: 1px solid var(--do-hairline);
 	font-size: 0.8125rem;
 }
@@ -174,6 +199,7 @@
 .kmap-tool:disabled { color: var(--do-on-surface-faint); background: none; cursor: default; }
 .kmap-tool:focus-visible, .kmap-step:focus-visible { outline-offset: -2px; }
 .kmap-spin { min-width: 6.75rem; }
+@media (prefers-reduced-motion: reduce) { .kmap-spin { display: none; } }
 .kmap-readout {
 	margin-left: auto;
 	align-self: center;
@@ -235,9 +261,9 @@
 
 /* 범례 기호 — 캔버스의 도형과 같다 */
 .kmap-mark { flex: none; width: 0.625rem; height: 0.625rem; background: currentColor; }
-.kmap-mark[data-kind="post"] { border-radius: 50%; }
-.kmap-mark[data-kind="topic"] { border-radius: 50%; background: none; box-shadow: inset 0 0 0 1.75px currentColor; }
-.kmap-mark[data-kind="showcase"] { background: none; box-shadow: inset 0 0 0 1.75px currentColor; }
+.kmap-mark[data-mark="0"] { border-radius: 50%; }
+.kmap-mark[data-mark="pillar"] { border-radius: 50%; background: none; box-shadow: inset 0 0 0 1.75px currentColor; }
+.kmap-mark[data-mark="2"] { background: none; box-shadow: inset 0 0 0 1.75px currentColor; }
 
 .kmap-caption {
 	display: flex;
@@ -265,3 +291,35 @@
 	cursor: pointer;
 }
 .kmap-index > summary:hover { color: var(--do-primary); }
+
+/* 자바스크립트가 없으면 눌러도 움직이지 않는 단추를 감춘다 */
+@media (scripting: none) { .kmap-tools, .kmap-step { display: none; } }
+
+/* 강제 색상 모드 — 그림자와 바탕색이 사라지므로 테두리와 시스템 색으로 다시 그린다 */
+@media (forced-colors: active) {
+	.kmap,
+	.dark .kmap {
+		--km-ink: CanvasText;
+		--km-muted: CanvasText;
+		--km-accent: Highlight;
+		--km-paper: Canvas;
+		--km-board: Canvas;
+		--km-edge: Canvas;
+		--km-grid: transparent;
+		--km-shadow: transparent;
+	}
+	.kmap-svg { forced-color-adjust: none; }
+	.kmap-label { border: 1px solid ButtonText; }
+	.kmap-label[aria-checked="true"],
+	.kmap-tool[aria-pressed="true"] {
+		forced-color-adjust: none;
+		color: HighlightText;
+		background: Highlight;
+		border-color: Highlight;
+	}
+	.kmap-tag { border: 1px solid CanvasText; }
+	.kmap-doc[data-on] { text-decoration: underline; }
+	.kmap-mark { forced-color-adjust: none; background: CanvasText; }
+	.kmap-mark[data-mark="pillar"],
+	.kmap-mark[data-mark="2"] { background: Canvas; border: 2px solid CanvasText; }
+}

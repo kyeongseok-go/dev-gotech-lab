@@ -1,5 +1,6 @@
+import { MARKS } from "./home-marks";
 import { DISC, modelProjector, THICK, type ModelCamera, type Spot } from "./home-camera";
-import { type HomeModel, type ModelDoc } from "./home-model";
+import type { MapModel } from "./home-model";
 import type { Vec3 } from "./layout";
 
 /** 색 이름. 실제 값은 home-graph.css 의 --km-* 토큰 */
@@ -10,16 +11,18 @@ export type Line = readonly { x: number; y: number }[];
 export interface Pen {
   stroke(lines: readonly Line[], tone: Tone, alpha: number, width: number): void;
   fill(line: Line, tone: Tone, alpha: number): void;
+  /** 원판 둘레처럼 눕힌 원. width 가 없으면 안을 채운다 */
+  ring(line: Line, tone: Tone, alpha: number, width?: number): void;
   dot(at: { x: number; y: number }, r: number, tone: Tone, alpha: number, square?: boolean): void;
   /** 눈금 숫자. 좁은 화면에서는 생략된다 */
   note(at: { x: number; y: number }, text: string, alpha: number): void;
 }
 
 export interface ScenePose {
-  /** 고른 주제. 없으면 -1 */
-  topic: number;
-  /** 짚은 기록. 없으면 -1 */
-  doc: number;
+  /** 고른 기둥. 없으면 -1 */
+  pillar: number;
+  /** 짚은 점. 없으면 -1 */
+  point: number;
   /** 조립 진행도 0..1. 없으면 다 조립된 상태 */
   rise?: readonly number[];
   land?: readonly number[];
@@ -49,10 +52,10 @@ const GRID: Vec3[][] = Array.from({ length: 11 }, (_, i) => (i - 5) * GRID_STEP)
   return [[[c, 0, -half], [c, 0, half]], [[-half, 0, c], [half, 0, c]]];
 });
 
-/** 원판 둘레의 각도 눈금: 5도마다, 30도마다 길게 */
-const DEGREES: Vec3[][] = Array.from({ length: 72 }, (_, i) => {
-  const [c, s] = [Math.cos((i / 72) * TURN), Math.sin((i / 72) * TURN)];
-  const inner = DISC * (i % 6 === 0 ? 0.93 : 0.965);
+/** 원판 둘레의 각도 눈금: 10도마다, 30도마다 길게 */
+const DEGREES: Vec3[][] = Array.from({ length: 36 }, (_, i) => {
+  const [c, s] = [Math.cos((i / 36) * TURN), Math.sin((i / 36) * TURN)];
+  const inner = DISC * (i % 3 === 0 ? 0.93 : 0.965);
   return [[c * inner, 0, s * inner], [c * DISC, 0, s * DISC]];
 });
 
@@ -72,20 +75,21 @@ function drawBoard(pen: Pen, project: (p: Vec3) => Spot) {
   const below = RIM_BELOW.map(project);
   const side = (line: Spot[]) => [line.reduce((a, b) => (b.x < a.x ? b : a)), line.reduce((a, b) => (b.x > a.x ? b : a))];
   const [[l, r], [lowL, lowR]] = [side(top), side(below)];
-  pen.fill(below, "edge", 1);
+  pen.ring(below, "edge", 1);
   pen.fill([l, r, lowR, lowL], "edge", 1);
-  pen.stroke([below], "ink", 0.55, 1);
-  pen.fill(top, "board", 1);
+  pen.ring(below, "ink", 0.55, 1);
+  pen.ring(top, "board", 1);
   pen.stroke(GRID.map((g) => g.map(project)), "grid", 1, 1);
-  pen.stroke([INNER.map(project)], "ink", 0.22, 1);
+  pen.ring(INNER.map(project), "ink", 0.22, 1);
   pen.stroke(DEGREES.map((d) => d.map(project)), "ink", 0.5, 1);
-  pen.stroke([top], "ink", 1, 1.25);
+  pen.ring(top, "ink", 1, 1.25);
 }
 
-/** 원판 가장자리에 선 눈금자. 한 칸이 기록 한 건이다 */
-function drawRuler(pen: Pen, project: (p: Vec3) => Spot, step: number, count: number) {
+/** 원판 가장자리에 선 눈금자. 다섯 칸마다 값을 적는다 */
+function drawRuler(pen: Pen, project: (p: Vec3) => Spot, { tick, pillars }: MapModel) {
+  const count = Math.floor((pillars[0]?.value ?? 0) / tick.value);
   const [x, z] = [Math.cos(RULER_AT) * DISC * 0.965, Math.sin(RULER_AT) * DISC * 0.965];
-  const at = (n: number) => project([x, n * step, z]);
+  const at = (n: number) => project([x, n * tick.height, z]);
   const ticks = Array.from({ length: count + 1 }, (_, n) => {
     const p = at(n);
     return [p, { x: p.x - (n % 5 === 0 ? 11 : 5), y: p.y }];
@@ -94,11 +98,12 @@ function drawRuler(pen: Pen, project: (p: Vec3) => Spot, step: number, count: nu
   pen.stroke([[at(0), at(count)], ...ticks], "ink", alpha, 1);
   for (let n = 5; n <= count; n += 5) {
     const p = at(n);
-    pen.note({ x: p.x - 16, y: p.y }, `${n}건`, alpha);
+    pen.note({ x: p.x - 16, y: p.y }, String(n * tick.value), alpha);
   }
 }
 
-function drawShadows(pen: Pen, project: (p: Vec3) => Spot, cam: ModelCamera, heads: readonly Vec3[], beads: readonly Vec3[], land: (d: number) => number) {
+/** 기둥 그림자만 그린다. 구슬 그림자까지 두면 판 위의 회색 점이 진짜 점처럼 보인다 */
+function drawShadows(pen: Pen, project: (p: Vec3) => Spot, cam: ModelCamera, heads: readonly Vec3[]) {
   const [c, s] = [Math.cos(cam.yaw), Math.sin(cam.yaw)];
   const dir = [SHADOW.x * c - SHADOW.z * s, SHADOW.x * s + SHADOW.z * c];
   const cast = ([x, y, z]: Vec3): Vec3 => {
@@ -109,11 +114,10 @@ function drawShadows(pen: Pen, project: (p: Vec3) => Spot, cam: ModelCamera, hea
     return to(Math.max(0, t));
   };
   pen.stroke(heads.map((h) => [project([h[0], 0, h[2]]), project(cast(h))]), "shadow", 1, 3);
-  beads.forEach((b, i) => pen.dot(project(cast(b)), 3.4, "shadow", land(i)));
 }
 
-/** 실을 색·진하기·굵기별로 묶어 긋는다. 고른 주제에 걸린 실은 주홍, 그 기록이 이어진 다른 실은 잉크 */
-function drawThreads(pen: Pen, model: HomeModel, spots: SceneSpots, pose: ScenePose, land: (d: number) => number) {
+/** 실을 색·진하기·굵기별로 묶어 긋는다. 고른 기둥에 걸린 실은 주홍, 그 점이 이어진 다른 실은 잉크 */
+function drawThreads(pen: Pen, model: MapModel, spots: SceneSpots, pose: ScenePose, land: (d: number) => number) {
   const batches = new Map<string, { tone: Tone; alpha: number; width: number; lines: Line[] }>();
   const add = (tone: Tone, strength: number, width: number, line: Line) => {
     const alpha = Math.round(strength * 20) / 20;
@@ -123,11 +127,11 @@ function drawThreads(pen: Pen, model: HomeModel, spots: SceneSpots, pose: SceneP
     batches.set(key, batch);
     batch.lines.push(line);
   };
-  model.docs.forEach((doc, d) => {
-    const isLit = pose.doc >= 0 ? pose.doc === d : doc.topics.includes(pose.topic);
-    for (const t of doc.topics) {
+  model.points.forEach((point, d) => {
+    const isLit = pose.point >= 0 ? pose.point === d : point.pillars.includes(pose.pillar);
+    for (const t of point.pillars) {
       const [a, b] = [spots.beads[d], spots.heads[t]];
-      if (isLit && (t === pose.topic || pose.doc === d)) add("accent", land(d) ** 3, 1.6, [a, b]);
+      if (isLit && (t === pose.pillar || pose.point === d)) add("accent", land(d) ** 3, 1.6, [a, b]);
       else if (isLit) add("ink", 0.5 * land(d) ** 2, 1, [a, b]);
       else add("ink", fade((a.depth + b.depth) / 2) * land(d) ** 2 * 0.32, 0.9, [a, b]);
     }
@@ -136,16 +140,16 @@ function drawThreads(pen: Pen, model: HomeModel, spots: SceneSpots, pose: SceneP
   for (const { tone, alpha, width, lines } of order) pen.stroke(lines, tone, alpha, width);
 }
 
-function drawPost(pen: Pen, project: (p: Vec3) => Spot, head: Vec3, spot: Spot, count: number, isChosen: boolean) {
+function drawPost(pen: Pen, project: (p: Vec3) => Spot, head: Vec3, spot: Spot, tick: number, isChosen: boolean) {
   const [x, y, z] = head;
   const foot = project([x, 0, z]);
   const alpha = fade(spot.depth);
   const tone: Tone = isChosen ? "accent" : "ink";
   pen.dot(foot, 2.2, tone, alpha);
   pen.stroke([[foot, spot]], tone, alpha, isChosen ? 2.6 : 1.7);
-  // 표척처럼 기록 한 건마다 새긴 금
-  const notches = Array.from({ length: count - 1 }, (_, n) => {
-    const p = project([x, (y * (n + 1)) / count, z]);
+  // 표척처럼 눈금 한 칸마다 새긴 금
+  const notches = Array.from({ length: Math.max(0, Math.ceil(y / tick - 0.05) - 1) }, (_, n) => {
+    const p = project([x, tick * (n + 1), z]);
     return [{ x: p.x - 3.5, y: p.y }, { x: p.x + 3.5, y: p.y }];
   });
   if (notches.length) pen.stroke(notches, tone, alpha, 1);
@@ -154,31 +158,32 @@ function drawPost(pen: Pen, project: (p: Vec3) => Spot, head: Vec3, spot: Spot, 
   pen.dot(spot, r - 1.7, "paper", 1);
 }
 
-function drawBead(pen: Pen, kind: ModelDoc["kind"], spot: Spot, tone: Tone, alpha: number, grow: number) {
-  const square = kind !== "post";
+function drawBead(pen: Pen, kind: number, spot: Spot, tone: Tone, alpha: number, grow: number) {
+  const mark = kind % MARKS;
+  const square = mark > 0;
   const r = (square ? 4.4 : 4.8) * spot.s * grow;
   // 뒤의 실이 비치지 않게 종이색 테를 먼저 두른다
   pen.dot(spot, r + 1.8, "paper", 1, square);
   pen.dot(spot, r, tone, alpha, square);
-  if (kind === "showcase") pen.dot(spot, r - 1.7, "paper", 1, true);
+  if (mark === 2) pen.dot(spot, r - 1.7, "paper", 1, true);
 }
 
 /** 모형 한 장면을 그리고 기둥 머리와 구슬의 화면 자리를 돌려준다 */
-export function drawModel(pen: Pen, model: HomeModel, cam: ModelCamera, width: number, height: number, pose: ScenePose): SceneSpots {
+export function drawModel(pen: Pen, model: MapModel, cam: ModelCamera, width: number, height: number, pose: ScenePose): SceneSpots {
   const project = modelProjector(cam, width, height);
   const land = (d: number) => pose.land?.[d] ?? 1;
-  const heads = model.topics.map(({ head: [x, y, z] }, t): Vec3 => [x, y * (pose.rise?.[t] ?? 1), z]);
-  const beads = model.docs.map(({ pos }, d): Vec3 => {
+  const heads = model.pillars.map(({ head: [x, y, z] }, t): Vec3 => [x, y * (pose.rise?.[t] ?? 1), z]);
+  const beads = model.points.map(({ pos }, d): Vec3 => {
     const t = land(d);
     if (t >= 1) return pos;
-    const from = scattered(d, model.docs.length);
+    const from = scattered(d, model.points.length);
     return [lerp(from[0], pos[0], t), lerp(from[1], pos[1], t), lerp(from[2], pos[2], t)];
   });
   const spots: SceneSpots = { heads: heads.map(project), beads: beads.map(project) };
 
   drawBoard(pen, project);
-  drawShadows(pen, project, cam, heads, beads, land);
-  drawRuler(pen, project, model.step, model.topics[0]?.docs.length ?? 0);
+  drawShadows(pen, project, cam, heads);
+  drawRuler(pen, project, model);
   drawThreads(pen, model, spots, pose, land);
 
   const items = [
@@ -187,21 +192,21 @@ export function drawModel(pen: Pen, model: HomeModel, cam: ModelCamera, width: n
   ].sort((a, b) => a.depth - b.depth);
   for (const { i, isPost } of items) {
     if (isPost) {
-      drawPost(pen, project, heads[i], spots.heads[i], model.topics[i].docs.length, i === pose.topic);
+      drawPost(pen, project, heads[i], spots.heads[i], model.tick.height, i === pose.pillar);
       continue;
     }
-    const doc = model.docs[i];
-    const isRelated = pose.topic < 0 || doc.topics.includes(pose.topic);
-    const alpha = isRelated || i === pose.doc ? 1 : fade(spots.beads[i].depth) * 0.6;
-    drawBead(pen, doc.kind, spots.beads[i], i === pose.doc ? "accent" : "ink", alpha, i === pose.doc ? 1.5 : 1);
+    const point = model.points[i];
+    const isRelated = pose.pillar < 0 || point.pillars.includes(pose.pillar);
+    const alpha = isRelated || i === pose.point ? 1 : fade(spots.beads[i].depth) * 0.6;
+    drawBead(pen, point.kind, spots.beads[i], i === pose.point ? "accent" : "ink", alpha, (i === pose.point ? 1.5 : 1) * model.bead);
   }
   return spots;
 }
 
-/** 진행 시간(ms)에 따른 조립 상태. 기둥이 차례로 서고, 구슬이 자기 주제로 모여 실에 걸린다 */
-export function assembly(model: HomeModel, ms: number): { rise: number[]; land: number[]; done: boolean } {
+/** 진행 시간(ms)에 따른 조립 상태. 기둥이 차례로 서고, 구슬이 자기 기둥으로 모여 실에 걸린다 */
+export function assembly(model: MapModel, ms: number): { rise: number[]; land: number[]; done: boolean } {
   const ease = (from: number, span: number) => 1 - (1 - Math.min(1, Math.max(0, (ms - from) / span))) ** 4;
-  const rise = model.topics.map((_, t) => ease(t * 45, 900));
-  const land = model.docs.map((doc, d) => ease(350 + doc.topics[0] * 120 + (d % 8) * 45, 1000));
+  const rise = model.pillars.map((_, t) => ease(t * 45, 900));
+  const land = model.points.map(({ pillars }, d) => ease(350 + pillars[0] * 120 + (d % 8) * 45, 1000));
   return { rise, land, done: [...rise, ...land].every((v) => v >= 1) };
 }

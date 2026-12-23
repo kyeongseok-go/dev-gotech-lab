@@ -20,8 +20,15 @@ export interface Spot {
 
 /** 원판 반지름 */
 export const DISC = 1.16;
-/** 가장 높은 기둥의 높이. 글이 늘어도 모형이 무대 밖으로 자라지 않는다 */
+/** 가장 높은 기둥의 높이. 점이 늘어도 모형이 무대 밖으로 자라지 않는다 */
 export const TALLEST = 1.16;
+/** 구슬이 올라갈 수 있는 가장 높은 곳 */
+export const CEILING = TALLEST + 0.06;
+/** 가장 높은 곳에 있을 수 있는 거리. 여기서 멀어질수록 천장이 SLOPE 만큼 낮아진다 */
+const PEAK_REACH = 0.34;
+const SLOPE = 1;
+/** 원판 가운데에서 r 만큼 떨어진 곳의 천장. 배치와 카메라가 함께 지켜 어느 각도에서도 잘리지 않는다 */
+export const ceilingAt = (r: number) => CEILING - Math.max(0, r - PEAK_REACH) * SLOPE;
 /** 원판 두께 */
 export const THICK = 0.055;
 /** 회전 중심 높이 */
@@ -44,7 +51,9 @@ export function modelProjector(cam: ModelCamera, width: number, height: number):
   const zoomAt = (depth: number) => 1 / (1 - depth * cam.lens);
   // 앞 가장자리(가장 아래), 뒤 가장자리와 가장 높은 기둥(가장 위)
   const below = (MID * cp + DISC * sp) * zoomAt(DISC * cp - MID * sp) + THICK * cp;
-  const above = Math.max((DISC * sp - MID * cp) * zoomAt(-DISC * cp - MID * sp), (TALLEST - MID) * cp + 0.16);
+  const rise = (r: number, y: number) => ((y - MID) * cp + r * sp) * zoomAt((y - MID) * sp - r * cp);
+  // 0.09 는 이름표가 붙을 여백
+  const above = Math.max(rise(DISC, 0), rise(PEAK_REACH, CEILING) + 0.09, rise(1, ceilingAt(1)) + 0.09);
   const unit = Math.min((width * 0.485) / (DISC * (1 + 0.36 * cam.lens)), (height * 0.97) / (below + above));
   const centerY = (height - (below + above) * unit) / 2 + above * unit;
   return ([px, py, pz]) => {
