@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Blog } from "@/.velite";
-import { formatDateDot, padNumber } from "@/lib/format";
+import { formatDateDot } from "@/lib/format";
 
 /** 본문에서 이 글을 가리키는 글 목록. 없으면 아무것도 그리지 않는다 */
 export function Backlinks({ posts }: { posts: readonly Blog[] }) {
@@ -10,7 +10,7 @@ export function Backlinks({ posts }: { posts: readonly Blog[] }) {
       <div className="lab-head mb-6">
         <span className="lab-index">§B</span>
         <h2 id="backlinks-title" className="type-label text-on-surface">이 글을 언급한 글</h2>
-        <span className="font-code text-xs text-on-surface-muted tabular">{padNumber(posts.length, 2)}</span>
+        <span />
       </div>
       <ul className="border-b border-hairline">
         {posts.map((p) => (

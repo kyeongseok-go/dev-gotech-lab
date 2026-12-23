@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { MDXContent } from "@/components/mdx/mdx-content";
 import { Toc } from "@/components/mdx/toc";
 import { Backlinks } from "@/components/blog/backlinks";
+import { NeighborMap } from "@/components/blog/neighbor-map";
 import { ReadingProgress } from "@/components/blog/reading-progress";
 import { JsonLd } from "@/components/seo/json-ld";
 import { DocHeader } from "@/components/section/doc-header";
@@ -231,14 +232,17 @@ export default async function BlogPostPage({ params }: Props) {
           </section>
         </article>
 
-        {/* 데스크톱 목차 — 따라오는 사이드바 */}
-        {toc.length > 0 && (
-          <aside className="hidden lg:block lg:col-span-3 lg:col-start-10">
-            <div className="sticky top-28">
-              <Toc items={toc} />
-            </div>
-          </aside>
-        )}
+        {/* 데스크톱: 목차와 이웃 글이 따라오는 사이드바 / 모바일: 글 아래 이웃 글 목록만 */}
+        <aside className="col-span-12 mt-16 lg:col-span-3 lg:col-start-10 lg:mt-0">
+          <div className="post-rail lg:sticky lg:top-28">
+            {toc.length > 0 && (
+              <div className="post-rail-toc hidden lg:flex">
+                <Toc items={toc} />
+              </div>
+            )}
+            <NeighborMap slug={slug} />
+          </div>
+        </aside>
       </div>
 
       {/* 관련 프로젝트 */}
