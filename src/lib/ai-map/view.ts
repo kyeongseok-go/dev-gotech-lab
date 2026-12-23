@@ -60,6 +60,9 @@ export const briefsOf = (field: MapField): ToolBrief[] =>
     ...limitsOf(t),
   }));
 
+/** 공유할 때 보이는 기본 그림 */
+export const SHARE_IMAGE = "/images/gotechy-logo.png";
+
 export const fieldHref = (field: string) => `/ai-map/${field}`;
 export const toolHref = (field: string, id: string) => `/ai-map/${field}#${id}`;
 export const checkedLabel = (day: string) => `${formatDateDot(day)} 확인`;

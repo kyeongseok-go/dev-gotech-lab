@@ -548,15 +548,17 @@ test.describe("Fig. 02 (자바스크립트 없음·모바일)", () => {
     const stage = (await page.locator(".kmap-stage").boundingBox())!;
     // 움직임 줄이기에서는 처음 각도 그대로라 점의 자리를 계산할 수 있다
     const project = modelProjector(VIEWS.model, stage.width, stage.height);
-    const spots = siteModel().points.map((d) => ({ href: d.href, ...project(d.pos) }));
+    const spots = siteModel().points.map((d) => project(d.pos));
     const tag = page.locator(".kmap-tag[data-on]");
     let opened: { href: string; x: number; y: number } | null = null;
     for (const spot of spots) {
       const isBare = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest("button, a") === null, [stage.x + spot.x, stage.y + spot.y]);
       if (!isBare) continue;
       await page.touchscreen.tap(stage.x + spot.x, stage.y + spot.y);
-      if ((await tag.count()) === 0 || (await tag.getAttribute("href")) !== spot.href) continue;
-      opened = { href: spot.href, x: stage.x + spot.x, y: stage.y + spot.y };
+      // 앞에 겹친 점이 잡힐 수 있으니, 뜬 제목의 주소를 기준으로 삼는다
+      const isShown = await tag.waitFor({ timeout: 500 }).then(() => true, () => false);
+      if (!isShown) continue;
+      opened = { href: (await tag.getAttribute("href"))!, x: stage.x + spot.x, y: stage.y + spot.y };
       break;
     }
     expect(opened).not.toBeNull();

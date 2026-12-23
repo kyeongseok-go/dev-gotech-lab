@@ -1,0 +1,158 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { MapStage } from "@/components/home/map-stage";
+import { loadDetail } from "@/lib/ai-map/detail";
+import type { ExplorerData, FieldView } from "@/lib/ai-map/explorer";
+import { fullModel } from "@/lib/ai-map/model";
+import { parseQuery, toSearch, type MapQuery } from "@/lib/ai-map/query";
+import { fieldHref } from "@/lib/ai-map/view";
+import { padNumber } from "@/lib/format";
+import type { StaticModel } from "@/lib/graph/home-svg";
+import { isPlainClick, PickList } from "./pick-list";
+import { ToolDetail } from "./tool-detail";
+import { ToolList } from "./tool-list";
+
+const PATH = "/ai-map";
+/** 이보다 좁으면 추천과 지도가 위아래로 놓인다. ai-map.css 와 같은 값 */
+const STACKED = "(max-width: 1023.98px)";
+
+interface Props extends ExplorerData {
+  labels: StaticModel["labels"];
+  /** 지도 아래 범례 */
+  caption: ReactNode;
+  /** 지도와 목록 사이에 놓는 서버가 그린 구역 */
+  between: ReactNode;
+  /** 서버가 그린 정지 도판(SVG) */
+  children: ReactNode;
+}
+
+/** 주소가 밖에서 바뀔 때(뒤로 가기, 메뉴) 알려 준다. 정적 페이지라 주소는 브라우저에서만 읽는다 */
+function SearchReader({ onSearch }: { onSearch: (search: string) => void }) {
+  const params = useSearchParams();
+  useEffect(() => onSearch(window.location.search), [params, onSearch]);
+  return null;
+}
+
+/** 주소가 단 하나의 원본이다. 기록에 남길지(push)는 부르는 쪽이 정한다 */
+function useMapQuery() {
+  const [search, setSearch] = useState("");
+  const query = useMemo(() => parseQuery(search), [search]);
+  const go = useCallback((patch: Partial<MapQuery>, how: "pushState" | "replaceState") => {
+    const next = toSearch({ ...parseQuery(window.location.search), ...patch });
+    if (next !== window.location.search) window.history[how](null, "", PATH + next);
+    setSearch(next);
+  }, []);
+  return { query, go, setSearch };
+}
+
+export function MapExplorer({ fields, tools, checkedOn, labels, caption, between, children }: Props) {
+  const { query, go, setSearch } = useMapQuery();
+  const model = useMemo(() => fullModel(fields, tools), [fields, tools]);
+  const [hover, setHover] = useState(-1);
+  const answerRef = useRef<HTMLElement>(null);
+  const answerTitle = useRef<HTMLHeadingElement>(null);
+  const toolTitle = useRef<HTMLHeadingElement>(null);
+  /** 방금 손으로 연 것만 초점을 옮긴다 */
+  const moving = useRef<"tool" | "answer" | null>(null);
+
+  const field = fields.find((f) => f.id === query.field) ?? fields[0];
+  const picked = tools.findIndex((t) => t.id === query.tool);
+  const tool = picked >= 0 ? tools[picked] : null;
+
+  const openTool = (id: string) => {
+    const next = tools.find((t) => t.id === id);
+    if (!next) return;
+    moving.current = "tool";
+    // 지금 분야와 이어진 도구면 분야를 그대로 두고, 아니면 도구의 분야로 옮긴다
+    const isHere = next.field === field.id || next.also.includes(field.id);
+    go({ field: isHere ? field.id : next.field, tool: id }, "pushState");
+  };
+  const chooseField = (id: string) => {
+    go({ field: id, tool: "" }, "pushState");
+    // 곧 도구를 열 테니 미리 받아 둔다. 실패하면 도구를 열 때 다시 받고 그때 알린다
+    loadDetail(id).catch(() => undefined);
+    if (!window.matchMedia(STACKED).matches) return;
+    const isStill = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    answerRef.current?.scrollIntoView({ block: "start", behavior: isStill ? "auto" : "smooth" });
+  };
+  const closeTool = () => {
+    moving.current = "answer";
+    go({ field: field.id, tool: "" }, "pushState");
+  };
+
+  useEffect(() => {
+    if (moving.current) (moving.current === "tool" ? toolTitle : answerTitle).current?.focus();
+    else if (query.tool) toolTitle.current?.scrollIntoView({ block: "nearest" });
+    moving.current = null;
+  }, [query.tool]);
+  const onFilter = useCallback((patch: Partial<MapQuery>) => go(patch, "replaceState"), [go]);
+
+  return (
+    <>
+      <Suspense fallback={null}><SearchReader onSearch={setSearch} /></Suspense>
+      <Chooser fields={fields} chosen={field.id} onChoose={chooseField} />
+      <figure>
+        <div className="kmap aimap" data-tool={tool ? "" : undefined}>
+          <section ref={answerRef} aria-label="고르는 법" className="aimap-side aimap-answer">
+            <div className="aimap-side-body">
+              <h2 ref={answerTitle} tabIndex={-1} className="type-headline text-on-surface">{field.name}</h2>
+              <p className="mt-2 type-small text-on-surface-variant">{field.summary}</p>
+              <PickList picks={field.picks} onTool={openTool} />
+            </div>
+            <Link href={fieldHref(field.id)} prefetch={false} className="kmap-more aimap-more">
+              이 분야 도구 {tools.filter((t) => t.field === field.id).length}개 모두 읽기
+            </Link>
+          </section>
+          <MapStage
+            model={model}
+            labels={labels}
+            firstPillar={model.pillars.findIndex((p) => p.id === fields[0].id)}
+            pillar={model.pillars.findIndex((p) => p.id === field.id)}
+            point={hover >= 0 ? hover : picked}
+            noun="분야"
+            onPillar={(i) => go({ field: model.pillars[i].id, tool: "" }, "replaceState")}
+            onPoint={setHover}
+            onOpen={(i) => openTool(model.points[i].id)}
+          >
+            {children}
+          </MapStage>
+          {tool && <ToolDetail key={tool.id} tool={tool} backTo={field.name} headingRef={toolTitle} onBack={closeTool} />}
+        </div>
+        {caption}
+      </figure>
+      {between}
+      <ToolList fields={fields} tools={tools} checkedOn={checkedOn} query={query} onQuery={onFilter} />
+    </>
+  );
+}
+
+/** 첫 물음의 답. 자바스크립트가 없으면 분야 페이지로 가는 링크다 */
+function Chooser({ fields, chosen, onChoose }: { fields: readonly FieldView[]; chosen: string; onChoose: (id: string) => void }) {
+  return (
+    <nav aria-label="하려는 일 고르기" className="aimap-chooser">
+      <ul>
+        {fields.map(({ id, name, intent }, i) => (
+          <li key={id}>
+            <Link
+              href={fieldHref(id)}
+              prefetch={false}
+              aria-current={id === chosen ? "true" : undefined}
+              onClick={(e) => {
+                if (!isPlainClick(e)) return;
+                e.preventDefault();
+                onChoose(id);
+              }}
+            >
+              <span aria-hidden className="aimap-no">{padNumber(i + 1, 2)}</span>
+              <b>{intent}</b>
+              <small>{name}</small>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}

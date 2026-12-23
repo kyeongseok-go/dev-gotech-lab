@@ -9,6 +9,7 @@ const NAV = [
   { href: "/blog", label: "Blog", heading: /Writing/ },
   { href: "/card-news", label: "카드뉴스", heading: /hot/ },
   { href: "/graph", label: "지식 그래프", heading: /이어질 때/ },
+  { href: "/ai-map", label: "AI 도구 지도", heading: /무슨 일/ },
   { href: "/projects", label: "Projects", heading: /Shipped/ },
   { href: "/showcase", label: "Showcase", heading: /./ },
   { href: "/about", label: "About", heading: /./ },

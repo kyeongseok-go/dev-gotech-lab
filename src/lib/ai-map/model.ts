@@ -1,7 +1,7 @@
 import { buildMapModel, type MapModel, type PillarInput, type PointInput } from "@/lib/graph/home-model";
 import { picksForHome } from "./select";
 import type { AiMap, Kind, MapField } from "./types";
-import { KIND_NAME, markOf, toolHref } from "./view";
+import { KIND_NAME, markOf, toolHref, type ToolBrief } from "./view";
 
 /** 홈에 거는 도구 수의 상한. 분야가 늘면 분야마다 덜 싣는다 */
 const HOME_POINTS = 50;
@@ -16,8 +16,12 @@ export const toPoint = (field: string, tool: { id: string; name: string; maker: 
   id: tool.id, title: tool.name, note: `${KIND_NAME[tool.kind]} · ${tool.maker}`, mark: markOf(tool.kind), pillars: [field, ...tool.also], href: toolHref(field, tool.id),
 });
 
-export const fullModel = (map: AiMap): MapModel =>
-  buildMapModel(map.fields.map(toPillar), map.fields.flatMap((f) => f.tools.map((t) => toPoint(f.id, t))));
+/** 모든 도구를 거는 모형. 짧은 정보만으로 만들 수 있어 브라우저도 좌표를 따로 받지 않고 같은 모형을 얻는다 */
+export const fullModel = (fields: readonly { id: string; name: string; summary: string }[], tools: readonly ToolBrief[]): MapModel =>
+  buildMapModel(
+    fields.map(({ id, name, summary }) => ({ id, name, value: tools.filter((t) => t.field === id).length, blurb: summary })),
+    tools.map((t) => toPoint(t.field, t)),
+  );
 
 export const homeModel = (map: AiMap): MapModel =>
   buildMapModel(map.fields.map(toPillar), map.fields.flatMap((f) => picksForHome(f, homeCount(map)).map((t) => toPoint(f.id, t))));
