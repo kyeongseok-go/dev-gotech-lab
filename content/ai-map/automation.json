@@ -108,7 +108,7 @@
       "avoidWhen": "실행량이 많거나 AI 단계를 자주 쓸 때. AI 단계는 작업 여러 개로 계산될 수 있다",
       "price": {
         "tier": "freemium",
-        "note": "무료 월 100작업, Pro $29.99(연 결제 $19.99), Team $103.50(연 결제 $69)(월)"
+        "note": "무료 월 100작업, Professional $29.99(연 결제 $19.99), Team $103.50(연 결제 $69)(월)"
       },
       "license": null,
       "released": null,
@@ -230,9 +230,10 @@
       "avoidWhen": "직접 설치한 무료판에서 AI 에이전트를 쓰려 할 때. 에이전트와 채팅은 클라우드 무료 요금제나 유료 요금제에 있다",
       "price": {
         "tier": "freemium",
-        "note": "직접 설치 Community 무료. 클라우드 무료 월 1,000크레딧, Plus $20, Team $200(월)"
+        "note": "직접 설치 Community 무료. 클라우드 무료 월 1,000크레딧, Plus $20, Team $200(월). ee 폴더 기능은 별도 라이선스"
       },
       "license": "MIT",
+      "terms": null,
       "released": null,
       "latest": {
         "label": "0.95.0",
@@ -271,6 +272,7 @@
         "note": "직접 설치 무료(실행 무제한, 작업공간 3개·사용자 50명까지). Enterprise 월 $120부터"
       },
       "license": "AGPL-3.0",
+      "terms": { "limits": ["commercial"], "note": "사내에서 쓰는 것은 된다. 되팔거나 관리형 서비스로 제공하거나 제품에 넣으려면 별도 계약이 필요하다" },
       "released": null,
       "latest": {
         "label": "v1.918.0",
@@ -291,6 +293,10 @@
         {
           "title": "Windmill 요금",
           "url": "https://www.windmill.dev/pricing"
+        },
+        {
+          "title": "Windmill 라이선스 원문",
+          "url": "https://github.com/windmill-labs/windmill/blob/main/LICENSE"
         }
       ],
       "claim": null,
@@ -306,9 +312,10 @@
       "avoidWhen": "판이 자주 바뀌면 곤란할 때. 아직 1.0 전이다",
       "price": {
         "tier": "open",
-        "note": "직접 설치는 무료. 클라우드 요금은 확인 못 함"
+        "note": "직접 설치는 무료. 클라우드는 무료(처음 한 번 1,000크레딧), Pro $25, Max $100(1인, 월). ee 폴더의 기업용 기능은 별도 라이선스"
       },
       "license": "Apache-2.0",
+      "terms": null,
       "released": null,
       "latest": {
         "label": "v0.9.90",
@@ -327,6 +334,10 @@
         {
           "title": "Sim 저장소",
           "url": "https://github.com/simstudioai/sim"
+        },
+        {
+          "title": "Sim 요금",
+          "url": "https://www.sim.ai/pricing"
         }
       ],
       "claim": null,
@@ -376,12 +387,12 @@
       "avoidWhen": "화면에서 끌어다 잇는 자동화를 원할 때. 코드로 작업을 정의한다",
       "price": {
         "tier": "open",
-        "note": "직접 설치는 무료. 클라우드 요금은 확인 못 함"
+        "note": "직접 설치는 무료. 클라우드는 무료(월 $5 크레딧), Hobby $10, Pro $50(월)에 사용량 별도"
       },
       "license": "Apache-2.0",
       "released": null,
       "latest": {
-        "label": "Helm 차트 4.9.10",
+        "label": "v4.9.10",
         "date": "2026-12-18"
       },
       "korea": null,
@@ -397,6 +408,10 @@
         {
           "title": "Trigger.dev 저장소",
           "url": "https://github.com/triggerdotdev/trigger.dev"
+        },
+        {
+          "title": "Trigger.dev 요금",
+          "url": "https://trigger.dev/pricing"
         }
       ],
       "claim": null,

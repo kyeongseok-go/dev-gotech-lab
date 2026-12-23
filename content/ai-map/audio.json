@@ -187,7 +187,7 @@
       "avoidWhen": "기본 모델 음성을 상업용으로 쓸 때. 기본 OmniVoice 가중치는 비상업(CC-BY-NC)이다",
       "price": {
         "tier": "open",
-        "note": "데스크톱 앱은 무료이고 계정이 필요 없다. 유료 Pro 금액은 확인 못 함. Cloud는 아직 열리지 않았다"
+        "note": "데스크톱 앱은 무료이고 계정이 필요 없다. Pro는 출시가 1인 연 $99(정가 $199), 평생 이용권 $199(정가 $499). Cloud는 아직 열리지 않았다"
       },
       "license": "AGPL-3.0",
       "terms": { "limits": ["noncommercial"], "note": "기본 모델 OmniVoice의 가중치가 비상업(CC-BY-NC)이다" },
@@ -209,6 +209,10 @@
         {
           "title": "VoiceStudio 저장소",
           "url": "https://github.com/debpalash/VoiceStudio"
+        },
+        {
+          "title": "VoiceStudio Pro 요금",
+          "url": "https://voicestudio.sh/pro"
         }
       ],
       "claim": null,

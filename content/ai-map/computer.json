@@ -572,7 +572,8 @@
         "tier": "open",
         "note": "Cua Driver는 무료. 클라우드 macOS는 유료이고 금액은 확인 못 함"
       },
-      "license": "MIT",
+      "license": "Driver는 MIT, Spaces는 FSL-1.1-MIT",
+      "terms": { "limits": ["commercial"], "note": "Cua Spaces를 남에게 호스팅 서비스로 제공하려면 상업 라이선스가 필요하다" },
       "released": "2025-01-31",
       "latest": {
         "label": "Cua Driver가 중심이 되고 Cua Spaces는 유지보수만 한다",
@@ -595,6 +596,10 @@
         {
           "title": "Cua 공식 사이트",
           "url": "https://cua.ai"
+        },
+        {
+          "title": "Cua 상업 라이선스 안내",
+          "url": "https://github.com/trycua/cua/blob/main/legal/COMMERCIAL.md"
         }
       ],
       "claim": null,

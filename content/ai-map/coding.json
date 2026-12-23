@@ -439,7 +439,7 @@
       "name": "Junie",
       "maker": "JetBrains",
       "kind": "agent",
-      "oneLine": "JetBrains의 Air와 CLI, GitHub·GitLab에서 쓰는 코딩 에이전트",
+      "oneLine": "JetBrains IDE 안의 Air와 CLI, GitHub·GitLab에서 쓰는 코딩 에이전트",
       "useWhen": "JetBrains 계정과 요금제를 쓰고 있어 같은 회사의 에이전트로 이어 가고 싶을 때",
       "avoidWhen": "JetBrains 제품을 쓰지 않는 팀일 때",
       "price": {

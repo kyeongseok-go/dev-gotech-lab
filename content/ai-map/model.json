@@ -371,11 +371,11 @@
     "note": "1M 토큰당 $2/$10, 고속판 $4/$20"
    },
    "license": null,
-   "terms": { "limits": ["commercial"], "note": "모델을 파는 사업은 라이선스의 별도 조건을 봐야 한다" },
+   "terms": { "limits": ["commercial"], "note": "모델 서비스 사업을 하면서 계열사를 더한 연매출이 2,000만 달러를 넘으면 별도 계약이 필요하다" },
    "released": null,
    "latest": {
-    "label": "Kimi K3.1 Pro (모델 카드 생성일 기준)",
-    "date": "2026-11-02"
+    "label": "Kimi K3.1 Pro 발표",
+    "date": "2026-10-24"
    },
    "korea": "한국 이용 조건 확인 못 함",
    "also": [],
@@ -458,6 +458,7 @@
     "note": "1M 토큰당 Mistral 5 Nano $0.105/$0.30, Flash $0.21/$0.60, Large 4 $0.70/$2.10"
    },
    "license": null,
+   "terms": { "limits": ["commercial"], "note": "공개 가중치로 모델 서비스 사업을 하려면 별도 계약이 필요하다. Mistral 5는 계열사를 더한 연매출이 10억 달러를 넘는 회사도 그렇다" },
    "released": null,
    "latest": {
     "label": "Mistral 5 Nano·Flash 미리보기",
@@ -484,7 +485,11 @@
     {
      "title": "Mistral Large 4 발표",
      "url": "https://mistral.ai/news/mistral-large-4"
-    }
+    },
+     {
+       "title": "Mistral 5 Flash 라이선스 원문",
+       "url": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview/blob/main/LICENSE.md"
+     }
    ],
    "claim": "회사 주장: 매개변수 크기에 견준 성능이 공개 모델 가운데 가장 좋다",
    "verifiedAt": "2026-12-23"

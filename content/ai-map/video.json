@@ -355,16 +355,16 @@
       "kind": "app",
       "oneLine": "상품 주소로 배너와 광고 소재를 많이 만드는 한국 서비스",
       "useWhen": "한국 쇼핑몰의 광고 소재를 대량으로 만들고 운영까지 한 회사에 맡기고 싶을 때",
-      "avoidWhen": "가격을 보고 바로 결제하려 할 때. 요금은 상담으로 안내한다",
+      "avoidWhen": "광고 운영 대행 비용까지 바로 알고 싶을 때. 그 부분은 상담으로 안내한다",
       "price": {
-        "tier": "unknown",
-        "note": "확인 못 함(상담 문의)"
+        "tier": "paid",
+        "note": "크리젠 Starter ₩21,000, Plus ₩49,000, Ultra ₩149,000(월, 부가세 포함). 연 결제는 더 싸다. 무료 범위는 확인 못 함"
       },
       "license": null,
       "released": null,
       "latest": {
-        "label": "리서치, 제작, 운영, 확산 에이전트로 나눠 안내한다",
-        "date": null
+        "label": "크리젠 무제한 요금제 출시",
+        "date": "2026-12-17"
       },
       "korea": "한국 회사가 만든 한국어 서비스다",
       "also": [
@@ -379,6 +379,14 @@
         {
           "title": "브이캣 요금 안내",
           "url": "https://vcat.ai/kr"
+        },
+        {
+          "title": "크리젠 요금",
+          "url": "https://creagen.vcat.ai/pricing"
+        },
+        {
+          "title": "VCAT 소식",
+          "url": "https://vcat.ai/blog/update_14"
         }
       ],
       "claim": null,

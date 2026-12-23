@@ -450,7 +450,7 @@
       "name": "Microsoft Agent Framework",
       "maker": "Microsoft",
       "kind": "framework",
-      "oneLine": ".NET, Python, Go용 에이전트 제작 도구. AutoGen의 후속",
+      "oneLine": ".NET, Python용 에이전트 제작 도구(Go는 미리보기). AutoGen의 후속",
       "useWhen": ".NET으로 에이전트를 만들거나 AutoGen에서 옮겨야 할 때",
       "avoidWhen": "웹 앱 화면까지 TypeScript로 만들 때",
       "price": {

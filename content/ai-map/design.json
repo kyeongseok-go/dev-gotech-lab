@@ -385,7 +385,7 @@
       "avoidWhen": "화면 시안만 필요할 때. 실행과 배포까지 묶인 개발 도구다",
       "price": {
         "tier": "paid",
-        "note": "Core $20, Pro $100(월). 요금 페이지에 무료 요금제는 보이지 않는다"
+        "note": "Core $20, Pro $100(월). 무료 Starter는 2026년 11월부터 새로 가입할 수 없다"
       },
       "license": null,
       "released": null,
@@ -406,6 +406,10 @@
         {
           "title": "Replit 요금",
           "url": "https://replit.com/pricing"
+        },
+        {
+          "title": "Replit Starter 안내",
+          "url": "https://docs.replit.com/billing/plans/starter-plan"
         }
       ],
       "claim": null,
@@ -421,7 +425,7 @@
       "avoidWhen": "말 한마디로 완성된 앱을 받고 싶을 때. 손으로 그리는 디자인 편집기다",
       "price": {
         "tier": "open",
-        "note": "자체 설치는 무료. 회사가 운영하는 서비스 요금은 확인 못 함"
+        "note": "자체 설치는 무료. 클라우드는 Professional 무료, Unlimited 편집자당 $7(월 최대 $175), Enterprise 1인 $25(월)"
       },
       "license": "MPL-2.0",
       "released": null,
@@ -440,6 +444,10 @@
         {
           "title": "Penpot 저장소",
           "url": "https://github.com/penpot/penpot"
+        },
+        {
+          "title": "Penpot 요금",
+          "url": "https://penpot.app/pricing"
         }
       ],
       "claim": null,

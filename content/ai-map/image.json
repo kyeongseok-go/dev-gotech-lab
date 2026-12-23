@@ -436,7 +436,7 @@
       "avoidWhen": "글 한 줄로 바로 결과만 받고 싶을 때. 모델 파일과 노드 연결을 직접 다뤄야 한다",
       "price": {
         "tier": "open",
-        "note": "로컬 실행은 무료. 클라우드 요금은 확인 못 함. 불러온 모델마다 라이선스가 다르다"
+        "note": "로컬 실행은 무료. 클라우드는 Standard $20, Creator $35, Pro $100(월). 불러온 모델마다 라이선스가 다르다"
       },
       "license": "GPL-3.0",
       "terms": null,
@@ -460,6 +460,10 @@
         {
           "title": "ComfyUI 저장소",
           "url": "https://github.com/Comfy-Org/ComfyUI"
+        },
+        {
+          "title": "Comfy Cloud 요금",
+          "url": "https://www.comfy.org/cloud/pricing"
         }
       ],
       "claim": null,
