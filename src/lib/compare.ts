@@ -50,7 +50,7 @@ export const ERRANDS: Errand[] = [
     name: "요즘 뜨는 곳 찾기",
     routes: {
       pickle: { way: "browser", proofs: ["company"], text: "브라우저로 웹사이트를 열어 일해요. 인스타그램과 공식으로 연결되는지는 확인하지 못했어요." },
-      muse: { way: "link", proofs: ["used", "company"], text: "인스타그램, 스레드, 페이스북과 연결돼 있어서 핫한 장소와 요즘 정보를 가져올 때 유용했어요." },
+      muse: { way: "link", proofs: ["used", "company"], text: "인스타그램, 스레드, 페이스북과 연결돼 있어서 핫한 장소와 요즘 정보를 가져올 때 유용한 부분이 있는 것 같아요." },
       bird: { way: "link", proofs: ["company"], text: "네이버 플레이스와 지도에서 찾아요. 도움말의 연결 목록에는 네이버 서비스만 있어요." },
     },
     first: "뮤즈",
@@ -91,7 +91,7 @@ export const ERRANDS: Errand[] = [
     routes: {
       pickle: { way: "browser", proofs: ["used"], text: "귀찮은 작업을 대신해 줘서 편했어요. 다 닿지는 못해도 웬만한 것은 해결해 줘요." },
       muse: { way: "browser", proofs: ["company", "press"], text: "브라우저로 일해요. 쿠팡과 캐치테이블은 접속부터 막혔다고 해요(아시아경제)." },
-      bird: { way: "browser", proofs: ["company", "press"], text: "네이버 밖의 사이트는 버드 브라우저로 들어가요. 라스베이거스 식당도 예약할 수 있다고 보도됐어요(MTN)." },
+      bird: { way: "browser", proofs: ["company", "press"], text: "네이버 밖의 사이트는 버드 브라우저로 들어가요. 라스베이거스의 한 식당은 버드와 피클 둘 다 예약할 수 있다고 보도됐어요(MTN)." },
     },
     first: "피클",
     why: "제가 써 보고 편했던 쪽이에요. 맡기려는 사이트가 막혀 있지 않은지부터 확인하세요.",
