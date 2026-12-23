@@ -1,6 +1,7 @@
 /* 해설 글 도판 — 제품 고르기(ProductLineup) · 클릭 장면(ClickStage) · 승인 시험(ApprovalLab)
    · 피클 무대(PickleStage) · 누구에게 보이나(SeesLab) · 다시 묻나(ConsentLab)
    그림은 잉크 선과 주홍 표시 두 가지로만 그린다. 움직임은 transform 과 opacity 만 쓴다. */
+@import "./explainer-rattle.css";
 
 /* 그림 공통 */
 .ink-line { fill: none; stroke: var(--do-on-surface); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
