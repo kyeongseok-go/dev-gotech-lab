@@ -15,21 +15,22 @@
 ## 진행 중
 
 - Skydive 쇼츠 영상: 48.6초, 업로드 설정 검사까지 통과(`~/workspace/videos/skydive-explained`). 사람이 소리를 들어 보고 유튜브 로그인하면 비공개로 올린다
-- 본문 링크, 백링크, 이웃 도판, 수정일, 목록 대표 이미지(`feat/post-connections`): 구현 끝, 코드 검토 중
+- 본문 링크, 백링크, 이웃 도판, 수정일, 목록 대표 이미지(`feat/post-connections`): 검토에서 병합 보류(높음 2, 중간 7). 고치는 중
 - 홈 3D 지식 지도(`feat/home-graph-3d`)
-- 카드뉴스 화면과 수집 개선, Reddit 건너뛰기(`feat/card-news-redesign`)
+- 카드뉴스 화면과 수집 개선, Reddit 건너뛰기(`feat/card-news-redesign`): 19:46부터 권한 창 대기로 멈춤
+- RSS에 본문 전체(`feat/rss-full-content`): 20:20 시작
 - 매일 쇼츠 자동 제작기(`feat/daily-shorts`): 구현 끝, 검토 지적 반영 중. 매일 자동 실행은 유튜브 로그인과 승인 뒤
 
 ## 다음 후보
 
 | 점수 | 일 | 근거·완료 기준 |
 |---|---|---|
+| 10 | 해설 글: AI가 쓴 코드를 어떻게 믿을까(Rattle, 테스트와 증명) | 자료 `~/workspace/gotechy-loop/research/rattle-facts.md`. 작업자 자리가 비면 시작 |
 | 9 | 공개 글 전체에 요약(`tldr`)과 읽을 사람·읽고 나면 할 수 있는 일 | 요약이 있는 글이 거의 없다. `feat/post-connections` 머지 뒤 |
+| 9 | 해설 글: 5달러 칩으로 4G 접속(NoModem) | 자료 `research/nomodem-facts.md`. 송신 방법은 쓰지 않는다 |
 | 8 | 읽는 순서가 있는 묶음 페이지(`/series/[id]`) | 시리즈 2개가 이미 정의돼 있다 |
-| 8 | RSS에 본문 전체 | 네이버가 본문 전체를 안내한다 |
 | 8 | "먼저 예측하고 확인하기" 도판 1종 | 요소당 gzip 10KB 이하 |
 | 7 | 검색 도구 소유 확인 태그를 환경 변수로 받기 | 등록은 사람이 한다 |
-| 7 | 새 기술 해설 글 다음 주제 고르기 | 1차 출처 2개 이상 |
 
 ## 경석님 결정 대기
 
