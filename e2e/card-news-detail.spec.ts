@@ -236,6 +236,47 @@ test.describe("한 장에 질문 하나", () => {
     diag.assertClean();
   });
 
+  test("원문 링크에 초점이 있으면 Home·End 는 장이 아니라 페이지를 움직인다", async ({ page, diag }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await gotoReady(page, `/card-news/${card.id}`);
+    await page.getByRole("link", { name: /원문 (보기|미디어 열기)/ }).focus();
+    await page.keyboard.press("End");
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+    await expect(counter(page)).toContainText(`01 / ${two(slides.length)}`);
+    diag.assertClean();
+  });
+
+  test("끝 장에서도 버튼의 초점이 남고, 장 제목을 함께 알린다", async ({ page, diag }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await gotoReady(page, `/card-news/${card.id}`);
+    const next = page.getByRole("button", { name: "다음 장" });
+    for (let i = 1; i < slides.length; i++) {
+      await next.click();
+      await expect(counter(page)).toContainText(slides[i].question);
+    }
+    await expect(next).toBeDisabled();
+    await expect(next).toBeFocused();
+    await page.keyboard.press("Enter");
+    await atSlide(page, slides.length - 1);
+    diag.assertClean();
+  });
+
+  test("첫 장의 대표 이미지는 넓은 화면에만 나오고, 좁은 화면은 받지도 않는다", async ({ page, diag }) => {
+    const pick = cardViews.find((c) => c.image_url && !buildStory(c)[0].figure)!;
+    const requested: string[] = [];
+    page.on("request", (req) => { if (req.url().includes("card-news%2F")) requested.push(req.url()); });
+    const image = page.locator('li[data-slide="what"] img');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await gotoReady(page, `/card-news/${pick.id}`);
+    await page.waitForLoadState("networkidle");
+    await expect(image).toBeHidden();
+    expect(requested).toEqual([]);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(image).toBeVisible();
+    await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+    diag.assertClean();
+  });
+
   test("다음 장을 빠르게 두 번 누르면 두 장 넘어간다", async ({ page, diag }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await gotoReady(page, `/card-news/${card.id}`);
@@ -261,6 +302,23 @@ test.describe("한 장에 질문 하나", () => {
   });
 });
 
+test.describe("스크립트가 꺼진 브라우저", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("모든 장이 세로로 펼쳐져 마우스만으로 읽힌다", async ({ page }) => {
+    const card = cardViews[0];
+    await page.goto(`/card-news/${card.id}`);
+    const slides = page.locator("li[data-slide]");
+    await expect(slides).toHaveCount(buildStory(card).length);
+    const boxes = await Promise.all((await slides.all()).map(async (s) => (await s.boundingBox())!));
+    for (const [i, box] of boxes.entries()) {
+      expect(box.x).toBe(boxes[0].x);
+      if (i > 0) expect(box.y).toBeGreaterThanOrEqual(boxes[i - 1].y + boxes[i - 1].height - 1);
+    }
+    await expect(page.getByRole("button", { name: "다음 장" })).toBeHidden();
+  });
+});
+
 test.describe("손가락으로 밀기", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
@@ -278,6 +336,22 @@ test.describe("손가락으로 밀기", () => {
     });
     await expect(counter(page)).toContainText("02 / ");
     await expect(page.locator("li[data-slide]").nth(1)).toBeInViewport({ ratio: 0.9 });
+    diag.assertClean();
+  });
+
+  test("장 위에서 위로 밀면 페이지가 세로로 내려간다", async ({ page, browserName, diag }) => {
+    test.skip(browserName !== "chromium", "터치 밀기 흉내는 크로미움 프로토콜로만 낸다");
+    await gotoReady(page, `/card-news/${cardViews[0].id}`);
+    const box = (await rail(page).boundingBox())!;
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Input.synthesizeScrollGesture", {
+      x: box.x + box.width / 2,
+      y: box.y + box.height / 2,
+      yDistance: -300,
+      gestureSourceType: "touch",
+    });
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(150);
+    await expect(counter(page)).toContainText("01 / ");
     diag.assertClean();
   });
 });

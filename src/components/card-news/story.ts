@@ -7,6 +7,7 @@ import {
   splitSentences,
   type CardView,
 } from "../../lib/card-news";
+import { isHedged, isRetracted } from "./number-kind";
 import { comparableAmounts, findNumbers, type NumberFact } from "./numbers";
 
 export interface NumberRow {
@@ -83,10 +84,10 @@ export function storySentences(body: string, mayBeCut: boolean): string[] {
 
 const STEP_MAX = 18;
 
-/** "이슈 → 명세 → PR 까지" 처럼 원문이 화살표로 적은 순서만 도판으로 옮긴다 */
+/** "이슈 → 명세 → PR 까지" 처럼 원문이 화살표로 적은 순서만 도판으로 옮긴다. 계획·협상 중인 변화는 이미 바뀐 것처럼 보이므로 뺀다 */
 export function findFlow(sentence: string): Extract<Figure, { kind: "flow" }> | null {
   const parts = sentence.split(/\s*→\s*/);
-  if (parts.length < 2) return null;
+  if (parts.length < 2 || isHedged(sentence)) return null;
   const first = parts[0].split(/(?<!\d)\.\s*|[,('"‘“:—]\s*|(?<=[을를이가은는에])\s+/).pop()?.trim() ?? "";
   const last = parts[parts.length - 1].split(/\s*(?:까지|로 |으로 |출시|(?<!\d)\.|[,)'"’”—])/)[0].trim();
   const steps = [first, ...parts.slice(1, -1).map((p) => p.trim()), last];
@@ -99,7 +100,9 @@ export function findFlow(sentence: string): Extract<Figure, { kind: "flow" }> | 
 const toRow = ({ value, before, after }: NumberFact): NumberRow => ({ value, before, after });
 
 function figureFromFacts(facts: NumberFact[]): { figure: Figure; used: NumberFact[] } | null {
-  const shares = facts.filter((f) => f.kind === "share" || f.kind === "cut").slice(0, MAX_ROWS);
+  // 몫과 감소는 막대의 "전체"가 뜻하는 것이 달라 한 도판에 섞지 않는다
+  const lead = facts.find((f) => f.kind === "share" || f.kind === "cut");
+  const shares = facts.filter((f) => f.kind === lead?.kind).slice(0, MAX_ROWS);
   if (shares.length > 0) {
     return { figure: { kind: "shares", rows: shares.map((f) => ({ ...toRow(f), percent: f.amount, cut: f.kind === "cut" })) }, used: shares };
   }
@@ -113,7 +116,7 @@ function figureFromFacts(facts: NumberFact[]): { figure: Figure; used: NumberFac
 function storedFigure(card: CardView): Figure | null {
   const items = card.comparison?.items ?? [];
   const amounts = comparableAmounts(items.map((i) => i.value));
-  if (card.comparison && amounts) {
+  if (card.comparison && amounts && !isRetracted(`${card.title} ${card.body}`)) {
     const max = Math.max(...amounts);
     return {
       kind: "bars",
@@ -162,21 +165,22 @@ function sourceSlide(card: CardView): StorySlide {
 export function buildStory(card: CardView): StorySlide[] {
   const sentences = storySentences(card.body, card.summary.length >= MAYBE_CUT);
   const [first = card.title, ...rest] = sentences;
-  const numbers = numbersSlide(card, findNumbers(sentences));
+  const numbers = numbersSlide(card, findNumbers(sentences, card.title));
   // 숫자 장에 통째로 나오는 문장은 "더 알아 둘 점"에서 되풀이하지 않는다
   const shown = new Set((numbers?.used ?? []).filter((f) => f.whole).map((f) => f.sentence));
   const points = rest.filter((_, i) => !shown.has(i + 1)).slice(0, MAX_POINTS);
   const why = cleanText(card.why ?? "") || cleanText(card.content);
+  const flowOf = (sentence: string) => (isRetracted(`${card.title} ${card.body}`) ? null : findFlow(sentence));
   const english = !HANGUL.test(card.body || card.title);
 
   const what: StorySlide = {
     key: "what",
     question: QUESTION.what,
     text: shorten(first, TEXT_MAX),
-    figure: findFlow(first) ?? undefined,
+    figure: flowOf(first) ?? undefined,
     note: english ? "영어 원문을 그대로 옮긴 문장이에요." : undefined,
   };
-  const moreFlow = points.map(findFlow).find(Boolean) ?? undefined;
+  const moreFlow = points.map(flowOf).find(Boolean) ?? undefined;
   return [
     what,
     ...(why ? [{ key: "why" as const, question: QUESTION.why, text: why, note: "원문을 바탕으로 덧붙인 해석이에요." }] : []),

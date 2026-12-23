@@ -50,7 +50,7 @@ test("내용이 모자라면 장이 줄고, 왜 중요한지는 지어내지 않
 
 test("줄어든 비율과 차지하는 비율을 구분한다", () => {
   expect(figure({})).toMatchObject({ kind: "shares", rows: [{ value: "35%", percent: 35, cut: true }] });
-  expect(findNumbers(["대기업 중 80%가 시험했지만 실제 배포는 12%에 그쳤다."]).map((f) => [f.value, f.kind])).toEqual([["80%", "share"], ["12%", "share"]]);
+  expect(findNumbers(["대기업 중 80%가 시험했지만 실제 배포는 12%에 그쳤다."]).map((f) => [f.value, f.kind])).toEqual([["80%", "share"], ["12%", "plain"]]);
   expect(findNumbers(["정확도가 10% 향상됐다."])[0].kind).toBe("plain");
 });
 
@@ -61,7 +61,7 @@ test("제품 이름·버전·날짜·지난 시점의 숫자는 뽑지 않는다
 
 test("화살표로 적힌 순서만 흐름 도판이 된다", () => {
   expect(findFlow("이슈 → 명세 → 구현 → PR 까지 자동화.")).toEqual({ kind: "flow", steps: ["이슈", "명세", "구현", "PR"], changed: false });
-  expect(findFlow("적용일을 2026.8.2 → 2027.12.2 로 연기하는 게 핵심.")).toEqual({ kind: "flow", steps: ["2026.8.2", "2027.12.2"], changed: true });
+  expect(findFlow("적용일을 2026.8.2 → 2027.12.2 로 바꿨다.")).toEqual({ kind: "flow", steps: ["2026.8.2", "2027.12.2"], changed: true });
   expect(findFlow("화살표가 없는 문장이다.")).toBeNull();
 });
 

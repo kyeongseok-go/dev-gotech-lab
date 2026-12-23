@@ -83,6 +83,8 @@ export function SlideRail({ titles, label, action, children }: SlideRailProps) {
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // 목차 아래의 링크에 초점이 있으면 Home·End 는 원래대로 페이지를 움직인다
+    if (e.target instanceof Element && e.target.closest(".cn-action")) return;
     const move: Record<string, () => void> = {
       ArrowLeft: () => goBy(-1),
       ArrowRight: () => goBy(1),
@@ -112,13 +114,15 @@ export function SlideRail({ titles, label, action, children }: SlideRailProps) {
       <div className="cn-controls">
         <p className="font-code text-xs tabular text-on-surface-muted" aria-live="polite">
           <span className="text-on-surface">{pad(current + 1)}</span> / {pad(count)}
-          <span className="ml-3 hidden lg:inline">← → 키로도 넘길 수 있어요</span>
+          <span className="sr-only"> {titles[current]}</span>
+          <span aria-hidden className="ml-3 hidden lg:inline">← → 키로도 넘길 수 있어요</span>
         </p>
+        {/* disabled 로 막으면 마지막 장에서 초점이 사라진다 — 상태만 알리고 눌러도 제자리다 */}
         <div className="flex gap-2">
-          <button type="button" className="btn-square" onClick={() => goBy(-1)} disabled={current === 0} aria-label="이전 장">
+          <button type="button" className="btn-square" onClick={() => goBy(-1)} aria-disabled={current === 0} aria-label="이전 장">
             <ArrowLeft aria-hidden size={16} />
           </button>
-          <button type="button" className="btn-square" onClick={() => goBy(1)} disabled={current === count - 1} aria-label="다음 장">
+          <button type="button" className="btn-square" onClick={() => goBy(1)} aria-disabled={current === count - 1} aria-label="다음 장">
             <ArrowRight aria-hidden size={16} />
           </button>
         </div>

@@ -290,8 +290,8 @@ export type CardView = ReturnType<typeof toCardView>;
  * 원문 요약·본문 전체와 클라이언트 쪽 재계산(문장 분리·엔티티 디코드)을 페이지 페이로드에서 뺀다.
  */
 export function toGalleryCard(item: CardNewsItem) {
-  const { id, title, excerpt, category, tags, dateDot, serial, source } = toCardView(item);
-  return { id, title, excerpt, category, tags, dateDot, serial, source };
+  const { id, title, excerpt, category, image_url, tags, dateDot, serial, source } = toCardView(item);
+  return { id, title, excerpt, category, image_url, tags, dateDot, serial, source };
 }
 
 export type GalleryCard = ReturnType<typeof toGalleryCard>;

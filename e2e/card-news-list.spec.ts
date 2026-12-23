@@ -83,7 +83,7 @@ test("검색: 입력하면 즉시 거르고 ?q= 를 남기며, 새로고침해�
   // 정적 페이지라 URL 필터는 하이드레이션 직후 반영된다 — 부하가 큰 전체 실행에서도 기다릴 수 있게 여유를 둔다
   await expect(search(page)).toHaveValue(q, { timeout: 30_000 });
   await expect.poll(() => rowHrefs(page)).toEqual(want.slice(0, PAGE));
-  await expect(page.locator("#latest-title")).toHaveCount(0); // 필터가 붙은 주소로 들어오면 결과부터
+  await expect(page.locator("#latest-title")).toHaveCount(0);
   diag.assertClean();
 });
 
@@ -96,6 +96,23 @@ test("검색 결과가 없으면 안내 문구, '필터 해제'로 처음 상태
   await expect(search(page)).toHaveValue("");
   await expect.poll(() => params(page)).toEqual({});
   await expect(page.locator("#latest-title")).toBeAttached();
+  diag.assertClean();
+});
+
+test("거르면 최신 카드도 조건을 따르고, 새로고침해도 같은 화면이다", async ({ page, diag }) => {
+  await gotoReady(page, "/card-news");
+  const kind = (["korean", "community", "media", "official"] as const).find((k) => cardViews[0].source?.kind !== k)!;
+  await page.getByRole("group", { name: "출처 유형" }).getByRole("button", { name: SOURCE_KIND_LABEL[kind], exact: true }).click();
+  await expect(page.getByText(/결과\s*\d+\s*건/)).toBeVisible();
+  await expect(page.locator("#latest-title")).toHaveCount(0);
+  const before = await rowHrefs(page);
+  expect(before).not.toContain(`/card-news/${cardViews[0].id}`);
+  await reloadReady(page);
+  await expect(page.locator("#latest-title")).toHaveCount(0);
+  await expect.poll(() => rowHrefs(page)).toEqual(before);
+  await page.getByRole("button", { name: /필터 해제/ }).click();
+  await expect(page.locator("#latest-title a")).toHaveAttribute("href", ids({})[0]);
+  await expect.poll(() => rowHrefs(page)).toEqual(ids({}).slice(LEAD, LEAD + PAGE));
   diag.assertClean();
 });
 

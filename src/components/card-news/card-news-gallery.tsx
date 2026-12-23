@@ -14,6 +14,7 @@ import {
   type GalleryCard,
   type SourceKind,
 } from "@/lib/card-news";
+import { CardThumb } from "./card-thumb";
 import { useCardIndex } from "./use-card-index";
 
 export type { CardNewsItem };
@@ -87,6 +88,7 @@ function CardRow({ card, topic }: { card: GalleryCard; topic: string }) {
   return (
     <li>
       <Link href={`/card-news/${card.id}`} className="cn-row">
+        <CardThumb card={card} size="row" />
         <span className="cn-row-date">{card.dateDot.slice(5)}</span>
         <span className="cn-row-topic">{topic}</span>
         <span className="cn-row-title">{card.title}</span>
@@ -134,8 +136,6 @@ export default function CardNewsGallery({ lead, initialCards, total, categoryCou
   const [filters, setFilters] = useState<Filters>(EMPTY);
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [ready, setReady] = useState(false);
-  /** 필터가 붙은 주소로 들어온 사람에게는 최신 카드 대신 결과부터 보여 준다 */
-  const [arrivedFiltered, setArrivedFiltered] = useState(false);
 
   // 첫 렌더 후 URL 의 필터를 반영 (서버 HTML 은 기본 필터 그대로 정적 생성) — 필터가 있으면 전체 카드를 불러온다
   useEffect(() => {
@@ -144,7 +144,6 @@ export default function CardNewsGallery({ lead, initialCards, total, categoryCou
     setFilters(fromUrl);
     setReady(true);
     if (isEmptyFilters(fromUrl)) return;
-    setArrivedFiltered(true);
     void ensureAll();
   }, [ensureAll]);
 
@@ -167,8 +166,8 @@ export default function CardNewsGallery({ lead, initialCards, total, categoryCou
   const loading = !all && !isEmptyFilters(filters);
   const filtered = cards.filter((c) => matches(c, filters));
   const isNarrowed = !isEmptyFilters(filters);
-  // 위에 크게 나온 최신 카드는 거르지 않은 목록에서 되풀이하지 않는다
-  const rows = isNarrowed || arrivedFiltered ? filtered : filtered.slice(LEAD_COUNT);
+  // 거르지 않은 화면에는 최신 카드가 위에 크게 나오므로 목록에서 되풀이하지 않는다
+  const rows = isNarrowed ? filtered : filtered.slice(LEAD_COUNT);
   // 전체를 안 불러온 기본 화면에서는 총수를 서버가 준 전체 수로 계산
   const rowTotal = all ? rows.length : total - LEAD_COUNT;
   const months = groupByMonth(rows.slice(0, visible));
@@ -176,7 +175,8 @@ export default function CardNewsGallery({ lead, initialCards, total, categoryCou
 
   return (
     <div>
-      {!arrivedFiltered && lead}
+      {/* 거르면 조건에 맞지 않을 수 있는 최신 카드는 빼고 결과만 보여 준다 (새로고침해도 같은 화면) */}
+      {!isNarrowed && lead}
 
       {/* 필터 막대 */}
       <div className="border-y border-hairline">

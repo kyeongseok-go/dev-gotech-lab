@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { CATEGORY_LABEL, SOURCE_KIND_LABEL, type CardView } from "@/lib/card-news";
+import { CardThumb } from "./card-thumb";
 import { SlideRail } from "./slide-rail";
 import { buildStory, type StorySlide } from "./story";
 import { StoryFigure } from "./story-figure";
@@ -74,7 +75,10 @@ const BIG_ANSWER_MAX = 120;
 const isBigAnswer = ({ figure, text, points }: StorySlide) =>
   !figure && [text ?? "", ...(points ?? [])].join("").length <= BIG_ANSWER_MAX;
 
-function SlideBody({ slide }: { slide: StorySlide }) {
+/** 첫 장에 도판이 없으면 그 자리에 대표 이미지를 둔다. 좁은 화면에서는 답을 밀어내므로 숨긴다(CSS) */
+const showsImage = (slide: StorySlide, card: CardView) => slide.key === "what" && !slide.figure && !!card.image_url;
+
+function SlideBody({ slide, card }: { slide: StorySlide; card: CardView }) {
   return (
     <>
       <div className="cn-slide-words">
@@ -90,6 +94,7 @@ function SlideBody({ slide }: { slide: StorySlide }) {
         {slide.note && <p className="cn-note">{slide.note}</p>}
       </div>
       {slide.figure && <StoryFigure figure={slide.figure} />}
+      {showsImage(slide, card) && <CardThumb card={card} size="slide" />}
     </>
   );
 }
@@ -108,11 +113,12 @@ export function CardSlides({ card, action }: { card: CardView; action?: ReactNod
             key={slide.key}
             data-slide={slide.key}
             data-figure={slide.figure ? "" : undefined}
+            data-image={showsImage(slide, card) ? "" : undefined}
             data-big={isBigAnswer(slide) ? "" : undefined}
             className="cn-slide"
             aria-label={`${i + 1}/${slides.length} ${slide.question}`}
           >
-            <SlideBody slide={slide} />
+            <SlideBody slide={slide} card={card} />
           </li>
         ))}
       </SlideRail>

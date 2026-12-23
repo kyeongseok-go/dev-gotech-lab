@@ -4,8 +4,7 @@
  * 제품 이름·버전·날짜에 든 숫자(GPT-5.6, Qwen 27B, 2026년)는 뜻이 있는 양이 아니므로 뺀다.
  */
 
-/** share: 전체 중 몫 · cut: 이전보다 줄어든 몫 · multiple: 기준의 N배 · plain: 크게만 보여 줄 값 */
-export type NumberKind = "share" | "cut" | "multiple" | "plain";
+import { isHedged, isRetracted, kindOf, type NumberKind } from "./number-kind";
 
 export interface NumberFact {
   /** 원문 표기 그대로 ("80%", "8000억원", "1위") */
@@ -31,6 +30,7 @@ const EN_NOUN =
 
 const PATTERN = new RegExp(
   [
+    String.raw`${NUM}\s?%(?:[pP]\b|\s?포인트)`,
     String.raw`${NUM}\s?%\+?`,
     String.raw`\$${NUM}${EN_SCALE}(?:\/month| per month| per day)?`,
     `${NUM}\\s?${KO_UNIT}`,
@@ -44,29 +44,15 @@ const PATTERN = new RegExp(
   "g",
 );
 
-/** 앞 글자에 붙은 숫자는 이름의 일부다 (GB300, v7, 4.5, GPT-5) */
-const GLUED_BEFORE = /[A-Za-z0-9가-힣._\-‑/~#$]$/;
+/** 앞 글자에 붙은 숫자는 이름이나 범위의 일부다 (GB300, v7, 4.5, GPT-5, 10~20%) */
+const GLUED_BEFORE = /[A-Za-z0-9가-힣._\-‑–−/#$]$|[~∼]\s?$/;
+/** 낱말과 떨어져 숫자 바로 앞에 붙은 빼기표 — 값의 일부로 함께 보여 준다 (하이픈·U+2212·엔 대시) */
+const MINUS_BEFORE = /(?:^|[\s(])([-−–])$/;
 /** 뒤에 "전"이 오면 지난 시점을 말할 뿐이다 (2주 전) */
 const AGO_AFTER = /^\s*(?:ago\b|전(?:[^가-힣]|$)|전에)/;
-const RISE = /향상|증가|상승|개선|늘|빨라|빠른|높|초과|higher|faster|increase|improv|outperform|better|more\b/i;
-const FALL = /줄|감소|절감|하락|급락|낮|인하|less|lower|fewer|cheaper|smaller|reduc|remov|cut\b|drop/i;
-/** 늘었나 줄었나는 숫자 바로 옆 말로만 판단한다 (먼 구절의 말에 끌려가지 않게) */
-const CUE_AFTER = 18;
-const CUE_BEFORE = 16;
 /** 이보다 적은 개수는 이야기의 핵심 숫자로 보지 않는다 (3개, 5명) */
 const MIN_COUNT = 10;
 const COUNT_UNIT = /^\d+\s?(?:명|건|개|곳|회)$/;
-
-function kindOf(value: string, before: string, after: string, amount: number): NumberKind {
-  const near = `${before.slice(-CUE_BEFORE)} ${after.slice(0, CUE_AFTER)}`;
-  const falls = FALL.test(near);
-  if (value.includes("%")) {
-    if (amount <= 0 || amount > 100) return "plain";
-    if (falls) return "cut";
-    return RISE.test(near) ? "plain" : "share";
-  }
-  return /(배|x)$/.test(value) && amount > 1 && !falls ? "multiple" : "plain";
-}
 
 /** 괄호는 띄어 쓴 것만 끊는다 — "Kit(ADK)에서" 는 한 낱말이다 */
 const CLAUSE_BREAK = /;\s*|\s\(|\)(?=[\s.,]|$)\s*|,\s+|\s[—–-]\s|(?<=지만|면서|했고|으며)\s+/g;
@@ -112,20 +98,30 @@ function toAmount(value: string): number {
   return Number(value.replace(/[^\d.]/g, "").replace(/\.$/, ""));
 }
 
-export function findNumbers(sentences: string[]): NumberFact[] {
+/**
+ * 문장들에서 도판에 쓸 숫자를 찾는다.
+ * context(제목 등)나 다른 문장이 내용을 부인·철회하면 모든 값이 plain 이 된다.
+ */
+export function findNumbers(sentences: string[], context = ""): NumberFact[] {
   const seen = new Set<string>();
+  const retracted = isRetracted([context, ...sentences].join(" "));
   return sentences.flatMap((sentence, index) =>
     [...sentence.matchAll(PATTERN)].flatMap((m): NumberFact[] => {
-      const start = m.index;
-      const value = m[0].trim();
+      const sign = MINUS_BEFORE.exec(sentence.slice(0, m.index))?.[1] ?? "";
+      const start = m.index - sign.length;
+      const value = sign + m[0].trim();
       const end = start + value.length;
+      const before = sentence.slice(0, start);
+      const after = sentence.slice(end);
       const key = value.replace(/\s/g, "");
-      if (seen.has(key) || GLUED_BEFORE.test(sentence.slice(0, start)) || AGO_AFTER.test(sentence.slice(end))) return [];
+      if (seen.has(key) || GLUED_BEFORE.test(before) || AGO_AFTER.test(after)) return [];
       const amount = toAmount(value);
       if (COUNT_UNIT.test(value) && amount < MIN_COUNT) return [];
       seen.add(key);
-      const kind = kindOf(value, sentence.slice(0, start), sentence.slice(end), amount);
-      return [{ value, amount, kind, ...clauseAround(sentence, start, end), sentence: index }];
+      const kind = retracted ? "plain" : kindOf(value, before, after, amount);
+      // 부정·계획 문장은 자르지 않는다 — 잘린 구절에서 "아니다"가 빠지면 뜻이 뒤집힌다
+      const clause = isHedged(sentence) ? { before, after, whole: true } : clauseAround(sentence, start, end);
+      return [{ value, amount, kind, ...clause, sentence: index }];
     }),
   );
 }

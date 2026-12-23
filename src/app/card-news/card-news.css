@@ -94,6 +94,14 @@
 	white-space: nowrap;
 }
 .cn-controls { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.cn-controls [aria-disabled="true"],
+.cn-controls [aria-disabled="true"]:is(:hover, :active) {
+	opacity: 0.35;
+	cursor: not-allowed;
+	background: transparent;
+	color: var(--do-on-surface);
+	box-shadow: inset 0 0 0 1px var(--do-outline);
+}
 
 @media (min-width: 1024px) {
 	.cn-stage {
@@ -130,6 +138,22 @@
 /* 도판이 있는 장은 폭이 넉넉하면 글과 도판을 나란히 */
 @media (min-width: 768px) {
 	.cn-slide[data-figure] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 3rem; }
+}
+
+/* 첫 장의 대표 이미지 — 넓은 화면에서만. 좁은 화면에서는 답이 아래로 밀린다 */
+.cn-slide > .cn-thumb { display: none; }
+@media (min-width: 1024px) {
+	.cn-slide[data-image] { grid-template-columns: minmax(0, 1fr) clamp(15rem, 36%, 21rem); align-items: center; gap: 3rem; }
+	.cn-slide[data-image] > .cn-thumb { display: block; }
+}
+
+/* 스크립트가 꺼져 있으면 넘기는 버튼이 듣지 않는다 — 모든 장을 세로로 펼친다 */
+@media (scripting: none) {
+	.cn-index,
+	.cn-controls { display: none; }
+	.cn-rail { overflow: visible; }
+	.cn-rail > ol { display: block; }
+	.cn-slide { min-height: 0; border-bottom: 1px solid var(--do-hairline); }
 }
 
 /* ── 도판 ──────────────────────────────────────────── */
@@ -264,9 +288,31 @@
 .cn-lead-text { margin-top: 0.875rem; max-width: 38rem; font-size: 1.0625rem; line-height: 1.7; color: var(--do-on-surface-variant); overflow-wrap: anywhere; }
 .cn-lead-text b { color: var(--do-on-surface); }
 .cn-lead-more { margin-top: 1.25rem; font-size: var(--ts-small); font-weight: 600; }
+.cn-lead-body > :first-child { margin-top: 0; }
+.cn-lead .cn-figure { margin-top: 1.5rem; }
+/* 넓은 화면은 글 왼쪽, 대표 이미지 오른쪽 */
 @media (min-width: 768px) {
-	.cn-lead[data-figure] { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; gap: 3rem; }
+	.cn-lead { grid-template: "head thumb" auto "body thumb" 1fr / minmax(0, 1fr) clamp(17rem, 34%, 26rem); column-gap: clamp(2rem, 4vw, 4rem); }
+	.cn-lead-head { grid-area: head; }
+	.cn-lead-body { grid-area: body; }
+	.cn-lead .cn-thumb { grid-area: thumb; }
 }
+
+/* ── 대표 이미지 (정사각) ───────────────────────────── */
+.cn-thumb { display: block; aspect-ratio: 1; overflow: hidden; background: var(--do-surface-container); }
+.cn-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* 이미지가 없는 카드 — 모눈 위에 분류와 번호 */
+.cn-thumb[data-empty] {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	padding: 0.625rem;
+	box-shadow: inset 0 0 0 1px var(--do-hairline);
+	font-size: 0.8125rem;
+	color: var(--do-on-surface-muted);
+}
+.cn-thumb[data-empty] b { color: var(--do-on-surface-variant); }
+.cn-thumb[data-empty] span { font-family: var(--font-code); }
 
 /* ── 목록: 거르기 ───────────────────────────────────── */
 .cn-chips { display: grid; gap: 0.5rem; padding: 0.875rem 0; }
@@ -286,7 +332,7 @@
 	.cn-chip-row { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; overflow: visible; }
 }
 
-/* ── 목록: 달마다 한 줄씩 ───────────────────────────── */
+/* ── 목록: 달마다 묶고, 줄마다 대표 이미지 ──────────── */
 .cn-list { margin-top: 1.5rem; }
 /* 제목이 짧아 좁은 화면에서도 개수를 같은 줄에 둔다 */
 .cn-list .lab-head { grid-template-columns: auto 1fr auto; }
@@ -295,7 +341,7 @@
 .cn-month > h3 { padding-bottom: 0.5rem; font-family: var(--font-code); font-size: 0.875rem; font-weight: 600; border-bottom: 1px solid var(--do-on-surface); }
 .cn-row {
 	display: grid;
-	grid-template: "date topic source" auto "title title title" auto / auto minmax(0, 1fr) auto;
+	grid-template: "thumb date topic source" auto "thumb title title title" 1fr / 6rem auto minmax(0, 1fr) auto;
 	align-items: baseline;
 	column-gap: 0.75rem;
 	row-gap: 0.25rem;
@@ -306,6 +352,7 @@
 .cn-row:hover { background: var(--do-surface-container-low); }
 .cn-row:active { background: var(--do-surface-container); }
 .cn-row > span { min-width: 0; }
+.cn-row .cn-thumb { grid-area: thumb; align-self: start; }
 .cn-row-date,
 .cn-row-source { font-size: 0.8125rem; color: var(--do-on-surface-muted); }
 .cn-row-date { grid-area: date; font-family: var(--font-code); font-variant-numeric: tabular-nums; }
@@ -313,10 +360,9 @@
 .cn-row-title { grid-area: title; font-size: 1.0625rem; font-weight: 600; line-height: 1.45; color: var(--do-on-surface); overflow-wrap: anywhere; }
 .cn-row:hover .cn-row-title { text-decoration: underline; text-decoration-color: var(--do-primary); text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
 .cn-row-source { grid-area: source; max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
-@media (min-width: 768px) {
-	.cn-row {
-		grid-template: "date topic title source" auto / 3.5rem 7.5rem minmax(0, 1fr) 9rem;
-		column-gap: 1.25rem;
-		padding-inline: 0.5rem;
-	}
+/* 넓은 화면은 두 줄로 나눠 한눈에 더 많이 보인다 */
+@media (min-width: 900px) {
+	.cn-month ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; }
+	.cn-row { height: 100%; grid-template-columns: 8rem auto minmax(0, 1fr) auto; column-gap: 1rem; row-gap: 0.375rem; }
+	.cn-row-title { font-size: 1.1875rem; }
 }
