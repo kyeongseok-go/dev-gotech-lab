@@ -1,0 +1,573 @@
+{
+  "field": "audio",
+  "summary": "글을 목소리로, 말을 글로 바꾸고 노래까지 만드는 도구를 고르는 분야",
+  "picks": [
+    {
+      "situation": "한국어 내레이션을 원화 구독으로 만들 때",
+      "pick": "typecast",
+      "why": "한국 회사 서비스이고 유료가 월 ₩9,900부터다",
+      "alternative": "elevenlabs",
+      "source": "https://typecast.ai/kr/pricing"
+    },
+    {
+      "situation": "여러 언어 더빙과 목소리를 한곳에서 만들 때",
+      "pick": "elevenlabs",
+      "why": "음성 합성, 음성 인식, 더빙, 음악을 한 서비스에서 다룬다",
+      "alternative": "gemini-tts",
+      "source": "https://elevenlabs.io/pricing"
+    },
+    {
+      "situation": "앱에 한국어 음성 합성을 싸게 붙일 때",
+      "pick": "gemini-tts",
+      "why": "한국어를 지원하고 API 무료 등급이 있다",
+      "alternative": "elevenlabs",
+      "source": "https://aistudio.google.com/docs/speech-generation"
+    },
+    {
+      "situation": "긴 한국어 회의 녹음을 API로 받아쓸 때",
+      "pick": "gemini-transcribe",
+      "why": "한국어를 지원하고 한 번에 최대 8시간까지 받는다",
+      "alternative": "rtzr",
+      "source": "https://aistudio.google.com/docs/transcription"
+    },
+    {
+      "situation": "녹음을 밖으로 보내지 않고 받아쓸 때",
+      "pick": "cohere-transcribe",
+      "why": "한국어를 지원하는 Apache-2.0 공개 가중치다",
+      "alternative": "voicestudio",
+      "source": "https://huggingface.co/CohereLabs/cohere-transcribe-2.0"
+    },
+    {
+      "situation": "가사가 있는 노래를 앱에서 바로 만들 때",
+      "pick": "suno",
+      "why": "웹 앱에서 노래를 만들고 유료 요금제는 내려받은 곡의 상업 이용을 허용한다",
+      "alternative": "ace-music",
+      "source": "https://help.suno.com/en/articles/13614785"
+    },
+    {
+      "situation": "앱에 음악 생성을 붙일 때",
+      "pick": "lyria",
+      "why": "요청당 $0.10으로 최대 약 5분짜리 곡을 만든다",
+      "alternative": "ace-music",
+      "source": "https://aistudio.google.com/docs/music-generation"
+    }
+  ],
+  "tools": [
+    {
+      "id": "elevenlabs",
+      "name": "ElevenLabs",
+      "maker": "ElevenLabs",
+      "kind": "app",
+      "oneLine": "음성 합성을 중심으로 더빙, 받아쓰기, 음악까지 묶은 서비스",
+      "useWhen": "여러 언어의 목소리와 더빙을 앱과 API로 함께 쓰고 싶을 때",
+      "avoidWhen": "무료로 만든 목소리를 일에 쓰려 할 때. 상업 라이선스는 Starter부터 붙는다",
+      "price": {
+        "tier": "freemium",
+        "note": "무료 월 1만 크레딧, Starter $6, Creator $22, Pro $99(월)"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "Lipsync와 Dubbing v2.5 공개. 음성 모델은 9월 28일에 나온 Eleven v4",
+        "date": "2026-12-21"
+      },
+      "korea": "한국어를 지원하고 한국어 페이지가 있다",
+      "also": [
+        "video"
+      ],
+      "links": {
+        "site": "https://elevenlabs.io/",
+        "docs": "https://elevenlabs.io/docs/changelog",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "ElevenLabs 요금",
+          "url": "https://elevenlabs.io/pricing"
+        },
+        {
+          "title": "Eleven v4 소개",
+          "url": "https://elevenlabs.io/ko/blog/eleven-v4"
+        },
+        {
+          "title": "변경 기록",
+          "url": "https://elevenlabs.io/docs/changelog"
+        }
+      ],
+      "claim": "회사 주장: 가려 듣는 비교에서 약 75%가 Eleven v4를 골랐다",
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "typecast",
+      "name": "타입캐스트",
+      "maker": "네오사피엔스",
+      "kind": "app",
+      "oneLine": "한국어 목소리를 골라 내레이션을 만드는 한국 음성 합성 앱",
+      "useWhen": "유튜브나 교육 영상의 한국어 내레이션을 원화 구독으로 만들고 싶을 때",
+      "avoidWhen": "무료 음성을 상업용으로 쓸 때. 무료는 상업 이용이 안 되고 출처를 적어야 한다",
+      "price": {
+        "tier": "freemium",
+        "note": "무료(처음 3,000크레딧, 약 5분), 베이직 ₩9,900(약 60분), 플러스 ₩29,000, 프로 ₩39,000(월)"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "최신 음성 모델과 날짜는 공식 문서에서 확인 못 함",
+        "date": null
+      },
+      "korea": "한국 회사 서비스이고 원화 요금제가 있다",
+      "also": [
+        "video"
+      ],
+      "links": {
+        "site": "https://typecast.ai/kr/pricing",
+        "docs": null,
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "타입캐스트 요금",
+          "url": "https://typecast.ai/kr/pricing"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "gemini-tts",
+      "name": "Gemini 3.8 Flash TTS",
+      "maker": "Google",
+      "kind": "model",
+      "oneLine": "말투를 글로 지시하는 음성 합성 API",
+      "useWhen": "앱에 한국어 음성이나 두 사람 대화 음성을 API로 붙이고 싶을 때",
+      "avoidWhen": "한 요청에 세 사람 이상 나오는 대화를 만들 때. 화자는 두 명까지다",
+      "price": {
+        "tier": "usage",
+        "note": "무료 등급 있음. 출력 100만 토큰당 Flash $9, Flash-Lite $6. 2027-01-01부터 $18, $12로 오른다"
+      },
+      "license": null,
+      "released": "2026-09-22",
+      "latest": {
+        "label": "Flash TTS와 Flash-Lite TTS 정식 출시",
+        "date": "2026-09-22"
+      },
+      "korea": "한국어를 지원한다",
+      "also": [],
+      "links": {
+        "site": "https://aistudio.google.com/docs/speech-generation",
+        "docs": "https://aistudio.google.com/docs/speech-generation",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Gemini 음성 생성 문서",
+          "url": "https://aistudio.google.com/docs/speech-generation"
+        },
+        {
+          "title": "Gemini API 요금",
+          "url": "https://aistudio.google.com/docs/pricing"
+        },
+        {
+          "title": "Gemini API 변경 기록",
+          "url": "https://aistudio.google.com/docs/changelog"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "voicestudio",
+      "name": "VoiceStudio",
+      "maker": "debpalash(오픈소스)",
+      "kind": "opensource",
+      "oneLine": "목소리 합성, 더빙, 받아쓰기를 내 컴퓨터에서 하는 음성 작업 앱",
+      "useWhen": "녹음을 밖으로 보내지 않고 음성 합성, 영상 더빙, 받아쓰기를 한 앱에서 하고 싶을 때",
+      "avoidWhen": "기본 모델 음성을 상업용으로 쓸 때. 기본 OmniVoice 가중치는 비상업(CC-BY-NC)이다",
+      "price": {
+        "tier": "open",
+        "note": "데스크톱 앱은 무료이고 계정이 필요 없다. 유료 Pro 금액은 확인 못 함. Cloud는 아직 열리지 않았다"
+      },
+      "license": "AGPL-3.0",
+      "released": null,
+      "latest": {
+        "label": "v0.6.2",
+        "date": "2026-12-22"
+      },
+      "korea": "한국어 README가 있다. 음성은 주인의 허락을 받고 복제하라고 안내한다",
+      "also": [
+        "local"
+      ],
+      "links": {
+        "site": "https://github.com/debpalash/VoiceStudio",
+        "docs": null,
+        "repo": "https://github.com/debpalash/VoiceStudio"
+      },
+      "sources": [
+        {
+          "title": "VoiceStudio 저장소",
+          "url": "https://github.com/debpalash/VoiceStudio"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "fish-audio-drama",
+      "name": "Drama 3",
+      "maker": "Fish Audio",
+      "kind": "model",
+      "oneLine": "여러 등장인물의 대화를 만드는 공개 가중치 음성 합성 모델",
+      "useWhen": "오디오 드라마처럼 인물이 여럿인 대사를 내 장비에서 만들고 싶을 때",
+      "avoidWhen": "연매출이 $50만 이상인 회사이거나 음성 생성 서비스로 팔 때. 따로 계약해야 한다",
+      "price": {
+        "tier": "open",
+        "note": "가중치는 무료로 받는다. 연매출 $50만 미만만 상업 이용 가능"
+      },
+      "license": null,
+      "released": "2026-10",
+      "latest": {
+        "label": "Drama 3 가중치 공개. 한 번에 화자 16명까지",
+        "date": "2026-10-01"
+      },
+      "korea": "한국어를 지원한다",
+      "also": [
+        "local"
+      ],
+      "links": {
+        "site": "https://huggingface.co/fishaudio/drama-3",
+        "docs": null,
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Drama 3 모델 카드",
+          "url": "https://huggingface.co/fishaudio/drama-3"
+        },
+        {
+          "title": "라이선스 원문",
+          "url": "https://huggingface.co/fishaudio/drama-3/raw/main/LICENSE"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "qwen3-tts",
+      "name": "Qwen3-TTS",
+      "maker": "Alibaba Qwen",
+      "kind": "model",
+      "oneLine": "한국어를 포함한 10개 언어를 읽는 공개 음성 합성 모델",
+      "useWhen": "매출 조건 없이 상업 서비스에 넣을 수 있는 음성 합성 모델을 직접 돌리고 싶을 때",
+      "avoidWhen": "설치 없이 바로 쓰고 싶을 때. 모델을 돌릴 환경을 직접 갖춰야 한다",
+      "price": {
+        "tier": "open",
+        "note": "가중치는 무료로 받는다. 돌리는 장비 값은 따로 든다"
+      },
+      "license": "Apache-2.0",
+      "released": "2026-01",
+      "latest": {
+        "label": "1.7B CustomVoice 모델",
+        "date": "2026-01-21"
+      },
+      "korea": "한국어를 지원한다",
+      "also": [
+        "local"
+      ],
+      "links": {
+        "site": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+        "docs": null,
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Qwen3-TTS 모델 카드",
+          "url": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "gemini-transcribe",
+      "name": "Gemini Transcribe 1",
+      "maker": "Google",
+      "kind": "model",
+      "oneLine": "긴 녹음과 실시간 음성을 글로 바꾸는 받아쓰기 API",
+      "useWhen": "긴 한국어 녹음을 한 번에 받아쓰거나 실시간 자막을 만들 때",
+      "avoidWhen": "15분이 넘는 녹음에서 말한 사람을 나눠야 할 때. 화자 구분은 15분, 8명까지다",
+      "price": {
+        "tier": "usage",
+        "note": "무료 등급 있음. 분당 약 $0.0032, 실시간은 $0.0064"
+      },
+      "license": null,
+      "released": "2026-12-10",
+      "latest": {
+        "label": "Transcribe 1과 실시간용 Live 1 공개",
+        "date": "2026-12-10"
+      },
+      "korea": "한국어(ko-KR)를 지원한다",
+      "also": [],
+      "links": {
+        "site": "https://aistudio.google.com/docs/transcription",
+        "docs": "https://aistudio.google.com/docs/transcription",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Gemini 받아쓰기 문서",
+          "url": "https://aistudio.google.com/docs/transcription"
+        },
+        {
+          "title": "Gemini API 요금",
+          "url": "https://aistudio.google.com/docs/pricing"
+        },
+        {
+          "title": "Gemini API 변경 기록",
+          "url": "https://aistudio.google.com/docs/changelog"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "cohere-transcribe",
+      "name": "Cohere Transcribe 2.0",
+      "maker": "Cohere",
+      "kind": "model",
+      "oneLine": "한국어를 포함한 14개 언어를 받아쓰는 공개 가중치 모델",
+      "useWhen": "녹음을 밖으로 보내지 않고 단어별 시간 표시가 있는 받아쓰기를 하고 싶을 때",
+      "avoidWhen": "누가 말했는지 나눠야 할 때. 모델 카드에 화자 구분 설명이 없다",
+      "price": {
+        "tier": "open",
+        "note": "가중치는 무료로 받는다. 돌리는 장비 값은 따로 든다"
+      },
+      "license": "Apache-2.0",
+      "released": "2026-12",
+      "latest": {
+        "label": "Transcribe 2.0(2B)과 작은 Nano(450M)",
+        "date": "2026-12-04"
+      },
+      "korea": "한국어를 지원한다",
+      "also": [
+        "local"
+      ],
+      "links": {
+        "site": "https://huggingface.co/CohereLabs/cohere-transcribe-2.0",
+        "docs": null,
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Cohere Transcribe 2.0 모델 카드",
+          "url": "https://huggingface.co/CohereLabs/cohere-transcribe-2.0"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "openai-audio",
+      "name": "OpenAI 음성 API(gpt-transcribe)",
+      "maker": "OpenAI",
+      "kind": "api",
+      "oneLine": "OpenAI의 받아쓰기 API. 예전 Whisper API 자리를 잇는다",
+      "useWhen": "이미 OpenAI API를 쓰고 있고 고유명사 힌트를 주며 받아쓰고 싶을 때",
+      "avoidWhen": "글자 그대로 읽는 음성 합성이 필요할 때. 기존 TTS 모델은 2027-01-06에 끝난다",
+      "price": {
+        "tier": "usage",
+        "note": "gpt-transcribe 분당 $0.0045"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "tts-1, gpt-4o-mini-tts는 2027-01-06, whisper-1은 2027-02-26 종료 예정",
+        "date": null
+      },
+      "korea": null,
+      "also": [],
+      "links": {
+        "site": "https://developers.openai.com/api/docs/models/gpt-transcribe",
+        "docs": "https://developers.openai.com/api/docs/deprecations",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "gpt-transcribe 모델 문서",
+          "url": "https://developers.openai.com/api/docs/models/gpt-transcribe"
+        },
+        {
+          "title": "종료 예정 목록",
+          "url": "https://developers.openai.com/api/docs/deprecations"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "rtzr",
+      "name": "리턴제로 STT API",
+      "maker": "리턴제로",
+      "kind": "api",
+      "oneLine": "한국 회사가 만든 한국어 받아쓰기 API",
+      "useWhen": "한국어 녹음을 파일이나 실시간으로 받아쓰고 원화로 정산하고 싶을 때",
+      "avoidWhen": "결과를 서버에 오래 두고 꺼내 쓸 때. 결과는 3일만 보관한다",
+      "price": {
+        "tier": "usage",
+        "note": "가입 시 600분 무료, 월 1,000시간까지 시간당 ₩1,000, 그다음은 ₩500부터(부가세 별도)"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "공개 변경 기록의 마지막 항목",
+        "date": "2025-08-08"
+      },
+      "korea": "한국 회사 서비스이고 원화로 정산한다",
+      "also": [],
+      "links": {
+        "site": "https://developers.rtzr.ai/docs/",
+        "docs": "https://developers.rtzr.ai/docs/",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "리턴제로 STT 요금",
+          "url": "https://developers.rtzr.ai/docs/pricing/"
+        },
+        {
+          "title": "개발 문서",
+          "url": "https://developers.rtzr.ai/docs/"
+        },
+        {
+          "title": "변경 기록",
+          "url": "https://developers.rtzr.ai/docs/changelog/"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "suno",
+      "name": "Suno",
+      "maker": "Suno",
+      "kind": "app",
+      "oneLine": "설명이나 가사를 넣으면 노래를 만드는 앱",
+      "useWhen": "코딩 없이 가사 있는 노래를 만들어 영상이나 채널에 쓰고 싶을 때",
+      "avoidWhen": "한 달에 많은 곡을 상업용으로 쓸 때. 유료도 내려받기가 월 20~120곡으로 묶인다",
+      "price": {
+        "tier": "freemium",
+        "note": "무료 하루 50크레딧(상업 이용 불가), Pro $8, Premier $24, Platinum $100(월, 연 결제 기준)"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "v6.1 공개(유료). 9월 3일부터 유료도 내려받은 곡만 상업 이용 가능",
+        "date": "2026-12-14"
+      },
+      "korea": null,
+      "also": [],
+      "links": {
+        "site": "https://suno.com/pricing",
+        "docs": "https://help.suno.com/en/articles/13614785",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Suno 요금",
+          "url": "https://suno.com/pricing"
+        },
+        {
+          "title": "상업 이용 도움말",
+          "url": "https://help.suno.com/en/articles/13614785"
+        },
+        {
+          "title": "v6.1 안내",
+          "url": "https://suno.com/release-notes/v6-1-based-on-your-feedback"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "lyria",
+      "name": "Lyria 4",
+      "maker": "Google",
+      "kind": "model",
+      "oneLine": "45초에서 5분짜리 곡을 만드는 음악 생성 API",
+      "useWhen": "앱에 배경 음악이나 노래 생성을 붙이고 만든 곡을 다시 고치고 싶을 때",
+      "avoidWhen": "특정 가수 느낌을 요청하거나 보컬 파일을 올릴 때. API가 막는다",
+      "price": {
+        "tier": "usage",
+        "note": "요청당 $0.10(편집도 요청마다). API 무료 등급 없음"
+      },
+      "license": null,
+      "released": "2026-12-15",
+      "latest": {
+        "label": "Lyria 4 공개. Lyria RealTime은 같은 날 종료",
+        "date": "2026-12-15"
+      },
+      "korea": "한국어 가사 지원은 문서에서 확인 못 함",
+      "also": [],
+      "links": {
+        "site": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/lyria-4/",
+        "docs": "https://aistudio.google.com/docs/music-generation",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Gemini 음악 생성 문서",
+          "url": "https://aistudio.google.com/docs/music-generation"
+        },
+        {
+          "title": "Lyria 4 발표",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/lyria-4/"
+        },
+        {
+          "title": "Gemini API 요금",
+          "url": "https://aistudio.google.com/docs/pricing"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "ace-music",
+      "name": "ACE Music V1 Flash",
+      "maker": "ACE Music",
+      "kind": "model",
+      "oneLine": "최대 10분짜리 노래를 내 컴퓨터에서 만드는 공개 가중치 모델",
+      "useWhen": "곡 수 제한 없이 한국어 노래를 직접 만들고 싶을 때. 8GB 노트북 GPU부터 된다고 안내한다",
+      "avoidWhen": "연매출이 $50만을 넘는 회사가 쓸 때. 가중치 라이선스를 따로 받아야 한다",
+      "price": {
+        "tier": "open",
+        "note": "무료로 받는다. 코드는 Apache-2.0, 가중치는 연매출 $50만 초과면 별도 라이선스"
+      },
+      "license": null,
+      "released": "2026-12-11",
+      "latest": {
+        "label": "v0.4.0",
+        "date": "2026-12-23"
+      },
+      "korea": "한국어 가사를 포함해 30개 언어를 지원한다",
+      "also": [
+        "local"
+      ],
+      "links": {
+        "site": "https://huggingface.co/ACE-Music/ACE-Music-V1-Flash",
+        "docs": null,
+        "repo": "https://github.com/ACE-Music/ACE-Music-V1-Flash"
+      },
+      "sources": [
+        {
+          "title": "ACE Music 저장소",
+          "url": "https://github.com/ACE-Music/ACE-Music-V1-Flash"
+        },
+        {
+          "title": "모델 카드",
+          "url": "https://huggingface.co/ACE-Music/ACE-Music-V1-Flash"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    }
+  ]
+}

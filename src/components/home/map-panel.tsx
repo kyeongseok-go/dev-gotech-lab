@@ -1,16 +1,15 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { MapModel } from "@/lib/graph/home-model";
-import { MARKS } from "@/lib/graph/home-marks";
 import { padNumber } from "@/lib/format";
 
 const SHOWN = 6;
 /** 표제란이 도판 아래로 내려가는 폭에서는 짧게 */
 const SHOWN_STACKED = 4;
 
-/** 범례 기호. 캔버스의 도형과 같다 */
-export function KindMark({ kind }: { kind: number | "pillar" }) {
-  return <span aria-hidden className="kmap-mark" data-mark={kind === "pillar" ? kind : kind % MARKS} />;
+/** 범례 기호. 캔버스의 도형과 같다. 번호는 PointInput.mark */
+export function MarkIcon({ mark }: { mark: number | "pillar" }) {
+  return <span aria-hidden className="kmap-mark" data-mark={mark} />;
 }
 
 interface Props {
@@ -57,8 +56,10 @@ export function MapPanel({ model, noun, more, pillar, point, onStep, onPoint }: 
                 onFocus={() => onPoint(d)}
                 onBlur={() => onPoint(-1)}
               >
-                <KindMark kind={item.kind} />
+                <MarkIcon mark={item.mark} />
                 <span className="line-clamp-2">{item.title}</span>
+                {/* 실로만 이어진 점은 원래 있던 기둥을 함께 밝힌다 */}
+                {item.pillars[0] !== pillar && <small className="kmap-from">{model.pillars[item.pillars[0]].name}</small>}
               </Link>
             </li>
           );

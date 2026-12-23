@@ -1,10 +1,10 @@
-import { MARKS } from "./home-marks";
 import { DISC, modelProjector, THICK, type ModelCamera, type Spot } from "./home-camera";
 import type { MapModel } from "./home-model";
 import type { Vec3 } from "./layout";
 
 /** 색 이름. 실제 값은 home-graph.css 의 --km-* 토큰 */
-export type Tone = "ink" | "muted" | "accent" | "paper" | "board" | "edge" | "grid" | "shadow";
+export type Tone = "ink" | "muted" | "accent" | "paper" | "board" | "edge" | "grid" | "shadow" | "dim";
+export type Shape = "round" | "square" | "diamond";
 export type Line = readonly { x: number; y: number }[];
 
 /** 같은 그림을 서버에서는 SVG, 브라우저에서는 캔버스로 그리게 하는 펜. 굵기와 반지름은 화면 px */
@@ -13,7 +13,7 @@ export interface Pen {
   fill(line: Line, tone: Tone, alpha: number): void;
   /** 원판 둘레처럼 눕힌 원. width 가 없으면 안을 채운다 */
   ring(line: Line, tone: Tone, alpha: number, width?: number): void;
-  dot(at: { x: number; y: number }, r: number, tone: Tone, alpha: number, square?: boolean): void;
+  dot(at: { x: number; y: number }, r: number, tone: Tone, alpha: number, shape?: Shape): void;
   /** 눈금 숫자. 좁은 화면에서는 생략된다 */
   note(at: { x: number; y: number }, text: string, alpha: number): void;
 }
@@ -116,8 +116,11 @@ function drawShadows(pen: Pen, project: (p: Vec3) => Spot, cam: ModelCamera, hea
   pen.stroke(heads.map((h) => [project([h[0], 0, h[2]]), project(cast(h))]), "shadow", 1, 3);
 }
 
-/** 실을 색·진하기·굵기별로 묶어 긋는다. 고른 기둥에 걸린 실은 주홍, 그 점이 이어진 다른 실은 잉크 */
-function drawThreads(pen: Pen, model: MapModel, spots: SceneSpots, pose: ScenePose, land: (d: number) => number) {
+/**
+ * 구슬을 매단 짧은 가지와, 다른 기둥으로 가는 실. 색·진하기·굵기별로 묶어 긋는다.
+ * 고른 기둥(또는 짚은 점)에 걸린 것만 또렷하고 나머지는 있다는 것만 알 만큼 옅다
+ */
+function drawThreads(pen: Pen, model: MapModel, project: (p: Vec3) => Spot, beads: readonly Vec3[], spots: SceneSpots, pose: ScenePose, land: (d: number) => number) {
   const batches = new Map<string, { tone: Tone; alpha: number; width: number; lines: Line[] }>();
   const add = (tone: Tone, strength: number, width: number, line: Line) => {
     const alpha = Math.round(strength * 20) / 20;
@@ -128,12 +131,15 @@ function drawThreads(pen: Pen, model: MapModel, spots: SceneSpots, pose: ScenePo
     batch.lines.push(line);
   };
   model.points.forEach((point, d) => {
-    const isLit = pose.point >= 0 ? pose.point === d : point.pillars.includes(pose.pillar);
-    for (const t of point.pillars) {
-      const [a, b] = [spots.beads[d], spots.heads[t]];
-      if (isLit && (t === pose.pillar || pose.point === d)) add("accent", land(d) ** 3, 1.6, [a, b]);
-      else if (isLit) add("ink", 0.5 * land(d) ** 2, 1, [a, b]);
-      else add("ink", fade((a.depth + b.depth) / 2) * land(d) ** 2 * 0.32, 0.9, [a, b]);
+    const [home, ...others] = point.pillars;
+    const bead = spots.beads[d];
+    const isPointed = pose.point === d;
+    const [x, , z] = model.pillars[home].head;
+    const isLit = isPointed || (pose.point < 0 && home === pose.pillar);
+    add(isLit ? "accent" : "ink", land(d) ** 3 * (isLit ? 1 : 0.35 * fade(bead.depth)), isLit ? 1.4 : 1, [bead, project([x, beads[d][1], z])]);
+    for (const t of others) {
+      const isThreadLit = isPointed || (pose.point < 0 && (t === pose.pillar || home === pose.pillar));
+      add(isThreadLit ? "accent" : "ink", land(d) ** 3 * (isThreadLit ? 0.75 : 0.1), isThreadLit ? 1.1 : 0.9, [bead, spots.heads[t]]);
     }
   });
   const order = [...batches.values()].sort((a, b) => a.width - b.width);
@@ -158,14 +164,15 @@ function drawPost(pen: Pen, project: (p: Vec3) => Spot, head: Vec3, spot: Spot, 
   pen.dot(spot, r - 1.7, "paper", 1);
 }
 
-function drawBead(pen: Pen, kind: number, spot: Spot, tone: Tone, alpha: number, grow: number) {
-  const mark = kind % MARKS;
-  const square = mark > 0;
-  const r = (square ? 4.4 : 4.8) * spot.s * grow;
+const SHAPES: readonly Shape[] = ["round", "square", "square", "diamond"];
+
+function drawBead(pen: Pen, mark: number, spot: Spot, tone: Tone, grow: number) {
+  const shape = SHAPES[mark] ?? "round";
+  const r = (shape === "round" ? 4.8 : 4.3) * spot.s * grow;
   // 뒤의 실이 비치지 않게 종이색 테를 먼저 두른다
-  pen.dot(spot, r + 1.8, "paper", 1, square);
-  pen.dot(spot, r, tone, alpha, square);
-  if (mark === 2) pen.dot(spot, r - 1.7, "paper", 1, true);
+  pen.dot(spot, r + 1.6, "paper", 1, shape);
+  pen.dot(spot, r, tone, 1, shape);
+  if (mark === 2) pen.dot(spot, r - 1.7, "paper", 1, shape);
 }
 
 /** 모형 한 장면을 그리고 기둥 머리와 구슬의 화면 자리를 돌려준다 */
@@ -184,7 +191,7 @@ export function drawModel(pen: Pen, model: MapModel, cam: ModelCamera, width: nu
   drawBoard(pen, project);
   drawShadows(pen, project, cam, heads);
   drawRuler(pen, project, model);
-  drawThreads(pen, model, spots, pose, land);
+  drawThreads(pen, model, project, beads, spots, pose, land);
 
   const items = [
     ...spots.heads.map((s, i) => ({ depth: s.depth, i, isPost: true })),
@@ -195,10 +202,9 @@ export function drawModel(pen: Pen, model: MapModel, cam: ModelCamera, width: nu
       drawPost(pen, project, heads[i], spots.heads[i], model.tick.height, i === pose.pillar);
       continue;
     }
-    const point = model.points[i];
-    const isRelated = pose.pillar < 0 || point.pillars.includes(pose.pillar);
-    const alpha = isRelated || i === pose.point ? 1 : fade(spots.beads[i].depth) * 0.6;
-    drawBead(pen, point.kind, spots.beads[i], i === pose.point ? "accent" : "ink", alpha, (i === pose.point ? 1.5 : 1) * model.bead);
+    const { mark, pillars } = model.points[i];
+    const isPointed = i === pose.point;
+    drawBead(pen, mark, spots.beads[i], isPointed ? "accent" : pillars.includes(pose.pillar) ? "ink" : "dim", isPointed ? 1.5 : 1);
   }
   return spots;
 }
@@ -207,6 +213,6 @@ export function drawModel(pen: Pen, model: MapModel, cam: ModelCamera, width: nu
 export function assembly(model: MapModel, ms: number): { rise: number[]; land: number[]; done: boolean } {
   const ease = (from: number, span: number) => 1 - (1 - Math.min(1, Math.max(0, (ms - from) / span))) ** 4;
   const rise = model.pillars.map((_, t) => ease(t * 45, 900));
-  const land = model.points.map(({ pillars }, d) => ease(350 + pillars[0] * 120 + (d % 8) * 45, 1000));
+  const land = model.points.map(({ pillars }, d) => ease(350 + pillars[0] * 60 + (d % 12) * 45, 1000));
   return { rise, land, done: [...rise, ...land].every((v) => v >= 1) };
 }

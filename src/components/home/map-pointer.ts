@@ -1,3 +1,4 @@
+import { flushSync } from "react-dom";
 import type { SceneSpots } from "@/lib/graph/home-scene";
 
 interface Picked {
@@ -11,6 +12,7 @@ interface Handlers {
   tag: HTMLAnchorElement;
   /** 지금 제목이 떠 있는 점 */
   pinned: () => number;
+  opensAtOnce: boolean;
   onHover: (picked: Picked) => void;
   onPillar: (index: number) => void;
   onGrab: () => void;
@@ -124,7 +126,10 @@ export function trackPointer(stage: HTMLElement, h: Handlers) {
     const found = pick(h.spots(), at.x, at.y, isMouse ? REACH.mouse : REACH.touch);
     if (found.pillar >= 0) return h.onPillar(found.pillar);
     // 제목이 이미 떠 있으면 그 주소로 간다. 터치에서는 첫 번째 누름이 제목을 띄운다
-    if (found.point >= 0 && found.point === h.pinned()) {
+    const isPinned = found.point === h.pinned();
+    if (found.point >= 0 && (isPinned || h.opensAtOnce)) {
+      // 제목 표의 주소가 이 점으로 바뀐 뒤에 눌러야 한다
+      if (!isPinned) flushSync(() => h.onHover(found));
       const { ctrlKey, metaKey, shiftKey } = e;
       h.tag.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey, metaKey, shiftKey }));
       return;

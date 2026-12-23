@@ -2,12 +2,12 @@
  * 홈 — FIG.01 사진, 이 페이지 목차(§), CTA, 숫자 티커 최종값, 섹션 링크, 최신 카드 미리보기.
  */
 import AxeBuilder from "@axe-core/playwright";
-import { buildGraph, type SourceDoc } from "../src/lib/graph/build-graph";
+import { FIELDS } from "../src/lib/ai-map/fields";
+import { loadMap } from "../src/lib/ai-map/load";
+import { homeModel } from "../src/lib/ai-map/model";
 import { DISC, modelProjector, STAGE, TALLEST, VIEWS } from "../src/lib/graph/home-camera";
-import { placeLabels } from "../src/lib/graph/home-labels";
+import { guessLabelSize, placeLabels } from "../src/lib/graph/home-labels";
 import { buildMapModel, type MapModel, type PillarInput, type PointInput } from "../src/lib/graph/home-model";
-import { recordsForMap } from "../src/lib/graph/home-records";
-import { collectDocLinks, collectDocs } from "../src/lib/graph/site-graph";
 import { assembly } from "../src/lib/graph/home-scene";
 import { renderStaticModel } from "../src/lib/graph/home-svg";
 import { blogs, cards, projects, showcase } from "./support/site";
@@ -174,28 +174,25 @@ test.describe("홈 (모바일·태블릿)", () => {
 /* ── Fig. 02 지식 모형 ─────────────────────────────────── */
 
 /** 화면과 같은 재료로 만든 모형 */
-const siteModel = () => {
-  const { pillars, points } = recordsForMap(buildGraph(collectDocs().filter((d) => d.kind !== "card"), collectDocLinks()));
-  return buildMapModel(pillars, points);
-};
+const siteModel = () => homeModel(loadMap());
 
 const pillar = (id: string, value: number): PillarInput => ({ id, name: `기둥 ${id}`, value, blurb: "" });
-const point = (id: string, kind: string, ...pillars: string[]): PointInput => ({ id, title: `점 ${id}`, kind, pillars, href: `/x/${id}` });
+const point = (id: string, mark: number, ...pillars: string[]): PointInput => ({ id, title: `점 ${id}`, note: "", mark, pillars, href: `/x/${id}` });
 
 /** 기둥 count 개에 점 total 개를 고르지 않게 건 합성 데이터. 점마다 기둥 1~3개에 걸린다 */
 function crowd(count: number, total: number): MapModel {
   const points = Array.from({ length: total }, (_, i) => {
     const main = Math.floor(count * ((i * 0.618) % 1) ** 1.6);
     const extra = [(main + 1 + (i % 5)) % count, (main + 3 + (i % 7)) % count].slice(0, i % 3);
-    return point(String(i), ["도구", "모델", "오픈소스"][i % 3], ...[main, ...extra].map(String));
+    return point(String(i), i % 4, ...[main, ...extra].map(String));
   });
-  const valueOf = (id: string) => points.filter((p) => p.pillars.includes(id)).length;
+  const valueOf = (id: string) => points.filter((p) => p.pillars[0] === id).length;
   return buildMapModel(Array.from({ length: count }, (_, i) => pillar(String(i), valueOf(String(i)))), points);
 }
 
 test.describe("Fig. 02 모형 데이터", () => {
   const pillars = [pillar("low", 10), pillar("high", 40), pillar("mid", 25)];
-  const points = [point("a", "모델", "low", "high"), point("b", "도구", "mid"), point("c", "모델", "high"), point("고아", "도구", "없는 기둥")];
+  const points = [point("a", 1, "low", "high"), point("b", 0, "mid"), point("c", 1, "high"), point("고아", 0, "없는 기둥")];
   const model = buildMapModel(pillars, points);
 
   test("기둥은 값이 큰 순서로 서고 높이는 값에 비례한다", () => {
@@ -204,12 +201,16 @@ test.describe("Fig. 02 모형 데이터", () => {
     expect(model.tick.height / model.tick.value).toBeCloseTo(TALLEST / 40, 2);
   });
 
-  test("점은 이어진 기둥에 걸리고, 걸 기둥이 없는 점은 빠지며, 종류는 나온 순서대로 번호가 붙는다", () => {
+  test("점은 첫 번째 기둥에 매달리고, 걸 기둥이 없는 점은 빠진다", () => {
     expect(model.points.map((p) => p.id)).toEqual(["a", "b", "c"]);
-    expect(model.points[0].pillars).toEqual([0, 2]);
-    expect(model.pillars[0].points).toEqual([0, 2]);
-    expect(model.kinds).toEqual(["모델", "도구"]);
-    expect(model.points.map((p) => p.kind)).toEqual([0, 1, 0]);
+    expect(model.points[0].pillars).toEqual([2, 0]);
+    // 매달린 점이 먼저, 실로만 이어진 점이 뒤
+    expect(model.pillars[0].points).toEqual([2, 0]);
+    for (const p of crowd(14, 150).points) {
+      const [x, y, z] = crowd(14, 150).pillars[p.pillars[0]].head;
+      expect(Math.hypot(p.pos[0] - x, p.pos[2] - z)).toBeLessThan(0.2);
+      expect(p.pos[1]).toBeLessThan(y);
+    }
   });
 
   test("배치는 매번 같고, 입력을 바꾸지 않으며, 기둥이 원판 안에 선다", () => {
@@ -221,15 +222,8 @@ test.describe("Fig. 02 모형 데이터", () => {
 
   test("비어 있거나 하나뿐이어도 좌표가 깨지지 않는다", () => {
     expect(buildMapModel([], [])).toMatchObject({ pillars: [], points: [] });
-    const single = buildMapModel([pillar("one", 1)], [point("a", "도구", "one")]);
+    const single = buildMapModel([pillar("one", 1)], [point("a", 0, "one")]);
     expect(renderStaticModel(single).svg).not.toContain("NaN");
-  });
-
-  test("글 그래프는 주제를 기둥으로, 글과 프로젝트를 점으로 바꾸고 카드뉴스는 싣지 않는다", () => {
-    const doc = (slug: string, kind: SourceDoc["kind"], ...terms: string[]): SourceDoc => ({ kind, slug, title: slug, summary: "", href: `/${kind}/${slug}`, terms });
-    const input = recordsForMap(buildGraph([doc("a", "post", "RAG", "MCP"), doc("b", "project", "RAG"), doc("9", "card", "RAG")]));
-    expect(input.pillars.find((p) => p.id === "topic:rag")).toMatchObject({ value: 2 });
-    expect(input.points.map((p) => [p.href, p.kind])).toEqual([["/post/a", "글"], ["/project/b", "프로젝트"]]);
   });
 
   test("세 방향 모두 원판과 가장 높은 기둥이 무대 안에 들어온다", () => {
@@ -265,11 +259,23 @@ test.describe("Fig. 02 모형 데이터", () => {
   test("이름표는 겹치지 않게 놓고, 고른 기둥의 이름표는 언제나 보인다", () => {
     const at = (x: number) => ({ x, y: 100, s: 1, depth: 0 });
     const size = { w: 80, h: 24 };
-    // 앞의 둘은 거의 같은 자리라 하나만 남고, 멀리 있는 것은 그대로 보인다
-    const slots = placeLabels([at(200), at(202), at(500)], [size, size, size], [9, 1, 3], 600, 1);
-    expect(slots).toEqual([-1, 0, 0]);
+    // 앞의 둘은 거의 같은 자리라 하나는 위로 올려 줄로 잇는다
+    expect(placeLabels([at(200), at(202), at(500)], [size, size, size], [9, 1, 3], 600, 1)).toEqual([6, 0, 0]);
+    // 좁은 화면에서는 줄을 세우지 않고 하나만 남긴다
+    expect(placeLabels([at(200), at(202), at(400)], [size, size, size], [9, 1, 3], 460, 1)).toEqual([-1, 0, 0]);
     // 다른 기둥에 올려 봐도 고른 기둥의 이름표가 먼저다
-    expect(placeLabels([at(200), at(202)], [size, size], [9, 1], 600, 1, [-1, 0], 0)).toEqual([-1, 0]);
+    expect(placeLabels([at(200), at(202)], [size, size], [9, 1], 460, 1, [-1, 0], 0)).toEqual([-1, 0]);
+  });
+
+  test("기둥 14개의 이름표는 데스크톱 폭에서 어느 각도로 돌려도 모두 보인다", () => {
+    const { pillars: posts } = crowd(14, 150);
+    const sizes = FIELDS.map((f) => guessLabelSize(f.name));
+    const width = 640;
+    for (let yaw = 0; yaw < 6.2; yaw += 0.1) {
+      const heads = posts.map((p) => p.head).map(modelProjector({ ...VIEWS.model, yaw }, width, width * 0.84));
+      const slots = placeLabels(heads, sizes, posts.map(() => 1), width, 0);
+      expect(slots.map((s, i) => (s < 0 ? FIELDS[i].name : "")).filter(Boolean), `회전 ${yaw.toFixed(1)}`).toEqual([]);
+    }
   });
 
   test("조립은 흩어진 상태에서 시작해 완성으로 끝난다", () => {
@@ -298,9 +304,9 @@ const isMoving = async (page: Page) => {
 test.describe("Fig. 02 지식 모형", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test("키보드로 주제를 옮기면 표제란이 따라 바뀌고, 그 주제의 그래프로 갈 수 있다", async ({ page, diag }) => {
+  test("키보드로 분야를 옮기면 표제란이 따라 바뀌고, 그 분야의 고르는 법으로 갈 수 있다", async ({ page, diag }) => {
     await openMap(page);
-    const group = page.getByRole("radiogroup", { name: "주제 고르기" });
+    const group = page.getByRole("radiogroup", { name: "분야 고르기" });
     const first = group.getByRole("radio", { checked: true });
     const firstName = await first.textContent();
     await first.focus();
@@ -309,7 +315,7 @@ test.describe("Fig. 02 지식 모형", () => {
     await expect(second).toBeFocused();
     await expect(second).toBeVisible();
     expect(await second.textContent()).not.toBe(firstName);
-    const panel = page.getByRole("region", { name: "고른 주제" });
+    const panel = page.getByRole("region", { name: "고른 분야" });
     const title = (await panel.getByRole("heading", { level: 3 }).textContent())!;
     expect(await second.textContent()).toContain(title);
     // 브라우저 단축키(Alt·Ctrl·Meta + 방향키)는 가로채지 않는다
@@ -321,11 +327,11 @@ test.describe("Fig. 02 지식 모형", () => {
     expect(wasTaken).toEqual([false, false, false]);
     await expect(second).toHaveAttribute("aria-checked", "true");
     await page.keyboard.press("End");
-    await expect(panel).toContainText(/주제 (\d+) \/ \1/);
+    await expect(panel).toContainText(/분야 (\d+) \/ \1/);
     await page.keyboard.press("Home");
     await expect(first).toHaveText(firstName!);
-    await panel.getByRole("link", { name: /그래프에서 보기/ }).click();
-    await expect(page).toHaveURL(/\/graph\?node=topic%3A/);
+    await panel.getByRole("link", { name: /고르는 법 보기/ }).click();
+    await expect(page).toHaveURL(/\/ai-map\?field=[a-z]+$/);
     diag.assertClean();
   });
 
@@ -351,7 +357,7 @@ test.describe("Fig. 02 지식 모형", () => {
     diag.assertClean();
   });
 
-  test("점에 올리면 제목이 뜨고 누르면 그 글로 간다", async ({ page, diag }) => {
+  test("점에 올리면 제목이 뜨고 누르면 그 도구 설명으로 간다", async ({ page, diag }) => {
     await openMap(page);
     await page.getByRole("button", { name: "평면" }).click();
     await expect.poll(() => isMoving(page)).toBe(false);
@@ -426,8 +432,8 @@ test.describe("Fig. 02 지식 모형", () => {
 
   test("다른 페이지에 갔다가 돌아와도 다시 그려지고 오류가 없다", async ({ page, diag }) => {
     await openMap(page);
-    await page.getByRole("region", { name: "고른 주제" }).getByRole("link").first().click();
-    await expect(page).toHaveURL(/\/(blog|projects|showcase)\//);
+    await page.getByRole("region", { name: "고른 분야" }).getByRole("link").first().click();
+    await expect(page).toHaveURL(/\/ai-map\/[a-z]+#/);
     await page.goBack();
     await page.locator(".kmap-stage").scrollIntoViewIfNeeded();
     await expect(page.locator(".kmap-stage[data-live]")).toBeAttached();
@@ -436,7 +442,7 @@ test.describe("Fig. 02 지식 모형", () => {
     diag.assertClean();
   });
 
-  test("엔진을 받지 못하면 멈춘 그림으로 알리고, 숨어 있던 주제도 고르면 이름표가 보인다", async ({ page }) => {
+  test("엔진을 받지 못하면 멈춘 그림으로 알리고, 숨어 있던 분야도 고르면 이름표가 보인다", async ({ page }) => {
     // 엔진 묶음만 골라 막는다
     await page.route("**/_next/static/chunks/**", async (route) => {
       const response = await route.fetch();
@@ -447,7 +453,7 @@ test.describe("Fig. 02 지식 모형", () => {
     await page.locator(".kmap-stage").scrollIntoViewIfNeeded();
     await expect(page.locator(".kmap-hint")).toContainText("불러오지 못해");
     await expect(page.getByRole("button", { name: "평면" })).toBeDisabled();
-    const group = page.getByRole("radiogroup", { name: "주제 고르기" });
+    const group = page.getByRole("radiogroup", { name: "분야 고르기" });
     await group.getByRole("radio", { checked: true }).focus();
     // 모든 주제를 한 바퀴 돌며 초점과 이름표가 함께 보이는지 본다
     for (let i = 0; i < siteModel().pillars.length; i++) {
@@ -459,7 +465,7 @@ test.describe("Fig. 02 지식 모형", () => {
     }
   });
 
-  test("강제 색상 모드에서도 고른 주제와 이름표 테두리, 범례가 구분된다", async ({ page }) => {
+  test("강제 색상 모드에서도 고른 분야와 이름표 테두리, 범례가 구분된다", async ({ page }) => {
     await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
     await openMap(page);
     const style = (selector: string) => page.locator(selector).first().evaluate((el) => {
@@ -493,7 +499,7 @@ test.describe("Fig. 02 지식 모형", () => {
 
   test("펼친 목록에 모형의 모든 점이 링크로 있다", async ({ page }) => {
     await gotoReady(page, "/");
-    await page.getByText("주제별 목록으로 보기").click();
+    await page.getByText("분야별 목록으로 보기").click();
     const hrefs = await page.locator(".kmap-index a").evaluateAll((els) => els.map((e) => e.getAttribute("href")));
     expect([...new Set(hrefs)].sort()).toEqual(siteModel().points.map((p) => p.href).sort());
   });
@@ -516,8 +522,8 @@ test.describe("Fig. 02 (자바스크립트 없음·모바일)", () => {
     await page.goto("/");
     await expect(page.locator(".kmap-svg")).toBeVisible();
     await expect(page.locator('.kmap-label[aria-checked="true"]')).toBeVisible();
-    await expect(page.getByRole("region", { name: "고른 주제" }).getByRole("link").first()).toBeVisible();
-    await page.getByText("주제별 목록으로 보기").click();
+    await expect(page.getByRole("region", { name: "고른 분야" }).getByRole("link").first()).toBeVisible();
+    await page.getByText("분야별 목록으로 보기").click();
     await expect(page.locator(".kmap-index a").first()).toBeVisible();
     // 눌러도 소용없는 단추는 보이지 않고, 숨은 이름표는 초점 순서에 없다
     await expect(page.locator(".kmap-tools")).toBeHidden();
@@ -534,7 +540,7 @@ test.describe("Fig. 02 (자바스크립트 없음·모바일)", () => {
     diag.assertClean();
   });
 
-  test("터치에서는 첫 번째 누름에 제목이 뜨고, 두 번째에 그 기록이 열린다", async ({ browser, baseURL }) => {
+  test("터치에서는 첫 번째 누름에 제목이 뜨고, 두 번째에 그 도구 설명이 열린다", async ({ browser, baseURL }) => {
     const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
     const page = await context.newPage();
     await openMap(page);

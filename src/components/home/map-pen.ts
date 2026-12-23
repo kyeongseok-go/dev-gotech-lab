@@ -8,7 +8,7 @@ interface Tones extends Record<Tone, string> {
   dot: number;
   font: string;
 }
-const TONES: readonly Tone[] = ["ink", "muted", "accent", "paper", "board", "edge", "grid", "shadow"];
+const TONES: readonly Tone[] = ["ink", "muted", "accent", "paper", "board", "edge", "grid", "shadow", "dim"];
 
 /** home-graph.css 의 --km-* 토큰을 지금 테마 값으로 읽는다. 강제 색상 모드의 시스템 색도 실제 색으로 풀린다 */
 export function readTones(el: HTMLElement): Tones {
@@ -41,13 +41,19 @@ export function canvasPen(ctx: CanvasRenderingContext2D, tones: Tones, width: nu
       line.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
       ctx.fill();
     },
-    dot: ({ x, y }, size, tone, alpha, isSquare) => {
+    dot: ({ x, y }, size, tone, alpha, shape) => {
       const r = size * tones.dot;
       ctx.globalAlpha = alpha;
       ctx.fillStyle = tones[tone];
-      if (isSquare) return ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      if (shape === "square") return ctx.fillRect(x - r, y - r, r * 2, r * 2);
       ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
+      if (shape === "diamond") {
+        const d = r * Math.SQRT2;
+        ctx.moveTo(x, y - d);
+        ctx.lineTo(x + d, y);
+        ctx.lineTo(x, y + d);
+        ctx.lineTo(x - d, y);
+      } else ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fill();
     },
     note: ({ x, y }, text, alpha) => {

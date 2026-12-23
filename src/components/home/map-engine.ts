@@ -1,5 +1,5 @@
 import { VIEWS, LENS, yawToFront, type ModelCamera, type ViewName } from "@/lib/graph/home-camera";
-import { clampLabel, labelOffset, labelWeights, placeLabels, type LabelSize, type LabelSlot } from "@/lib/graph/home-labels";
+import { clampLabel, labelLead, labelOffset, labelWeights, placeLabels, type LabelSize, type LabelSlot } from "@/lib/graph/home-labels";
 import type { MapModel } from "@/lib/graph/home-model";
 import { assembly, drawModel, type SceneSpots, type ScenePose } from "@/lib/graph/home-scene";
 import { nearestTurn } from "@/lib/graph/camera";
@@ -19,6 +19,8 @@ export interface EngineOptions {
   slots: readonly LabelSlot[];
   pillar: number;
   isSpinning: boolean;
+  /** 터치에서 첫 누름에 바로 연다. 아니면 첫 누름은 제목만 띄운다 */
+  opensAtOnce: boolean;
   onPoint: (index: number) => void;
   onPillar: (index: number) => void;
   /** 방문자가 손댔다 — 자동 회전을 끈다 */
@@ -123,6 +125,9 @@ export function startEngine(o: EngineOptions): Engine {
       if (!isShown) return from;
       const left = clampLabel(x + at.x, sizes[i].w, size.width) - sizes[i].w / 2 - origins[i].x;
       const top = y + at.y - sizes[i].h / 2 - origins[i].y;
+      const lead = labelLead(slots[i]);
+      el.style.setProperty("--lead", `${lead.length}px`);
+      el.style.setProperty("--lead-at", `${lead.at * 100}%`);
       el.style.transform = `translate3d(${left.toFixed(1)}px,${top.toFixed(1)}px,0)`;
       return at;
     });
@@ -167,6 +172,7 @@ export function startEngine(o: EngineOptions): Engine {
     spots: () => spots,
     tag,
     pinned: () => pose.point,
+    opensAtOnce: o.opensAtOnce,
     onHover: ({ point, pillar }) => {
       if (point !== pose.point) o.onPoint(point);
       if (pillar !== hoveredPillar) {

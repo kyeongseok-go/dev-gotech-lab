@@ -63,7 +63,7 @@
     "framework"
    ],
    "links": {
-    "site": "https://agentskills.io/",
+    "site": "https://agentskills.io/home",
     "docs": "https://agentskills.io/specification",
     "repo": "https://github.com/agentskills/agentskills"
    },
@@ -148,7 +148,7 @@
    ],
    "links": {
     "site": null,
-    "docs": "https://agentskills.io/",
+    "docs": "https://agentskills.io/home",
     "repo": "https://github.com/anthropics/skills"
    },
    "sources": [
@@ -239,7 +239,7 @@
    "kind": "skill",
    "oneLine": "기획 검토, 코드 리뷰, 브라우저 점검, 배포를 명령으로 묶은 작업 세트",
    "useWhen": "혼자 제품을 만들며 기획 질문부터 화면 점검, 출시까지 정해진 순서가 필요할 때",
-   "avoidWhen": "최신 상위 모델로 비용을 아끼려 할 때. 제작자 측정에서 결과는 같고 비용만 는 사례가 있다",
+   "avoidWhen": "비용을 아껴야 할 때. 제작자의 과제 12개 시험에서 GPT-6.3 Astra는 결과가 같고 비용만 7~11배였다",
    "price": {
     "tier": "open",
     "note": "오픈소스, 무료(모델 사용료 별도)"

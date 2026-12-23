@@ -7,7 +7,7 @@ import path from "node:path";
 import { FIELDS } from "../src/lib/ai-map/fields";
 import { loadMap } from "../src/lib/ai-map/load";
 import { EMPTY_QUERY, matchTool, parseQuery, toSearch } from "../src/lib/ai-map/query";
-import { byRecent, picksForHome, relatedPosts } from "../src/lib/ai-map/select";
+import { byRecent, limitOf, picksForHome, relatedPosts } from "../src/lib/ai-map/select";
 import { briefsOf } from "../src/lib/ai-map/view";
 import { expect, test } from "./support/fixtures";
 
@@ -19,7 +19,8 @@ const tool = (id: string, over: Record<string, unknown> = {}) => ({
 const field = (id: string, tools: object[], picks: object[] = []) => ({ field: id, summary: "요약", picks, tools });
 
 /** 임시 폴더에 자료를 놓고 읽는다 */
-function load(files: Record<string, unknown>) {
+function load(files?: Record<string, unknown>) {
+  if (!files) return loadMap();
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ai-map-"));
   for (const [name, data] of Object.entries(files)) fs.writeFileSync(path.join(dir, name), typeof data === "string" ? data : JSON.stringify(data));
   return loadMap(dir);
@@ -85,6 +86,20 @@ test.describe("AI 도구 지도 거르기", () => {
     expect(found({ free: true, recent: true })).toEqual([]);
   });
 
+  test("비상업, 상업 이용 조건, 한국 제외를 자료 문장에서 찾아 짧은 표시로 만든다", () => {
+    const all = loadMap().fields.flatMap(briefsOf);
+    const limitsOf = (id: string) => all.find((t) => t.id === id)?.limits;
+    expect(limitsOf("minimax-h3")).toEqual(["korea"]);
+    expect(limitsOf("qwen-image")).toEqual(["noncommercial"]);
+    expect(limitsOf("suno")).toEqual(["commercial"]);
+    expect(limitsOf("typecast")).toEqual(["commercial"]);
+    // 제외 지역에 한국이 "없다"는 문장은 조건이 아니다
+    expect(limitsOf("openai-skydive")).toEqual([]);
+    // 비상업 라이선스는 오픈소스로 세지 않는다
+    expect(all.find((t) => t.id === "kmmlu-pro")).toMatchObject({ limits: ["noncommercial"], isOpen: false });
+    for (const t of all) expect(Boolean(t.limitNote), t.id).toBe(t.limits.length > 0);
+  });
+
   test("이름, 만든 곳, 설명, 분야 이름을 대소문자와 띄어쓰기 상관없이 찾는다", () => {
     expect(found({ q: "OLDTOOL" })).toEqual(["old"]);
     expect(found({ q: "코딩에이전트" })).toHaveLength(3);
@@ -101,6 +116,15 @@ test.describe("AI 도구 지도 거르기", () => {
   test("홈에는 고르는 법에 나온 도구부터 정해진 수만 싣는다", () => {
     expect(picksForHome(map.fields[0], 2).map((t) => t.id)).toEqual(["new", "old"]);
     expect(picksForHome(map.fields[0], 9)).toHaveLength(3);
+  });
+
+  test("벤치마크 순위표를 근거로 든 추천에는 그 벤치마크가 못 재는 것이 따라붙는다", () => {
+    const site = load();
+    const all = site.fields.flatMap((f) => f.picks.map((p) => ({ f, p })));
+    const coding = all.find(({ f, p }) => f.id === "model" && p.source.includes("tbench.ai"))!;
+    expect(limitOf(site, coding.f, coding.p.source)).toMatchObject({ id: "terminal-bench", misses: expect.stringMatching(/작은 차이/) });
+    // 같은 사이트의 다른 문서는 벤치마크가 아니다
+    expect(limitOf(site, coding.f, "https://huggingface.co/deepseek-ai/DeepSeek")).toBeNull();
   });
 
   test("관련 글은 공개된 것만 잇는다", () => {

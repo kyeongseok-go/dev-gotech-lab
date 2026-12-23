@@ -1,0 +1,503 @@
+{
+  "field": "image",
+  "summary": "글로 그림을 만들고, 있는 사진을 고치고, 로고와 배너까지 뽑는 도구를 고르는 분야",
+  "picks": [
+    {
+      "situation": "API로 이미지를 싸게 많이 만들 때",
+      "pick": "nano-banana",
+      "why": "1K 한 장이 약 $0.034이고 배치로 돌리면 절반이다",
+      "alternative": "seedream",
+      "source": "https://aistudio.google.com/docs/pricing"
+    },
+    {
+      "situation": "편집 지시를 여러 번 주고받으며 다듬을 때",
+      "pick": "gpt-image",
+      "why": "편집 정밀도에 맞춘 모델과 빠른 모델을 나눠 제공한다",
+      "alternative": "seedream",
+      "source": "https://developers.openai.com/api/docs/guides/image-generation"
+    },
+    {
+      "situation": "로고와 아이콘을 벡터 파일로 받고 싶을 때",
+      "pick": "recraft",
+      "why": "편집할 수 있는 SVG로 결과를 준다",
+      "alternative": "nano-banana",
+      "source": "https://www.recraft.ai/docs/recraft-models/recraft-V4"
+    },
+    {
+      "situation": "회사 일이라 상업 이용 근거가 분명해야 할 때",
+      "pick": "adobe-firefly",
+      "why": "자체 모델 결과물은 상업 이용이 되고 기업용에는 지식재산권 보상이 있다",
+      "alternative": "gentri",
+      "source": "https://www.adobe.com/kr/products/firefly/plans.html"
+    },
+    {
+      "situation": "내 컴퓨터에서 여러 모델을 이어 작업 흐름을 만들 때",
+      "pick": "comfyui",
+      "why": "공개 모델을 노드로 연결하는 로컬 도구다",
+      "alternative": "flux",
+      "source": "https://github.com/Comfy-Org/ComfyUI"
+    },
+    {
+      "situation": "원화로 결제하고 한국 스톡 이미지를 참고하고 싶을 때",
+      "pick": "gentri",
+      "why": "월 ₩9,900부터이고 클립아트코리아 자료를 참고한다",
+      "alternative": "adobe-firefly",
+      "source": "https://gentri.ai/pricing"
+    }
+  ],
+  "tools": [
+    {
+      "id": "gpt-image",
+      "name": "ChatGPT 이미지(GPT Image 2.6)",
+      "maker": "OpenAI",
+      "kind": "model",
+      "oneLine": "ChatGPT와 API에서 그림을 만들고 말로 고치는 이미지 모델",
+      "useWhen": "대화하듯 고쳐 가며 이미지를 만들거나 SVG, 움직이는 GIF까지 한 곳에서 뽑고 싶을 때",
+      "avoidWhen": "마스크 모양을 픽셀 단위로 정확히 지켜야 할 때. 공식 문서가 어긋날 수 있다고 밝힌다",
+      "price": {
+        "tier": "freemium",
+        "note": "ChatGPT 이미지는 모든 등급에 제공. API는 100만 토큰당 글 입력 $5, 이미지 입력 $8, 이미지 출력 $30"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "GPT Image 2.6(정밀 편집용 Sunburst, 빠른 Flare). gpt-image-2는 2027-02-10 종료 예정",
+        "date": null
+      },
+      "korea": null,
+      "also": [
+        "model"
+      ],
+      "links": {
+        "site": "https://openai.com/index/introducing-chatgpt-images-2-5/",
+        "docs": "https://developers.openai.com/api/docs/guides/image-generation",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "GPT Image 2.6 Sunburst 모델 문서",
+          "url": "https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst"
+        },
+        {
+          "title": "이미지 생성 안내",
+          "url": "https://developers.openai.com/api/docs/guides/image-generation"
+        },
+        {
+          "title": "종료 예정 목록",
+          "url": "https://developers.openai.com/api/docs/deprecations"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "nano-banana",
+      "name": "Nano Banana 3",
+      "maker": "Google",
+      "kind": "model",
+      "oneLine": "Gemini 앱과 API에서 쓰는 이미지 생성·편집 모델",
+      "useWhen": "물체나 레이어를 나눠 고치고, 투명 배경이나 SVG, 8K 업스케일이 필요할 때",
+      "avoidWhen": "표시 없는 이미지가 필요할 때. 보이지 않는 SynthID와 C2PA 표시가 늘 들어간다",
+      "price": {
+        "tier": "usage",
+        "note": "API 장당 약 1K $0.034, 2K $0.05, 4K $0.113, 8K $0.34. API 무료 등급은 없고 Gemini 앱에서는 무료로도 쓴다"
+      },
+      "license": null,
+      "released": "2026-12-08",
+      "latest": {
+        "label": "Nano Banana 3 정식 출시. Imagen 4는 2026-08-17에 끝났다",
+        "date": "2026-12-08"
+      },
+      "korea": null,
+      "also": [
+        "design"
+      ],
+      "links": {
+        "site": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/",
+        "docs": "https://aistudio.google.com/docs/pricing",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Nano Banana 3 발표",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/"
+        },
+        {
+          "title": "Gemini API 요금",
+          "url": "https://aistudio.google.com/docs/pricing"
+        },
+        {
+          "title": "종료 예정 목록",
+          "url": "https://aistudio.google.com/docs/deprecations"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "flux",
+      "name": "FLUX 3.1 · FLUX 3 Image Klein",
+      "maker": "Black Forest Labs",
+      "kind": "model",
+      "oneLine": "API용 3.1과 내려받는 Klein으로 나뉜 이미지 모델",
+      "useWhen": "색 코드와 위치를 지정해 만들거나, 작은 공개 가중치 모델을 내 서버에서 돌리고 싶을 때",
+      "avoidWhen": "Klein을 돈 받는 제품에 바로 넣으려 할 때. 상업용 라이선스를 따로 확인해야 한다",
+      "price": {
+        "tier": "usage",
+        "note": "FLUX 3.1은 100만 화소당 Fast $0.015, Quality $0.030. Klein 상업 라이선스 금액은 확인 못 함"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "FLUX 3.1 Image 출시",
+        "date": "2026-12-03"
+      },
+      "korea": null,
+      "also": [
+        "local"
+      ],
+      "links": {
+        "site": "https://bfl.ai/models/flux-3-image-klein",
+        "docs": null,
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "FLUX 3.1 발표",
+          "url": "https://bfl.ai/blog/flux-3-1"
+        },
+        {
+          "title": "FLUX 3 Image Klein",
+          "url": "https://bfl.ai/models/flux-3-image-klein"
+        },
+        {
+          "title": "공개 가중치 라이선스 안내",
+          "url": "https://bfl.ai/open-weights"
+        }
+      ],
+      "claim": "회사 주장: 최상위급 이미지 모델 가운데 속도가 가장 빠르다",
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "ideogram",
+      "name": "Ideogram 4.6",
+      "maker": "Ideogram",
+      "kind": "model",
+      "oneLine": "웹 앱, API, 공개 가중치로 모두 쓰는 이미지 모델",
+      "useWhen": "웹에서 쓰다가 나중에 같은 계열 모델을 내려받아 직접 돌릴 가능성이 있을 때",
+      "avoidWhen": "요금제 없이 비공개 작업을 할 때. 요금제 없는 계정의 이미지는 공개된다",
+      "price": {
+        "tier": "freemium",
+        "note": "Plus $20, Pro $60, Max $125, Team 1인 $30(월). API는 4.6 기준 장당 $0.008부터"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "4.6 Dev 공개 가중치. 계열사 포함 연매출 $100만 미만이면 상업 이용 가능",
+        "date": "2026-12-09"
+      },
+      "korea": null,
+      "also": [
+        "local"
+      ],
+      "links": {
+        "site": "https://ideogram.ai/models/4.6-dev/",
+        "docs": null,
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Ideogram 4.6 Dev",
+          "url": "https://ideogram.ai/models/4.6-dev/"
+        },
+        {
+          "title": "Ideogram 요금",
+          "url": "https://ideogram.ai/pricing"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "seedream",
+      "name": "Seedream 5.5",
+      "maker": "ByteDance",
+      "kind": "model",
+      "oneLine": "여러 번 고쳐도 손대지 않은 곳을 지키는 데 맞춘 이미지 모델",
+      "useWhen": "같은 그림을 여러 차례 고치거나 투명 배경, 레이어로 나뉜 결과가 필요할 때",
+      "avoidWhen": "개발 없이 앱으로만 쓰려 할 때. 여기 적은 가격과 조건은 BytePlus API 기준이다",
+      "price": {
+        "tier": "usage",
+        "note": "API 장당 약 260만 화소까지 $0.020, 460만까지 $0.035, 830만까지 $0.079. 참고 이미지는 장당 $0.008"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "Seedream 5.5(API 모델 dola-seedream-5-5-261028)",
+        "date": null
+      },
+      "korea": null,
+      "also": [],
+      "links": {
+        "site": "https://seed.bytedance.com/en/seedream5_5",
+        "docs": "https://docs.byteplus.com/docs/en/modelark/model-pricing.md",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Seedream 5.5",
+          "url": "https://seed.bytedance.com/en/seedream5_5"
+        },
+        {
+          "title": "BytePlus 모델 요금",
+          "url": "https://docs.byteplus.com/docs/en/modelark/model-pricing.md"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "qwen-image",
+      "name": "Qwen-Image-2.1",
+      "maker": "Alibaba Qwen",
+      "kind": "model",
+      "oneLine": "가중치를 내려받아 돌리는 70억 규모 이미지 생성·편집 모델",
+      "useWhen": "연구나 평가 목적으로 투명 이미지와 참고 이미지 여러 장을 쓰는 편집을 실험할 때",
+      "avoidWhen": "상업 서비스에 쓸 때. 2.1 가중치는 비상업 연구·평가용이고 상업 이용은 따로 계약해야 한다",
+      "price": {
+        "tier": "open",
+        "note": "가중치는 무료로 받는다(비상업 연구·평가만). API 요금은 확인 못 함"
+      },
+      "license": null,
+      "released": "2026-09-20",
+      "latest": {
+        "label": "2.1의 Turbo·Pro API 추가. 라이선스가 Apache-2.0에서 Qwen Research License로 바뀜",
+        "date": "2026-10-09"
+      },
+      "korea": null,
+      "also": [
+        "local"
+      ],
+      "links": {
+        "site": "https://github.com/QwenLM/Qwen-Image-2.1",
+        "docs": null,
+        "repo": "https://github.com/QwenLM/Qwen-Image-2.1"
+      },
+      "sources": [
+        {
+          "title": "Qwen-Image-2.1 README",
+          "url": "https://raw.githubusercontent.com/QwenLM/Qwen-Image-2.1/main/README.md"
+        },
+        {
+          "title": "라이선스 원문",
+          "url": "https://raw.githubusercontent.com/QwenLM/Qwen-Image-2.1/main/LICENSE"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "recraft",
+      "name": "Recraft",
+      "maker": "Recraft",
+      "kind": "app",
+      "oneLine": "로고와 일러스트를 고칠 수 있는 SVG로 뽑는 디자인용 이미지 도구",
+      "useWhen": "로고, 아이콘, 일러스트를 크기를 바꿔도 깨지지 않는 벡터 파일로 받고 싶을 때",
+      "avoidWhen": "무료로 상업 작업을 하려 할 때. 무료 이미지는 공개되고 소유권이 Recraft에 있다",
+      "price": {
+        "tier": "freemium",
+        "note": "API 장당 V4.1 $0.035, V4.1 Vector $0.08, V4.1 Flash V2 $0.007. 웹 구독 금액은 확인 못 함"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "V4.1 계열. 가장 싼 V4.1 Flash V2까지 API 요금표에 있다",
+        "date": null
+      },
+      "korea": null,
+      "also": [
+        "design"
+      ],
+      "links": {
+        "site": "https://www.recraft.ai/",
+        "docs": "https://www.recraft.ai/docs/recraft-models/recraft-V4",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Recraft API 요금",
+          "url": "https://www.recraft.ai/docs/api-reference/pricing.md"
+        },
+        {
+          "title": "Recraft V4 문서",
+          "url": "https://www.recraft.ai/docs/recraft-models/recraft-V4"
+        },
+        {
+          "title": "Recraft 요금제",
+          "url": "https://www.recraft.ai/pricing"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "adobe-firefly",
+      "name": "Adobe Firefly",
+      "maker": "Adobe",
+      "kind": "app",
+      "oneLine": "Adobe 자체 모델과 다른 회사 모델을 함께 쓰는 창작 앱",
+      "useWhen": "상업 이용 근거가 필요하거나 Adobe 앱과 이어서 이미지, 영상, 디자인을 만들 때",
+      "avoidWhen": "파트너 모델 결과까지 같은 보호를 기대할 때. 그쪽은 사용자가 직접 판단해야 한다",
+      "price": {
+        "tier": "freemium",
+        "note": "무료, Standard ₩15,200, Pro ₩30,300, Pro Plus ₩75,800(월, 부가세 포함), Premium ₩275,000(부가세 별도)"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "MAX 2026에서 상시 에이전트, 디자인 캔버스 공개(일부 베타). GPT Image 2.6 등 파트너 모델 추가",
+        "date": "2026-11-10"
+      },
+      "korea": "한국어 페이지와 원화 요금제가 있다",
+      "also": [
+        "video",
+        "design"
+      ],
+      "links": {
+        "site": "https://www.adobe.com/kr/products/firefly/plans.html",
+        "docs": null,
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Firefly 한국 요금제",
+          "url": "https://www.adobe.com/kr/products/firefly/plans.html"
+        },
+        {
+          "title": "MAX 2026 Firefly 발표",
+          "url": "https://news.adobe.com/news/2026/11/adobe-firefly-expands"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "krea",
+      "name": "Krea",
+      "maker": "Krea",
+      "kind": "app",
+      "oneLine": "편집용 자체 모델 Krea 3와 다른 회사 모델을 묶은 창작 앱",
+      "useWhen": "한 구독으로 여러 이미지·영상 모델을 바꿔 써 보고 참고 이미지로 고치고 싶을 때",
+      "avoidWhen": "무료로 상업 작업을 하려 할 때. 상업 라이선스는 Basic부터 붙는다",
+      "price": {
+        "tier": "freemium",
+        "note": "무료 하루 100유닛, Basic $9, Pro $35, Max $70부터(월). Krea 3는 1K $0.03, 2K $0.06"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "Krea 3 공개",
+        "date": "2026-10-15"
+      },
+      "korea": null,
+      "also": [
+        "video"
+      ],
+      "links": {
+        "site": "https://www.krea.ai/pricing",
+        "docs": null,
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Krea 3 소개",
+          "url": "https://www.krea.ai/blog/introducing-krea-3"
+        },
+        {
+          "title": "Krea 요금",
+          "url": "https://www.krea.ai/pricing"
+        }
+      ],
+      "claim": "회사 주장: Krea 3 편집은 대부분 8초 안에 끝난다",
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "comfyui",
+      "name": "ComfyUI",
+      "maker": "Comfy Org",
+      "kind": "opensource",
+      "oneLine": "이미지·영상·음성 모델을 노드로 이어 쓰는 로컬 작업 도구",
+      "useWhen": "공개 모델을 내 컴퓨터에서 돌리고 같은 작업 순서를 저장해 되풀이하고 싶을 때",
+      "avoidWhen": "글 한 줄로 바로 결과만 받고 싶을 때. 모델 파일과 노드 연결을 직접 다뤄야 한다",
+      "price": {
+        "tier": "open",
+        "note": "로컬 실행은 무료. 클라우드 요금은 확인 못 함. 불러온 모델마다 라이선스가 다르다"
+      },
+      "license": "GPL-3.0",
+      "released": null,
+      "latest": {
+        "label": "v0.49.0",
+        "date": "2026-12-15"
+      },
+      "korea": null,
+      "also": [
+        "local",
+        "video",
+        "audio"
+      ],
+      "links": {
+        "site": "https://www.comfy.org/",
+        "docs": "https://docs.comfy.org/changelog",
+        "repo": "https://github.com/Comfy-Org/ComfyUI"
+      },
+      "sources": [
+        {
+          "title": "ComfyUI 저장소",
+          "url": "https://github.com/Comfy-Org/ComfyUI"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "gentri",
+      "name": "젠트리",
+      "maker": "통로이미지",
+      "kind": "app",
+      "oneLine": "한국 스톡 이미지 회사가 만든 이미지·영상 생성 서비스",
+      "useWhen": "원화로 결제하고 클립아트코리아 스톡을 참고해 한국용 이미지를 만들고 싶을 때",
+      "avoidWhen": "무료 결과물을 일에 쓰려 할 때. 상업 이용은 유료 요금제부터 된다",
+      "price": {
+        "tier": "freemium",
+        "note": "무료 매달 30크레딧(영상 생성 불가), Basic ₩9,900, Plus ₩33,000, Pro ₩82,500(월). 연 결제 할인은 12-31까지"
+      },
+      "license": null,
+      "released": "2026-11",
+      "latest": {
+        "label": "베타 서비스 공개(보도 기준)",
+        "date": "2026-11-02"
+      },
+      "korea": "한국 서비스이고 원화로 결제한다",
+      "also": [
+        "video"
+      ],
+      "links": {
+        "site": "https://gentri.ai/pricing",
+        "docs": null,
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "젠트리 소개와 요금",
+          "url": "https://gentri.ai/pricing"
+        },
+        {
+          "title": "젠트리 공개 보도(지디넷코리아)",
+          "url": "https://zdnet.co.kr/view/?no=20261102154858"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    }
+  ]
+}

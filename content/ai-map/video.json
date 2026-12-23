@@ -1,0 +1,582 @@
+{
+  "field": "video",
+  "summary": "영상을 만드는 모델과, 그 모델을 묶어 광고와 편집까지 해 주는 앱을 고르는 분야",
+  "picks": [
+    {
+      "situation": "제품 링크만으로 광고 영상을 여러 개 만들 때",
+      "pick": "creatify",
+      "why": "제품 주소를 넣으면 광고 영상을 만드는 데 맞춘 앱이다",
+      "alternative": "higgsfield",
+      "source": "https://creatify.ai/pricing"
+    },
+    {
+      "situation": "여러 회사의 영상 모델을 한 구독으로 바꿔 쓰고 싶을 때",
+      "pick": "runway",
+      "why": "자체 모델과 Seedance, Kling 등을 한 앱에서 고른다",
+      "alternative": "higgsfield",
+      "source": "https://runway.com/changelog"
+    },
+    {
+      "situation": "한 번에 30초 안팎의 장면을 API로 만들 때",
+      "pick": "seedance",
+      "why": "한 번에 4~30초를 만들고 참고 자료를 여러 개 받는다",
+      "alternative": "kling",
+      "source": "https://docs.byteplus.com/docs/en/modelark/seedance-2-6.md"
+    },
+    {
+      "situation": "코딩 에이전트에게 설명 영상이나 자막 영상을 맡길 때",
+      "pick": "hyperframes",
+      "why": "HTML로 장면을 쓰고 MP4로 뽑아 고치기 쉽고 렌더 요금이 없다",
+      "alternative": "runway",
+      "source": "https://github.com/heygen-com/hyperframes"
+    },
+    {
+      "situation": "찍어 둔 한국어 영상을 자막 중심으로 편집할 때",
+      "pick": "vrew",
+      "why": "한국어 서비스이고 자막과 AI 목소리를 한곳에서 다룬다",
+      "alternative": "runway",
+      "source": "https://vrew.ai/ko/pricing/"
+    },
+    {
+      "situation": "사람이 말하는 안내 영상을 촬영 없이 만들 때",
+      "pick": "heygen",
+      "why": "말하는 아바타에 맞춘 앱이고 무료로 월 3편을 시험할 수 있다",
+      "alternative": "creatify",
+      "source": "https://www.heygen.com/pricing"
+    },
+    {
+      "situation": "영상 모델을 내 장비에서 돌리고 싶을 때",
+      "pick": "ltx",
+      "why": "가중치를 내려받을 수 있고 연매출 $1,000만 미만이면 유료 계약이 필요 없다",
+      "alternative": "hyperframes",
+      "source": "https://raw.githubusercontent.com/Lightricks/LTX-2/main/LICENSE-2_x"
+    }
+  ],
+  "tools": [
+    {
+      "id": "seedance",
+      "name": "Seedance 2.6",
+      "maker": "ByteDance",
+      "kind": "model",
+      "oneLine": "글, 이미지, 영상, 소리를 참고해 최대 30초를 만드는 영상 모델",
+      "useWhen": "참고 자료를 여러 개 넣어 긴 장면을 만들거나 있는 영상을 고치고 늘릴 때",
+      "avoidWhen": "실제 사람 얼굴이 든 자료를 바로 올릴 때. 본인 인증과 동의를 거친 자산만 받는다",
+      "price": {
+        "tier": "usage",
+        "note": "API 초당(5초 16:9 기준) 720p $0.253, 1080p $0.622, 4K $1.011. Flash는 720p $0.102. 기간 한정 할인 별도"
+      },
+      "license": null,
+      "released": "2026-12-16",
+      "latest": {
+        "label": "Seedance 2.6과 2.6 Flash 출시",
+        "date": "2026-12-16"
+      },
+      "korea": "여러 언어를 지원한다고 하나 한국어 대사는 문서에서 확인 못 함",
+      "also": [],
+      "links": {
+        "site": "https://docs.byteplus.com/en/docs/modelark/seedance-2-6",
+        "docs": "https://docs.byteplus.com/docs/en/modelark/seedance-2-6.md",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Seedance 2.6 문서",
+          "url": "https://docs.byteplus.com/docs/en/modelark/seedance-2-6.md"
+        },
+        {
+          "title": "인물 자산 안내",
+          "url": "https://docs.byteplus.com/docs/en/modelark/seedance-portrait-asset-guide.md"
+        },
+        {
+          "title": "BytePlus 모델 요금",
+          "url": "https://docs.byteplus.com/docs/en/modelark/model-pricing.md"
+        },
+        {
+          "title": "출시 보도(TechNode)",
+          "url": "https://technode.com/2026/12/16/bytedance-launches-seedance-2-6-with-improved-video-editing-and-extension/"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "kling",
+      "name": "Kling 4.5 Preview",
+      "maker": "Kuaishou",
+      "kind": "model",
+      "oneLine": "최대 45초를 한 번에 만드는 영상 모델이자 자체 앱",
+      "useWhen": "음성과 입 모양까지 맞춘 긴 장면을 싼 초안으로 먼저 확인하고 싶을 때",
+      "avoidWhen": "무료 결과물을 상업용으로 쓸 때. 서면 허락이나 유료 회원 조건이 있어야 한다",
+      "price": {
+        "tier": "usage",
+        "note": "초당 480p 초안 $0.014, 1080p $0.072부터(출시 주간 할인은 12-21까지였다). 회원 요금은 확인 못 함"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "Kling 4.5 Preview. 3~45초를 한 번에 생성(날짜는 보도 기준)",
+        "date": "2026-12-14"
+      },
+      "korea": "한국어 음성은 확인 못 함",
+      "also": [],
+      "links": {
+        "site": "https://kling.ai/release-note/release-notes/Kling_4_5_Preview",
+        "docs": null,
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Kling 4.5 Preview 안내",
+          "url": "https://kling.ai/release-note/release-notes/Kling_4_5_Preview"
+        },
+        {
+          "title": "Kling 이용 약관",
+          "url": "https://kling.ai/docs/user-policy"
+        },
+        {
+          "title": "출시 보도(The Decoder)",
+          "url": "https://the-decoder.com/kling-ai-launches-kling-4-5-preview-generating-45-second-ai-video-clips-in-one-pass/"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "gemini-omni",
+      "name": "Gemini Omni Flash(옛 Veo 자리)",
+      "maker": "Google",
+      "kind": "model",
+      "oneLine": "Veo를 대신하는 구글 영상 모델. Flow 앱과 API로 쓴다",
+      "useWhen": "구글 계정으로 짧은 장면을 만들어 보거나 Veo API를 쓰던 코드를 옮겨야 할 때",
+      "avoidWhen": "한국에서 표시 없는 영상이 필요할 때. Flow는 AI Ultra 20x가 아니면 워터마크가 보인다",
+      "price": {
+        "tier": "usage",
+        "note": "API 초당 720p 약 $0.07, 1080p $0.104, 4K $0.209. Flow는 무료로 하루 50크레딧"
+      },
+      "license": null,
+      "released": "2026-11-05",
+      "latest": {
+        "label": "gemini-omni-1.2-flash 정식 출시. Veo 3.1 API는 2026-10-22 종료",
+        "date": "2026-11-05"
+      },
+      "korea": "Flow를 쓸 수 있는 나라다. 18세 이상만 되고, 한국 사용자에게는 보이는 워터마크가 자동으로 붙는다",
+      "also": [],
+      "links": {
+        "site": "https://aistudio.google.com/docs/omni",
+        "docs": "https://aistudio.google.com/docs/omni",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Gemini API 종료 목록",
+          "url": "https://aistudio.google.com/docs/deprecations"
+        },
+        {
+          "title": "Gemini API 요금",
+          "url": "https://aistudio.google.com/docs/pricing"
+        },
+        {
+          "title": "Flow 도움말: 이용 조건",
+          "url": "https://support.google.com/flow/answer/16353333?hl=en"
+        },
+        {
+          "title": "Flow 도움말",
+          "url": "https://support.google.com/flow/answer/16352836"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "runway",
+      "name": "Runway",
+      "maker": "Runway",
+      "kind": "app",
+      "oneLine": "자체 영상 모델과 다른 회사 모델을 함께 쓰는 제작 앱",
+      "useWhen": "영상 생성, 편집, 연기 옮기기를 한 앱에서 하고 모델을 바꿔 가며 비교할 때",
+      "avoidWhen": "올린 자료가 학습에 쓰이면 곤란할 때. 약관상 입력과 결과를 학습에 쓸 수 있다",
+      "price": {
+        "tier": "freemium",
+        "note": "무료 125크레딧(1회), Standard $15, Pro $35, Max $95(월). 워터마크 제거는 Standard부터"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "Kling 4.5 Preview에 이어 ACE Music 1.0 추가",
+        "date": "2026-12-16"
+      },
+      "korea": null,
+      "also": [
+        "audio"
+      ],
+      "links": {
+        "site": "https://runway.com/pricing",
+        "docs": "https://runway.com/changelog",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Runway 변경 기록",
+          "url": "https://runway.com/changelog"
+        },
+        {
+          "title": "Runway 요금",
+          "url": "https://runway.com/pricing"
+        },
+        {
+          "title": "Runway 약관",
+          "url": "https://runway.com/terms-of-use"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "higgsfield",
+      "name": "Higgsfield",
+      "maker": "Higgsfield",
+      "kind": "app",
+      "oneLine": "여러 회사의 영상·이미지 모델을 묶어 파는 제작 앱",
+      "useWhen": "제품 링크로 광고를 만들거나 Seedance 같은 모델을 틀에 맞춰 빨리 써 보고 싶을 때",
+      "avoidWhen": "모델 하나만 API로 쓸 때. 영상은 주로 다른 회사 모델이라 직접 쓰는 값과 견줘 봐야 한다",
+      "price": {
+        "tier": "freemium",
+        "note": "무료(월 크레딧 없음, 워터마크), Starter $19, Plus $30, Ultra $45부터(월, 연 결제 기준)"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "Anime Studio 추가. 하루 앞서 Seedance 2.6도 들어왔다",
+        "date": "2026-12-19"
+      },
+      "korea": null,
+      "also": [
+        "image"
+      ],
+      "links": {
+        "site": "https://higgsfield.ai/pricing.md",
+        "docs": null,
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Higgsfield 요금",
+          "url": "https://higgsfield.ai/pricing.md"
+        },
+        {
+          "title": "결과물 소유와 상업 이용",
+          "url": "https://higgsfield.ai/creator-hub/help-center/account-and-privacy/who-owns-my-generations-and-can-i-use-them-commercially"
+        },
+        {
+          "title": "Higgsfield 변경 기록",
+          "url": "https://higgsfield.ai/creator-hub/changelog"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "hyperframes",
+      "name": "HyperFrames",
+      "maker": "HeyGen",
+      "kind": "opensource",
+      "oneLine": "HTML로 쓴 장면을 MP4로 뽑는 오픈소스 영상 도구",
+      "useWhen": "코딩 에이전트에게 설명 영상, 자막, 모션 그래픽을 코드로 만들게 하고 싶을 때",
+      "avoidWhen": "실사 장면을 새로 만들어야 할 때. 영상 생성 모델이 아니라 화면을 렌더하는 도구다",
+      "price": {
+        "tier": "open",
+        "note": "오픈소스는 렌더 요금 없이 무료. Studio는 무료로 시작하고 Pro $25(월)"
+      },
+      "license": "Apache-2.0",
+      "released": null,
+      "latest": {
+        "label": "v0.10.64",
+        "date": "2026-12-23"
+      },
+      "korea": null,
+      "also": [
+        "skills",
+        "coding"
+      ],
+      "links": {
+        "site": "https://github.com/heygen-com/hyperframes",
+        "docs": null,
+        "repo": "https://github.com/heygen-com/hyperframes"
+      },
+      "sources": [
+        {
+          "title": "HyperFrames 저장소",
+          "url": "https://github.com/heygen-com/hyperframes"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "creatify",
+      "name": "Creatify",
+      "maker": "Creatify",
+      "kind": "app",
+      "oneLine": "제품 주소를 넣으면 광고 영상을 만드는 앱",
+      "useWhen": "쇼핑몰 상품으로 짧은 광고를 여러 버전 만들어 시험하고 싶을 때",
+      "avoidWhen": "워터마크 없는 결과를 무료로 받으려 할 때. 무료 영상에는 워터마크가 붙는다",
+      "price": {
+        "tier": "freemium",
+        "note": "무료 월 10크레딧, Standard $10, Pro $27, Ultra $47, Business $136(월, 연 결제·12-31까지 할인가)"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "연말 할인 진행 중. 최신 기능 날짜는 확인 못 함",
+        "date": null
+      },
+      "korea": "75개 넘는 언어를 지원한다고 하나 한국어는 페이지에서 확인 못 함",
+      "also": [],
+      "links": {
+        "site": "https://creatify.ai/pricing",
+        "docs": null,
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Creatify 요금",
+          "url": "https://creatify.ai/pricing"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "vcat",
+      "name": "브이캣",
+      "maker": "파이온코퍼레이션",
+      "kind": "app",
+      "oneLine": "상품 주소로 배너와 광고 소재를 많이 만드는 한국 서비스",
+      "useWhen": "한국 쇼핑몰의 광고 소재를 대량으로 만들고 운영까지 한 회사에 맡기고 싶을 때",
+      "avoidWhen": "가격을 보고 바로 결제하려 할 때. 요금은 상담으로 안내한다",
+      "price": {
+        "tier": "unknown",
+        "note": "확인 못 함(상담 문의)"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "리서치, 제작, 운영, 확산 에이전트로 나눠 안내한다",
+        "date": null
+      },
+      "korea": "한국 회사가 만든 한국어 서비스다",
+      "also": [
+        "design"
+      ],
+      "links": {
+        "site": "https://vcat.ai/kr",
+        "docs": null,
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "브이캣 요금 안내",
+          "url": "https://vcat.ai/kr"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "vrew",
+      "name": "브루",
+      "maker": "보이저엑스",
+      "kind": "app",
+      "oneLine": "말을 자막으로 바꿔 글처럼 편집하는 한국 영상 편집기",
+      "useWhen": "말이 많은 한국어 영상을 자막으로 자르고 AI 목소리를 입히고 싶을 때",
+      "avoidWhen": "워터마크 없는 영상을 무료로 내보낼 때. 워터마크 제거는 Light 요금제부터 된다",
+      "price": {
+        "tier": "freemium",
+        "note": "무료 월 200크레딧, Light $9.92, Standard $22.42, Business $24.67(연 결제의 월 환산). 워터마크 제거는 Light부터"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "요금제 개편과 추가 크레딧 판매",
+        "date": "2026-12-01"
+      },
+      "korea": "한국 회사 서비스이고 한국어 페이지가 있다. 확인한 요금은 달러 표시",
+      "also": [
+        "audio"
+      ],
+      "links": {
+        "site": "https://vrew.ai/ko/pricing/",
+        "docs": null,
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "브루 요금제",
+          "url": "https://vrew.ai/ko/pricing/"
+        },
+        {
+          "title": "브루 가격 정책",
+          "url": "https://vrew.ai/en/payment/pricepolicy"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "heygen",
+      "name": "HeyGen",
+      "maker": "HeyGen",
+      "kind": "app",
+      "oneLine": "대본을 읽는 아바타 영상을 만드는 앱",
+      "useWhen": "촬영 없이 교육, 안내, 제품 소개 영상을 여러 언어로 만들고 싶을 때",
+      "avoidWhen": "풍경이나 액션 장면이 중심일 때. 말하는 사람 영상에 맞춘 도구다",
+      "price": {
+        "tier": "freemium",
+        "note": "무료 월 3편(1분, 워터마크), Creator $29, Pro $49, Business $149(월)"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "아바타 엔진 Avatar 6",
+        "date": null
+      },
+      "korea": "유료 요금제는 175개 넘는 언어를 지원한다. 한국어 품질은 확인 못 함",
+      "also": [
+        "audio"
+      ],
+      "links": {
+        "site": "https://www.heygen.com/pricing",
+        "docs": null,
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "HeyGen 요금",
+          "url": "https://www.heygen.com/pricing"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "muse-video",
+      "name": "Muse Video 2",
+      "maker": "Meta",
+      "kind": "model",
+      "oneLine": "인스타그램과 메타 광고 도구에 들어간 영상 모델",
+      "useWhen": "메타 광고나 인스타그램에 올릴 소리 있는 짧은 영상을 만들 때",
+      "avoidWhen": "한국에서 바로 써야 할 때. 제공 나라 목록이 없어 이용 여부를 확인하지 못했다",
+      "price": {
+        "tier": "usage",
+        "note": "API는 입력·출력 영상 초당 $0.08. 함께 나온 Muse Image 2는 장당 $0.01"
+      },
+      "license": null,
+      "released": "2026-12-16",
+      "latest": {
+        "label": "Muse Video 2와 Muse Image 2 공개",
+        "date": "2026-12-16"
+      },
+      "korea": "한국 제공 여부 확인 못 함",
+      "also": [
+        "image"
+      ],
+      "links": {
+        "site": "https://research.meta.ai/blog/muse-video2-and-image2",
+        "docs": null,
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Muse Video 2 발표",
+          "url": "https://research.meta.ai/blog/muse-video2-and-image2"
+        },
+        {
+          "title": "메타 뉴스룸",
+          "url": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "minimax-h3",
+      "name": "MiniMax H3",
+      "maker": "MiniMax",
+      "kind": "model",
+      "oneLine": "소리와 함께 최대 15초를 만드는 공개 가중치 영상 모델",
+      "useWhen": "라이선스가 허용하는 지역에서 한국어 대사가 든 영상을 직접 돌려 만들 때",
+      "avoidWhen": "한국에서 가중치를 쓰려 할 때. 라이선스가 한국을 제외해 따로 허락을 받아야 한다",
+      "price": {
+        "tier": "open",
+        "note": "가중치는 내려받을 수 있으나 지역 제한이 있다. 연매출 $2,000만 초과는 사전 허락. API 요금은 확인 못 함"
+      },
+      "license": null,
+      "released": "2026-07-28",
+      "latest": {
+        "label": "MiniMax H3 가중치 공개",
+        "date": "2026-07-28"
+      },
+      "korea": "한국어 대사를 지원하지만 가중치 라이선스의 제외 지역에 한국이 들어 있다",
+      "also": [
+        "local"
+      ],
+      "links": {
+        "site": "https://huggingface.co/MiniMaxAI/MiniMax-H3",
+        "docs": null,
+        "repo": "https://github.com/MiniMax-AI/MiniMax-H3"
+      },
+      "sources": [
+        {
+          "title": "MiniMax H3 모델 카드",
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3"
+        },
+        {
+          "title": "라이선스 원문",
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/raw/main/LICENSE"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "ltx",
+      "name": "LTX-2.5",
+      "maker": "Lightricks",
+      "kind": "model",
+      "oneLine": "영상과 소리를 함께 만드는 공개 가중치 모델",
+      "useWhen": "좋은 그래픽카드가 있고 영상 모델을 내 장비에서 돌리거나 고쳐 쓰고 싶을 때",
+      "avoidWhen": "저장 공간과 그래픽 메모리가 넉넉하지 않을 때. 내려받을 파일만 약 66GB다",
+      "price": {
+        "tier": "open",
+        "note": "코드는 Apache-2.0. 가중치는 별도 라이선스로, 연매출 $1,000만 이상이면 유료 계약"
+      },
+      "license": null,
+      "released": "2026-07",
+      "latest": {
+        "label": "추론 패키지 v1.6.3",
+        "date": "2026-11-24"
+      },
+      "korea": null,
+      "also": [
+        "local"
+      ],
+      "links": {
+        "site": "https://github.com/Lightricks/LTX-2",
+        "docs": null,
+        "repo": "https://github.com/Lightricks/LTX-2"
+      },
+      "sources": [
+        {
+          "title": "LTX-2 저장소",
+          "url": "https://github.com/Lightricks/LTX-2"
+        },
+        {
+          "title": "가중치 라이선스 원문",
+          "url": "https://raw.githubusercontent.com/Lightricks/LTX-2/main/LICENSE-2_x"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    }
+  ]
+}

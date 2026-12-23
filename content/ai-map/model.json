@@ -210,13 +210,13 @@
    "also": [],
    "links": {
     "site": "https://spacexsi.com/news/grok-4-7",
-    "docs": "https://docs.grok.com/docs/models",
+    "docs": "https://docs.grok.com/developers/models",
     "repo": null
    },
    "sources": [
     {
      "title": "Grok 모델 문서",
-     "url": "https://docs.grok.com/docs/models"
+     "url": "https://docs.grok.com/developers/models"
     },
     {
      "title": "Grok 4.7 발표",

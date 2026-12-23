@@ -446,7 +446,7 @@
     }
    ],
    "claim": null,
-   "measures": "추론, 코딩, 지식 등 영어 중심 평가 9종의 가중 평균",
+   "measures": "지식 업무, 코딩, 과학, 일반 네 갈래를 25%씩 섞은 영어 평가 9종의 평균",
    "misses": "내 업무에 중요한 능력 하나가 평균에 묻힌다. 가장 높은 추론 설정의 점수라 실제 쓰는 설정과 다를 수 있다",
    "snapshot": {
     "date": "2026-12-23",
@@ -568,8 +568,8 @@
     }
    ],
    "claim": null,
-   "measures": "설명 없이 주어진 대화형 게임에서 규칙과 목표를 찾아내는 정도",
-   "misses": "실무 능력은 재지 못한다. 회사 전용 연결을 쓴 Adapter 표는 100%가 나와 Standard 표와 섞으면 안 된다",
+   "measures": "설명 없는 게임을 사람만큼 적은 행동으로 풀어내는 정도",
+   "misses": "실무 능력은 재지 못한다. 추론 상태를 이어 주는 Provider adapter 표는 이미 100%가 나와 Standard 표와 섞으면 안 된다",
    "snapshot": {
     "date": "2026-12-23",
     "url": "https://arcprize.org/leaderboard",
