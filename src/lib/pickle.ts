@@ -102,7 +102,7 @@ export const SIGHTS: SightItem[] = [
     name: "비밀번호·카드 번호",
     views: {
       model: { sight: "shut", why: "입력했다는 사실만 알고, 값은 가려진 채로 받아요." },
-      company: { sight: "half", why: "직원용 화면에는 안 나와요. 하지만 입력하는 순간에는 회사가 운영하는 브라우저를 지나가요. 회사도 이 부분은 증명하지 못했다고 적었어요." },
+      company: { sight: "half", why: "직원용 화면에는 안 나와요. 하지만 입력하는 순간에는 외부 업체 Kernel의 클라우드 브라우저를 지나가요. 회사가 볼 수 없다는 것은 증명하지 못했다고 적었어요." },
       me: { sight: "open", why: "내가 넣은 값이에요. 삭제할 수 있어요." },
     },
   },

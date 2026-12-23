@@ -5,7 +5,8 @@ import { consentOf } from "@/lib/pickle";
 
 /** 도움말이 든 예: 25,000원에 동의했는데 31,000원이 된 주문 */
 const AGREED = 25_000;
-const RANGE = { min: 1_000, max: 40_000, step: 1_000 };
+/** 도움말은 금액이 늘어난 경우만 설명한다. 줄어든 경우는 추측이라 다루지 않는다 */
+const RANGE = { min: AGREED, max: 40_000, step: 1_000 };
 const won = (value: number) => `${value.toLocaleString("ko-KR")}원`;
 
 /** 결제 직전에 금액이나 상품이 바뀌면 다시 묻는지 만져 보는 도구 */
@@ -15,7 +16,7 @@ export function ConsentLab() {
   const id = useId();
   const { asks, extra } = consentOf(AGREED, now, isChanged);
   const reason = extra > 0
-    ? `늘어난 ${won(extra)}을 알려 주고 진행할지 물어요.`
+    ? `늘어난 ${won(extra)}${isChanged ? "과 달라진 상품이나 시간" : ""}을 알려 주고 진행할지 물어요.`
     : isChanged
       ? "금액이 그대로여도 무엇이 달라졌는지 알려 주고 다시 확인해요."
       : "이미 동의한 범위 안이라 그대로 결제해요.";

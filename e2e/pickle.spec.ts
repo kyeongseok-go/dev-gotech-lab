@@ -33,8 +33,7 @@ test.describe("피클 자료", () => {
   test("동의한 범위를 넘거나 내용이 바뀌면 다시 묻는다", () => {
     expect(consentOf(25_000, 31_000, false)).toEqual({ asks: true, extra: 6_000 });
     expect(consentOf(25_000, 25_000, false)).toEqual({ asks: false, extra: 0 });
-    expect(consentOf(25_000, 22_000, false)).toEqual({ asks: false, extra: 0 });
-    expect(consentOf(25_000, 22_000, true)).toEqual({ asks: true, extra: 0 });
+    expect(consentOf(25_000, 25_000, true)).toEqual({ asks: true, extra: 0 });
   });
 
   test("정보마다 세 곳의 상태가 모두 있다", () => {
@@ -87,6 +86,23 @@ test.describe("피클 도판", () => {
     await expect(stage.getByRole("button", { name: "멈춤" })).toBeVisible();
   });
 
+  test("끝까지 재생한 뒤 다른 부탁을 고르면 멈춘 채 처음을 보여 준다", async ({ page }) => {
+    await page.clock.install();
+    await page.goto(POST);
+    await waitForHydration(page);
+    const stage = page.getByRole("figure", { name: STAGE });
+    await stage.getByRole("button", { name: "재생" }).click();
+    for (let i = 2; i <= 6; i++) {
+      await page.clock.runFor(4_300);
+      await expect(stage).toContainText(`${i}/6`);
+    }
+    await stage.getByText("내 메일에서 찾기").click();
+    await expect(stage).toContainText("1/6");
+    await expect(stage.getByRole("button", { name: "재생" })).toBeVisible();
+    await page.clock.runFor(9_000);
+    await expect(stage).toContainText("1/6");
+  });
+
   test("키보드로 부탁을 고른다", async ({ page }) => {
     await page.goto(POST);
     await waitForHydration(page);
@@ -109,12 +125,12 @@ test.describe("피클 도판", () => {
     const sees = page.getByRole("figure", { name: SEES });
     const model = sees.getByRole("listitem").filter({ hasText: "AI 모델" });
     const company = sees.getByRole("listitem").filter({ hasText: "피클 회사" });
-    await expect(model).toContainText("가려요");
-    await expect(company).toContainText("장담 못 해요");
-    await sees.getByText("대화와 기억", { exact: true }).click();
-    await expect(model).toContainText("보여요");
-    await sees.getByText("카드·계정 사용 기록").click();
-    await expect(company).toContainText("가려요");
+    for (const { name, views } of SIGHTS) {
+      await sees.getByText(name, { exact: true }).click();
+      await expect(model.locator(".sees-eye")).toHaveAttribute("data-sight", views.model.sight);
+      await expect(company.locator(".sees-eye")).toHaveAttribute("data-sight", views.company.sight);
+      await expect(company).toContainText(views.company.why);
+    }
   });
 
   test("금액과 상품에 따라 다시 묻는지가 갈린다", async ({ page }) => {
@@ -123,6 +139,9 @@ test.describe("피클 도판", () => {
     const consent = page.getByRole("figure", { name: CONSENT });
     await expect(consent).toContainText("6,000원");
     await expect(consent).toContainText("다시 물어요");
+    await consent.getByText("상품이나 시간이 바뀜").click();
+    await expect(consent).toContainText("늘어난 6,000원과 달라진 상품이나 시간을");
+    await consent.getByText("상품이나 시간이 바뀜").click();
     await consent.getByRole("slider").fill("25000");
     await expect(consent).toContainText("다시 묻지 않아요");
     await consent.getByText("상품이나 시간이 바뀜").click();
@@ -135,13 +154,19 @@ test.describe("피클 도판", () => {
   });
 
   test("움직임을 줄이면 멈춘 그림으로 보여 준다", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto(POST);
-    await waitForHydration(page);
-    const running = await page.getByRole("figure", { name: STAGE }).evaluate(
-      (el) => el.getAnimations({ subtree: true }).filter((a) => a.playState === "running").length,
-    );
-    expect(running).toBe(0);
+    // 단계를 넘긴 바로 다음에 움직이는 것의 수. 같은 순간에 재야 비교가 된다
+    const movingAfterNext = async (reducedMotion: "reduce" | "no-preference") => {
+      await page.emulateMedia({ reducedMotion });
+      await page.goto(POST);
+      await waitForHydration(page);
+      return page.getByRole("figure", { name: STAGE }).evaluate(async (el) => {
+        el.querySelector<HTMLButtonElement>('[aria-label="다음 단계"]')?.click();
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        return el.getAnimations({ subtree: true }).filter((a) => a.playState === "running").length;
+      });
+    };
+    expect(await movingAfterNext("no-preference")).toBeGreaterThan(0);
+    expect(await movingAfterNext("reduce")).toBe(0);
   });
 
   for (const width of [320, 390, 768, 1440]) {

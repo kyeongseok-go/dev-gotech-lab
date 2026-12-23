@@ -80,7 +80,7 @@ function Scene({ errand, step }: { errand: Errand; step: number }) {
       <path d="M88 4v208" className="mark-line" strokeDasharray="4 5" />
       <text x="96" y="14" className="stage-text">휴대폰 밖</text>
       {linksOf(errand).filter((link) => !isSameLink(link, [from, to])).map(([a, b]) => (
-        <path key={`${a}-${b}`} d={pathOf(a, b, 0.24, 0.76)} className="ink-line errand-link" />
+        <path key={`${a}-${b}`} d={pathOf(a, b, 0.24, 0.7)} className="ink-line errand-link" />
       ))}
       <Places onRoute={onRoute} active={new Set([from, to])} />
       <g key={`${errand.name}-${step}`}>
@@ -138,9 +138,11 @@ export function PickleStage() {
     if (!isRunning) return;
     const timer = setTimeout(() => setStep((s) => s + 1), STEP_MS);
     return () => clearTimeout(timer);
-  }, [isRunning, step]);
+  }, [isRunning, step, picked]);
 
   const pick = (index: number) => {
+    // 끝까지 본 뒤 다른 부탁을 골랐을 때 저절로 재생되지 않게 한다
+    setIsPlaying(false);
     setPicked(index);
     setStep(0);
   };
