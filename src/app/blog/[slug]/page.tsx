@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { MDXContent } from "@/components/mdx/mdx-content";
 import { Toc } from "@/components/mdx/toc";
 import { Backlinks } from "@/components/blog/backlinks";
+import { ChangeLog } from "@/components/blog/change-log";
 import { NeighborMap } from "@/components/blog/neighbor-map";
 import { ReadingProgress } from "@/components/blog/reading-progress";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -22,6 +23,7 @@ import {
 } from "@/lib/content";
 import { formatDateDot, padNumber } from "@/lib/format";
 import { SITE_URL, SITE_NAME } from "@/lib/constants";
+import { lastModified } from "@/lib/post-updates";
 import avatar from "../../../../public/images/avatar.webp";
 
 interface Props {
@@ -46,6 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: post.title,
       description: post.description ?? undefined,
       publishedTime: post.date,
+      modifiedTime: lastModified(post),
       authors: [AUTHOR.name],
       tags: post.tags,
       images: [{ ...ogImageOf(slug), alt: post.title }],
@@ -71,7 +74,7 @@ function buildJsonLd(post: NonNullable<ReturnType<typeof getBlogBySlug>>, series
     description: post.description,
     image: `${SITE_URL}${ogImageOf(post.slug).url}`,
     datePublished: post.date,
-    dateModified: post.date,
+    dateModified: lastModified(post),
     inLanguage: "ko-KR",
     url,
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
@@ -123,6 +126,9 @@ export default async function BlogPostPage({ params }: Props) {
         stamp={{ k: "Entry", v: `No.${padNumber(number)}` }}
         meta={[
           <time key="d" dateTime={post.date}>{formatDateDot(post.date)}</time>,
+          ...(post.updated
+            ? [<a key="u" href="#changes" className="underline underline-offset-4 hover:text-on-surface">고침 <time dateTime={post.updated}>{formatDateDot(post.updated)}</time></a>]
+            : []),
           `${post.readingMinutes} min read`,
           ...(toc.length > 0 ? [`§ ${padNumber(toc.filter((t) => t.level === 2).length, 2)}`] : []),
         ]}
@@ -186,6 +192,8 @@ export default async function BlogPostPage({ params }: Props) {
           <div id="article-body" className="max-w-[44rem]">
             <MDXContent collection="blogs" slug={slug} />
           </div>
+
+          <ChangeLog changes={post.changes} />
 
           {/* 시리즈 전체 목록 */}
           {series && (

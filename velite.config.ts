@@ -1,6 +1,7 @@
 import rehypePrettyCode from "rehype-pretty-code";
 import { defineCollection, defineConfig, s } from "velite";
 import { extractPostLinks } from "./src/lib/post-links";
+import { updateProblems } from "./src/lib/post-updates";
 import { readingMinutes } from "./src/lib/reading-time";
 
 // ------------------------------------------------------------------ blog --
@@ -11,6 +12,10 @@ const blogs = defineCollection({
     title: s.string().max(99),
     slug: s.slug("blogs"),
     date: s.isodate(),
+    /** 내용을 마지막으로 고친 날. 링크나 오타만 손봤다면 바꾸지 않는다 */
+    updated: s.isodate().optional(),
+    /** 무엇을 고쳤는지 한 줄씩. updated 가 있으면 필수 */
+    changes: s.array(s.object({ date: s.isodate(), note: s.string().min(1).max(120) })).default([]),
     description: s.string().max(999).optional(),
     /** 3줄 요약 (선택). 없으면 상세의 요약 박스는 description 을 보여준다 */
     tldr: s.array(s.string().max(200)).max(3).optional(),
@@ -80,4 +85,9 @@ export default defineConfig({
     ],
   },
   collections: { blogs, projects, showcase },
+  // 스키마 검사(refine)는 경고만 남기고 통과한다. 수정일 규칙은 여기서 던져 빌드를 멈춘다
+  prepare: (data) => {
+    const problems = data.blogs.flatMap((post) => updateProblems(post).map((message) => `  ${post.slug}: ${message}`));
+    if (problems.length > 0) throw new Error(`수정일 표기를 고쳐 주세요\n${problems.join("\n")}`);
+  },
 });
