@@ -1,0 +1,572 @@
+{
+ "field": "model",
+ "summary": "회사별 최신 모델과 값, 문맥 길이, 한국 이용 조건을 보고 고르는 분야",
+ "picks": [
+  {
+   "situation": "코딩 에이전트에 넣을 모델을 고를 때",
+   "pick": "claude",
+   "why": "Terminal-Bench 4.1에서 Opus 5.6 70.3%, GPT-6.3 Astra 68.2%. 오차가 겹치고 실행 도구도 달라, 지금 쓰는 도구에 맞는 쪽을 골라도 된다",
+   "alternative": "gpt",
+   "source": "https://www.tbench.ai/?version=4.1"
+  },
+  {
+   "situation": "긴 문서를 통째로 자주 넣을 때",
+   "pick": "qwen",
+   "why": "입력 1M 토큰까지 $1.50 한 단가다. GPT, Grok, Haiku는 길어지면 할증이 붙는다. 비용 기준이며 긴 글 이해력을 잰 것은 아니다",
+   "alternative": "claude",
+   "source": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
+  },
+  {
+   "situation": "분류, 요약 같은 단순한 일을 대량으로 돌릴 때",
+   "pick": "gpt",
+   "why": "Luna와 Haiku 5.5는 $0.10/$0.50로 같지만 할증 기준이 Luna는 27.2만, Haiku는 10만 토큰이다. 둘 다 한국 지원",
+   "alternative": "claude",
+   "source": "https://developers.openai.com/api/docs/pricing"
+  },
+  {
+   "situation": "사람이 읽을 한국어 답변이 중요할 때",
+   "pick": "gemini",
+   "why": "Arena 한국어 순위(12-21)에서 Gemini 4 Argon 1514, Claude Opus 5.5 1504. 사람 선호 투표라 정확도와는 다르고, Argon은 Carbon으로 바뀌었다",
+   "alternative": "claude",
+   "source": "https://arena.ai/leaderboard/text/korean"
+  },
+  {
+   "situation": "국내 회사의 한국어 지원이 필요할 때",
+   "pick": "solar",
+   "why": "한국어 문서와 공개된 단가가 있고 입력 512K까지 받는다",
+   "alternative": "hyperclova-x",
+   "source": "https://console.upstage.ai/docs/models/solar-pro-4"
+  },
+  {
+   "situation": "API로 시작해 나중에 직접 운영할 수도 있을 때",
+   "pick": "deepseek",
+   "why": "V4.1-Flash 가중치가 MIT라 매출 조건이 없다. Kimi와 Mistral 5는 큰 사업자에게 별도 조건을 둔다",
+   "alternative": "mistral",
+   "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214"
+  }
+ ],
+ "tools": [
+  {
+   "id": "claude",
+   "name": "Claude",
+   "maker": "Anthropic",
+   "kind": "model",
+   "oneLine": "Opus 5.6을 중심으로 네 등급으로 나뉜 Claude 모델군",
+   "useWhen": "코딩 에이전트나 긴 문서 작업을 맡길 때. Opus·Sonnet·Fable은 1M 토큰까지 단가가 같다",
+   "avoidWhen": "가중치를 내려받아 직접 돌려야 할 때. Haiku 5.5는 입력이 10만 토큰을 넘으면 단가가 5배다",
+   "price": {
+    "tier": "usage",
+    "note": "1M 토큰당 입력/출력: Fable 5.2 $8/$40, Opus 5.6 $4/$20, Sonnet 5.6 $2/$10, Haiku 5.5 $0.10/$0.50(입력 10만 토큰까지)"
+   },
+   "license": null,
+   "released": null,
+   "latest": {
+    "label": "Opus 5.6·Sonnet 5.6",
+    "date": "2026-12-21"
+   },
+   "korea": "한국은 API 공식 지원 국가다",
+   "also": [
+    "coding"
+   ],
+   "links": {
+    "site": "https://platform.claude.com/docs/en/models/overview",
+    "docs": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "Claude 모델 개요",
+     "url": "https://platform.claude.com/docs/en/models/overview"
+    },
+    {
+     "title": "Claude 요금",
+     "url": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+     "title": "Claude 플랫폼 릴리스 노트",
+     "url": "https://platform.claude.com/docs/en/release-notes/overview"
+    },
+    {
+     "title": "지원 국가",
+     "url": "https://platform.claude.com/docs/en/api/supported-regions"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "gpt",
+   "name": "GPT",
+   "maker": "OpenAI",
+   "kind": "model",
+   "oneLine": "Astra, Sol, Terra, Luna 네 등급으로 나뉜 GPT-6 모델군",
+   "useWhen": "같은 API 안에서 어려운 일은 Astra, 대량 처리는 Luna로 나눠 맡기고 싶을 때",
+   "avoidWhen": "한 번에 27.2만 토큰 넘게 자주 넣을 때. 넘는 순간 요청 전체에 긴 입력 요율이 붙는다",
+   "price": {
+    "tier": "usage",
+    "note": "1M 토큰당 입력/출력: 6.3 Astra $8/$40, 6.2 Sol $2/$10, 6.1 Terra $1/$5, 6 Luna $0.10/$0.50"
+   },
+   "license": null,
+   "released": null,
+   "latest": {
+    "label": "GPT-6.3 Astra",
+    "date": "2026-12-11"
+   },
+   "korea": "한국은 API 공식 지원 국가다",
+   "also": [
+    "coding"
+   ],
+   "links": {
+    "site": "https://developers.openai.com/api/docs/models",
+    "docs": "https://developers.openai.com/api/docs/pricing",
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "OpenAI 모델 문서",
+     "url": "https://developers.openai.com/api/docs/models"
+    },
+    {
+     "title": "OpenAI API 요금",
+     "url": "https://developers.openai.com/api/docs/pricing"
+    },
+    {
+     "title": "OpenAI API 변경 기록",
+     "url": "https://developers.openai.com/api/docs/changelog"
+    },
+    {
+     "title": "지원 국가",
+     "url": "https://developers.openai.com/api/docs/supported-countries"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "gemini",
+   "name": "Gemini",
+   "maker": "Google",
+   "kind": "model",
+   "oneLine": "Carbon, Neon, Helium, Hydrogen으로 나뉜 Gemini 4 모델군",
+   "useWhen": "글, 이미지, 영상, 음성을 한 모델에 함께 넣거나 무료 등급으로 먼저 시험해 보고 싶을 때",
+   "avoidWhen": "모델 이름을 오래 고정해야 할 때. 10월에 나온 Argon이 12월 15일 폐기되고 Carbon으로 넘어갔다",
+   "price": {
+    "tier": "freemium",
+    "note": "1M 토큰당 입력/출력: Carbon $4/$20, Neon $3/$15, Helium $1.50/$7.50(무료 등급 있음), 3.8 Flash $0.75/$3.75(2027년부터 두 배)"
+   },
+   "license": null,
+   "released": null,
+   "latest": {
+    "label": "Gemini Helium",
+    "date": "2026-12-18"
+   },
+   "korea": "한국은 API 공식 지원 지역이다",
+   "also": [],
+   "links": {
+    "site": "https://aistudio.google.com/docs/models",
+    "docs": "https://aistudio.google.com/docs/pricing",
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "Gemini 모델 문서",
+     "url": "https://aistudio.google.com/docs/models"
+    },
+    {
+     "title": "Gemini API 요금",
+     "url": "https://aistudio.google.com/docs/pricing"
+    },
+    {
+     "title": "Gemini API 변경 기록",
+     "url": "https://aistudio.google.com/docs/changelog"
+    },
+    {
+     "title": "지원 지역",
+     "url": "https://aistudio.google.com/docs/available-regions"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "grok",
+   "name": "Grok",
+   "maker": "SpaceXSI (옛 xAI)",
+   "kind": "model",
+   "oneLine": "출력 단가가 낮은 편인 SpaceXSI의 추론 모델",
+   "useWhen": "답이 길게 나오는 작업에서 출력 비용을 줄이고 싶을 때. 출력이 1M 토큰당 $6이다",
+   "avoidWhen": "입력이 20만 토큰을 넘을 때. 단가가 두 배가 되고 문맥도 50만 토큰까지다",
+   "price": {
+    "tier": "usage",
+    "note": "Grok 4.7 1M 토큰당 $2/$6, 입력 20만 토큰 이상은 $4/$12"
+   },
+   "license": null,
+   "released": null,
+   "latest": {
+    "label": "Grok 4.7",
+    "date": "2026-09-21"
+   },
+   "korea": "한국 이용 조건은 공식 문서에서 확인 못 함",
+   "also": [],
+   "links": {
+    "site": "https://spacexsi.com/news/grok-4-7",
+    "docs": "https://docs.grok.com/docs/models",
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "Grok 모델 문서",
+     "url": "https://docs.grok.com/docs/models"
+    },
+    {
+     "title": "Grok 4.7 발표",
+     "url": "https://spacexsi.com/news/grok-4-7"
+    },
+    {
+     "title": "Grok API 릴리스 노트",
+     "url": "https://docs.grok.com/developers/release-notes"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "muse-wonder",
+   "name": "Muse Wonder·Spark·Ember",
+   "maker": "Meta",
+   "kind": "model",
+   "oneLine": "Meta가 API로 파는 비공개 모델 세 등급",
+   "useWhen": "분류나 요약처럼 단순한 일을 대량으로 돌릴 때 Ember를, 어려운 일에는 Wonder를 시험할 때",
+   "avoidWhen": "한국에서 바로 서비스에 붙여야 할 때. 국내 이용 조건을 공식 문서에서 확인하지 못했다",
+   "price": {
+    "tier": "usage",
+    "note": "1M 토큰당 입력/출력: Wonder 1.0 $4/$20, Spark 1.3 $1.25/$4.25, Ember 1.1 $0.07/$0.35"
+   },
+   "license": null,
+   "released": null,
+   "latest": {
+    "label": "Muse Ember 1.1 (출시일 확인 못 함)",
+    "date": null
+   },
+   "korea": "한국 이용 조건 확인 못 함. 일부 문서는 지역 정책으로 열리지 않았다",
+   "also": [],
+   "links": {
+    "site": "https://dev.meta.ai/products/meta-model-api",
+    "docs": "https://dev.meta.ai/docs/pricing-rate-limits",
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "Meta Model API",
+     "url": "https://dev.meta.ai/products/meta-model-api"
+    },
+    {
+     "title": "요금과 호출 한도",
+     "url": "https://dev.meta.ai/docs/pricing-rate-limits"
+    },
+    {
+     "title": "Muse Wonder",
+     "url": "https://dev.meta.ai/models/muse-wonder"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "deepseek",
+   "name": "DeepSeek",
+   "maker": "DeepSeek",
+   "kind": "model",
+   "oneLine": "MIT로 가중치를 푸는 저가 API 모델",
+   "useWhen": "비용이 중요하고, 나중에 같은 모델을 직접 운영할 길도 열어 두고 싶을 때",
+   "avoidWhen": "한국 업무 시간에 몰아 쓸 때. 평일 10~13시와 15~19시는 피크 요금으로 두 배다",
+   "price": {
+    "tier": "usage",
+    "note": "1M 토큰당 V4.1-Flash $0.15/$0.60, V4-Pro $0.66/$1.98. 피크 시간에는 두 배"
+   },
+   "license": "MIT",
+   "released": null,
+   "latest": {
+    "label": "V4.1-Flash-1214",
+    "date": "2026-12-14"
+   },
+   "korea": "피크 시간이 한국 평일 업무 시간과 겹친다. 중국 공휴일은 빠진다",
+   "also": [
+    "local"
+   ],
+   "links": {
+    "site": "https://api-docs.deepseek.com/",
+    "docs": "https://api-docs.deepseek.com/quick_start/pricing",
+    "repo": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214"
+   },
+   "sources": [
+    {
+     "title": "DeepSeek 모델과 요금",
+     "url": "https://api-docs.deepseek.com/quick_start/pricing"
+    },
+    {
+     "title": "DeepSeek 변경 기록",
+     "url": "https://api-docs.deepseek.com/updates"
+    },
+    {
+     "title": "V4.1-Flash-1214 모델 카드",
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "qwen",
+   "name": "Qwen4-Max",
+   "maker": "Alibaba",
+   "kind": "model",
+   "oneLine": "1M 토큰까지 단가가 하나인 Alibaba의 대표 모델",
+   "useWhen": "글, 이미지, 영상이 섞인 긴 입력을 할증 없이 처리하고 싶을 때",
+   "avoidWhen": "가중치가 필요할 때. Max는 비공개라 공개 모델인 Qwen4-35B-A3B를 따로 봐야 한다",
+   "price": {
+    "tier": "usage",
+    "note": "국제 리전 1M 토큰당 $1.50/$4.50, 입력 1M까지 같은 단가. 일괄 처리는 절반"
+   },
+   "license": null,
+   "released": "2026-11-16",
+   "latest": {
+    "label": "Qwen4-Max",
+    "date": "2026-11-16"
+   },
+   "korea": "한국 이용 조건 확인 못 함",
+   "also": [],
+   "links": {
+    "site": "https://www.qwencloud.com/models/qwen4-max",
+    "docs": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "Model Studio 요금",
+     "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
+    },
+    {
+     "title": "Qwen4-Max 발표",
+     "url": "https://www.alibabacloud.com/en/press-room/alibaba-unveils-qwen4-max"
+    },
+    {
+     "title": "Qwen4-Max 모델 소개",
+     "url": "https://www.qwencloud.com/models/qwen4-max"
+    }
+   ],
+   "claim": "회사 주장: 전체 2.4조 매개변수 가운데 토큰마다 710억 개만 쓴다",
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "kimi",
+   "name": "Kimi K3.1 Pro",
+   "maker": "Moonshot AI",
+   "kind": "model",
+   "oneLine": "가중치를 공개한 1M 문맥의 대형 에이전트 모델",
+   "useWhen": "공개 가중치 모델을 API로 먼저 써 보고, 큰 서버로 옮길 가능성도 남겨 두고 싶을 때",
+   "avoidWhen": "개인 장비에서 돌리려 할 때. 전체 2.8조 매개변수다. 모델 판매 사업은 라이선스 조건도 봐야 한다",
+   "price": {
+    "tier": "usage",
+    "note": "1M 토큰당 $2/$10, 고속판 $4/$20"
+   },
+   "license": null,
+   "released": null,
+   "latest": {
+    "label": "Kimi K3.1 Pro (모델 카드 생성일 기준)",
+    "date": "2026-11-02"
+   },
+   "korea": "한국 이용 조건 확인 못 함",
+   "also": [],
+   "links": {
+    "site": "https://www.kimi.com/en/blog/kimi-k3-1-pro",
+    "docs": "https://platform.kimi.ai/docs/pricing/chat",
+    "repo": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+   },
+   "sources": [
+    {
+     "title": "Kimi API 요금",
+     "url": "https://platform.kimi.ai/docs/pricing/chat"
+    },
+    {
+     "title": "K3.1 Pro 모델 카드와 라이선스",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+    },
+    {
+     "title": "K3.1 Pro 기술 블로그",
+     "url": "https://www.kimi.com/en/blog/kimi-k3-1-pro"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "glm",
+   "name": "GLM",
+   "maker": "Z.ai",
+   "kind": "model",
+   "oneLine": "코딩 요금제로도 쓸 수 있는 Z.ai의 GLM 모델군",
+   "useWhen": "쓰던 코딩 도구에 다른 모델을 붙이거나, MIT 가중치인 GLM-5.3-Flash를 쓰고 싶을 때",
+   "avoidWhen": "GLM-5.4를 직접 운영하려 할 때. 가중치는 안전 보강 뒤 공개한다고만 했고 아직 없다",
+   "price": {
+    "tier": "usage",
+    "note": "1M 토큰당 GLM-5.4 $1.40/$4.40, GLM-5.3-Flash $0.15/$0.50. 구독형 Coding Plan 별도"
+   },
+   "license": null,
+   "released": null,
+   "latest": {
+    "label": "GLM-5.4",
+    "date": "2026-11-23"
+   },
+   "korea": "한국 이용 조건 확인 못 함",
+   "also": [
+    "coding"
+   ],
+   "links": {
+    "site": "https://z.ai/blog/glm-5.4",
+    "docs": "https://docs.z.ai/guides/llm/glm-5.4",
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "GLM-5.4 문서",
+     "url": "https://docs.z.ai/guides/llm/glm-5.4"
+    },
+    {
+     "title": "Z.ai 요금",
+     "url": "https://docs.z.ai/guides/overview/pricing"
+    },
+    {
+     "title": "GLM-5.4 발표",
+     "url": "https://z.ai/blog/glm-5.4"
+    }
+   ],
+   "claim": "회사 주장: 반복 구조(Loop Transformer) 덕분에 2~3조 매개변수 모델과 비슷한 수준이다",
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "mistral",
+   "name": "Mistral",
+   "maker": "Mistral AI",
+   "kind": "model",
+   "oneLine": "공개 가중치와 저가 API를 함께 내는 프랑스 회사의 모델군",
+   "useWhen": "유럽 회사의 모델이 필요하거나, API로 쓰다가 사내 GPU로 옮길 계획이 있을 때",
+   "avoidWhen": "정식판만 써야 할 때. Mistral 5와 Large 4 모두 아직 미리보기다",
+   "price": {
+    "tier": "usage",
+    "note": "1M 토큰당 Mistral 5 Nano $0.105/$0.30, Flash $0.21/$0.60, Large 4 $0.70/$2.10"
+   },
+   "license": null,
+   "released": null,
+   "latest": {
+    "label": "Mistral 5 Nano·Flash 미리보기",
+    "date": "2026-12-17"
+   },
+   "korea": "Mistral 5 모델 카드의 지원 언어에 한국어가 있다",
+   "also": [
+    "local"
+   ],
+   "links": {
+    "site": "https://mistral.ai/news/mistral-5",
+    "docs": "https://mistral.ai/pricing/api",
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "Mistral 5 발표",
+     "url": "https://mistral.ai/news/mistral-5"
+    },
+    {
+     "title": "Mistral API 요금",
+     "url": "https://mistral.ai/pricing/api"
+    },
+    {
+     "title": "Mistral Large 4 발표",
+     "url": "https://mistral.ai/news/mistral-large-4"
+    }
+   ],
+   "claim": "회사 주장: 매개변수 크기에 견준 성능이 공개 모델 가운데 가장 좋다",
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "solar",
+   "name": "Solar",
+   "maker": "업스테이지",
+   "kind": "model",
+   "oneLine": "한국 회사가 만들고 한국어 문서로 안내하는 업무용 모델",
+   "useWhen": "한국어 문서 업무가 중심이고 한국어 안내와 국내 회사의 지원이 필요할 때",
+   "avoidWhen": "민감한 자료를 contributor 요금으로 보내려 할 때. 싼 대신 프롬프트가 학습에 쓰인다",
+   "price": {
+    "tier": "usage",
+    "note": "1M 토큰당 정가 Pro 4 $0.30/$1.20(현재 $0.15/$0.60 표시), Mini 4.5 $0.10/$0.40(1월 6일까지 70% 할인)"
+   },
+   "license": null,
+   "released": null,
+   "latest": {
+    "label": "Solar Mini 4.5 (11월 출시, 날짜 확인 못 함)",
+    "date": null
+   },
+   "korea": "한국 회사. 영어·한국어·일본어를 지원하고 한국어 문서가 있다",
+   "also": [],
+   "links": {
+    "site": "https://www.upstage.ai/blog/ko/solar-pro-4",
+    "docs": "https://console.upstage.ai/docs/models/solar-pro-4",
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "Solar Pro 4 문서",
+     "url": "https://console.upstage.ai/docs/models/solar-pro-4"
+    },
+    {
+     "title": "업스테이지 API 요금",
+     "url": "https://www.upstage.ai/pricing/api"
+    },
+    {
+     "title": "Solar Mini 4.5 출시 글",
+     "url": "https://www.upstage.ai/blog/ko/solar-mini-4-5"
+    }
+   ],
+   "claim": "회사 주장: Mini 4.5가 한국어 평가 3종에서 비교한 국내 공개 모델보다 점수가 높다",
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "hyperclova-x",
+   "name": "HyperCLOVA X",
+   "maker": "네이버클라우드",
+   "kind": "model",
+   "oneLine": "CLOVA Studio에서 쓰는 네이버의 한국어 중심 모델",
+   "useWhen": "네이버클라우드를 이미 쓰고 있고 국내 사업자의 콘솔과 계약 안에서 AI를 붙여야 할 때",
+   "avoidWhen": "12.8만 토큰보다 긴 입력이 필요하거나, 공개된 단가만 보고 비용을 계산해야 할 때",
+   "price": {
+    "tier": "usage",
+    "note": "확인 못 함(요금 페이지에서 금액이 표시되지 않았다)"
+   },
+   "license": null,
+   "released": null,
+   "latest": {
+    "label": "HCX-007(추론), HCX-005(이미지), HCX-DASH-002",
+    "date": null
+   },
+   "korea": "한국 회사. 한국어 문서와 콘솔을 쓴다",
+   "also": [],
+   "links": {
+    "site": "https://www.ncloud.com/product/aiService/clovaStudio",
+    "docs": "https://guide.ncloud-docs.com/docs/clovastudio-model",
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "CLOVA Studio 모델 문서",
+     "url": "https://guide.ncloud-docs.com/docs/clovastudio-model"
+    },
+    {
+     "title": "CLOVA Studio 상품 페이지",
+     "url": "https://www.ncloud.com/product/aiService/clovaStudio"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-23"
+  }
+ ]
+}

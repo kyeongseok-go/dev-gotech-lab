@@ -1,0 +1,795 @@
+{
+ "field": "benchmark",
+ "summary": "점수가 무엇을 재고 무엇을 놓치는지 알고, 내 일에 맞게 직접 재는 분야",
+ "picks": [
+  {
+   "situation": "코딩 에이전트를 비교할 때",
+   "pick": "terminal-bench",
+   "why": "실행 도구와 비용까지 함께 나온다. 다만 상위권은 오차가 겹치니 1점 차이로 고르지 않는다",
+   "alternative": "deepswe",
+   "source": "https://www.tbench.ai/?version=4.1"
+  },
+  {
+   "situation": "내 업무에 맞는 모델을 정할 때",
+   "pick": "promptfoo",
+   "why": "공개 순위에는 내 일이 없다. 실제 질문과 정답 몇십 개를 직접 돌려 보는 편이 판단에 가깝다",
+   "alternative": "inspect-ai",
+   "source": "https://github.com/promptfoo/promptfoo"
+  },
+  {
+   "situation": "한국어 답변의 만족도를 볼 때",
+   "pick": "arena",
+   "why": "한국어 투표만 모은 순위가 있다. 지식의 정확도는 KMMLU-Pro 같은 시험을 따로 본다",
+   "alternative": "kmmlu-pro",
+   "source": "https://arena.ai/leaderboard/text/korean"
+  },
+  {
+   "situation": "한국 자료를 조사하는 에이전트를 볼 때",
+   "pick": "k-browsecomp",
+   "why": "한국 웹 검색을 재며, 논문에서 최신 모델도 절반을 넘지 못했다",
+   "alternative": "osworld-2",
+   "source": "https://arxiv.org/abs/2606.02404"
+  },
+  {
+   "situation": "SWE-bench 점수를 내세운 글을 읽을 때",
+   "pick": "swe-bench-pro-v2",
+   "why": "Verified인지, Pro 첫 판인지, V2인지부터 본다. 앞의 둘은 OpenAI가 더 권하지 않는다",
+   "alternative": "swe-bench-verified",
+   "source": "https://openai.com/index/separating-signal-from-noise-coding-evaluations/"
+  }
+ ],
+ "tools": [
+  {
+   "id": "terminal-bench",
+   "name": "Terminal-Bench 4.1",
+   "maker": "Harbor 프로젝트",
+   "kind": "benchmark",
+   "oneLine": "터미널에서 실제 작업을 끝까지 해내는지 보는 코딩 에이전트 평가",
+   "useWhen": "모델과 실행 도구를 묶은 조합끼리 비용까지 견줘 보고 싶을 때",
+   "avoidWhen": "모델만 떼어 비교하고 싶을 때. 참가자마다 실행 도구가 다르고 상위권은 오차가 겹친다",
+   "price": {
+    "tier": "open",
+    "note": "평가 자료 공개, 무료(모델 실행 비용 별도)"
+   },
+   "license": "Apache-2.0",
+   "released": null,
+   "latest": {
+    "label": "4.1 (66과제)",
+    "date": "2026-11-09"
+   },
+   "korea": null,
+   "also": [
+    "coding"
+   ],
+   "links": {
+    "site": "https://www.tbench.ai/",
+    "docs": "https://www.tbench.ai/benchmarks",
+    "repo": "https://github.com/harbor-framework/terminal-bench"
+   },
+   "sources": [
+    {
+     "title": "Terminal-Bench 4.1 순위표",
+     "url": "https://www.tbench.ai/?version=4.1"
+    },
+    {
+     "title": "Terminal-Bench 저장소",
+     "url": "https://github.com/harbor-framework/terminal-bench"
+    },
+    {
+     "title": "4.0 공개 글",
+     "url": "https://www.tbench.ai/news/terminal-bench-4-0"
+    }
+   ],
+   "claim": null,
+   "measures": "터미널 환경에서 여러 단계 작업을 끝내고 검증을 통과한 비율",
+   "misses": "화면 디자인, 요구사항이 모호한 일, 사람과 주고받는 협업은 재지 못한다. 과제가 66개라 작은 차이는 뜻이 없다",
+   "snapshot": {
+    "date": "2026-12-23",
+    "url": "https://www.tbench.ai/?version=4.1",
+    "top": [
+     {
+      "name": "Copilot Fusion max (GitHub Copilot)",
+      "score": 71.2,
+      "unit": "% 해결 (오차 ±2.3~2.9)"
+     },
+     {
+      "name": "Claude Opus 5.6 max (Claude Code)",
+      "score": 70.3,
+      "unit": "% 해결 (오차 ±2.3~2.9)"
+     },
+     {
+      "name": "Claude Sonnet 5.6 max (Claude Code)",
+      "score": 69.4,
+      "unit": "% 해결 (오차 ±2.3~2.9)"
+     }
+    ]
+   },
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "swe-bench-pro-v2",
+   "name": "SWE-bench Pro V2",
+   "maker": "Scale AI",
+   "kind": "benchmark",
+   "oneLine": "불량 과제를 걷어 내고 9월에 다시 낸 저장소 수정 평가",
+   "useWhen": "예전 SWE-bench Pro 점수를 인용한 글이 어느 판인지 가려 읽을 때",
+   "avoidWhen": "상위 모델을 줄 세우고 싶을 때. 전체 과제는 이미 99%대로 차서 어려운 51과제 표를 봐야 한다",
+   "price": {
+    "tier": "open",
+    "note": "평가 자료 공개, 무료(모델 실행 비용 별도)"
+   },
+   "license": "MIT",
+   "released": null,
+   "latest": {
+    "label": "V2 (642과제)",
+    "date": "2026-09-22"
+   },
+   "korea": null,
+   "also": [
+    "coding"
+   ],
+   "links": {
+    "site": "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2",
+    "docs": null,
+    "repo": "https://github.com/scaleapi/SWE-bench_Pro-os"
+   },
+   "sources": [
+    {
+     "title": "SWE-bench Pro V2 순위표",
+     "url": "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2"
+    },
+    {
+     "title": "OpenAI의 과제 감사",
+     "url": "https://openai.com/index/separating-signal-from-noise-coding-evaluations/"
+    },
+    {
+     "title": "Epoch AI 검토",
+     "url": "https://epoch.ai/benchmarks/swe-bench-pro/review"
+    }
+   ],
+   "claim": null,
+   "measures": "공개 저장소의 이슈를 고쳐 숨은 테스트를 통과하는 비율",
+   "misses": "첫 판은 약 30%가 불량 과제라는 감사가 나와 OpenAI가 추천을 거뒀다. V2 전체 점수는 천장에 닿아 차이를 못 가른다",
+   "snapshot": {
+    "date": "2026-12-23",
+    "url": "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2",
+    "top": [
+     {
+      "name": "Claude Opus 5",
+      "score": 98.0,
+      "unit": "% 해결 (어려운 51과제, 실행 도구 서로 다름)"
+     },
+     {
+      "name": "Claude Fable 5.1",
+      "score": 92.2,
+      "unit": "% 해결 (어려운 51과제, 실행 도구 서로 다름)"
+     },
+     {
+      "name": "Gemini 4 Argon",
+      "score": 92.16,
+      "unit": "% 해결 (어려운 51과제, 실행 도구 서로 다름)"
+     }
+    ]
+   },
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "swe-bench-verified",
+   "name": "SWE-bench Verified",
+   "maker": "SWE-bench 팀·OpenAI",
+   "kind": "benchmark",
+   "oneLine": "한때 표준이었지만 지금은 새 모델 비교에 권하지 않는 코딩 평가",
+   "useWhen": "2024~2025년 글에 나온 점수가 무엇을 뜻하는지 이해할 때",
+   "avoidWhen": "지금 모델을 고를 때. 검수에 참여한 OpenAI가 오염을 이유로 점수 보고를 멈추고 다른 곳에도 권했다",
+   "price": {
+    "tier": "open",
+    "note": "평가 자료 공개, 무료(모델 실행 비용 별도)"
+   },
+   "license": null,
+   "released": null,
+   "latest": {
+    "label": "OpenAI가 점수 보고 중단",
+    "date": "2026-02-23"
+   },
+   "korea": null,
+   "also": [
+    "coding"
+   ],
+   "links": {
+    "site": "https://www.swebench.com/",
+    "docs": null,
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "OpenAI의 중단 설명",
+     "url": "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"
+    },
+    {
+     "title": "SWE-bench 공식 사이트",
+     "url": "https://www.swebench.com/"
+    }
+   ],
+   "claim": null,
+   "measures": "파이썬 공개 저장소의 실제 이슈를 고쳐 테스트를 통과하는 비율",
+   "misses": "답이 학습 자료에 섞였을 가능성을 걸러 내지 못한다. 높은 점수가 새 문제를 푸는 힘인지 알 수 없다",
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "deepswe",
+   "name": "DeepSWE v1.1",
+   "maker": "Datacurve",
+   "kind": "benchmark",
+   "oneLine": "같은 실행 도구로 다섯 언어의 저장소 작업을 재는 코딩 평가",
+   "useWhen": "실행 도구의 차이를 빼고 모델끼리 비교하고 싶을 때. 모두 mini-swe-agent로 돌린다",
+   "avoidWhen": "10월 이후 나온 모델을 찾을 때. 12월 23일 기준 순위표 갱신일이 9월 22일이다",
+   "price": {
+    "tier": "open",
+    "note": "평가 자료 공개, 무료(모델 실행 비용 별도)"
+   },
+   "license": "Apache-2.0",
+   "released": null,
+   "latest": {
+    "label": "v1.1 순위표 갱신",
+    "date": "2026-09-22"
+   },
+   "korea": null,
+   "also": [
+    "coding"
+   ],
+   "links": {
+    "site": "https://deepswe.datacurve.ai/",
+    "docs": null,
+    "repo": "https://github.com/datacurve-ai/deep-swe"
+   },
+   "sources": [
+    {
+     "title": "DeepSWE 순위표",
+     "url": "https://deepswe.datacurve.ai/"
+    },
+    {
+     "title": "DeepSWE 저장소",
+     "url": "https://github.com/datacurve-ai/deep-swe"
+    }
+   ],
+   "claim": null,
+   "measures": "저장소 91곳, 5개 언어에서 만든 113과제를 같은 조건으로 해결한 비율",
+   "misses": "제품에 든 전용 에이전트의 실력은 못 잰다. 상위 세 모델이 74%로 같아 우열도 가리기 어렵다",
+   "snapshot": {
+    "date": "2026-12-23",
+    "url": "https://deepswe.datacurve.ai/",
+    "top": [
+     {
+      "name": "GPT-6 Astra xhigh",
+      "score": 74,
+      "unit": "% 해결 (오차 ±1~4)"
+     },
+     {
+      "name": "Gemini 3.8 Flash high",
+      "score": 74,
+      "unit": "% 해결 (오차 ±1~4)"
+     },
+     {
+      "name": "Claude Opus 5 max",
+      "score": 74,
+      "unit": "% 해결 (오차 ±1~4)"
+     }
+    ]
+   },
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "osworld-2",
+   "name": "OSWorld 2.0",
+   "maker": "XLANG Lab",
+   "kind": "benchmark",
+   "oneLine": "컴퓨터 화면을 보고 긴 업무를 끝까지 해내는지 재는 평가",
+   "useWhen": "화면을 직접 다루는 에이전트에게 긴 일을 맡겨도 될지 가늠할 때",
+   "avoidWhen": "클릭 한두 번짜리 자동화를 고를 때. 사람도 한 과제에 중앙값 약 1.6시간이 걸린다",
+   "price": {
+    "tier": "open",
+    "note": "평가 자료 공개, 무료(모델 실행 비용 별도)"
+   },
+   "license": "Apache-2.0",
+   "released": "2026-06-26",
+   "latest": {
+    "label": "v2.1 순위표",
+    "date": "2026-12-23"
+   },
+   "korea": null,
+   "also": [
+    "computer"
+   ],
+   "links": {
+    "site": "https://osworld-v2.xlang.ai/",
+    "docs": null,
+    "repo": "https://github.com/xlang-ai/OSWorld-V2"
+   },
+   "sources": [
+    {
+     "title": "OSWorld 2.0 순위표",
+     "url": "https://osworld-v2.xlang.ai/"
+    },
+    {
+     "title": "OSWorld 2.0 저장소",
+     "url": "https://github.com/xlang-ai/OSWorld-V2"
+    }
+   ],
+   "claim": null,
+   "measures": "여러 앱을 오가는 108개 긴 업무를 처음부터 끝까지 완료한 비율",
+   "misses": "한국 사이트나 내 업무 화면에서의 성공률은 알 수 없다. 판마다 과제가 달라 v2.1 점수를 옛 판과 섞으면 안 된다",
+   "snapshot": {
+    "date": "2026-12-23",
+    "url": "https://osworld-v2.xlang.ai/",
+    "top": [
+     {
+      "name": "Claude Opus 5 max",
+      "score": 44.33,
+      "unit": "% 완전 완료 (v2.1)"
+     },
+     {
+      "name": "Muse Spark 1.3 max",
+      "score": 39.25,
+      "unit": "% 완전 완료 (v2.1)"
+     },
+     {
+      "name": "Claude Opus 5 high",
+      "score": 36.89,
+      "unit": "% 완전 완료 (v2.1)"
+     }
+    ]
+   },
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "arena",
+   "name": "Arena (옛 LMArena)",
+   "maker": "Arena",
+   "kind": "benchmark",
+   "oneLine": "두 답변을 놓고 사람이 고른 표로 모델 순위를 매기는 곳",
+   "useWhen": "사람이 읽기에 어느 모델의 답이 나은지, 특히 한국어 순위를 따로 보고 싶을 때",
+   "avoidWhen": "사실 정확도나 코드 정답률이 중요할 때. 투표는 맞는 답이 아니라 마음에 든 답을 고른다",
+   "price": {
+    "tier": "free",
+    "note": "순위표 열람 무료"
+   },
+   "license": null,
+   "released": null,
+   "latest": {
+    "label": "한국어 순위 갱신",
+    "date": "2026-12-21"
+   },
+   "korea": "한국어 질문만 모은 순위가 따로 있다(약 14만 표)",
+   "also": [
+    "model"
+   ],
+   "links": {
+    "site": "https://arena.ai/leaderboard/text/korean",
+    "docs": "https://arena.ai/how-it-works",
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "Arena 한국어 순위",
+     "url": "https://arena.ai/leaderboard/text/korean"
+    },
+    {
+     "title": "Arena 전체 글 순위",
+     "url": "https://arena.ai/leaderboard/text"
+    },
+    {
+     "title": "이름 변경 안내",
+     "url": "https://arena.ai/blog/lmarena-is-now-arena"
+    }
+   ],
+   "claim": null,
+   "measures": "같은 질문에 대한 두 답 가운데 사람이 더 선호한 쪽",
+   "misses": "정답 여부, 안전성, 비용은 재지 못한다. 길이와 말투가 표에 영향을 줄 수 있다",
+   "snapshot": {
+    "date": "2026-12-23",
+    "url": "https://arena.ai/leaderboard/text/korean",
+    "top": [
+     {
+      "name": "Gemini 4 Argon (High)",
+      "score": 1514,
+      "unit": "점 (한국어, 12-21 갱신)"
+     },
+     {
+      "name": "Claude Opus 5.5 (High)",
+      "score": 1504,
+      "unit": "점 (한국어, 12-21 갱신)"
+     },
+     {
+      "name": "Gemini 4 Neon (xHigh)",
+      "score": 1492,
+      "unit": "점 (한국어, 12-21 갱신)"
+     }
+    ]
+   },
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "artificial-analysis",
+   "name": "Artificial Analysis Intelligence Index",
+   "maker": "Artificial Analysis",
+   "kind": "benchmark",
+   "oneLine": "아홉 가지 평가를 한 점수로 묶고 가격과 속도도 보여 주는 지수",
+   "useWhen": "후보를 몇 개로 줄이면서 성능, 가격, 속도를 한자리에서 보고 싶을 때",
+   "avoidWhen": "한국어 업무용 모델을 고를 때. 종합 지수는 영어 평가 중심이고 다국어 지수는 따로 있다",
+   "price": {
+    "tier": "free",
+    "note": "순위표 열람 무료"
+   },
+   "license": null,
+   "released": null,
+   "latest": {
+    "label": "v5.1",
+    "date": null
+   },
+   "korea": "종합 지수에 한국어가 들어 있지 않다. 다국어 지수를 따로 봐야 한다",
+   "also": [
+    "model"
+   ],
+   "links": {
+    "site": "https://artificialanalysis.ai/leaderboards/models",
+    "docs": "https://artificialanalysis.ai/methodology/intelligence-benchmarking",
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "모델 순위표",
+     "url": "https://artificialanalysis.ai/leaderboards/models"
+    },
+    {
+     "title": "평가 방법",
+     "url": "https://artificialanalysis.ai/methodology/intelligence-benchmarking"
+    }
+   ],
+   "claim": null,
+   "measures": "추론, 코딩, 지식 등 영어 중심 평가 9종의 가중 평균",
+   "misses": "내 업무에 중요한 능력 하나가 평균에 묻힌다. 가장 높은 추론 설정의 점수라 실제 쓰는 설정과 다를 수 있다",
+   "snapshot": {
+    "date": "2026-12-23",
+    "url": "https://artificialanalysis.ai/leaderboards/models",
+    "top": [
+     {
+      "name": "Claude Opus 5.6",
+      "score": 65,
+      "unit": "점 (v5.1, Max 설정)"
+     },
+     {
+      "name": "Claude Fable 5.2",
+      "score": 62,
+      "unit": "점 (v5.1, Max 설정)"
+     },
+     {
+      "name": "GPT-6.3 Astra",
+      "score": 61,
+      "unit": "점 (v5.1, Max 설정)"
+     }
+    ]
+   },
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "hle-diamond",
+   "name": "HLE-Diamond",
+   "maker": "Scale AI·CAIS",
+   "kind": "benchmark",
+   "oneLine": "전문가 시험 HLE에서 문제를 추려 다시 낸 1,000문항 평가",
+   "useWhen": "전문 지식이 필요한 어려운 문제에서 모델의 한계를 볼 때",
+   "avoidWhen": "일상 업무나 코딩용 모델을 고를 때. 시험 문제 풀이와 일 처리는 다르다",
+   "price": {
+    "tier": "free",
+    "note": "순위표 열람 무료"
+   },
+   "license": null,
+   "released": null,
+   "latest": {
+    "label": "1,000문항 정제판",
+    "date": null
+   },
+   "korea": null,
+   "also": [
+    "model"
+   ],
+   "links": {
+    "site": "https://labs.scale.com/leaderboard/hle-diamond",
+    "docs": null,
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "HLE-Diamond 순위표",
+     "url": "https://labs.scale.com/leaderboard/hle-diamond"
+    }
+   ],
+   "claim": null,
+   "measures": "여러 학문의 전문가 수준 문제를 맞힌 비율",
+   "misses": "자료를 찾고 도구를 써서 일을 끝내는 능력은 재지 못한다. 기존 HLE 점수와 나란히 놓을 수 없다",
+   "snapshot": {
+    "date": "2026-12-23",
+    "url": "https://labs.scale.com/leaderboard/hle-diamond",
+    "top": [
+     {
+      "name": "Claude Fable 5.2 high",
+      "score": 72.4,
+      "unit": "% 정답 (오차 ±2.8~2.9)"
+     },
+     {
+      "name": "Claude Opus 5.6 high",
+      "score": 69.0,
+      "unit": "% 정답 (오차 ±2.8~2.9)"
+     },
+     {
+      "name": "GPT-6.2 Astra high",
+      "score": 66.9,
+      "unit": "% 정답 (오차 ±2.8~2.9)"
+     }
+    ]
+   },
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "arc-agi-3",
+   "name": "ARC-AGI-3",
+   "maker": "ARC Prize 재단",
+   "kind": "benchmark",
+   "oneLine": "설명 없는 게임에서 규칙을 스스로 알아내는지 보는 평가",
+   "useWhen": "처음 보는 상황에 적응하는 힘과 그때 드는 비용을 함께 보고 싶을 때",
+   "avoidWhen": "업무용 모델을 바로 고를 때. 게임 환경의 점수라 문서나 코딩 실력으로 옮겨 읽기 어렵다",
+   "price": {
+    "tier": "free",
+    "note": "순위표 열람 무료"
+   },
+   "license": null,
+   "released": null,
+   "latest": {
+    "label": "Claude Opus 5.6 결과 반영",
+    "date": null
+   },
+   "korea": null,
+   "also": [
+    "model"
+   ],
+   "links": {
+    "site": "https://arcprize.org/arc-agi/3",
+    "docs": "https://arcprize.org/leaderboard",
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "ARC Prize 순위표",
+     "url": "https://arcprize.org/leaderboard"
+    },
+    {
+     "title": "ARC-AGI-3 소개",
+     "url": "https://arcprize.org/arc-agi/3"
+    }
+   ],
+   "claim": null,
+   "measures": "설명 없이 주어진 대화형 게임에서 규칙과 목표를 찾아내는 정도",
+   "misses": "실무 능력은 재지 못한다. 회사 전용 연결을 쓴 Adapter 표는 100%가 나와 Standard 표와 섞으면 안 된다",
+   "snapshot": {
+    "date": "2026-12-23",
+    "url": "https://arcprize.org/leaderboard",
+    "top": [
+     {
+      "name": "Claude Opus 5.6 xhigh",
+      "score": 86.6,
+      "unit": "% (Standard 조건)"
+     },
+     {
+      "name": "GPT-6.3 Astra max",
+      "score": 83.0,
+      "unit": "% (Standard 조건)"
+     },
+     {
+      "name": "Claude Fable 5.2 xhigh",
+      "score": 81.2,
+      "unit": "% (Standard 조건)"
+     }
+    ]
+   },
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "metr-time-horizon",
+   "name": "METR 시간 지평",
+   "maker": "METR",
+   "kind": "benchmark",
+   "oneLine": "AI가 절반쯤 성공하는 일의 길이를 사람 작업 시간으로 나타낸 지표",
+   "useWhen": "몇 년에 걸친 에이전트 능력의 흐름을 설명할 때",
+   "avoidWhen": "최신 모델을 비교할 때. 9월 8일부터 갱신하지 않고, 16시간이 넘는 값은 믿기 어렵다고 밝힌다",
+   "price": {
+    "tier": "free",
+    "note": "순위표 열람 무료"
+   },
+   "license": null,
+   "released": null,
+   "latest": {
+    "label": "갱신 중단 안내",
+    "date": "2026-09-08"
+   },
+   "korea": null,
+   "also": [
+    "coding"
+   ],
+   "links": {
+    "site": "https://metr.org/time-horizons/",
+    "docs": null,
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "METR 시간 지평",
+     "url": "https://metr.org/time-horizons/"
+    }
+   ],
+   "claim": null,
+   "measures": "사람이 걸리는 시간으로 환산한, 모델이 절반 확률로 끝내는 과제의 길이",
+   "misses": "긴 과제가 부족해 최신 모델의 한계를 재지 못한다. AI가 그 시간만큼 혼자 일한다는 뜻도 아니다",
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "k-browsecomp",
+   "name": "K-BrowseComp",
+   "maker": "prometheus-eval 연구진",
+   "kind": "benchmark",
+   "oneLine": "한국 웹에서 여러 단계를 거쳐 답을 찾는지 재는 검색 평가",
+   "useWhen": "한국 자료를 조사하는 에이전트를 고르거나 직접 만든 것을 시험할 때",
+   "avoidWhen": "검색 없이 답하는 챗봇의 한국어 말투나 글솜씨를 보고 싶을 때",
+   "price": {
+    "tier": "open",
+    "note": "평가 자료 공개, 무료(모델 실행 비용 별도)"
+   },
+   "license": "MIT",
+   "released": "2026-06",
+   "latest": {
+    "label": "논문 v2",
+    "date": "2026-11-16"
+   },
+   "korea": "한국 맥락의 문제 400개. 사람이 검증한 것은 300개다",
+   "also": [
+    "assistant"
+   ],
+   "links": {
+    "site": "https://arxiv.org/abs/2606.02404",
+    "docs": null,
+    "repo": "https://github.com/prometheus-eval/K-BrowseComp"
+   },
+   "sources": [
+    {
+     "title": "K-BrowseComp 논문",
+     "url": "https://arxiv.org/abs/2606.02404"
+    },
+    {
+     "title": "K-BrowseComp 저장소",
+     "url": "https://github.com/prometheus-eval/K-BrowseComp"
+    }
+   ],
+   "claim": "논문 결과: 최신 모델도 30~45.67%, 독자 AI 파운데이션 모델 사업의 국산 모델은 0~10.33%였다",
+   "measures": "한국어 웹을 여러 번 검색하고 엮어야 나오는 짧은 답을 맞힌 비율",
+   "misses": "긴 보고서의 질이나 네이버 로그인 안쪽 자료는 재지 못한다. 웹이 바뀌면 답도 달라질 수 있다",
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "kmmlu-pro",
+   "name": "KMMLU-Pro",
+   "maker": "LG AI연구원",
+   "kind": "benchmark",
+   "oneLine": "한국 국가전문자격 시험 2,822문항으로 만든 지식 평가",
+   "useWhen": "법, 의료, 회계처럼 한국 제도와 전문 지식이 필요한 모델을 비교할 때",
+   "avoidWhen": "상업용 제품의 학습 자료로 쓰려 할 때. 비상업, 변경 금지 라이선스다",
+   "price": {
+    "tier": "open",
+    "note": "평가 자료 공개, 무료(모델 실행 비용 별도)"
+   },
+   "license": "CC-BY-NC-ND-4.0",
+   "released": "2025-07",
+   "latest": {
+    "label": "첫 공개판",
+    "date": null
+   },
+   "korea": "한국 자격시험 원문을 쓴다",
+   "also": [
+    "model"
+   ],
+   "links": {
+    "site": "https://huggingface.co/datasets/LGAI-EXAONE/KMMLU-Pro",
+    "docs": null,
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "KMMLU-Pro 자료",
+     "url": "https://huggingface.co/datasets/LGAI-EXAONE/KMMLU-Pro"
+    },
+    {
+     "title": "KMMLU-Pro 논문",
+     "url": "https://arxiv.org/abs/2507.08924"
+    }
+   ],
+   "claim": null,
+   "measures": "한국 전문자격 시험의 객관식 문제를 맞힌 비율",
+   "misses": "문서 작성이나 상담 같은 실제 업무는 재지 못한다. 공개된 시험이라 학습 자료에 섞였을 수 있다",
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "promptfoo",
+   "name": "promptfoo",
+   "maker": "OpenAI (인수)",
+   "kind": "opensource",
+   "oneLine": "내 질문과 정답으로 여러 모델과 프롬프트를 비교하는 도구",
+   "useWhen": "공개 순위 대신 내 업무 예문 몇십 개로 모델을 골라야 할 때",
+   "avoidWhen": "특정 모델 회사와 무관한 도구가 꼭 필요할 때. 지금은 OpenAI 소속이다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료(모델 사용료 별도)"
+   },
+   "license": "MIT",
+   "released": "2023-05-04",
+   "latest": {
+    "label": "0.128.0",
+    "date": "2026-12-13"
+   },
+   "korea": null,
+   "also": [
+    "framework"
+   ],
+   "links": {
+    "site": "https://www.promptfoo.dev/",
+    "docs": null,
+    "repo": "https://github.com/promptfoo/promptfoo"
+   },
+   "sources": [
+    {
+     "title": "promptfoo 저장소",
+     "url": "https://github.com/promptfoo/promptfoo"
+    }
+   ],
+   "claim": null,
+   "measures": "내가 정한 정답 조건이나 채점 기준을 통과한 비율",
+   "misses": "예문이 적거나 치우치면 결과도 그만큼 치우친다. 모델이 채점하면 채점 실수도 섞인다",
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "inspect-ai",
+   "name": "Inspect AI",
+   "maker": "영국 AI 보안 연구소 (AISI)",
+   "kind": "opensource",
+   "oneLine": "에이전트와 모델 평가를 파이썬으로 짜고 기록을 살피는 도구",
+   "useWhen": "도구를 쓰는 에이전트를 격리된 환경에서 돌리고 과정까지 들여다보며 평가할 때",
+   "avoidWhen": "프롬프트 두세 개만 빨리 비교할 때. 파이썬으로 평가를 짜야 해 준비가 더 든다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료(모델 사용료 별도)"
+   },
+   "license": "MIT",
+   "released": null,
+   "latest": {
+    "label": "0.3.298",
+    "date": "2026-12-16"
+   },
+   "korea": null,
+   "also": [
+    "framework"
+   ],
+   "links": {
+    "site": "https://inspect.aisi.org.uk/",
+    "docs": null,
+    "repo": "https://github.com/UKGovernmentBEIS/inspect_ai"
+   },
+   "sources": [
+    {
+     "title": "Inspect AI 저장소",
+     "url": "https://github.com/UKGovernmentBEIS/inspect_ai"
+    }
+   ],
+   "claim": null,
+   "measures": "직접 짠 과제나 미리 준비된 200개 넘는 평가에서 거둔 성적",
+   "misses": "무엇을 재야 하는지는 정해 주지 않는다. 과제가 실제 일과 다르면 점수도 뜻이 약하다",
+   "verifiedAt": "2026-12-23"
+  }
+ ]
+}

@@ -1,0 +1,603 @@
+{
+  "field": "computer",
+  "summary": "AI가 브라우저와 컴퓨터 화면을 직접 보고 누르게 하는 도구를 고르는 분야",
+  "picks": [
+    {
+      "situation": "ChatGPT로 데스크톱 앱까지 조작하고 싶을 때",
+      "pick": "openai-skydive",
+      "why": "Mac과 Windows 화면을 실시간으로 보며 조작하는 공식 기능이다",
+      "alternative": "freefall",
+      "source": "https://openai.com/index/meet-skydive/"
+    },
+    {
+      "situation": "오픈소스로 화면 조작을 시험해 볼 때",
+      "pick": "opensky",
+      "why": "Mac, Windows, Linux용이 있고 화면 언어로 한국어를 고를 수 있다",
+      "alternative": "freefall",
+      "source": "https://github.com/saadkamal/opensky"
+    },
+    {
+      "situation": "로그인된 브라우저에서 웹 업무를 맡길 때",
+      "pick": "aside",
+      "why": "무료 요금제가 있고 쓰던 AI 구독을 연결할 수 있다",
+      "alternative": "claude-in-chrome",
+      "source": "https://aside.com/pricing"
+    },
+    {
+      "situation": "코딩 에이전트가 웹 화면을 확인하게 할 때",
+      "pick": "playwright-cli",
+      "why": "공식 안내가 코딩 에이전트에는 토큰을 아끼는 CLI 방식을 권한다",
+      "alternative": "agent-browser",
+      "source": "https://github.com/microsoft/playwright-cli"
+    },
+    {
+      "situation": "느린 페이지나 콘솔 오류의 원인을 찾을 때",
+      "pick": "chrome-devtools-mcp",
+      "why": "에이전트가 크롬 개발자 도구의 성능·네트워크 정보를 읽는다",
+      "alternative": "playwright-cli",
+      "source": "https://github.com/ChromeDevTools/chrome-devtools-mcp"
+    },
+    {
+      "situation": "파이썬으로 웹 작업 에이전트를 만들 때",
+      "pick": "browser-use",
+      "why": "MIT 라이선스이고 클라우드 브라우저도 구독 없이 쓴 만큼 낸다",
+      "alternative": "stagehand",
+      "source": "https://browser-use.com/pricing"
+    },
+    {
+      "situation": "내 제품에 화면 조작 기능을 넣을 때",
+      "pick": "claude-computer-use",
+      "why": "실행 환경을 직접 두고 API로 화면 조작 도구를 부른다",
+      "alternative": "cua",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool"
+    }
+  ],
+  "tools": [
+    {
+      "id": "openai-skydive",
+      "name": "Skydive",
+      "maker": "OpenAI",
+      "kind": "agent",
+      "oneLine": "화면을 실시간으로 보며 Mac과 Windows를 조작하는 ChatGPT 기능",
+      "useWhen": "API가 없는 데스크톱 앱의 일을 ChatGPT에 맡기고 싶을 때",
+      "avoidWhen": "Plus로 계속 쓰려 할 때. 1월 2일까지 주 1시간 체험만 열려 있다",
+      "price": {
+        "tier": "paid",
+        "note": "ChatGPT Pro(월 $100부터)와 Business Premium에 포함. Plus는 2027-01-02까지 주 1시간"
+      },
+      "license": null,
+      "released": "2026-12-14",
+      "latest": {
+        "label": "Windows 지원 추가",
+        "date": "2026-12-18"
+      },
+      "korea": "공식 제외 지역은 EEA·영국·스위스(Pro)이고 한국은 목록에 없다",
+      "also": [
+        "assistant"
+      ],
+      "links": {
+        "site": "https://openai.com/index/meet-skydive/",
+        "docs": "https://learn.chatgpt.com/docs/features/skydive",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "OpenAI: Skydive 소개",
+          "url": "https://openai.com/index/meet-skydive/"
+        },
+        {
+          "title": "Skydive 도움말",
+          "url": "https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows"
+        },
+        {
+          "title": "연말 체험 안내",
+          "url": "https://help.openai.com/en/articles/20001753-skydive-holiday-promo"
+        }
+      ],
+      "claim": "회사 주장: OSWorld 2.1 과제를 평균 약 2분에 끝낸다(비교 대상 11분)",
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "freefall",
+      "name": "Freefall",
+      "maker": "walidboulanouar",
+      "kind": "opensource",
+      "oneLine": "Skydive 공개 다음 날 나온 오픈소스 컴퓨터 조작 도구",
+      "useWhen": "Apple Silicon Mac에서 오픈소스로 화면 조작을 실험하거나 MCP로 붙여 보고 싶을 때",
+      "avoidWhen": "업무용 PC에 바로 깔려 할 때. 앱에 서명이 없고 Windows·Linux는 미리보기다",
+      "price": {
+        "tier": "open",
+        "note": "프로그램은 무료. 모델 비용은 따로"
+      },
+      "license": "MIT",
+      "released": "2026-12-15",
+      "latest": {
+        "label": "v0.3.0",
+        "date": "2026-12-17"
+      },
+      "korea": null,
+      "also": [],
+      "links": {
+        "site": null,
+        "docs": null,
+        "repo": "https://github.com/walidboulanouar/freefall"
+      },
+      "sources": [
+        {
+          "title": "Freefall 저장소",
+          "url": "https://github.com/walidboulanouar/freefall"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "opensky",
+      "name": "OpenSky",
+      "maker": "saadkamal",
+      "kind": "opensource",
+      "oneLine": "한국어 화면이 있는 오픈소스 컴퓨터 조작 앱",
+      "useWhen": "한국어 메뉴로 Mac, Windows, Linux에서 화면 조작을 시험하고 싶을 때",
+      "avoidWhen": "안정된 버전이 필요할 때. 공개한 지 열흘이 안 됐고 아직 0.9판이다",
+      "price": {
+        "tier": "open",
+        "note": "프로그램은 무료. 모델 비용은 따로"
+      },
+      "license": "MIT",
+      "released": "2026-12-14",
+      "latest": {
+        "label": "v0.9.11",
+        "date": "2026-12-23"
+      },
+      "korea": "화면 언어로 한국어를 고를 수 있다",
+      "also": [],
+      "links": {
+        "site": "https://saadkamal.github.io/opensky/",
+        "docs": null,
+        "repo": "https://github.com/saadkamal/opensky"
+      },
+      "sources": [
+        {
+          "title": "OpenSky 저장소",
+          "url": "https://github.com/saadkamal/opensky"
+        },
+        {
+          "title": "OpenSky 소개 페이지",
+          "url": "https://saadkamal.github.io/opensky/"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "deskdive",
+      "name": "DeskDive",
+      "maker": "lymvista",
+      "kind": "opensource",
+      "oneLine": "실행 파일 하나로 도는 Rust 기반 컴퓨터 조작 도구",
+      "useWhen": "이미 쓰는 에이전트에 MCP로 화면 조작 기능만 더하고 싶을 때",
+      "avoidWhen": "Linux Wayland에서 조작까지 해야 할 때. 화면 캡처만 된다",
+      "price": {
+        "tier": "open",
+        "note": "프로그램은 무료. 모델 비용은 따로"
+      },
+      "license": "MIT OR Apache-2.0",
+      "released": "2026-12-15",
+      "latest": {
+        "label": "v0.4.2",
+        "date": "2026-12-21"
+      },
+      "korea": null,
+      "also": [],
+      "links": {
+        "site": "https://lymvista.github.io/DeskDive/",
+        "docs": null,
+        "repo": "https://github.com/lymvista/DeskDive"
+      },
+      "sources": [
+        {
+          "title": "DeskDive 저장소",
+          "url": "https://github.com/lymvista/DeskDive"
+        },
+        {
+          "title": "DeskDive 소개 페이지",
+          "url": "https://lymvista.github.io/DeskDive/"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "aside",
+      "name": "Aside",
+      "maker": "Aside Computer",
+      "kind": "app",
+      "oneLine": "로그인된 내 브라우저에서 일하는 AI 브라우저",
+      "useWhen": "로그인이 필요한 웹 작업을 맡기고, 코딩 에이전트에서도 CLI나 MCP로 부르고 싶을 때",
+      "avoidWhen": "브라우저 밖의 데스크톱 앱을 조작해야 할 때",
+      "price": {
+        "tier": "freemium",
+        "note": "무료(주 125크레딧, 쓰던 AI 구독 연결 가능), Pro $20, Max $200(월)"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "Peek, Mini Aside, Vault 추가. 2.0은 12월 4일 공개",
+        "date": "2026-12-18"
+      },
+      "korea": null,
+      "also": [
+        "assistant"
+      ],
+      "links": {
+        "site": "https://aside.com",
+        "docs": "https://docs.aside.com",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Aside 변경 기록",
+          "url": "https://aside.com/changelog"
+        },
+        {
+          "title": "Aside 요금",
+          "url": "https://aside.com/pricing"
+        },
+        {
+          "title": "Aside 공식 사이트",
+          "url": "https://aside.com"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "comet",
+      "name": "Comet",
+      "maker": "Perplexity",
+      "kind": "app",
+      "oneLine": "검색과 웹 작업을 함께 하는 Perplexity의 브라우저",
+      "useWhen": "PC와 휴대폰에서 검색, 요약, 간단한 웹 작업을 한 브라우저로 하고 싶을 때",
+      "avoidWhen": "스크립트로 브라우저를 자동화해야 할 때",
+      "price": {
+        "tier": "free",
+        "note": "브라우저는 무료"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "최신판 번호는 확인 못 함",
+        "date": null
+      },
+      "korea": "한국어 소개 페이지가 있다",
+      "also": [
+        "assistant"
+      ],
+      "links": {
+        "site": "https://www.perplexity.ai/comet",
+        "docs": null,
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Comet 공식 페이지",
+          "url": "https://www.perplexity.ai/comet"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "claude-in-chrome",
+      "name": "Claude in Chrome",
+      "maker": "Anthropic",
+      "kind": "app",
+      "oneLine": "쓰던 크롬 안에서 Claude가 페이지를 읽고 누르는 확장 프로그램",
+      "useWhen": "Claude 유료 요금제를 쓰고, 만들던 웹 화면을 Claude Code로 확인하고 싶을 때",
+      "avoidWhen": "금융이나 민감한 계정을 열어 둔 브라우저일 때. 공식 문서도 위험을 경고한다",
+      "price": {
+        "tier": "paid",
+        "note": "Claude 유료 요금제(Pro·Max·Ultra·Team·Enterprise)에 포함"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "옆 패널이 Cowork 세션으로 동작",
+        "date": null
+      },
+      "korea": null,
+      "also": [
+        "coding"
+      ],
+      "links": {
+        "site": "https://support.claude.com/en/articles/12012173-get-started-with-claude-in-chrome",
+        "docs": "https://code.claude.com/docs/en/chrome",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Claude in Chrome 시작 안내",
+          "url": "https://support.claude.com/en/articles/12012173-get-started-with-claude-in-chrome"
+        },
+        {
+          "title": "Claude Code의 크롬 연결 문서",
+          "url": "https://code.claude.com/docs/en/chrome.md"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "claude-computer-use",
+      "name": "Claude 컴퓨터 사용 도구",
+      "maker": "Anthropic",
+      "kind": "api",
+      "oneLine": "화면 조작을 내 프로그램에 넣는 Claude API 도구 모음",
+      "useWhen": "자체 제품에 화면 조작 기능을 넣고 실행 환경을 직접 통제할 때",
+      "avoidWhen": "코드를 쓰지 않고 완성된 앱을 바로 쓰고 싶을 때",
+      "price": {
+        "tier": "usage",
+        "note": "Claude API 토큰 요금대로 쓴 만큼"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "computer_toolset_20260801. 도구 17개로 나뉜 판",
+        "date": null
+      },
+      "korea": null,
+      "also": [
+        "framework"
+      ],
+      "links": {
+        "site": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool",
+        "docs": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Claude 컴퓨터 사용 도구 문서",
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool.md"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "browser-use",
+      "name": "Browser Use",
+      "maker": "Browser Use",
+      "kind": "opensource",
+      "oneLine": "AI가 웹 브라우저를 조작하게 하는 파이썬 라이브러리",
+      "useWhen": "파이썬으로 웹 작업 에이전트를 만들고, 필요하면 클라우드 브라우저로 옮기고 싶을 때",
+      "avoidWhen": "0.x 코드를 그대로 쓸 때. 1.0에서 구조가 크게 바뀌었다",
+      "price": {
+        "tier": "open",
+        "note": "라이브러리는 무료. 클라우드 브라우저는 시간당 $0.06, 구독 없음"
+      },
+      "license": "MIT",
+      "released": "2024-11-06",
+      "latest": {
+        "label": "1.0.12. 1.0은 11월 10일 공개",
+        "date": "2026-12-08"
+      },
+      "korea": null,
+      "also": [
+        "automation"
+      ],
+      "links": {
+        "site": "https://browser-use.com",
+        "docs": null,
+        "repo": "https://github.com/browser-use/browser-use"
+      },
+      "sources": [
+        {
+          "title": "browser-use 저장소",
+          "url": "https://github.com/browser-use/browser-use"
+        },
+        {
+          "title": "Browser Use 요금",
+          "url": "https://browser-use.com/pricing"
+        }
+      ],
+      "claim": "회사 주장: Stealth Bench V2에서 97.6%를 기록했다",
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "stagehand",
+      "name": "Stagehand",
+      "maker": "Browserbase",
+      "kind": "opensource",
+      "oneLine": "코드와 자연어 지시를 섞어 브라우저를 다루는 개발 도구",
+      "useWhen": "TypeScript나 Python으로, 정해진 단계와 AI 판단을 섞은 웹 자동화를 만들 때",
+      "avoidWhen": "화면이 바뀌지 않는 사이트를 고정된 스크립트로 돌리면 충분할 때",
+      "price": {
+        "tier": "open",
+        "note": "라이브러리는 무료. Browserbase 클라우드는 무료, $20, $99(월) 요금제"
+      },
+      "license": "MIT",
+      "released": "2024-10-29",
+      "latest": {
+        "label": "4.5.0. 4.0은 8월 10일 공개",
+        "date": "2026-12-16"
+      },
+      "korea": null,
+      "also": [
+        "automation"
+      ],
+      "links": {
+        "site": "https://www.browserbase.com/pricing",
+        "docs": "https://docs.browserbase.com/account/billing/plans",
+        "repo": "https://github.com/browserbase/stagehand"
+      },
+      "sources": [
+        {
+          "title": "Stagehand 저장소",
+          "url": "https://github.com/browserbase/stagehand"
+        },
+        {
+          "title": "Browserbase 요금 문서",
+          "url": "https://docs.browserbase.com/account/billing/plans"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "playwright-cli",
+      "name": "Playwright CLI·MCP",
+      "maker": "Microsoft",
+      "kind": "opensource",
+      "oneLine": "코딩 에이전트가 브라우저를 열고 확인하게 하는 도구",
+      "useWhen": "코딩 에이전트가 만든 웹 화면을 직접 눌러 보며 검사하게 할 때",
+      "avoidWhen": "로그인된 내 평소 브라우저로 개인 업무를 맡기고 싶을 때",
+      "price": {
+        "tier": "open",
+        "note": "무료"
+      },
+      "license": "Apache-2.0",
+      "released": "2026-01-26",
+      "latest": {
+        "label": "CLI 0.1.27. 같은 날 MCP 0.0.88 공개",
+        "date": "2026-12-17"
+      },
+      "korea": null,
+      "also": [
+        "coding"
+      ],
+      "links": {
+        "site": null,
+        "docs": "https://github.com/microsoft/playwright-mcp",
+        "repo": "https://github.com/microsoft/playwright-cli"
+      },
+      "sources": [
+        {
+          "title": "playwright-cli 저장소",
+          "url": "https://github.com/microsoft/playwright-cli"
+        },
+        {
+          "title": "playwright-mcp 저장소",
+          "url": "https://github.com/microsoft/playwright-mcp"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "agent-browser",
+      "name": "agent-browser",
+      "maker": "Vercel Labs",
+      "kind": "opensource",
+      "oneLine": "에이전트가 명령줄로 부르는 브라우저 조작 도구",
+      "useWhen": "셸 명령을 쓰는 에이전트에 브라우저 조작을 짧은 명령으로 붙이고 싶을 때",
+      "avoidWhen": "명령줄 없이 쓰는 완성된 앱이 필요할 때",
+      "price": {
+        "tier": "open",
+        "note": "무료"
+      },
+      "license": "Apache-2.0",
+      "released": "2026-01-11",
+      "latest": {
+        "label": "v0.45.1. 0.45.0(11-25)에서 Firefox 엔진 추가",
+        "date": "2026-12-15"
+      },
+      "korea": null,
+      "also": [
+        "coding"
+      ],
+      "links": {
+        "site": "https://agent-browser.dev",
+        "docs": null,
+        "repo": "https://github.com/vercel-labs/agent-browser"
+      },
+      "sources": [
+        {
+          "title": "agent-browser 저장소",
+          "url": "https://github.com/vercel-labs/agent-browser"
+        },
+        {
+          "title": "agent-browser 공식 사이트",
+          "url": "https://agent-browser.dev"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "chrome-devtools-mcp",
+      "name": "Chrome DevTools MCP",
+      "maker": "Google Chrome",
+      "kind": "opensource",
+      "oneLine": "에이전트에게 크롬 개발자 도구를 열어 주는 MCP 서버",
+      "useWhen": "느린 화면, 네트워크 오류, 콘솔 오류의 원인을 에이전트가 직접 찾게 할 때",
+      "avoidWhen": "주소가 밖으로 나가면 안 될 때. 성능 추적 중 주소를 구글 CrUX로 보낼 수 있다",
+      "price": {
+        "tier": "open",
+        "note": "무료"
+      },
+      "license": "BSD-3-Clause",
+      "released": "2025-09-11",
+      "latest": {
+        "label": "v1.17.0",
+        "date": "2026-12-17"
+      },
+      "korea": null,
+      "also": [
+        "coding"
+      ],
+      "links": {
+        "site": null,
+        "docs": null,
+        "repo": "https://github.com/ChromeDevTools/chrome-devtools-mcp"
+      },
+      "sources": [
+        {
+          "title": "chrome-devtools-mcp 저장소",
+          "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "cua",
+      "name": "Cua",
+      "maker": "Cua",
+      "kind": "opensource",
+      "oneLine": "에이전트가 데스크톱을 조작하게 하는 드라이버와 클라우드",
+      "useWhen": "내 에이전트에 CLI나 MCP로 데스크톱 조작을 붙이거나 전용 클라우드 Mac이 필요할 때",
+      "avoidWhen": "클라우드 Mac을 잠깐만 빌리려 할 때. 최소 24시간 단위다",
+      "price": {
+        "tier": "open",
+        "note": "Cua Driver는 무료. 클라우드 macOS는 유료이고 금액은 확인 못 함"
+      },
+      "license": "MIT",
+      "released": "2025-01-31",
+      "latest": {
+        "label": "Cua Driver가 중심이 되고 Cua Spaces는 유지보수만 한다",
+        "date": null
+      },
+      "korea": null,
+      "also": [
+        "automation"
+      ],
+      "links": {
+        "site": "https://cua.ai",
+        "docs": null,
+        "repo": "https://github.com/trycua/cua"
+      },
+      "sources": [
+        {
+          "title": "Cua 저장소",
+          "url": "https://github.com/trycua/cua"
+        },
+        {
+          "title": "Cua 공식 사이트",
+          "url": "https://cua.ai"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    }
+  ]
+}

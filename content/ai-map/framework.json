@@ -1,0 +1,567 @@
+{
+  "field": "framework",
+  "summary": "에이전트를 직접 만들고 도구, 데이터, 편집기와 잇는 방법을 고르는 분야",
+  "picks": [
+    {
+      "situation": "내 도구나 데이터를 여러 AI 앱에 연결할 때",
+      "pick": "mcp",
+      "why": "여러 앱이 함께 쓰는 공개 연결 규격이다",
+      "alternative": "fastmcp",
+      "source": "https://modelcontextprotocol.io/specification/2026-07-28/changelog"
+    },
+    {
+      "situation": "파이썬으로 MCP 서버를 만들 때",
+      "pick": "fastmcp",
+      "why": "함수를 등록하면 규격 처리는 라이브러리가 맡는다",
+      "alternative": "mcp",
+      "source": "https://gofastmcp.com"
+    },
+    {
+      "situation": "웹 앱에 대화 화면과 에이전트를 넣을 때",
+      "pick": "vercel-ai-sdk",
+      "why": "TypeScript 하나로 모델 연결과 화면을 함께 다룬다",
+      "alternative": "mastra",
+      "source": "https://ai-sdk.dev/docs/introduction"
+    },
+    {
+      "situation": "멈췄다 이어지는 긴 작업 흐름을 만들 때",
+      "pick": "langgraph",
+      "why": "단계와 상태를 직접 정하고 사람 확인을 끼워 넣을 수 있다",
+      "alternative": "microsoft-agent-framework",
+      "source": "https://docs.langchain.com/oss/python/langgraph/overview"
+    },
+    {
+      "situation": "파일을 고치고 명령을 실행하는 에이전트를 만들 때",
+      "pick": "claude-agent-sdk",
+      "why": "Claude Code가 쓰는 도구를 라이브러리로 부른다",
+      "alternative": "openai-agents-sdk",
+      "source": "https://code.claude.com/docs/en/agent-sdk/overview"
+    },
+    {
+      "situation": "모델 답을 정해진 자료형으로 받아야 할 때",
+      "pick": "pydantic-ai",
+      "why": "출력 형식 검사가 도구의 중심이다",
+      "alternative": "openai-agents-sdk",
+      "source": "https://github.com/pydantic/pydantic-ai"
+    },
+    {
+      "situation": ".NET이나 Java로 에이전트를 만들 때",
+      "pick": "microsoft-agent-framework",
+      "why": ".NET을 공식 지원한다. Java라면 구글 ADK를 본다",
+      "alternative": "google-adk",
+      "source": "https://github.com/microsoft/agent-framework"
+    }
+  ],
+  "tools": [
+    {
+      "id": "mcp",
+      "name": "MCP (Model Context Protocol)",
+      "maker": "MCP 프로젝트",
+      "kind": "concept",
+      "oneLine": "AI 앱과 외부 도구·데이터를 잇는 공개 규격",
+      "useWhen": "만든 도구를 여러 AI 앱에서 함께 쓰게 하고 싶을 때",
+      "avoidWhen": "한 프로그램 안에서만 쓰는 함수 몇 개를 모델에 붙일 때",
+      "price": {
+        "tier": "open",
+        "note": "무료 공개 규격"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "2026-07-28 규격. 연결 세션과 초기화 단계를 없앰",
+        "date": "2026-07-28"
+      },
+      "korea": null,
+      "also": [
+        "skills"
+      ],
+      "links": {
+        "site": "https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro",
+        "docs": "https://modelcontextprotocol.io/specification/2026-07-28/changelog",
+        "repo": "https://github.com/modelcontextprotocol/modelcontextprotocol"
+      },
+      "sources": [
+        {
+          "title": "MCP 2026-07-28 변경점",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/changelog"
+        },
+        {
+          "title": "MCP 규격 저장소",
+          "url": "https://github.com/modelcontextprotocol/modelcontextprotocol"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "fastmcp",
+      "name": "FastMCP",
+      "maker": "Prefect",
+      "kind": "framework",
+      "oneLine": "파이썬 함수로 MCP 서버와 클라이언트를 만드는 도구",
+      "useWhen": "사내 API나 데이터를 파이썬으로 빠르게 MCP 서버로 만들 때",
+      "avoidWhen": "공식 SDK만 쓰기로 했거나 파이썬을 쓰지 않을 때",
+      "price": {
+        "tier": "open",
+        "note": "라이브러리는 무료"
+      },
+      "license": "Apache-2.0",
+      "released": "2024-11-30",
+      "latest": {
+        "label": "4.2.11. 4.0은 8월 31일 공개",
+        "date": "2026-12-22"
+      },
+      "korea": null,
+      "also": [],
+      "links": {
+        "site": "https://gofastmcp.com",
+        "docs": null,
+        "repo": "https://github.com/PrefectHQ/fastmcp"
+      },
+      "sources": [
+        {
+          "title": "FastMCP 저장소",
+          "url": "https://github.com/PrefectHQ/fastmcp"
+        },
+        {
+          "title": "FastMCP 공식 사이트",
+          "url": "https://gofastmcp.com"
+        }
+      ],
+      "claim": "회사 주장: MCP 서버의 70%가 FastMCP 계열로 돌아간다",
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "agent-client-protocol",
+      "name": "Agent Client Protocol (ACP)",
+      "maker": "ACP 프로젝트",
+      "kind": "concept",
+      "oneLine": "코드 편집기와 코딩 에이전트를 잇는 공개 규격",
+      "useWhen": "만든 코딩 에이전트를 여러 편집기에 붙이거나, 편집기에 여러 에이전트를 붙일 때",
+      "avoidWhen": "에이전트에 도구나 데이터를 연결할 때. 그 일은 MCP가 맡는다",
+      "price": {
+        "tier": "open",
+        "note": "무료 공개 규격"
+      },
+      "license": "Apache-2.0",
+      "released": null,
+      "latest": {
+        "label": "v1.26.1. v2 스키마는 베타",
+        "date": "2026-12-22"
+      },
+      "korea": null,
+      "also": [
+        "coding"
+      ],
+      "links": {
+        "site": "https://agentclientprotocol.com/get-started/introduction",
+        "docs": null,
+        "repo": "https://github.com/agentclientprotocol/agent-client-protocol"
+      },
+      "sources": [
+        {
+          "title": "ACP 저장소",
+          "url": "https://github.com/agentclientprotocol/agent-client-protocol"
+        },
+        {
+          "title": "ACP 소개 문서",
+          "url": "https://agentclientprotocol.com/get-started/introduction"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "langgraph",
+      "name": "LangGraph",
+      "maker": "LangChain",
+      "kind": "framework",
+      "oneLine": "에이전트의 단계와 상태를 그래프로 짜는 프레임워크",
+      "useWhen": "중간에 멈췄다 잇고, 사람 승인을 받는 긴 작업 흐름을 직접 설계할 때",
+      "avoidWhen": "도구 몇 개를 부르는 간단한 에이전트일 때",
+      "price": {
+        "tier": "open",
+        "note": "무료. 모델 비용은 따로"
+      },
+      "license": "MIT",
+      "released": "2024-01-08",
+      "latest": {
+        "label": "1.3.6. 1.3은 12월 8일 공개",
+        "date": "2026-12-22"
+      },
+      "korea": null,
+      "also": [],
+      "links": {
+        "site": "https://docs.langchain.com/oss/python/langgraph/overview",
+        "docs": "https://docs.langchain.com/oss/python/langgraph/overview",
+        "repo": "https://github.com/langchain-ai/langgraph"
+      },
+      "sources": [
+        {
+          "title": "LangGraph 저장소",
+          "url": "https://github.com/langchain-ai/langgraph"
+        },
+        {
+          "title": "LangGraph 문서",
+          "url": "https://docs.langchain.com/oss/python/langgraph/overview"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "openai-agents-sdk",
+      "name": "OpenAI Agents SDK",
+      "maker": "OpenAI",
+      "kind": "framework",
+      "oneLine": "역할을 나눈 에이전트를 만드는 OpenAI의 라이브러리",
+      "useWhen": "OpenAI 모델을 중심으로 에이전트끼리 일을 넘기는 흐름을 만들 때",
+      "avoidWhen": "버전 변화가 부담될 때. 1.0은 아직 알파다",
+      "price": {
+        "tier": "open",
+        "note": "무료. 모델 비용은 따로"
+      },
+      "license": "MIT",
+      "released": "2025-03",
+      "latest": {
+        "label": "0.29.0. 12월 14일 1.0 알파 7 공개",
+        "date": "2026-12-21"
+      },
+      "korea": null,
+      "also": [],
+      "links": {
+        "site": "https://openai.github.io/openai-agents-python/",
+        "docs": "https://openai.github.io/openai-agents-python/",
+        "repo": "https://github.com/openai/openai-agents-python"
+      },
+      "sources": [
+        {
+          "title": "OpenAI Agents SDK 저장소",
+          "url": "https://github.com/openai/openai-agents-python"
+        },
+        {
+          "title": "OpenAI Agents SDK 문서",
+          "url": "https://openai.github.io/openai-agents-python/"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "claude-agent-sdk",
+      "name": "Claude Agent SDK",
+      "maker": "Anthropic",
+      "kind": "framework",
+      "oneLine": "Claude Code의 작업 능력을 내 프로그램에 넣는 라이브러리",
+      "useWhen": "파일 읽기, 수정, 명령 실행을 갖춘 에이전트를 Python이나 TypeScript로 만들 때",
+      "avoidWhen": "여러 회사 모델을 바꿔 가며 써야 할 때",
+      "price": {
+        "tier": "usage",
+        "note": "Claude 사용량만큼 낸다. MIT는 Python판이고 TypeScript판은 Anthropic 상용 약관"
+      },
+      "license": "MIT",
+      "released": "2025-09-27",
+      "latest": {
+        "label": "Python 0.2.204, TypeScript 0.3.357",
+        "date": "2026-12-23"
+      },
+      "korea": null,
+      "also": [
+        "coding"
+      ],
+      "links": {
+        "site": "https://code.claude.com/docs/en/agent-sdk/overview",
+        "docs": "https://code.claude.com/docs/en/agent-sdk/overview",
+        "repo": "https://github.com/anthropics/claude-agent-sdk-python"
+      },
+      "sources": [
+        {
+          "title": "Claude Agent SDK 문서",
+          "url": "https://code.claude.com/docs/en/agent-sdk/overview.md"
+        },
+        {
+          "title": "Python 저장소(MIT)",
+          "url": "https://github.com/anthropics/claude-agent-sdk-python"
+        },
+        {
+          "title": "TypeScript 저장소(상용 약관)",
+          "url": "https://github.com/anthropics/claude-agent-sdk-typescript"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "vercel-ai-sdk",
+      "name": "AI SDK",
+      "maker": "Vercel",
+      "kind": "framework",
+      "oneLine": "웹 앱에 AI 대화와 에이전트를 넣는 TypeScript 도구",
+      "useWhen": "Next.js 같은 웹 앱에서 모델 회사를 바꿔 가며 대화 화면과 도구 호출을 만들 때",
+      "avoidWhen": "백엔드가 파이썬일 때",
+      "price": {
+        "tier": "open",
+        "note": "무료. 모델 비용은 따로"
+      },
+      "license": "Apache-2.0",
+      "released": null,
+      "latest": {
+        "label": "7.1.18. 7.0은 6월 25일 공개",
+        "date": "2026-12-22"
+      },
+      "korea": null,
+      "also": [],
+      "links": {
+        "site": "https://ai-sdk.dev",
+        "docs": "https://ai-sdk.dev/docs/introduction",
+        "repo": "https://github.com/vercel/ai"
+      },
+      "sources": [
+        {
+          "title": "AI SDK 문서",
+          "url": "https://ai-sdk.dev/docs/introduction"
+        },
+        {
+          "title": "vercel/ai 저장소",
+          "url": "https://github.com/vercel/ai"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "eve",
+      "name": "eve",
+      "maker": "Vercel",
+      "kind": "framework",
+      "oneLine": "폴더와 파일 구조로 에이전트를 정의하는 프레임워크",
+      "useWhen": "지침, 도구, 스킬을 파일로 나눠 관리하는 TypeScript 에이전트를 새로 만들 때",
+      "avoidWhen": "오래 검증된 도구가 필요할 때. 1.0이 나온 지 한 달 남짓이다",
+      "price": {
+        "tier": "open",
+        "note": "무료. 모델 비용은 따로"
+      },
+      "license": "Apache-2.0",
+      "released": "2026-06-16",
+      "latest": {
+        "label": "1.25.0. 1.0은 11월 15일 공개",
+        "date": "2026-12-22"
+      },
+      "korea": null,
+      "also": [],
+      "links": {
+        "site": "https://eve.dev",
+        "docs": null,
+        "repo": "https://github.com/vercel/eve"
+      },
+      "sources": [
+        {
+          "title": "eve 저장소",
+          "url": "https://github.com/vercel/eve"
+        },
+        {
+          "title": "eve 공식 사이트",
+          "url": "https://eve.dev"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "mastra",
+      "name": "Mastra",
+      "maker": "Mastra",
+      "kind": "framework",
+      "oneLine": "에이전트, 작업 흐름, 기억을 한데 묶은 TypeScript 프레임워크",
+      "useWhen": "TypeScript로 작업 흐름, 기억, 평가까지 한 묶음으로 갖추고 싶을 때",
+      "avoidWhen": "모든 기능이 같은 오픈소스 조건이어야 할 때. ee 폴더는 별도 라이선스다",
+      "price": {
+        "tier": "open",
+        "note": "무료. 모델 비용은 따로. ee 폴더 기능은 별도 라이선스"
+      },
+      "license": "Apache-2.0",
+      "released": "2024-10-02",
+      "latest": {
+        "label": "@mastra/core 1.91.0",
+        "date": "2026-12-18"
+      },
+      "korea": null,
+      "also": [],
+      "links": {
+        "site": "https://mastra.ai/docs",
+        "docs": "https://mastra.ai/docs",
+        "repo": "https://github.com/mastra-ai/mastra"
+      },
+      "sources": [
+        {
+          "title": "Mastra 저장소",
+          "url": "https://github.com/mastra-ai/mastra"
+        },
+        {
+          "title": "Mastra 문서",
+          "url": "https://mastra.ai/docs"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "google-adk",
+      "name": "Agent Development Kit (ADK)",
+      "maker": "Google",
+      "kind": "framework",
+      "oneLine": "여러 언어를 지원하는 구글의 에이전트 제작 도구",
+      "useWhen": "Google Cloud를 쓰거나 Java, Kotlin, Go로 에이전트를 만들어야 할 때",
+      "avoidWhen": "작은 스크립트 하나로 끝날 일일 때",
+      "price": {
+        "tier": "open",
+        "note": "무료. 모델 비용은 따로"
+      },
+      "license": "Apache-2.0",
+      "released": null,
+      "latest": {
+        "label": "Python 2.17.1. 2.0은 5월 19일 정식 공개",
+        "date": "2026-12-17"
+      },
+      "korea": null,
+      "also": [],
+      "links": {
+        "site": "https://adk.dev/",
+        "docs": "https://adk.dev/",
+        "repo": "https://github.com/google/adk-python"
+      },
+      "sources": [
+        {
+          "title": "ADK 문서",
+          "url": "https://adk.dev/"
+        },
+        {
+          "title": "adk-python 저장소",
+          "url": "https://github.com/google/adk-python"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "microsoft-agent-framework",
+      "name": "Microsoft Agent Framework",
+      "maker": "Microsoft",
+      "kind": "framework",
+      "oneLine": ".NET, Python, Go용 에이전트 제작 도구. AutoGen의 후속",
+      "useWhen": ".NET으로 에이전트를 만들거나 AutoGen에서 옮겨야 할 때",
+      "avoidWhen": "웹 앱 화면까지 TypeScript로 만들 때",
+      "price": {
+        "tier": "open",
+        "note": "무료. 모델 비용은 따로"
+      },
+      "license": "MIT",
+      "released": null,
+      "latest": {
+        "label": "Python 1.29.0. 1.0은 4월 2일 공개",
+        "date": "2026-12-18"
+      },
+      "korea": null,
+      "also": [],
+      "links": {
+        "site": "https://learn.microsoft.com/en-us/agent-framework/overview/",
+        "docs": "https://learn.microsoft.com/en-us/agent-framework/overview/",
+        "repo": "https://github.com/microsoft/agent-framework"
+      },
+      "sources": [
+        {
+          "title": "Agent Framework 저장소",
+          "url": "https://github.com/microsoft/agent-framework"
+        },
+        {
+          "title": "Agent Framework 문서",
+          "url": "https://learn.microsoft.com/en-us/agent-framework/overview/"
+        },
+        {
+          "title": "AutoGen 저장소(보관)",
+          "url": "https://github.com/microsoft/autogen"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "pydantic-ai",
+      "name": "Pydantic AI",
+      "maker": "Pydantic",
+      "kind": "framework",
+      "oneLine": "입력과 출력의 형식을 검사하는 파이썬 에이전트 도구",
+      "useWhen": "모델 답을 정해진 자료형으로 받아 파이썬 서비스에 바로 넣고 싶을 때",
+      "avoidWhen": "V1 코드를 그대로 두려 할 때. 6월에 V2로 바뀌었다",
+      "price": {
+        "tier": "open",
+        "note": "무료. 모델 비용은 따로"
+      },
+      "license": "MIT",
+      "released": "2024-05-20",
+      "latest": {
+        "label": "v2.84.0. V2는 6월 23일 공개",
+        "date": "2026-12-22"
+      },
+      "korea": null,
+      "also": [],
+      "links": {
+        "site": "https://pydantic.dev/docs/ai/overview/",
+        "docs": "https://pydantic.dev/docs/ai/overview/",
+        "repo": "https://github.com/pydantic/pydantic-ai"
+      },
+      "sources": [
+        {
+          "title": "Pydantic AI 저장소",
+          "url": "https://github.com/pydantic/pydantic-ai"
+        },
+        {
+          "title": "Pydantic AI 문서",
+          "url": "https://pydantic.dev/docs/ai/overview/"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "crewai",
+      "name": "CrewAI",
+      "maker": "CrewAI",
+      "kind": "framework",
+      "oneLine": "역할을 맡은 에이전트 팀을 짜는 파이썬 프레임워크",
+      "useWhen": "조사, 작성, 검토처럼 역할이 나뉘는 일을 에이전트 팀으로 짜 보고 싶을 때",
+      "avoidWhen": "에이전트 하나로 충분한 일일 때. 역할이 늘면 모델 호출도 는다",
+      "price": {
+        "tier": "open",
+        "note": "무료. 모델 비용은 따로"
+      },
+      "license": "MIT",
+      "released": "2023-11-14",
+      "latest": {
+        "label": "1.15.54",
+        "date": "2026-12-19"
+      },
+      "korea": null,
+      "also": [
+        "automation"
+      ],
+      "links": {
+        "site": "https://docs.crewai.com",
+        "docs": "https://docs.crewai.com",
+        "repo": "https://github.com/crewAIInc/crewAI"
+      },
+      "sources": [
+        {
+          "title": "CrewAI 저장소",
+          "url": "https://github.com/crewAIInc/crewAI"
+        },
+        {
+          "title": "CrewAI 문서",
+          "url": "https://docs.crewai.com"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    }
+  ]
+}
