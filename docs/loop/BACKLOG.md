@@ -25,7 +25,7 @@
 
 - Skydive 쇼츠 영상: 48.6초, 업로드 설정 검사까지 통과(`~/workspace/videos/skydive-explained`). 사람이 소리를 들어 보고 유튜브 로그인하면 비공개로 올린다
 - **툴이 보이는 그림 넣기**: 시안은 경석님이 "너무 좋았다"고 했다. 블로그 대표 이미지는 #30. 피클(#23)과 비교(#27) 글의 그림은 `~/workspace/gotechy-loop/image-pilot/ready/`에 준비됨(합칠 때 넣고 `pnpm og`). Rattle(#28) 그림은 아직 없음. 카드 이미지는 세 방향 가운데 A(장면)를 골라 최근 24장에 넣는 중(`feat/card-images`, #26 위). 시안 http://100.106.3.128:3435/ . 그림은 ChatGPT 먼저, 한도가 끝나면 Genspark(`~/workspace/gotechy-loop/gen-image.sh`)
-- **내 목소리 쇼츠**(`feat/daily-shorts`): 그림과 "~해요" 해설까지 넣어 두 편을 만들었다(카드 256, 46). 독립 재검토 중. 통과하면 PR. 그다음 매일 쓸 연결 방식 정하기
+- **내 목소리 쇼츠**(`feat/daily-shorts`): 그림과 "~해요" 해설까지 넣어 두 편을 만들었다(카드 256, 46). 독립 재검토에서 뜻이 바뀌는 사례가 나와 PR을 미뤘다(검토 전문 `~/workspace/gotechy-loop/shorts-review.md`). 규칙으로 뜻을 짐작하던 부분을 걷어내고, 문장마다 원문 근거를 단 대본을 만든 뒤 따로 대조하는 방식으로 바꾸는 중. 그다음 매일 쓸 연결 방식 정하기
 - **도구 소개 쇼츠 비교**(경석님 요청): 같은 대본과 목소리로 Cinetic 편과 HyperFrames 편을 만들어 고른다. 의뢰서 `~/workspace/gotechy-loop/video-bakeoff/BRIEF.md`. Cinetic 편 제작 중, HyperFrames 편도 제작 중. 우리 제작기의 HyperFrames는 0.8.163이고 최신은 0.10.65다
 
 ## 다음 후보
