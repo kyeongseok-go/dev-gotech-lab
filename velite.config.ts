@@ -1,5 +1,6 @@
 import rehypePrettyCode from "rehype-pretty-code";
 import { defineCollection, defineConfig, s } from "velite";
+import { extractPostLinks } from "./src/lib/post-links";
 import { readingMinutes } from "./src/lib/reading-time";
 
 // ------------------------------------------------------------------ blog --
@@ -18,6 +19,8 @@ const blogs = defineCollection({
     draft: s.boolean().default(false),
     /** 원문 글자 수로 계산. 컴파일된 body 로 세면 코드까지 세어 몇 배로 부푼다 */
     readingMinutes: s.raw().transform(readingMinutes),
+    /** 본문이 가리키는 다른 글의 slug. 백링크와 그래프의 재료 */
+    links: s.raw().transform(extractPostLinks),
     body: s.mdx(),
   }),
 });

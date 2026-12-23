@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { MDXContent } from "@/components/mdx/mdx-content";
 import { Toc } from "@/components/mdx/toc";
+import { Backlinks } from "@/components/blog/backlinks";
 import { ReadingProgress } from "@/components/blog/reading-progress";
 import { JsonLd } from "@/components/seo/json-ld";
 import { DocHeader } from "@/components/section/doc-header";
@@ -14,6 +15,7 @@ import {
   getAdjacentBlogs,
   extractToc,
   getSeriesForPost,
+  getBacklinks,
   getRelatedPosts,
   getRelatedProjectsForPost,
 } from "@/lib/content";
@@ -260,6 +262,8 @@ export default async function BlogPostPage({ params }: Props) {
           </ul>
         </section>
       )}
+
+      <Backlinks posts={getBacklinks(slug)} />
 
       {/* 관련 글 */}
       {related.length > 0 && (
