@@ -56,5 +56,8 @@ export function feedComponents(postUrl: string) {
     ProductLineup: interactive("프로그램마다 내 화면이 가는 길"),
     GlanceLab: interactive("화면을 보는 간격과 놓치는 알림"),
     ApprovalLab: interactive("승인 창이 숨은 지시를 막는지 시험하기"),
+    PickleStage: interactive("피클에게 맡긴 일이 흘러가는 길"),
+    SeesLab: interactive("내 정보가 누구에게 보이는지 확인하기"),
+    ConsentLab: interactive("결제 금액이 바뀌면 다시 묻는지 확인하기"),
   };
 }
