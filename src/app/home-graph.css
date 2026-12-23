@@ -110,8 +110,6 @@
 	.kmap-stage:not([data-live]) .kmap-label[data-narrow="2"] { transform: translate(calc(-100% - 10px), -50%); }
 	.kmap-stage:not([data-live]) .kmap-label[data-narrow="-1"] { opacity: 0; pointer-events: none; }
 }
-/* 엔진이 온 뒤에는 왼쪽 위를 기준으로 transform 만 바뀐다 */
-.kmap-stage[data-live] .kmap-label { left: 0 !important; top: 0 !important; }
 .kmap-label[data-off] { opacity: 0; pointer-events: none; }
 
 @media (max-width: 639.98px) {

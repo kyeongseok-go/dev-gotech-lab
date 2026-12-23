@@ -60,6 +60,11 @@ export function trackPointer(stage: HTMLElement, h: Handlers) {
       const [dx, dy] = [e.clientX - press.x, e.clientY - press.y];
       if (!press.hasMoved) {
         if (Math.hypot(dx, dy) < DRAG_SLOP) return;
+        // 손가락이 세로로 먼저 움직이면 페이지를 넘기는 중이다. 모형은 하던 대로 둔다
+        if (e.pointerType !== "mouse" && Math.abs(dy) > Math.abs(dx)) {
+          press = null;
+          return;
+        }
         press.hasMoved = true;
         stage.setPointerCapture(e.pointerId);
         stage.dataset.grabbed = "";

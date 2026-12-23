@@ -39,10 +39,13 @@ const FRICTION_PER_SECOND = 2.6;
 const LABEL_EASE_PER_SECOND = 14;
 const DRAG_YAW = 0.0065;
 const DRAG_PITCH = 0.005;
+/** 세게 던져도 이보다 빨리 돌지 않는다(rad/초) */
+const THROW_LIMIT = 2;
 const EDGE = 4;
 const TOP_DOWN = Math.PI / 2;
 
 const motionQuery = () => window.matchMedia("(prefers-reduced-motion: reduce)");
+const limitThrow = (v: number) => Math.min(THROW_LIMIT, Math.max(-THROW_LIMIT, v));
 const degrees = (rad: number) => String(Math.round((((rad * 180) / Math.PI) % 360) + 360) % 360).padStart(3, "0");
 
 /** 정지 도판을 캔버스로 이어받아 돌린다. 움직일 것이 없거나 보이지 않으면 프레임을 멈춘다 */
@@ -63,6 +66,8 @@ export function startEngine(o: EngineOptions): Engine {
   let spots: SceneSpots = { heads: [], beads: [] };
   let slots = o.slots;
   let sizes: LabelSize[] = [];
+  /** 서버가 정한 이름표의 left·top(px). 그대로 두고 transform 만 바꿔야 레이아웃 이동으로 잡히지 않는다 */
+  let origins: { x: number; y: number }[] = [];
   let offsets = slots.map((_, i) => labelOffset(slots[i], { w: 0, h: 0 }));
   let tones = readTones(stage);
   let size = { width: 0, height: 0 };
@@ -116,8 +121,9 @@ export function startEngine(o: EngineOptions): Engine {
       if (isShown && at !== to) isSliding = true;
       if (isShown === wasHidden) el.toggleAttribute("data-off", !isShown);
       if (!isShown) return from;
-      const left = clampLabel(x + at.x, sizes[i].w, size.width) - sizes[i].w / 2;
-      el.style.transform = `translate3d(${left.toFixed(1)}px,${(y + at.y - sizes[i].h / 2).toFixed(1)}px,0)`;
+      const left = clampLabel(x + at.x, sizes[i].w, size.width) - sizes[i].w / 2 - origins[i].x;
+      const top = y + at.y - sizes[i].h / 2 - origins[i].y;
+      el.style.transform = `translate3d(${left.toFixed(1)}px,${top.toFixed(1)}px,0)`;
       return at;
     });
     return isSliding;
@@ -180,13 +186,14 @@ export function startEngine(o: EngineOptions): Engine {
       wake();
     },
     onRelease: (vx, vy) => {
-      if (!calm.matches) velocity = { yaw: vx * DRAG_YAW, pitch: vy * DRAG_PITCH };
+      if (!calm.matches) velocity = { yaw: limitThrow(vx * DRAG_YAW), pitch: limitThrow(vy * DRAG_PITCH) };
       wake();
     },
   });
 
   const measure = () => {
     sizes = labels.map((el) => ({ w: el.offsetWidth, h: el.offsetHeight }));
+    origins = labels.map((el) => ({ x: (parseFloat(el.style.left) / 100) * size.width, y: (parseFloat(el.style.top) / 100) * size.height }));
     offsets = slots.map((slot, i) => labelOffset(slot, sizes[i]));
   };
   const resize = new ResizeObserver(([entry]) => {

@@ -301,6 +301,19 @@ test.describe("Fig. 02 지식 모형", () => {
     diag.assertClean();
   });
 
+  test("정지 도판에서 캔버스로 바뀌고 조립되는 동안 레이아웃이 움직이지 않는다", async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { shift: number };
+      w.shift = 0;
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries() as (PerformanceEntry & { value: number })[]) w.shift += e.value;
+      }).observe({ type: "layout-shift", buffered: true });
+    });
+    await openMap(page);
+    await page.waitForTimeout(2500);
+    expect(await page.evaluate(() => (window as unknown as { shift: number }).shift)).toBeLessThan(0.001);
+  });
+
   test("화면 밖으로 나가면 그리기를 멈춘다", async ({ page }) => {
     await openMap(page);
     await expect.poll(() => isMoving(page)).toBe(true);
