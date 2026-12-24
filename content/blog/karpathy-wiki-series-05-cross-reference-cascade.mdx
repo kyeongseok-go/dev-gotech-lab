@@ -2,6 +2,10 @@
 title: "5편: 한 번의 캡처가 N개 페이지를 자동 갱신하는 패턴"
 slug: karpathy-wiki-series-05-cross-reference-cascade
 date: 2026-05-05
+updated: 2026-12-25
+changes:
+  - date: 2026-12-25
+    note: "시작 단계에 /ingest 스킬 만들기 추가, 새로 만든 것과 고친 것을 합친 페이지 수로 정정"
 description: "LY Corp 아티클 1개를 ingest했더니 10개 페이지가 동시에 만들어졌다. 크로스 레퍼런스가 복리로 쌓이는 LLM Wiki의 진짜 힘과 RAG와의 본질 차이."
 tldr:
   - "자료 하나가 위키 여러 곳을 채워요. 아티클 하나로 10개, 영상 하나로 7개 페이지를 만들거나 고쳤어요."
@@ -55,7 +59,7 @@ LY Corp이 사내 MCP 서버 도입 사례를 정리한 아티클 하나를 inge
 
 **영상 1개 → 페이지 7개.**
 
-두 ingest로만 벌써 17개가 동시에 만들어졌어요. 이게 LLM Wiki의 복리예요.
+두 ingest로만 벌써 17개 페이지가 한꺼번에 만들어지거나 갱신됐어요. 이게 LLM Wiki의 복리예요.
 
 ## 왜 1개가 아니라 N개를 갱신하는가
 
@@ -118,7 +122,8 @@ lint도 제안만 하고 수정은 내가 승인해야 해요. 자동 수정이 
 2. **`raw/`, `wiki/`, `Output/` 3개 폴더** 만들기
 3. **루트 `CLAUDE.md` 1개** — [Librarian 역할](/blog/karpathy-wiki-series-03-claude-as-librarian) + 금지사항 + 맥락 상수 3가지만 넣기
 4. **Claude Code 설치** + vault 디렉터리에서 열기
-5. **raw/에 첫 파일 하나** 넣고 `/ingest` 불러보기
+5. **`.claude/skills/ingest/SKILL.md` 1개** — [4편의 4단계 흐름](/blog/karpathy-wiki-series-04-slash-commands)을 적어 두기. 이 파일이 있어야 `/ingest`가 동작해요
+6. **raw/에 첫 파일 하나** 넣고 `/ingest` 불러보기
 
 이게 전부예요. 벡터 DB 없고, 서버 없고, 복잡한 파이프라인 없어요. Obsidian + Claude Code + GitHub. 이지~하잖아~
 

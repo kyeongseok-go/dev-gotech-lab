@@ -2,6 +2,10 @@
 title: "YouTube Shorts 자동 제작 파이프라인 — 9단계 영상 자동화 개발기"
 slug: youtube-shorts-automation-pipeline
 date: 2026-04-11
+updated: 2026-12-25
+changes:
+  - date: 2026-12-25
+    note: "Veo API와 YouTube 업로드 한도를 공식 문서로 다시 확인해 덧붙임"
 description: "YouTube 영상 URL 하나로 3분짜리 오리지널 쇼츠를 자동 생성하는 9단계 파이프라인. FastAPI + Celery + Claude + Gemini + FFmpeg 풀스택 자동화."
 tldr:
   - "대본부터 나레이션, 자막, 합성, 업로드까지 거의 다 자동화했어요. 글을 쓸 때 수동 단계는 영상 클립 생성 하나였어요."
@@ -16,7 +20,7 @@ tags: ["YouTube", "자동화", "FastAPI", "Celery", "Claude", "Gemini", "FFmpeg"
 draft: false
 ---
 
-> 📌 **한 줄 요약:** YouTube URL 하나 넣으면, AI가 스크립트 쓰고 → 나레이션 만들고 → 자막 달고 → 이미지 생성하고 → 영상 합성해서 → 업로드까지. 9단계 완전 자동화 파이프라인을 만들었어요.
+> 📌 **한 줄 요약:** YouTube URL 하나 넣으면, AI가 스크립트 쓰고 → 나레이션 만들고 → 자막 달고 → 이미지 생성하고 → 영상 합성해서 → 업로드까지. 9단계 자동화 파이프라인을 만들었어요.
 
 안녕하세요, 고텍이예요! 오늘은 좀 야심찬 프로젝트 얘기를 해볼게요.
 
@@ -97,7 +101,9 @@ YouTube 쇼츠는 트래픽의 보물창고인데, 진입 장벽이 높아요 �
 |--------|----------|------------|
 | Gemini 이미지 | 500장/일 | Pexels/Pixabay 스톡 이미지로 폴백 |
 | ElevenLabs | 10K 자/월 | Edge-TTS로 폴백 (무료 무제한) |
-| YouTube Data API | 10,000 유닛/일 | 업로드 1건 = 1,600 유닛 → 일 6편 제한 |
+| YouTube Data API | 10,000 유닛/일 | 업로드 1건 = 1,600 유닛 → 일 6편 제한 (아래 덧붙임) |
+
+(2026년 12월 덧붙임: 업로드 한도는 표보다 넉넉해요. 업로드 비용은 [2025년 12월에 약 100유닛으로 내렸고](https://developers.google.com/youtube/v3/revision_history), 지금은 다른 요청과 따로 세어 [기본 하루 100건](https://developers.google.com/youtube/v3/determine_quota_cost)이에요.)
 
 핵심은 **각 단계마다 폴백이 있다는 것**. Gemini 할당량 소진되면 스톡 이미지로, ElevenLabs 소진되면 Edge-TTS로 자동 전환돼요. 지도와 주차 API 5개를 같은 방식으로 엮은 이야기는 [ParkMate 개발기](/blog/parkmate-dev-story)에 있어요.
 
@@ -133,7 +139,9 @@ YouTube에는 **자동 더빙(Auto-dubbing)** 기능이 있어요. 한국어 나
 
 ### 수동 단계가 하나 있어요
 
-Google Veo (AI 영상 생성)가 아직 API를 제공하지 않아요. Flow 웹 UI에서 수동으로 클립을 생성해야 하는데, 월 ~90클립 한도도 있어요. 이게 유일한 수동 단계예요. API가 열리면 완전 자동화 달성이에요.
+Google Veo (AI 영상 생성)는 API를 쓰지 못하는 것으로 보고 설계했어요. Flow 웹 UI에서 수동으로 클립을 생성해야 하는데, 월 ~90클립 한도도 있어요. 이게 유일한 수동 단계예요. 이 단계까지 API로 옮기면 완전 자동화 달성이에요.
+
+(2026년 12월 덧붙임: 다시 확인해 보니 Veo는 [2025년 4월부터 Gemini API에](https://ai.google.dev/gemini-api/docs/changelog) 있었어요. 다만 Gemini API의 Veo 3.1 미리보기는 2026년 10월에 닫혔고, 지금은 [Gemini Enterprise Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/veo/3-1-generate)에서 쓸 수 있어요.)
 
 ### YouTube 정책 준수
 
@@ -150,8 +158,8 @@ Google Veo (AI 영상 생성)가 아직 API를 제공하지 않아요. Flow 웹 
 
 ---
 
-솔직히 이 프로젝트는 아직 진행 중이에요. Veo API가 열리면 완전 자동화가 되는 날이 올 거예요.
-영상 자동화에 관심 있으시면 댓글로 이야기해요!
+솔직히 이 프로젝트는 아직 진행 중이에요. Veo 단계까지 API로 옮기면 완전 자동화가 되는 날이 올 거예요.
+영상 자동화에 관심 있으시면 [이메일](/about#contact-title)로 이야기해요!
 
 다음에는 [SafeShare — Cloudflare 풀스택으로 서버비 0원 문서 공유 서비스](/blog/safeshare-dev-story) 이야기로 돌아올게요. 오늘도 이지하게, 고!! 🚀
 
