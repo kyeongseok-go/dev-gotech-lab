@@ -1,0 +1,203 @@
+/* ──────────────────────────────────────────────────────
+   블로그 — 이웃 글 도판
+   선은 헤어라인, 지금 글만 주홍 점. 가리키는 글은 실선, 이 글을 가리키는 글은 점선,
+   본문 링크 없이 연재로만 이어진 편은 옅은 선.
+────────────────────────────────────────────────────── */
+.neighbor-map ul { position: relative; }
+.neighbor-map li { border-bottom: 1px solid var(--do-hairline); }
+.neighbor-link {
+	display: flex;
+	flex-direction: column;
+	gap: 0.125rem;
+	padding: 0.75rem 0;
+}
+.neighbor-wire { display: none; }
+.neighbor-relation {
+	font-family: var(--font-code);
+	font-size: 0.6875rem;
+	line-height: 1.3;
+	color: var(--do-on-surface-muted);
+}
+.neighbor-title {
+	font-size: var(--ts-small);
+	line-height: 1.45;
+	color: var(--do-on-surface);
+	transition: color var(--dur-fast) ease-out;
+}
+.neighbor-link:hover .neighbor-title,
+.neighbor-link:focus-visible .neighbor-title { color: var(--do-primary); }
+
+@media (min-width: 1024px) {
+	/* 목차가 길면 목차부터 줄어든다. 그래도 넘치는 낮은 화면에서는 칸 전체를 스크롤해 끝까지 닿는다.
+	   좌우 여백은 스크롤 칸이 초점 테두리를 자르지 않게 둔 것 */
+	.post-rail {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+		max-height: calc(100vh - 8rem);
+		margin-inline: -0.5rem;
+		padding: 0 0.5rem 0.5rem;
+		overflow-y: auto;
+		scrollbar-width: thin;
+	}
+	.post-rail > * { flex: none; }
+	.post-rail > .post-rail-toc { flex: 0 1 auto; min-height: 8rem; display: flex; }
+	.post-rail-toc > nav { flex: 1; }
+	/* 칸이 줄어 잘려도 지금 읽는 절을 따라간다. 손을 올리거나 초점이 들어오면 자유롭게 스크롤 */
+	.post-rail-toc > nav:not(:hover, :focus-within) { scroll-snap-type: y mandatory; }
+	.post-rail-toc a[aria-current="location"] { scroll-snap-align: center; }
+
+	.neighbor-map li { border: 0; }
+	.neighbor-link {
+		position: relative;
+		justify-content: center;
+		height: var(--row);
+		padding: 0 0 0 calc(var(--wire) + 0.375rem);
+	}
+	.neighbor-wire {
+		display: block;
+		position: absolute;
+		left: 0;
+		top: 0;
+		overflow: visible;
+		pointer-events: none;
+	}
+	.neighbor-wire path {
+		fill: none;
+		stroke: var(--do-on-surface-faint);
+		stroke-width: 1;
+		transition: stroke var(--dur-fast) ease-out;
+	}
+	.neighbor-wire path[data-direction="in"] { stroke-dasharray: 2 3; }
+	/* 본문에서 서로 언급하지 않은 연재 앞뒤 편 */
+	.neighbor-wire path[data-direction="none"] { stroke: var(--do-hairline); }
+	.neighbor-wire circle {
+		fill: var(--do-page);
+		stroke: var(--do-on-surface);
+		stroke-width: 1.5;
+		transition: fill var(--dur-fast) ease-out, stroke var(--dur-fast) ease-out;
+	}
+	.neighbor-link:hover path,
+	.neighbor-link:focus-visible path { stroke: var(--do-primary); }
+	.neighbor-link:hover circle,
+	.neighbor-link:focus-visible circle { fill: var(--do-primary); stroke: var(--do-primary); }
+	.neighbor-title {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		overflow: hidden;
+		font-size: 0.8125rem;
+		line-height: 1.35;
+	}
+	/* 지금 읽는 글 */
+	.neighbor-map ul::before {
+		content: "";
+		position: absolute;
+		z-index: 1;
+		left: 2px;
+		top: calc(50% - 5px);
+		width: 10px;
+		height: 10px;
+		border-radius: 999px;
+		background: var(--do-primary);
+	}
+}
+
+/* ── 대표 그림 ─────────────────────────────────────── */
+/* 공식 그림은 자르지 않는다. 비율이 조금 달라 남는 자리는 종이 톤으로 채운다 */
+.cover-frame {
+	display: block;
+	overflow: hidden;
+	aspect-ratio: 16 / 9;
+	background: var(--do-surface-container);
+	box-shadow: 0 0 0 1px var(--do-hairline);
+}
+.cover-frame picture { display: contents; }
+.cover-frame img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	transition: transform var(--dur-slow) var(--ease-out-expo);
+}
+.post-cover { margin-bottom: 3rem; }
+.post-cover img {
+	width: 100%;
+	height: auto;
+	box-shadow: 0 0 0 1px var(--do-hairline);
+}
+.post-cover figcaption {
+	margin-top: 0.625rem;
+	font-size: 0.8125rem;
+	line-height: 1.5;
+	color: var(--do-on-surface-muted);
+}
+
+/* ── 블로그 목록의 한 줄 ───────────────────────────── */
+.list-row {
+	display: grid;
+	grid-template: "meta meta" auto "head thumb" auto "desc desc" auto / minmax(0, 1fr) clamp(5.5rem, 28vw, 11rem);
+	gap: 0.75rem 1rem;
+	padding: 1.25rem 0;
+	border-top: 1px solid var(--do-hairline);
+	transition: background-color var(--dur-normal) ease-out;
+}
+.list-row:hover,
+.list-row:focus-visible { background: var(--do-surface-container-low); }
+.list-row-meta {
+	grid-area: meta;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.125rem 0.75rem;
+	font-family: var(--font-code);
+	font-size: 0.75rem;
+	line-height: 1.5;
+	font-variant-numeric: tabular-nums;
+	color: var(--do-on-surface-muted);
+}
+.list-row-head { grid-area: head; }
+.list-row-title {
+	color: var(--do-on-surface);
+	transition: color var(--dur-normal) ease-out;
+}
+.list-row:hover .list-row-title,
+.list-row:focus-visible .list-row-title { color: var(--do-primary); }
+.list-row-desc { grid-area: desc; max-width: 62ch; }
+.list-row-thumb { grid-area: thumb; align-self: start; }
+@media (min-width: 768px) {
+	.list-row {
+		grid-template: "meta head thumb" auto "meta desc thumb" 1fr / 8.5rem minmax(0, 1fr) 11rem;
+		column-gap: 1.5rem;
+	}
+	.list-row-meta { flex-flow: column nowrap; padding-left: 0.75rem; }
+}
+@media (min-width: 1024px) {
+	.list-row { grid-template-columns: 11rem minmax(0, 1fr) 14rem; column-gap: 2.5rem; }
+}
+
+/* ── 블로그 목록의 맨 위 글 ─────────────────────────── */
+.lead-post {
+	display: grid;
+	gap: 1.5rem;
+	padding: 0.5rem 0 2.5rem;
+}
+.lead-post-art { order: -1; }
+.lead-post-title {
+	margin-top: 1rem;
+	font-size: clamp(1.875rem, 1.1rem + 2.4vw, 2.875rem);
+	font-weight: 700;
+	line-height: 1.15;
+	letter-spacing: -0.035em;
+	text-wrap: balance;
+	color: var(--do-on-surface);
+	transition: color var(--dur-normal) ease-out;
+}
+.lead-post:hover .lead-post-title,
+.lead-post:focus-visible .lead-post-title { color: var(--do-primary); }
+@media (min-width: 768px) {
+	.lead-post { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2.5rem; padding-bottom: 3rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+	/* 공식 그림은 가장자리도 잘리지 않게 키우지 않는다 */
+	.lead-post:hover .cover-frame[data-kind="generated"] img,
+	.list-row:hover .cover-frame[data-kind="generated"] img { transform: scale(1.03); }
+}

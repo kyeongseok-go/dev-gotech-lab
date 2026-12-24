@@ -3,9 +3,17 @@ import { notFound } from "next/navigation";
 import { ApprovalLab } from "./approval-lab";
 import { Callout } from "./callout";
 import { ClickStage } from "./click-stage";
+import { CompareErrands } from "./compare-errands";
+import { CompareGround } from "./compare-ground";
+import { CompareStops } from "./compare-stops";
+import { ConsentLab } from "./consent-lab";
 import { FlowSteps } from "./flow-steps";
 import { GlanceLab } from "./glance-lab";
+import { PickleStage } from "./pickle-stage";
 import { ProductLineup } from "./product-lineup";
+import { ContractLab, CoverageLab } from "./rattle-labs";
+import { SeesLab } from "./sees-lab";
+import { TrustLayers } from "./trust-layers";
 import { getMdxModule } from "@/generated/mdx/registry";
 
 /** children에서 텍스트만 추출하여 id용 slug 생성 */
@@ -123,6 +131,16 @@ const defaultComponents = {
   GlanceLab,
   ProductLineup,
   ApprovalLab,
+  PickleStage,
+  SeesLab,
+  ConsentLab,
+  // 비교 글 도판. 서버에서만 그려서 브라우저로 보내는 JS 가 없다
+  CompareErrands,
+  CompareGround,
+  CompareStops,
+  CoverageLab,
+  ContractLab,
+  TrustLayers,
 };
 
 interface MDXContentProps {

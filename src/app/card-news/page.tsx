@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import CardNewsGallery, { type CardNewsItem } from "@/components/card-news/card-news-gallery";
+import { LeadCard } from "@/components/card-news/lead-card";
 import { PageHeading } from "@/components/section/page-heading";
-import { GALLERY_INITIAL_COUNT, countByCategory, getPopularTags, toGalleryCard } from "@/lib/card-news";
+import { GALLERY_INITIAL_COUNT, countByCategory, getPopularTags, toCardView, toGalleryCard } from "@/lib/card-news";
 
 export const metadata: Metadata = {
   title: "카드뉴스",
-  description: "AI 회사 공식 발표, Hacker News·Reddit 커뮤니티, 국내 테크블로그에서 하루 한 건 고른 AI·개발 소식을 카드뉴스로 정리합니다.",
+  description: "AI 회사 공식 발표, Hacker News·Reddit 커뮤니티, 국내 테크블로그에서 하루 한 건 고른 AI·개발 소식을 카드로 정리합니다. 한 장에 질문 하나씩, 무슨 일이고 숫자로는 어떤지 짧게 답합니다.",
   alternates: { canonical: "/card-news" },
 };
 
@@ -14,17 +15,31 @@ export const metadata: Metadata = {
 export const CARD_NEWS_DATA: CardNewsItem[] = [
 /* TECH-NEWS-PIPELINE-DATA:START */
   {
+    id: 257,
+    slug: "claude-56-kills-guaranteed-json-outputs-and-bills-you-when-i",
+    title: "Claude 5.6, JSON 출력 보장 사라졌다",
+    summary: "Anthropic이 문서를 고쳐, Claude 5.5 이후 모델은 출력이 스키마와 다를 수 있다고 알렸다. 스키마를 어겨도 API는 성공으로 응답하고, 응답 속 실패 플래그로만 알려준다. 실패한 스키마 응답도 과금되며, Anthropic은 max_tokens를 두 배 가량 늘리라고 권한다.",
+    content: "",
+    category: "ai",
+    image_url: "/card-news/claude-56-kills-guaranteed-json-outputs-and-bills-you-when-i.png",
+    external_link: "https://www.notebookcheck.net/Anthropic-announces-Claude-5-6-kills-guaranteed-JSON-outputs-and-bills-you-when-it-fails.1485918.0.html",
+    tags: ["Claude 5.6", "JSON 스키마", "Anthropic API"],
+    created_at: "2026-12-24",
+    span: "",
+  },
+  {
     id: 256,
     slug: "quoting-artificial-analysis",
     title: "Claude Opus 5.6, 지능 지수 1위 올라",
     summary: "Anthropic이 Claude Opus 5.6과 Claude Sonnet 5.6을 공개했다. Opus 5.6이 Artificial Analysis 지능 지표에서 1위를 했다. Task당 비용은 Fable 5.2의 절반에도 못 미친다고 한다.",
     content: "",
     category: "ai",
-    image_url: "/card-news/quoting-artificial-analysis.png",
+    image_url: "/card-news/covers/256-689f2760.webp",
     external_link: "https://simonwillison.net/2026/Dec/21/artificial-analysis/",
     tags: ["Anthropic", "Claude Opus 5.6", "벤치마크"],
     created_at: "2026-12-23",
     span: "",
+    cover: {"share": "/card-news/covers/256-689f2760.jpg", "kind": "scene", "head": ["Opus 5.6", "지능 지수 1위"], "alt": "칩을 쌓은 시상대 맨 위의 금색 트로피와 양옆에 쌓인 동전 그림", "made_by": "chatgpt"},
   },
   {
     id: 255,
@@ -33,11 +48,12 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     summary: "We’re introducing GPT‑6.3 Astra, our new flagship model for your hardest work.",
     content: "",
     category: "news",
-    image_url: "/card-news/introducing-gpt63-astra.png",
+    image_url: "/card-news/covers/255-852a9bf2.webp",
     external_link: "https://openai.com/index/introducing-gpt-6-3-astra",
     tags: ["Introducing", "GPT", "Astra"],
     created_at: "2026-12-13",
     span: "",
+    cover: {"share": "/card-news/covers/255-852a9bf2.jpg", "kind": "scene", "head": ["GPT-6.3 Astra", "어려운 일 맡을 새 모델"], "alt": "깃발을 단 작은 예인선이 거대한 바위를 밧줄로 끌고 가는 그림", "made_by": "chatgpt"},
   },
   {
     id: 253,
@@ -46,11 +62,12 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     summary: "Article URL: https://claude.com/resources/articles/explore-artifacts Comments URL: https://news.ycombinator.com/item?id=50829443 Points: 160 # Comments: 122",
     content: "",
     category: "news",
-    image_url: "/card-news/anthropic-announces-explore-a-claude-artifacts-app-store.png",
+    image_url: "/card-news/covers/253-693ccb7c.webp",
     external_link: "https://claude.com/resources/articles/explore-artifacts",
     tags: ["Anthropic", "Explore", "Claude"],
     created_at: "2026-12-12",
     span: "",
+    cover: {"share": "/card-news/covers/253-693ccb7c.jpg", "kind": "scene", "head": ["Claude Explore", "아티팩트 앱 스토어"], "alt": "줄무늬 차양을 단 작은 가게 진열대에 장난감 같은 도구들이 놓인 그림", "made_by": "chatgpt"},
   },
   {
     id: 254,
@@ -59,11 +76,12 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     summary: "Adding GraphQL support to Datasette, and assembling queries with Datasette Agent (Advent Day 11) The datasette-graphql plugin adds a GraphQL endpoint to Datasette, so you can run GraphQL queries against your data in SQLite. The latest relea",
     content: "",
     category: "news",
-    image_url: "/card-news/adding-graphql-support-to-datasette-and-assembling-queries-w.png",
+    image_url: "/card-news/covers/254-4bb4a06e.webp",
     external_link: "https://simonwillison.net/2026/Dec/11/adding-graphql-support-to-datasette/",
     tags: ["Adding", "GraphQL", "Datasette"],
     created_at: "2026-12-12",
     span: "",
+    cover: {"share": "/card-news/covers/254-4bb4a06e.jpg", "kind": "scene", "head": ["Datasette", "GraphQL 지원 추가"], "alt": "열린 서랍에서 막대와 공으로 이어진 구조물이 올라오는 파란 서류함 그림", "made_by": "chatgpt"},
   },
   {
     id: 252,
@@ -72,11 +90,12 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     summary: "Release: datasette-llama-server-mac 1.1.1a0 A cheeky little plugin that bundles the latest complied macOS binary of llama-server from llama.cpp - I built this so I could include this uvx one-liner in my demo video and have it start a workin",
     content: "",
     category: "news",
-    image_url: "/card-news/datasette-llama-server-mac-111a0.png",
+    image_url: "/card-news/covers/252-c7da025e.webp",
     external_link: "https://simonwillison.net/2026/Dec/9/datasette-llama-server-mac/",
     tags: ["AI", "기술", "트렌드"],
     created_at: "2026-12-10",
     span: "",
+    cover: {"share": "/card-news/covers/252-c7da025e.jpg", "kind": "scene", "head": ["llama-server", "macOS 바이너리 번들"], "alt": "크림색 토스터 모양 장치에 빨간 블록이 꽂힌 그림", "made_by": "chatgpt"},
   },
   {
     id: 251,
@@ -85,11 +104,12 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     summary: "Release: datasette 1.0a48 Another substantial feature release for the Datasette alpha series: A new table filter form, which now includes autocomplete search against foreign keys and common values. There's a video demo in the PR. A much imp",
     content: "",
     category: "news",
-    image_url: "/card-news/datasette-10a48.png",
+    image_url: "/card-news/covers/251-db5174b1.webp",
     external_link: "https://simonwillison.net/2026/Dec/9/datasette/",
     tags: ["AI", "기술", "트렌드"],
     created_at: "2026-12-09",
     span: "",
+    cover: {"share": "/card-news/covers/251-db5174b1.jpg", "kind": "official", "head": ["datasette", "새 필터 폼"], "alt": "datasette 로고와 검색어를 자동 완성하는 필터 폼 화면", "credit": {"text": "datasette 로고와 실행 화면 (datasette 프로젝트)", "license": "Apache-2.0", "url": "https://github.com/simonw/datasette"}},
   },
   {
     id: 250,
@@ -98,11 +118,12 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     summary: "Release: datasette-llm 0.3a0 Users with the new manage-llm-models permission can choose the default model for each purpose, and which models are allowed or blocked, at /-/llm. Settings in datasette.yaml take priority. Changes are stored in ",
     content: "",
     category: "news",
-    image_url: "/card-news/datasette-llm-03a0.png",
+    image_url: "/card-news/covers/250-00db7fd0.webp",
     external_link: "https://simonwillison.net/2026/Dec/7/datasette-llm-2/",
     tags: ["AI", "기술", "트렌드"],
     created_at: "2026-12-08",
     span: "",
+    cover: {"share": "/card-news/covers/250-00db7fd0.jpg", "kind": "scene", "head": ["datasette-llm", "모델 관리 권한"], "alt": "초록 칸과 빨간 칸으로 나뉜 제어판과 금색 열쇠 그림", "made_by": "chatgpt"},
   },
   {
     id: 249,
@@ -111,11 +132,12 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     summary: "In recent months, while testing unreleased models, researchers at OpenAI and Anthropic separately found weaknesses in some of the cryptography that protects the internet. The weaknesses are in the underlying mathematics and have always exis",
     content: "",
     category: "news",
-    image_url: "/card-news/quoting-joint-statement-from-openai-and-anthropic.png",
+    image_url: "/card-news/covers/249-f1e48647.webp",
     external_link: "https://simonwillison.net/2026/Dec/5/joint-statement-from-openai-and-anthropic/",
     tags: ["Quoting", "Joint", "OpenAI"],
     created_at: "2026-12-07",
     span: "",
+    cover: {"share": "/card-news/covers/249-f1e48647.jpg", "kind": "scene", "head": ["인터넷 암호 일부에서", "약점 발견"], "alt": "금이 간 큰 자물쇠를 두 로봇 손이 돋보기로 살피는 그림", "made_by": "chatgpt"},
   },
   {
     id: 248,
@@ -124,11 +146,12 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     summary: "Release: datasette-llm 0.2a0 Installing Datasette Agent always pulls in the datasette-llm dependency, which itself pulls in LLM. datasette-llm now adds a datasette llm sub-command to Datasette which makes all of the standard LLM commands av",
     content: "",
     category: "news",
-    image_url: "/card-news/datasette-llm-02a0.png",
+    image_url: "/card-news/covers/248-ee176509.webp",
     external_link: "https://simonwillison.net/2026/Dec/5/datasette-llm/",
     tags: ["AI", "기술", "트렌드"],
     created_at: "2026-12-06",
     span: "",
+    cover: {"share": "/card-news/covers/248-ee176509.jpg", "kind": "scene", "head": ["datasette-llm", "LLM 명령어를 한곳에"], "alt": "여러 도구가 펼쳐진 빨간 다용도 칼 그림", "made_by": "chatgpt"},
   },
   {
     id: 247,
@@ -137,11 +160,12 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     summary: "26년 12월 소식에서는 다음과 같은 유용한 정보들을 만나보실 수 있습니다. 주요소식 ​ critical-script, 배달의민족 웹뷰 로딩 성능을 30% 개선한 인라인 스크립트 로딩 전략 이야기 서버 렌더링 없이 정적 파일로 배포하는 React 웹뷰는 번들을 받아 실행하고 렌더링한 뒤에야 API를 요청하므로, LCP가 모든 단계의 시간을 합친 만큼 길어진다. 저자는 HTML에 넣은 인라인 스크립트로 번들보다 먼저 API를 요",
     content: "",
     category: "news",
-    image_url: "/card-news/fe-news-26년-12월-소식을-전해드립니다.png",
+    image_url: "/card-news/covers/247-b390afb3.webp",
     external_link: "https://d2.naver.com/news/4996935",
     tags: ["FE", "News"],
     created_at: "2026-12-05",
     span: "",
+    cover: {"share": "/card-news/covers/247-b390afb3.jpg", "kind": "official", "head": ["배민 웹뷰 로딩", "30% 개선"], "alt": "critical-script 글자 옆으로 청록색 길이 뻗어 나가는 공식 소개 그림", "credit": {"text": "critical-script 소개 그림 © Woowabros", "license": "MIT", "url": "https://github.com/woowabros/critical-script"}},
   },
   {
     id: 246,
@@ -150,11 +174,12 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     summary: "Mid-conversation instruction and tool changes preview",
     content: "",
     category: "news",
-    image_url: "/card-news/introducing-mid-conversation-instructions-in-the-gemini-api.png",
+    image_url: "/card-news/covers/246-cfba4bb0.webp",
     external_link: "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/",
     tags: ["Introducing", "Gemini", "API"],
     created_at: "2026-12-04",
     span: "",
+    cover: {"share": "/card-news/covers/246-cfba4bb0.jpg", "kind": "scene", "head": ["Gemini API", "대화 도중 지시 바꾸기"], "alt": "달리는 장난감 기차 앞에서 선로 전환 레버를 당기는 손 그림", "made_by": "chatgpt"},
   },
   {
     id: 245,
@@ -163,11 +188,12 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     summary: "Article URL: https://www.dwarkesh.com/p/no-internal-external-gap Comments URL: https://news.ycombinator.com/item?id=50735572 Points: 177 # Comments: 57",
     content: "",
     category: "news",
-    image_url: "/card-news/anthropic-and-openai-should-release-their-secret-internal-mo.png",
+    image_url: "/card-news/covers/245-8dc1a622.webp",
     external_link: "https://www.dwarkesh.com/p/no-internal-external-gap",
     tags: ["Anthropic", "OpenAI"],
     created_at: "2026-12-03",
     span: "",
+    cover: {"share": "/card-news/covers/245-8dc1a622.jpg", "kind": "scene", "head": ["비공개 내부 모델", "공개하라는 주장"], "alt": "천으로 덮인 조각상 두 개 가운데 하나의 천을 손이 걷어 올리는 그림", "made_by": "chatgpt"},
   },
   {
     id: 244,
@@ -176,11 +202,12 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     summary: "네이버 사내 기술 교류 행사인 NAVER Engineering Day 10th 에서 발표되었던 세션을 공개합니다. ​ 발표 내용 AI 서비스를 만들 때 &quot;이 모델, 우리 서비스에 써도 될까?&quot;라는 질문은 도입 전(후보 모델·API·툴 조합 비교)과 도입 후(의도대로 서빙되는지, 패치·버전별 차이) 반복해서 돌아옵니다. 그런데 이 질문에 답하는 비용은 큽니다. 모달리티마다 평가 툴킷이 다르고, 같은 벤치마크라도",
     content: "",
     category: "news",
-    image_url: "/card-news/omnievaluator-ai-모델과-에이전트를-위한-통합-평가-프레임워크.png",
+    image_url: "/card-news/covers/244-9e2c8fc0.webp",
     external_link: "https://d2.naver.com/helloworld/4331341",
     tags: ["OmniEvaluator", "AI"],
     created_at: "2026-12-02",
     span: "",
+    cover: {"share": "/card-news/covers/244-9e2c8fc0.jpg", "kind": "scene", "head": ["OmniEvaluator", "AI 평가를 하나로"], "alt": "저울과 줄자와 돋보기가 한 몸이 된 측정 기계 그림", "made_by": "chatgpt"},
   },
   {
     id: 243,
@@ -189,11 +216,12 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     summary: "An interesting trend in frontier LLMs released in the second half of 2026 is that they tend to be much better at visual reasoning and creative \"design\" than their predecessors. If you ask these text-output models to create a 2D image (or a ",
     content: "",
     category: "news",
-    image_url: "/card-news/code-driven-ai-illustrations-are-more-useful-than-images-fro.png",
+    image_url: "/card-news/covers/243-917fc151.webp",
     external_link: "https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/",
     tags: ["Code", "AI"],
     created_at: "2026-11-30",
     span: "",
+    cover: {"share": "/card-news/covers/243-917fc151.jpg", "kind": "scene", "head": ["코드로 그린 그림", "더 쓸모 있다는 의견"], "alt": "펜 플로터가 종이에 반듯한 새를 그리는 그림", "made_by": "chatgpt"},
   },
   {
     id: 242,
@@ -202,11 +230,12 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     summary: "Basically the title.Anthropic is accusing me and my company of using their API for distillation. We are not. We do not train our own models.Our only usage which I think could get us flagged is automated regression benchmarks whenever we cha",
     content: "",
     category: "news",
-    image_url: "/card-news/ask-hn-anthropic-is-accusing-my-company-of-distilling-how-ca.png",
+    image_url: "/card-news/covers/242-a6e02eb6.webp",
     external_link: "https://news.ycombinator.com/item?id=50630809",
     tags: ["Ask", "HN", "Anthropic"],
     created_at: "2026-11-29",
     span: "",
+    cover: {"share": "/card-news/covers/242-a6e02eb6.jpg", "kind": "scene", "head": ["증류 의심받은 회사", "아니라는 증명은?"], "alt": "구리 증류기가 투명한 증거 상자 안에 들어 있는 그림", "made_by": "chatgpt"},
   },
   {
     id: 241,
@@ -215,11 +244,12 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     summary: "Release: datasette-charts 0.4a0 The new datasette-charts plugin has its own plugin hook to allow other plugins to define new chart types, but I hadn't actually used it for anything yet. I had Claude Opus 5.5 build an experimental plugins ju",
     content: "",
     category: "news",
-    image_url: "/card-news/datasette-charts-04a0.png",
+    image_url: "/card-news/covers/241-6dd31cd0.webp",
     external_link: "https://simonwillison.net/2026/Nov/27/datasette-charts/",
     tags: ["AI", "기술", "트렌드"],
     created_at: "2026-11-28",
     span: "",
+    cover: {"share": "/card-news/covers/241-6dd31cd0.jpg", "kind": "scene", "head": ["datasette-charts", "플러그인으로 새 차트"], "alt": "블록 막대그래프에 새 도넛 조각을 끼우는 그림", "made_by": "chatgpt"},
   },
   {
     id: 240,
@@ -228,11 +258,12 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     summary: "네이버 사내 기술 교류 행사인 NAVER Engineering Day 10th 에서 발표되었던 세션을 공개합니다. ​ ​ 발표 내용 운영 문의에 명확한 답변을 남겨도 이슈가 닫히면 묻히기 쉽습니다. 같은 원인으로 문의가 다시 들어오면 운영자는 처음부터 다시 조사해야 했습니다. 이 발표에서는 n3r 운영 이슈에서 LLM으로 RCA(근본 원인 분석)와 Q&amp;A를 추출해 Neo4j 지식 그래프에 쌓고, Care AI 에이전트가",
     content: "",
     category: "news",
-    image_url: "/card-news/운영자의-시간을-아끼는-ai-에이전트-1부---rcaqa-운영-지식그래프.png",
+    image_url: "/card-news/covers/240-dd4144b6.webp",
     external_link: "https://d2.naver.com/helloworld/6934862",
     tags: ["AI", "RCA"],
     created_at: "2026-11-27",
     span: "",
+    cover: {"share": "/card-news/covers/240-dd4144b6.jpg", "kind": "scene", "head": ["운영 지식그래프", "묻힌 답변을 다시 쓴다"], "alt": "모종삽이 흙에서 뿌리로 이어진 주황 구슬들을 캐내는 그림", "made_by": "chatgpt"},
   },
   {
     id: 239,
@@ -241,11 +272,12 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     summary: "I gave a keynote at the AI Engineer Code Summit a couple of weeks ago, constructed around the idea that there have been three significant inflection points in the abilities of LLMs and coding agents in the past twelve months. Here's the vid",
     content: "",
     category: "news",
-    image_url: "/card-news/three-llm-inflection-points-in-twelve-months.png",
+    image_url: "/card-news/covers/239-11dbd168.webp",
     external_link: "https://simonwillison.net/2026/Nov/24/llm-inflection-points/",
     tags: ["Three", "LLM"],
     created_at: "2026-11-26",
     span: "",
+    cover: {"share": "/card-news/covers/239-11dbd168.jpg", "kind": "scene", "head": ["LLM 전환점 세 번", "열두 달의 변화"], "alt": "세 번 꺾여 올라가는 길을 노란 공이 오르는 그림", "made_by": "chatgpt"},
   },
   {
     id: 238,
@@ -254,11 +286,12 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     summary: "네이버 사내 기술 교류 행사인 NAVER Engineering Day 10th 에서 발표되었던 세션을 공개합니다. ​ 발표 내용 운영 문의가 들어오면 운영자는 로그와 메트릭, 과거 사례를 직접 살펴보고 답변해야 합니다. 업무 시간 밖에 들어온 문의는 첫 답변을 받기까지 약 13시간이 걸리기도 했습니다. 이 발표에서는 OpenSearch 운영 문의에 운영자보다 먼저 답변하는 AI 에이전트, care-ai를 만들면서 겪은 시행착오",
     content: "",
     category: "news",
-    image_url: "/card-news/운영자의-시간을-아끼는-ai-에이전트-2부---mcp-부터-agent-설계까지.png",
+    image_url: "/card-news/covers/238-0835be02.webp",
     external_link: "https://d2.naver.com/helloworld/5073599",
     tags: ["AI", "MCP", "Agent"],
     created_at: "2026-11-25",
     span: "",
+    cover: {"share": "/card-news/covers/238-0835be02.jpg", "kind": "scene", "head": ["care-ai", "운영 문의에 먼저 답한다"], "alt": "호텔 접수대 종 옆에서 작은 기계 팔이 봉투를 내미는 그림", "made_by": "chatgpt"},
   },
   {
     id: 237,
@@ -267,11 +300,12 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     summary: "Release: datasette-charts 0.1a0 I've been thinking about this problem for over a year now, but on Sunday I finally fired up Claude Fable 5.2 to build an initial prototype. The prototype went so well that this is now a full plugin. You can t",
     content: "",
     category: "news",
-    image_url: "/card-news/datasette-charts-01a0.png",
+    image_url: "/card-news/covers/237-ee29be97.webp",
     external_link: "https://simonwillison.net/2026/Nov/23/datasette-charts/",
     tags: ["AI", "기술", "트렌드"],
     created_at: "2026-11-24",
     span: "",
+    cover: {"share": "/card-news/covers/237-ee29be97.jpg", "kind": "official", "head": ["datasette-charts", "차트 플러그인 공개"], "alt": "datasette-charts가 그린 꺾은선 차트와 막대 차트 화면", "credit": {"text": "datasette-charts 실행 화면 (datasette-charts 프로젝트)", "license": "Apache-2.0", "url": "https://github.com/datasette/datasette-charts"}},
   },
   {
     id: 236,
@@ -280,11 +314,12 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     summary: "네이버 사내 기술 교류 행사인 NAVER Engineering Day 10th 에서 발표되었던 세션을 공개합니다. ​ ​ 발표 내용 Apache Spark가 지원하지 않는 분산 추적을 비즈니스 로직 수정 없이 플러그인 형태로 제공하여 연관된 애플리케이션들과 한 흐름으로 잇는 방법을 소개하고, 관측 결과를 성능 개선과 AI Agent 진단에 연결한 경험을 공유합니다. ​ 발표 대상 Spark 배치 처리의 관측성 확보와 성능 최적",
     content: "",
     category: "news",
-    image_url: "/card-news/spark-배치-파이프라인-distributed-tracing-도입.png",
+    image_url: "/card-news/covers/236-0dfad971.webp",
     external_link: "https://d2.naver.com/helloworld/2526679",
     tags: ["Spark", "Distributed", "Tracing"],
     created_at: "2026-11-23",
     span: "",
+    cover: {"share": "/card-news/covers/236-0dfad971.jpg", "kind": "scene", "head": ["Spark 배치 작업", "분산 추적 플러그인"], "alt": "빨간 실 하나가 서로 다른 톱니바퀴들을 꿰어 잇는 그림", "made_by": "chatgpt"},
   },
   {
     id: 235,
@@ -293,11 +328,12 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     summary: "Release: llm-gemini 0.38.1 Gemini 4 Carbon only supports low, medium and high reasoning levels - but Gemini 4 Hydrogen and Gemini 4 Neon both have an extra xhigh level. I missed that when I added those models to the llm-gemini plugin, which",
     content: "",
     category: "news",
-    image_url: "/card-news/llm-gemini-0381.png",
+    image_url: "/card-news/covers/235-00e773d5.webp",
     external_link: "https://simonwillison.net/2026/Nov/20/llm-gemini/",
     tags: ["AI", "기술", "트렌드"],
     created_at: "2026-11-22",
     span: "",
+    cover: {"share": "/card-news/covers/235-00e773d5.jpg", "kind": "scene", "head": ["llm-gemini", "xhigh 추론 단계 지원"], "alt": "눈금 네 개 가운데 맨 위 눈금까지 올린 조절 손잡이 그림", "made_by": "chatgpt"},
   },
   {
     id: 234,
@@ -306,11 +342,12 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     summary: "Release: llm-gemini 0.38 Today Google introduced Gemini 4 Neon. I wrote recently about how confusing the pricing for the Gemini 4 series was - Neon has somehow made this even worse. Previously the Gemini 4 lineup was Hydrogen, Argon, and Ca",
     content: "",
     category: "news",
-    image_url: "/card-news/llm-gemini-038.png",
+    image_url: "/card-news/covers/234-f19c90e7.webp",
     external_link: "https://simonwillison.net/2026/Nov/18/llm-gemini/",
     tags: ["AI", "기술", "트렌드"],
     created_at: "2026-11-21",
     span: "",
+    cover: {"share": "/card-news/covers/234-f19c90e7.jpg", "kind": "scene", "head": ["llm-gemini", "Gemini 4 Neon 추가"], "alt": "빈 가격표 여러 개가 끈으로 엉켜 있는 그림", "made_by": "chatgpt"},
   },
   {
     id: 233,
@@ -319,11 +356,12 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     summary: "Gemini spark on a space background",
     content: "",
     category: "news",
-    image_url: "/card-news/introducing-tool-retrieval-in-the-gemini-api.png",
+    image_url: "/card-news/covers/233-816762ed.webp",
     external_link: "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-tool-retrieval/",
     tags: ["Introducing", "Tool", "Retrieval"],
     created_at: "2026-11-20",
     span: "",
+    cover: {"share": "/card-news/covers/233-816762ed.jpg", "kind": "scene", "head": ["Gemini API", "필요한 도구 찾아 쓰기"], "alt": "도구 상자에서 자석이 렌치 하나만 끌어 올리는 그림", "made_by": "chatgpt"},
   },
   {
     id: 232,
@@ -3346,11 +3384,10 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
 
 export default function CardNewsPage() {
   return (
-    <main className="pt-28 md:pt-32 pb-24 px-[var(--gutter)] max-w-[84rem] mx-auto">
+    <main className="cn-page pt-24 md:pt-28 pb-24 px-[var(--gutter)] max-w-[84rem] mx-auto">
       <PageHeading
         eyebrow="Card News · Daily"
         count={CARD_NEWS_DATA.length}
-        size="xl"
         title={
           <>
             What&apos;s <span className="marker">hot</span> today.
@@ -3358,14 +3395,15 @@ export default function CardNewsPage() {
         }
         lead={
           <>
-            AI 회사 <span className="text-em">공식 발표</span>, Hacker News·Reddit <span className="text-em">커뮤니티</span>,{" "}
-            <span className="text-em">국내 테크블로그</span>에서 하루 한 건. 카드마다 원문 발췌와 출처 링크를 함께 둡니다.
+            공식 발표·커뮤니티·국내 테크블로그에서 <span className="text-em">하루 한 건</span>. 무슨 일인지부터{" "}
+            <span className="text-em">한 장에 질문 하나씩</span> 답합니다.
           </>
         }
       />
 
       {/* 첫 화면 카드만 싣는다 — 나머지는 /card-news/index.json (빌드 때 생성)에서 필요할 때 불러온다 */}
       <CardNewsGallery
+        lead={<LeadCard card={toCardView(CARD_NEWS_DATA[0])} />}
         initialCards={CARD_NEWS_DATA.slice(0, GALLERY_INITIAL_COUNT).map(toGalleryCard)}
         total={CARD_NEWS_DATA.length}
         categoryCounts={countByCategory(CARD_NEWS_DATA)}

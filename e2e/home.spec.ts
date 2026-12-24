@@ -128,6 +128,8 @@ test.describe("홈 (데스크톱)", () => {
     expect(hrefs).toEqual(cards.slice(0, 3).map((c) => `/card-news/${c.id}`));
     await expect(links).toHaveCount(3);
     for (const l of await links.all()) await expect(l).toBeVisible();
+    // 제목은 그림 속 글자가 아니라 읽을 수 있는 글로 나온다
+    for (let i = 0; i < 3; i++) await expect(links.nth(i).getByRole("heading")).toHaveText(cards[i].title);
     await links.first().click();
     await expect(page).toHaveURL(new RegExp(`/card-news/${cards[0].id}$`));
     await expect(page.locator("h1")).toBeVisible();

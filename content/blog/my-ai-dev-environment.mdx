@@ -3,6 +3,15 @@ title: "내 AI 개발 환경 전부 공개 — Everything Claude Code 활용기"
 slug: my-ai-dev-environment
 date: 2026-04-11
 description: "47개 에이전트, 180+ 스킬, 이벤트 훅, 계층형 룰까지. Everything Claude Code를 실전에서 어떻게 쓰고 있는지 전부 공개합니다."
+cover:
+  src: /images/covers/my-ai-dev-environment.webp
+  alt: "ECC 소개 화면. AI 에이전트 하네스를 위한 운영체제라는 문구와 스킬, 에이전트, 명령 목록"
+  kind: official
+  source:
+    name: "ECC 저장소"
+    url: "https://github.com/affaan-m/ECC/blob/main/assets/hero.png"
+    license: "MIT 라이선스"
+  note: "글을 쓴 뒤인 2026년 6월에 나온 v2.0.0 화면이라 스킬과 에이전트 수가 본문과 다릅니다."
 category: devlog
 tags: ["Claude Code", "AI 개발", "생산성", "개발 환경", "ECC"]
 draft: false
@@ -98,7 +107,7 @@ rules/
 └── web/             # 웹 프론트엔드 전용
 ```
 
-예를 들어 `common/coding-style.md`는 "불변성 우선"을 권장하는데, `golang/coding-style.md`에서는 "Go에서는 포인터 리시버로 변경하는 게 관용적"이라고 오버라이드해요. **언어 특성을 존중하면서도 공통 원칙을 유지**하는 구조예요.
+예를 들어 `common/coding-style.md`는 "불변성 우선"을 권장하는데, `golang/coding-style.md`에서는 "Go에서는 포인터 리시버로 변경하는 게 관용적"이라고 오버라이드해요. **언어 특성을 존중하면서도 공통 원칙을 유지**하는 구조예요. 언어가 아니라 폴더별로 규칙을 나누는 방법은 [Claude를 Librarian으로 부리는 법](/blog/karpathy-wiki-series-03-claude-as-librarian)에서 볼 수 있어요.
 
 ## 실제 워크플로우 — 이렇게 씁니다
 
@@ -116,7 +125,7 @@ rules/
 
 ## 직접 만든 스킬 팁
 
-ECC의 진짜 가치는 **커스텀 스킬을 만들 수 있다**는 거예요. `SKILL.md`만 잘 작성하면 AI에게 특정 작업의 전문가 역할을 부여할 수 있어요.
+ECC의 진짜 가치는 **커스텀 스킬을 만들 수 있다**는 거예요. `SKILL.md`만 잘 작성하면 AI에게 특정 작업의 전문가 역할을 부여할 수 있어요. `SKILL.md`에 적은 단계가 실제로 어떻게 흘러가는지는 [슬래시 커맨드로 자동화하기](/blog/karpathy-wiki-series-04-slash-commands)에서 하나씩 설명했어요.
 
 ```
 ~/.claude/skills/my-skill/

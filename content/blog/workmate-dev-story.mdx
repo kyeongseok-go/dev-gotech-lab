@@ -3,6 +3,15 @@ title: "그룹웨어에 AI를 붙이면 어떨까 — Workmate AI Lab 개발기"
 slug: workmate-dev-story
 date: 2026-05-15
 description: "요즘 AI 기술이 빠르게 발전하는데, 그룹웨어 메신저에 붙이면 어떤 기능이 실질적인 가치를 줄 수 있을까? Claude API + Edge Runtime으로 8가지 AI 토글을 직접 만들어봤어요."
+cover:
+  src: /images/covers/workmate-dev-story.webp
+  alt: "Workmate AI Lab 설정 화면. AI 기능 8개 가운데 2개를 켠 상태이고, 기능마다 켜고 끄는 스위치가 있음"
+  kind: official
+  source:
+    name: "Workmate AI Lab"
+    url: "https://work-mate-two.vercel.app/settings"
+    license: "직접 만든 서비스의 실제 화면"
+  note: "2026년 12월 23일 화면입니다."
 category: devlog
 tags: ["Workmate", "그룹웨어", "Claude API", "Edge Runtime", "Next.js", "AI", "Zustand", "LLM"]
 draft: false
@@ -115,7 +124,7 @@ async function callWithFallback(prompt: string) {
 }
 ```
 
-이 경험이 "LLM API는 언제든 장애날 수 있다"는 걸 몸으로 알게 해줬어요.
+이 경험이 "LLM API는 언제든 장애날 수 있다"는 걸 몸으로 알게 해줬어요. 외부 API를 여러 개 엮을 때의 폴백은 [ParkMate 개발기](/blog/parkmate-dev-story)에, 긴 작업을 실패한 단계부터 다시 돌리는 방법은 [쇼츠 자동화 파이프라인](/blog/youtube-shorts-automation-pipeline)에 적어 뒀어요.
 
 ### JSON 잘림 문제 — 87개 메시지짜리 채팅방
 

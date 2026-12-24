@@ -70,11 +70,12 @@ def test_repair_call_failure_keeps_original(cfg, card, source):
 
 
 def test_unsupported_opinion_removed_is_publishable(cfg, card, source):
-    card["why_it_matters"].append("도구 선택 기준이 바뀌고 있다.")
-    client = FakeClient(card, {"why_it_matters[2]": "확인 불가"})
+    card["why_it_matters"] = ["도구 선택 기준이 바뀌고 있다."]
+    client = FakeClient(card, {"why_it_matters[0]": "확인 불가"})
     result, _ = flow.run_caption(item(), cfg, client, html_fetcher(source))
     assert result["recommendation"] == flow.REC_APPROVE
-    assert "도구 선택 기준이 바뀌고 있다." not in result["final_card"]["why_it_matters"]
+    assert result["final_card"]["why_it_matters"] == []
+    assert "why" not in result["proposed_entry_patch"]
 
 
 @pytest.mark.parametrize("claim", ["title_ko", "hook", "facts[0]"])

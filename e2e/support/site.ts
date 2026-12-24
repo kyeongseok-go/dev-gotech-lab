@@ -23,6 +23,19 @@ export interface BlogDoc {
   draft: boolean;
   body: string;
   tldr?: string[];
+  /** 본문이 가리키는 다른 글의 slug */
+  links: string[];
+  updated?: string;
+  changes: { date: string; note: string }[];
+  cover?: {
+    src: string;
+    alt: string;
+    kind: "official" | "generated";
+    source?: { name: string; url: string; license: string };
+    note?: string;
+    width: number;
+    height: number;
+  };
 }
 
 export interface ProjectDoc {
@@ -71,7 +84,8 @@ function readCards(): CardNewsItem[] {
   if (!m) throw new Error("카드뉴스 데이터 마커를 찾지 못했습니다");
   const json = `[${m[1]}]`
     .replace(/^\s*(\w+):/gm, (_, k: string) => `"${k}":`)
-    .replace(/,(\s*[}\]])/g, "$1");
+    // 문자열은 그대로 두고 그 밖의 마지막 쉼표만 지운다
+    .replace(/("(?:\\.|[^"\\])*")|,(?=\s*[}\]])/g, (_, text?: string) => text ?? "");
   return JSON.parse(json) as CardNewsItem[];
 }
 export const cards = readCards();

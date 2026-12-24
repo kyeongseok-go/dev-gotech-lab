@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "content": "velite build && node scripts/compile-mdx.mjs && node scripts/og-images.mjs --check",
+    "content": "velite build --strict && node scripts/compile-mdx.mjs && node scripts/og-images.mjs --check",
     "og": "velite build && node scripts/og-images.mjs",
     "predev": "pnpm content",
     "dev": "next dev",

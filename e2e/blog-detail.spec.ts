@@ -252,3 +252,35 @@ test("글마다 자기 제목이 든 대표 이미지가 있다(og:image · 큰 
   await page.goto(`/images/og/${blogs[0].slug}.jpg`);
   expect(await page.locator("img").evaluate((el: HTMLImageElement) => [el.naturalWidth, el.naturalHeight])).toEqual([1200, 675]);
 });
+
+test("글 머리에 대표 그림이 자르지 않은 비율로 나오고, 출처나 AI 표시가 붙는다", async ({ page, request }) => {
+  for (const post of blogs) {
+    const { cover } = post;
+    if (!cover) continue;
+    await gotoReady(page, `/blog/${post.slug}`);
+    const figure = page.locator("figure.post-cover");
+    const img = figure.getByRole("img", { name: cover.alt, exact: true });
+    await expect(img, post.slug).toBeVisible();
+    // 첫 화면 그림이라 바로 받고, 실시간 변환을 거치지 않는다
+    expect(await img.getAttribute("loading"), post.slug).toBeNull();
+    const shown = await img.evaluate((el: HTMLImageElement) => el.decode().then(() => ({ src: new URL(el.currentSrc).pathname, ratio: el.clientWidth / el.clientHeight })));
+    expect(shown.src, post.slug).toMatch(/^\/images\/covers\//);
+    expect(Math.abs(shown.ratio - cover.width / cover.height), post.slug).toBeLessThan(0.02);
+    if (cover.kind === "official") await expect(figure.getByRole("link", { name: cover.source!.name })).toHaveAttribute("href", cover.source!.url);
+    else await expect(figure.locator("figcaption")).toHaveText(/^AI로 그린 그림/);
+    // 큰 파일도 150KB 안팎
+    expect((await (await request.get(cover.src)).body()).length, post.slug).toBeLessThan(200 * 1024);
+  }
+});
+
+test("이웃 글을 미리 준비해도 그 글의 큰 그림까지 받지는 않는다", async ({ page }) => {
+  const post = blogs.find((b) => b.cover && b.links.length > 0)!;
+  const covers: string[] = [];
+  page.on("request", (req) => {
+    if (req.url().includes("/images/covers/")) covers.push(new URL(req.url()).pathname);
+  });
+  await gotoReady(page, `/blog/${post.slug}`);
+  await page.waitForLoadState("networkidle");
+  expect(covers).toHaveLength(1);
+  expect(covers[0]).toContain(post.cover!.src.replace(".webp", ""));
+});

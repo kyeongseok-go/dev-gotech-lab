@@ -7,7 +7,7 @@ import { CardSlides } from "@/components/card-news/card-slides";
 import { ShareButtons } from "@/components/card-news/share-buttons";
 import { JsonLd } from "@/components/seo/json-ld";
 import { DocHeader } from "@/components/section/doc-header";
-import { CATEGORY_LABEL, SOURCE_KIND_LABEL, isMeaningfulTag, toCardView } from "@/lib/card-news";
+import { CATEGORY_LABEL, COVER_KIND_LABEL, OLD_IMAGE_SIZE, SHARE_IMAGE_SIZE, SOURCE_KIND_LABEL, isMeaningfulTag, toCardView } from "@/lib/card-news";
 import { getPublishedBlogs } from "@/lib/content";
 import { formatDateDot } from "@/lib/format";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
@@ -38,6 +38,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const found = findCard(id);
   if (!found) return {};
   const { card } = found;
+  // 채팅방 미리보기는 그림만 크게 보이는 곳이 있어 짧은 제목이 든 그림을 쓴다
+  const shareImage = card.cover?.share ?? card.image_url;
+  const shareSize = card.cover ? SHARE_IMAGE_SIZE : OLD_IMAGE_SIZE;
   const description = card.excerpt || `${card.title} — GoTechy 카드뉴스`;
   return {
     title: `${card.title} · 카드뉴스 ${card.serial}`,
@@ -51,7 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: card.title,
       description,
       publishedTime: card.created_at,
-      ...(card.image_url ? { images: [{ url: card.image_url, width: 600, height: 600, alt: `${card.title} 카드 썸네일` }] } : {}),
+      ...(shareImage ? { images: [{ url: shareImage, width: shareSize, height: shareSize, alt: `${card.title} 카드 썸네일` }] } : {}),
     },
     twitter: { card: "summary", title: card.title, description },
   };
@@ -89,7 +92,7 @@ export default async function CardNewsDetailPage({ params }: Props) {
   };
 
   return (
-    <main className="pt-28 md:pt-32 pb-24 px-[var(--gutter)] max-w-[84rem] mx-auto">
+    <main className="cn-detail pt-24 md:pt-28 pb-24 px-[var(--gutter)] max-w-[84rem] mx-auto">
       <JsonLd data={breadcrumb} />
 
       <DocHeader
@@ -98,29 +101,32 @@ export default async function CardNewsDetailPage({ params }: Props) {
         meta={[
           <time key="d" dateTime={card.created_at}>{card.dateDot}</time>,
           CATEGORY_LABEL[card.category] ?? card.category,
-          card.source ? SOURCE_KIND_LABEL[card.source.kind] : "출처 없음",
+          card.source ? card.source.name : "출처 없음",
         ]}
         title={card.title}
         titleWidth="24em"
-      >
-        {card.source && (
-          <p className="mt-6 flex flex-wrap items-center gap-2 text-sm text-on-surface-variant">
-            <span className="font-code text-xs uppercase tracking-[0.08em] text-on-surface-muted">Source</span>
-            <span className="font-semibold text-on-surface">{card.source.name}</span>
-            {card.source.isMediaLink && <span className="tag-chip tag-chip-sm">원문 미디어</span>}
-          </p>
-        )}
-      </DocHeader>
+      />
 
-      <CardSlides card={card} />
+      <CardSlides
+        card={card}
+        action={
+          card.external_link && (
+            <a href={card.external_link} target="_blank" rel="noopener noreferrer" className="btn-primary inline-flex h-12 w-full px-5 text-[15px]">
+              {card.source?.isMediaLink ? "원문 미디어 열기" : "원문 보기"}
+              <span className="truncate font-code text-xs font-normal opacity-80">{card.source?.host}</span>
+              <ArrowUpRight aria-hidden size={16} className="btn-arrow flex-none" />
+            </a>
+          )
+        }
+      />
 
       <div className="mt-16 grid grid-cols-12 gap-x-6 lg:gap-x-12 gap-y-12">
-        {/* §A 원문 발췌 · 각주 */}
+        {/* §A 요약 전체 · 각주 */}
         <section aria-labelledby="excerpt-title" className="col-span-12 lg:col-span-7">
           <div className="lab-head mb-6">
             <span className="lab-index">§A</span>
-            <h2 id="excerpt-title" className="type-label text-on-surface">원문 발췌</h2>
-            <span className="font-code text-xs text-on-surface-muted">원문 표기 그대로</span>
+            <h2 id="excerpt-title" className="type-label text-on-surface">요약</h2>
+            <span className="font-code text-xs text-on-surface-muted">원문을 줄이거나 옮긴 문장</span>
           </div>
           {card.excerpt ? (
             <blockquote className="quote-specimen">
@@ -133,7 +139,7 @@ export default async function CardNewsDetailPage({ params }: Props) {
               )}
             </blockquote>
           ) : (
-            <p className="type-small text-on-surface-muted">발췌할 원문 문장이 없는 카드입니다.</p>
+            <p className="type-small text-on-surface-muted">요약이 없는 카드입니다. 자세한 내용은 원문에서 확인해 주세요.</p>
           )}
           {card.source && (
             <ol className="footnotes" aria-label="각주">
@@ -143,23 +149,11 @@ export default async function CardNewsDetailPage({ params }: Props) {
                   {card.source.name} — <span className="font-code">{card.source.host}</span>.{" "}
                   {card.source.isMediaLink
                     ? "기사 본문이 아니라 Reddit 에 올라온 이미지·영상 파일 링크입니다."
-                    : "위 문장은 원문 일부를 짧게 옮긴 것이며 저작권은 원저작자에게 있습니다."}{" "}
-                  <a href="#fn-ref-1" className="text-link font-normal" aria-label="본문으로 돌아가기">↩</a>
+                    : "위 문장은 원문을 짧게 줄이거나 옮긴 것이며 원문의 저작권은 원저작자에게 있습니다."}{" "}
+                  {card.excerpt && <a href="#fn-ref-1" className="text-link font-normal" aria-label="본문으로 돌아가기">↩</a>}
                 </span>
               </li>
             </ol>
-          )}
-          {card.external_link && (
-            <a
-              href={card.external_link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary mt-8 inline-flex h-12 max-w-full px-6 text-[15px]"
-            >
-              {card.source?.isMediaLink ? "원문 미디어 열기" : "원문 보기"}
-              <span className="truncate font-code text-xs font-normal opacity-80">{card.source?.host}</span>
-              <ArrowUpRight aria-hidden size={16} className="btn-arrow flex-none" />
-            </a>
           )}
         </section>
 
@@ -180,6 +174,22 @@ export default async function CardNewsDetailPage({ params }: Props) {
                   <dd>
                     {card.source.name}
                     <span className="ml-2 font-code text-xs text-on-surface-muted">{SOURCE_KIND_LABEL[card.source.kind]}</span>
+                  </dd>
+                </>
+              )}
+              {card.cover && (
+                <>
+                  <dt>그림</dt>
+                  <dd>
+                    {COVER_KIND_LABEL[card.cover.kind]}
+                    {card.cover.credit && (
+                      <span className="mt-1 block text-xs text-on-surface-muted">
+                        <a href={card.cover.credit.url} target="_blank" rel="noopener noreferrer" className="text-link font-normal">
+                          {card.cover.credit.text}
+                        </a>{" "}
+                        · {card.cover.credit.license}
+                      </span>
+                    )}
                   </dd>
                 </>
               )}

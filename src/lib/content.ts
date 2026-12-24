@@ -135,14 +135,28 @@ export function getSeriesLabel(slug: string): string | null {
   return info ? `${info.def.title} ${info.position}/${info.posts.length}` : null;
 }
 
-/** 태그 겹침 점수로 관련 글 (같은 시리즈 제외) */
+/** 본문에서 이 글을 가리키는 공개 글 (최신순) */
+export function getBacklinks(slug: string): Blog[] {
+  return getPublishedBlogs().filter((p) => p.slug !== slug && p.links.includes(slug));
+}
+
+/** 공개 글 사이의 본문 링크 — [가리키는 글, 가리킨 글] 을 그래프 노드 id 로 */
+export function getBodyLinks(): (readonly [string, string])[] {
+  const posts = getPublishedBlogs();
+  const published = new Set(posts.map((p) => p.slug));
+  return posts.flatMap((p) =>
+    p.links.filter((to) => to !== p.slug && published.has(to)).map((to) => [`post:${p.slug}`, `post:${to}`] as const),
+  );
+}
+
+/** 태그 겹침 점수로 관련 글 (같은 시리즈와 이미 "언급한 글"로 보여 준 글은 제외) */
 export function getRelatedPosts(slug: string, limit = 3): Blog[] {
   const post = getBlogBySlug(slug);
   if (!post) return [];
-  const seriesSlugs = new Set(getSeriesForPost(slug)?.posts.map((p) => p.slug) ?? []);
+  const shownSlugs = new Set([...(getSeriesForPost(slug)?.posts ?? []), ...getBacklinks(slug)].map((p) => p.slug));
   const tagSet = new Set(post.tags.map((t) => t.toLowerCase()));
   return getPublishedBlogs()
-    .filter((p) => p.slug !== slug && !seriesSlugs.has(p.slug))
+    .filter((p) => p.slug !== slug && !shownSlugs.has(p.slug))
     .map((p) => ({
       p,
       score:

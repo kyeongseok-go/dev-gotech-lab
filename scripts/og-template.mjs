@@ -88,23 +88,43 @@ export function splitTitle(title) {
   return { main, sub };
 }
 
-export function ogHtml({ slug, title, date, category }) {
+/**
+ * 오른쪽 그림판. 새로 그린 그림은 가운데를 잘라 꽉 채우고, 공식 그림은 자르지 않고 통째로 놓는다.
+ * 대표 그림이 없는 글은 분류별 도형을 그린다
+ */
+function artPanel({ slug, cover, coverUrl }, theme) {
+  if (!cover) return { width: 460, html: `<svg width="460" height="675" viewBox="0 0 460 675">${theme.draw(seeded(slug), theme)}</svg>`, credit: "" };
+  const official = cover.kind === "official";
+  return {
+    width: 560,
+    html: `<div class="art ${official ? "whole" : "fill"}"><img src="${coverUrl}"></div>`,
+    credit: official ? `그림: ${escape(cover.source.name)}` : "AI로 그린 그림",
+  };
+}
+
+/** coverUrl: 대표 그림을 data: 주소로 바꾼 것 */
+export function ogHtml({ slug, title, date, category, cover, coverUrl }) {
   const theme = THEMES[category] ?? THEMES.general;
   const { main, sub } = splitTitle(title);
+  const art = artPanel({ slug, cover, coverUrl }, theme);
   return `<!doctype html><html lang="ko"><meta charset="utf-8">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   * { box-sizing: border-box; margin: 0; }
-  body { width: 1200px; height: 675px; overflow: hidden; display: grid; grid-template-columns: 740px 460px; font-family: "Pretendard Variable"; color: ${INK}; background: ${PAPER}; }
+  body { width: 1200px; height: 675px; overflow: hidden; display: grid; grid-template-columns: ${1200 - art.width}px ${art.width}px; font-family: "Pretendard Variable"; color: ${INK}; background: ${PAPER}; }
   main { display: flex; flex-direction: column; padding: 48px 44px 44px 56px; background: linear-gradient(rgba(44,82,140,.09) 1px, transparent 1px) 0 -1px / 32px 32px, linear-gradient(90deg, rgba(44,82,140,.09) 1px, transparent 1px) -1px 0 / 32px 32px; }
   header { display: flex; justify-content: space-between; border-top: 4px solid ${INK}; padding-top: 16px; font-size: 26px; font-weight: 700; }
   h1 { margin-top: auto; font-weight: 800; letter-spacing: -0.045em; line-height: 1.14; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
   p { margin-top: 22px; font-size: 31px; font-weight: 600; line-height: 1.35; letter-spacing: -0.02em; word-break: keep-all; color: #3B3830; }
   footer { margin-top: auto; font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
   footer::before { content: ""; display: inline-block; width: 20px; height: 20px; margin-right: 12px; background: ${RED}; }
+  footer small { float: right; margin-top: 10px; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; color: #6A6659; }
   svg { display: block; background: ${theme.panel}; }
+  .art { display: grid; align-items: center; height: 675px; background: #D9D3C4; }
+  .art img { display: block; width: 100%; }
+  .art.fill img { height: 675px; object-fit: cover; }
 </style>
 <main><header><span>${theme.label}</span><span>${date.slice(0, 10).replaceAll("-", ".")}</span></header>
-<h1>${keepHyphens(escape(main))}</h1>${sub ? `<p>${escape(sub)}</p>` : ""}<footer>GoTechy</footer></main>
-<svg width="460" height="675" viewBox="0 0 460 675">${theme.draw(seeded(slug), theme)}</svg></html>`;
+<h1>${keepHyphens(escape(main))}</h1>${sub ? `<p>${escape(sub)}</p>` : ""}<footer>GoTechy${art.credit && `<small>${art.credit}</small>`}</footer></main>
+${art.html}</html>`;
 }
