@@ -1,13 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { FILMS, STAGES, minutes, totalMinutes } from "@/lib/shorts-time";
+import { FILMS, STAGES, TIME_CAVEAT, TIME_SUMMARY, inMinutes, minutes, totalMinutes } from "@/lib/shorts-time";
 
 const SCOPES = ["첫 완성까지", "나중에 고친 시간까지"];
 /** 막대 전체 폭이 뜻하는 분. 가장 긴 합계(약 73분)보다 조금 길다 */
 const SPAN = 75;
-
-const inMinutes = (value: number) => `${Math.round(value)}분`;
 
 /** 두 편을 만든 시간. 렌더를 기다린 시간은 그 편의 장면으로 채운다 */
 export function MakingTime() {
@@ -71,12 +69,10 @@ export function MakingTime() {
         </tbody>
       </table>
       <p aria-live="polite" className="border-t border-hairline px-4 py-3 text-[15px] leading-relaxed text-on-surface">
-        {hasLater
-          ? "완성 뒤에 두 번 더 고친 것은 HyperFrames 편뿐이에요. Cinetic 편에는 추가 요청이 없었어요."
-          : "Cinetic 편은 전체 렌더를 2번, HyperFrames 편은 3번 한 뒤에 첫 완성본이 나왔어요."}
+        {hasLater ? TIME_SUMMARY.later : TIME_SUMMARY.first}
       </p>
       <p className="border-t border-hairline px-4 py-3 text-sm leading-relaxed text-on-surface-muted">
-        파일이 저장된 시각으로 되짚은 어림값이고, 쉬거나 다른 렌더를 기다린 시간은 뺐어요. 작업자와 컴퓨터 부하, 렌더 설정이 서로 달라서 도구의 빠르기를 잰 시험은 아니에요.
+        {TIME_CAVEAT}
       </p>
     </figure>
   );

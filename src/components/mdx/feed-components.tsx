@@ -1,6 +1,9 @@
 import type { ComponentProps, ReactNode } from "react";
 import type { Callout } from "./callout";
+import type { ClipPair } from "./clip-pair";
 import type { FlowSteps } from "./flow-steps";
+import { clipScene } from "@/lib/shorts-clips";
+import { FILMS, STAGES, TIME_CAVEAT, TIME_SUMMARY, inMinutes, minutes, totalMinutes } from "@/lib/shorts-time";
 
 type CalloutProps = ComponentProps<typeof Callout>;
 const CALLOUT_LABEL: Record<NonNullable<CalloutProps["type"]>, string> = { info: "정보", warning: "주의", tip: "팁" };
@@ -33,6 +36,50 @@ function FeedFlowSteps({ title, actors, steps }: ComponentProps<typeof FlowSteps
   );
 }
 
+/** 영상 대신 정지 그림과 장면 설명. 설명에 "왼쪽, 오른쪽"이 나오므로 화면처럼 나란히 둔다 */
+function FeedClipPair({ scene }: ComponentProps<typeof ClipPair>) {
+  const { title, clips, note } = clipScene(scene);
+  return (
+    <>
+      <p><strong>{title}</strong> (영상의 정지 그림)</p>
+      <table>
+        <thead><tr>{clips.map(({ name }) => <th key={name}>{name}</th>)}</tr></thead>
+        <tbody>
+          {/* eslint-disable-next-line @next/next/no-img-element -- 리더에는 원본 주소만 있으면 된다 */}
+          <tr>{clips.map(({ name, src }) => <td key={name}><img src={`${src}.webp`} alt={`${name}의 정지 그림`} width={270} height={480} /></td>)}</tr>
+          <tr>{clips.map(({ name, alt }) => <td key={name}>{alt}</td>)}</tr>
+        </tbody>
+      </table>
+      <p>{note}</p>
+    </>
+  );
+}
+
+/** 단추로 바꿔 보던 두 범위를 한 표에 편다. 완성 뒤에 고치지 않은 편은 한 칸이면 된다 */
+const TIME_COLUMNS = FILMS.flatMap((film) => [
+  { film, hasLater: false, head: `${film.name} 편, 첫 완성까지` },
+  ...(Object.keys(film.later).length > 0 ? [{ film, hasLater: true, head: `${film.name} 편, 나중에 고친 시간까지` }] : []),
+]);
+
+function FeedMakingTime() {
+  return (
+    <>
+      <p><strong>두 편을 만드는 데 걸린 시간</strong></p>
+      <table>
+        <thead><tr><th>하는 일</th>{TIME_COLUMNS.map(({ head }) => <th key={head}>{head}</th>)}</tr></thead>
+        <tbody>
+          {STAGES.map(({ id, label }) => (
+            <tr key={id}><th>{label}</th>{TIME_COLUMNS.map(({ film, hasLater, head }) => <td key={head}>{inMinutes(minutes(film, id, hasLater))}</td>)}</tr>
+          ))}
+          <tr><th>합계</th>{TIME_COLUMNS.map(({ film, hasLater, head }) => <td key={head}>약 {inMinutes(totalMinutes(film, hasLater))}</td>)}</tr>
+        </tbody>
+      </table>
+      <p>{TIME_SUMMARY.first} {TIME_SUMMARY.later}</p>
+      <p>{TIME_CAVEAT}</p>
+    </>
+  );
+}
+
 /**
  * RSS 본문에서 MDX 컴포넌트를 대신하는 글. 리더에서는 스크립트와 꾸밈이 동작하지 않는다.
  * mdx-content.tsx 에 컴포넌트를 더하면 여기에도 더한다. 공개 글이 여기 없는 컴포넌트를 쓰면 빌드가 실패한다.
@@ -52,6 +99,8 @@ export function feedComponents(postUrl: string) {
   return {
     Callout: FeedCallout,
     FlowSteps: FeedFlowSteps,
+    ClipPair: FeedClipPair,
+    MakingTime: FeedMakingTime,
     ClickStage: interactive("클릭 한 번을 그림으로 보기"),
     ProductLineup: interactive("프로그램마다 내 화면이 가는 길"),
     GlanceLab: interactive("화면을 보는 간격과 놓치는 알림"),
