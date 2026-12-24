@@ -83,7 +83,8 @@ function readCards(): CardNewsItem[] {
   if (!m) throw new Error("카드뉴스 데이터 마커를 찾지 못했습니다");
   const json = `[${m[1]}]`
     .replace(/^\s*(\w+):/gm, (_, k: string) => `"${k}":`)
-    .replace(/,(\s*[}\]])/g, "$1");
+    // 문자열은 그대로 두고 그 밖의 마지막 쉼표만 지운다
+    .replace(/("(?:\\.|[^"\\])*")|,(?=\s*[}\]])/g, (_, text?: string) => text ?? "");
   return JSON.parse(json) as CardNewsItem[];
 }
 export const cards = readCards();

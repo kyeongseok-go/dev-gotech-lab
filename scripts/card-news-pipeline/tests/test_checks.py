@@ -127,7 +127,7 @@ def test_length_limits(card):
     card["hook"] = ["한 줄", "두 줄", "세 줄"]
     card["facts"] = card["facts"][:2]
     card["facts"][0]["text"] = "나" * 61
-    card["why_it_matters"] = ["의견 하나"]
+    card["why_it_matters"] = ["의견 하나", "의견 둘"]
     card["tags"] = ["a", "b"]
     fields = {v["field"] for v in checks.check_lengths(card, LIMITS)}
     assert {"title_ko", "hook", "facts", "facts[0].text", "why_it_matters", "tags"} <= fields

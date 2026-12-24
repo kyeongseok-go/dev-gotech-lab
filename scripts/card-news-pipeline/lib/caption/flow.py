@@ -9,7 +9,7 @@ from dataclasses import asdict
 from typing import Any, Mapping
 
 from . import prompts
-from .checks import run_checks, summarize_rules
+from .checks import count_core, drop_optional, is_optional, run_checks, summarize_rules, without_optional
 from .clients import CallError, CallResult, ClaudeClient
 from .source_text import CaptionItem, Fetcher, SourceText, acquire_source, check_skip
 
@@ -66,7 +66,10 @@ def _source_info(src: SourceText) -> dict[str, Any]:
 
 
 def summarize_judge(card: Mapping[str, Any], raw: Mapping[str, Any]) -> dict[str, Any]:
-    """판정 결과를 주장 목록과 맞춰 정리. 판정이 빠진 주장은 '확인 불가' 로 본다."""
+    """판정 결과를 주장 목록과 맞춰 정리. 판정이 빠진 주장은 '확인 불가' 로 본다.
+
+    선택 필드의 '틀림' 은 그 필드만 빼면 되므로 실패로 치지 않는다.
+    """
     claims = prompts.build_claims(card)
     by_id = {}
     for v in raw.get("verdicts") or []:
@@ -89,7 +92,7 @@ def summarize_judge(card: Mapping[str, Any], raw: Mapping[str, Any]) -> dict[str
         })
     counts = {k: sum(1 for r in rows if r["verdict"] == k) for k in prompts.VERDICTS}
     return {
-        "passed": counts[prompts.VERDICT_WRONG] == 0,
+        "passed": not any(r["verdict"] == prompts.VERDICT_WRONG and not is_optional(r["claim_id"]) for r in rows),
         "counts": counts,
         "verdicts": rows,
         "overall_note": str(raw.get("overall_note", "")),
@@ -97,19 +100,17 @@ def summarize_judge(card: Mapping[str, Any], raw: Mapping[str, Any]) -> dict[str
 
 
 def apply_exclusions(card: Mapping[str, Any], judge: Mapping[str, Any]) -> tuple[dict[str, Any], list[str]]:
-    """'확인 불가' 문장을 뺀 카드(새 객체)와 제외한 claim_id 목록. 제목·표지는 빼지 않고 표시만 한다."""
-    unknown = {r["claim_id"] for r in judge.get("verdicts", []) if r["verdict"] == prompts.VERDICT_UNKNOWN}
+    """'확인 불가' 문장과 '틀림' 인 선택 필드를 뺀 카드(새 객체), 제외한 claim_id 목록.
 
-    def keep(prefix: str, seq: Any) -> list[Any]:
-        return [x for i, x in enumerate(seq or []) if f"{prefix}[{i}]" not in unknown]
-
-    final = {
-        **dict(card),
-        "facts": keep("facts", card.get("facts")),
-        "numbers": keep("numbers", card.get("numbers")),
-        "why_it_matters": keep("why_it_matters", card.get("why_it_matters")),
+    제목·표지는 빼지 않고 표시만 한다.
+    """
+    excluded = {
+        r["claim_id"] for r in judge.get("verdicts", [])
+        if r["verdict"] == prompts.VERDICT_UNKNOWN
+        or (r["verdict"] == prompts.VERDICT_WRONG and is_optional(r["claim_id"]))
     }
-    return final, sorted(unknown)
+    facts = [x for i, x in enumerate(card.get("facts") or []) if f"facts[{i}]" not in excluded]
+    return {**without_optional(card, excluded), "facts": facts}, sorted(excluded)
 
 
 def recommend(checks: Mapping[str, Any], judge: Mapping[str, Any] | None, excluded: list[str],
@@ -133,9 +134,15 @@ def _checked(card: Mapping[str, Any], source: str, limits: Mapping[str, int]) ->
     return {**checks, "rule_counts": summarize_rules(checks["violations"])}
 
 
+def _severity(checks: Mapping[str, Any]) -> tuple[int, int]:
+    return count_core(checks["violations"]), len(checks["violations"])
+
+
 def repair_card(card: dict[str, Any], checks: dict[str, Any], source: str, cfg: Mapping[str, Any],
                 client: ClaudeClient) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]], str]:
     """검사에 걸린 문구를 최대 max_repairs 번 고친다. 위반이 줄지 않은 결과는 버린다.
+
+    핵심 필드 위반 수를 먼저 견준다 — 선택 필드를 고치려다 제목이나 사실을 망친 결과는 쓰지 않는다.
 
     (문구, 검사 결과, 호출 기록, 오류) 를 돌려준다. 호출이 실패하면 그때까지의 최선을 유지한다.
     """
@@ -152,19 +159,29 @@ def repair_card(card: dict[str, Any], checks: dict[str, Any], source: str, cfg: 
             return card, checks, calls, f"고쳐쓰기 호출 실패: {e}"
         calls.append(_call_record("repair", res))
         fixed = _checked(res.data, source, limits)
-        if len(fixed["violations"]) < len(checks["violations"]):
+        if _severity(fixed) < _severity(checks):
             card, checks = res.data, fixed
     return card, checks, calls, ""
 
 
 def proposed_entry_patch(card: Mapping[str, Any]) -> dict[str, Any]:
-    """승인 시 page.tsx 엔트리에 덮어쓸 후보 필드(이 단계에서는 쓰지 않음)."""
+    """page.tsx 엔트리에 덮어쓸 필드. 선택 필드는 값이 있을 때만 싣는다(근거 구절은 싣지 않음).
+
+    이름은 화면의 CardNewsItem(src/lib/card-news.ts)과 같다.
+    """
     facts = [f.get("text", "") for f in card.get("facts") or []]
+    why = " ".join(map(str, card.get("why_it_matters") or []))
+    numbers = [{"value": n.get("value", ""), "label": n.get("label", "")} for n in card.get("numbers") or []]
+    comparison = card.get("comparison") or {}
+    items = [{"name": x.get("name", ""), "value": x.get("value", "")} for x in comparison.get("items") or []]
     return {
         "title": card.get("title_ko", ""),
         "summary": " ".join(t for t in facts if t),
         "tags": list(card.get("tags") or []),
         "category": card.get("category", ""),
+        **({"why": why} if why else {}),
+        **({"key_numbers": numbers} if numbers else {}),
+        **({"comparison": {"label": comparison.get("label", ""), "items": items}} if items else {}),
     }
 
 
@@ -195,8 +212,11 @@ def run_caption(item: CaptionItem, cfg: Mapping[str, Any], client: ClaudeClient 
         return {**result, "status": STATUS_ERROR, "error": f"생성 호출 실패: {e}", "calls": calls}, source.text
     calls.append(_call_record("generate", gen))
     first_checks = _checked(gen.data, source.text, limits)
-    card, checks, repair_calls, repair_error = repair_card(gen.data, first_checks, source.text, cfg, client)
+    drafted, draft_checks, repair_calls, repair_error = repair_card(gen.data, first_checks, source.text, cfg, client)
     calls.extend(repair_calls)
+    # 고쳐도 걸리는 선택 필드는 그 필드만 뺀다. 판정은 남은 문구만 본다
+    card, dropped = drop_optional(drafted, draft_checks["violations"])
+    checks = _checked(card, source.text, limits) if dropped else draft_checks
 
     judge: dict[str, Any] | None = None
     judge_error = ""
@@ -216,8 +236,9 @@ def run_caption(item: CaptionItem, cfg: Mapping[str, Any], client: ClaudeClient 
     result = {
         **result,
         "status": STATUS_PENDING,
-        "generated": card,
+        "generated": drafted,
         "checks": checks,
+        "dropped_fields": dropped,
         "first_checks": first_checks,
         "repair_error": repair_error,
         "judge": judge,

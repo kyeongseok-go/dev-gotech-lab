@@ -8,48 +8,23 @@ import re
 import sys
 from pathlib import Path
 
+from publish import BLOCK_RE
+
 _DEFAULT_REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 REPO_ROOT = Path(os.environ.get("REPO_ROOT", str(_DEFAULT_REPO_ROOT)))
 PAGE_TSX = REPO_ROOT / "src" / "app" / "card-news" / "page.tsx"
-START = "/* TECH-NEWS-PIPELINE-DATA:START */"
-END = "/* TECH-NEWS-PIPELINE-DATA:END */"
+# 문자열은 통째로 건너뛰고(그룹 1), 그 밖의 마지막 쉼표만 지운다
+_TRAILING_COMMA_RE = re.compile(r'("(?:\\.|[^"\\])*")|,(?=\s*[}\]])')
+_KEY_RE = re.compile(r"^\s*(\w+):", re.MULTILINE)
 
 
 def extract_existing(src_text: str) -> list[dict]:
-    """페이지 소스의 마커 사이에서 객체 리스트를 정규식+JS 파싱으로 추출."""
-    m = re.search(re.escape(START) + r"(.*?)" + re.escape(END), src_text, re.DOTALL)
+    """페이지 소스의 마커 사이 데이터를 JSON 으로 바꿔 읽는다. 문자열 안의 내용은 건드리지 않는다."""
+    m = BLOCK_RE.search(src_text)
     if not m:
         raise RuntimeError("marker block not found")
-    block = m.group(1)
-
-    # 각 { ... } 블록을 jSON 으로 정규화: key: → "key":, 마지막 쉼표 정리
-    entries: list[dict] = []
-    # depth-aware splitter
-    objs: list[str] = []
-    depth = 0
-    cur = []
-    for ch in block:
-        if ch == "{":
-            if depth == 0:
-                cur = ["{"]
-            else:
-                cur.append(ch)
-            depth += 1
-        elif ch == "}":
-            depth -= 1
-            cur.append(ch)
-            if depth == 0:
-                objs.append("".join(cur))
-        elif depth > 0:
-            cur.append(ch)
-    for raw in objs:
-        # 1. key: → "key":  (트레일링 콜론 식별자만)
-        s = re.sub(r"^\s*(\w+):", lambda mm: f'"{mm.group(1)}":', raw, flags=re.MULTILINE)
-        # 2. 콤마 정리 (trailing comma 제거)
-        s = re.sub(r",(\s*[}\]])", r"\1", s)
-        # 3. 단일 인용 문자열 → 더블 (없으면 noop)
-        entries.append(json.loads(s))
-    return entries
+    keyed = _KEY_RE.sub(r'"\1":', f"[{m.group(1)}]")
+    return json.loads(_TRAILING_COMMA_RE.sub(lambda c: c.group(1) or "", keyed))
 
 
 def main():

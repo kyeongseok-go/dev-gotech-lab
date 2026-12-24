@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import CardNewsGallery, { type CardNewsItem } from "@/components/card-news/card-news-gallery";
+import { LeadCard } from "@/components/card-news/lead-card";
 import { PageHeading } from "@/components/section/page-heading";
-import { GALLERY_INITIAL_COUNT, countByCategory, getPopularTags, toGalleryCard } from "@/lib/card-news";
+import { GALLERY_INITIAL_COUNT, countByCategory, getPopularTags, toCardView, toGalleryCard } from "@/lib/card-news";
 
 export const metadata: Metadata = {
   title: "카드뉴스",
-  description: "AI 회사 공식 발표, Hacker News·Reddit 커뮤니티, 국내 테크블로그에서 하루 한 건 고른 AI·개발 소식을 카드뉴스로 정리합니다.",
+  description: "AI 회사 공식 발표, Hacker News·Reddit 커뮤니티, 국내 테크블로그에서 하루 한 건 고른 AI·개발 소식을 카드로 정리합니다. 한 장에 질문 하나씩, 무슨 일이고 숫자로는 어떤지 짧게 답합니다.",
   alternates: { canonical: "/card-news" },
 };
 
@@ -3359,11 +3360,10 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
 
 export default function CardNewsPage() {
   return (
-    <main className="pt-28 md:pt-32 pb-24 px-[var(--gutter)] max-w-[84rem] mx-auto">
+    <main className="cn-page pt-24 md:pt-28 pb-24 px-[var(--gutter)] max-w-[84rem] mx-auto">
       <PageHeading
         eyebrow="Card News · Daily"
         count={CARD_NEWS_DATA.length}
-        size="xl"
         title={
           <>
             What&apos;s <span className="marker">hot</span> today.
@@ -3371,14 +3371,15 @@ export default function CardNewsPage() {
         }
         lead={
           <>
-            AI 회사 <span className="text-em">공식 발표</span>, Hacker News·Reddit <span className="text-em">커뮤니티</span>,{" "}
-            <span className="text-em">국내 테크블로그</span>에서 하루 한 건. 카드마다 원문 발췌와 출처 링크를 함께 둡니다.
+            공식 발표·커뮤니티·국내 테크블로그에서 <span className="text-em">하루 한 건</span>. 무슨 일인지부터{" "}
+            <span className="text-em">한 장에 질문 하나씩</span> 답합니다.
           </>
         }
       />
 
       {/* 첫 화면 카드만 싣는다 — 나머지는 /card-news/index.json (빌드 때 생성)에서 필요할 때 불러온다 */}
       <CardNewsGallery
+        lead={<LeadCard card={toCardView(CARD_NEWS_DATA[0])} />}
         initialCards={CARD_NEWS_DATA.slice(0, GALLERY_INITIAL_COUNT).map(toGalleryCard)}
         total={CARD_NEWS_DATA.length}
         categoryCounts={countByCategory(CARD_NEWS_DATA)}
