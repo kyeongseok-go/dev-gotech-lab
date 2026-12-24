@@ -33,7 +33,7 @@
   {
    "situation": "새 스킬을 설치하기 전에 확인하고 싶을 때",
    "pick": "skills-sh",
-   "why": "외부 보안 검사 세 곳의 결과를 모아 보여 준다. 검사끼리 판정이 갈리기도 하니 원문도 읽는다",
+   "why": "외부 보안 검사 세 곳의 결과를 모아 보여 준다. 다만 2026년 12월에 악성 스킬을 많이 놓쳤으니 스킬 파일도 직접 읽는다",
    "alternative": null,
    "source": "https://www.skills.sh/audits"
   }
@@ -90,8 +90,8 @@
    "maker": "Vercel",
    "kind": "app",
    "oneLine": "스킬을 찾고 여러 에이전트에 한 번에 설치하는 목록과 명령줄 도구",
-   "useWhen": "어떤 스킬이 있는지 둘러보고, 외부 검사 결과까지 본 뒤 설치하고 싶을 때",
-   "avoidWhen": "순위를 품질로 믿고 싶을 때. 순위는 설치 수이고, 설치 통계 전송은 끌 수 있다",
+   "useWhen": "어떤 스킬이 있는지 둘러볼 때. 깔기 전에는 만든 곳과 스킬 파일을 직접 읽는다",
+   "avoidWhen": "순위나 안전 검사만 믿고 깔려 할 때. 2026년 12월 악성 스킬이 인기 순위에 올랐고 검사도 많이 놓쳤다",
    "price": {
     "tier": "free",
     "note": "무료, 명령줄 도구는 오픈소스"
@@ -123,10 +123,18 @@
     {
      "title": "스킬 보안 검사 목록",
      "url": "https://www.skills.sh/audits"
+    },
+    {
+     "title": "Vercel 보안 공지(2026-12-21)",
+     "url": "https://vercel.com/kb/bulletin/security-bulletin-malicious-agent-skills-listed-on-skills-sh"
+    },
+    {
+     "title": "JFrog 분석(2026-12-23 갱신)",
+     "url": "https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/"
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-25"
   },
   {
    "id": "anthropic-skills",
