@@ -36,6 +36,17 @@ test("언급한 글이 있으면 모두 보여 주고, 없으면 아무것도 �
   diag.assertClean("백링크");
 });
 
+test("함께 읽을 기록이 세 편보다 적어도 빈 칸이 남지 않는다", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const post of blogs) {
+    await page.goto(hrefOf(post.slug));
+    const list = page.locator('section[aria-labelledby="related-title"] ul');
+    if ((await list.count()) === 0) continue;
+    const gap = await list.evaluate((ul) => ul.getBoundingClientRect().right - ul.lastElementChild!.getBoundingClientRect().right);
+    expect(gap, post.slug).toBeLessThanOrEqual(1.5);
+  }
+});
+
 test("언급한 글을 누르면 그 글이 열린다", async ({ page }) => {
   const post = blogs.find((b) => backlinksOf(b.slug).length > 0)!;
   const from = blogs.find((b) => b.slug === backlinksOf(post.slug)[0])!;

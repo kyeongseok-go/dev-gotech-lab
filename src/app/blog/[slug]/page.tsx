@@ -23,6 +23,7 @@ import {
 } from "@/lib/content";
 import { formatDateDot, padNumber } from "@/lib/format";
 import { SITE_URL, SITE_NAME } from "@/lib/constants";
+import { cn } from "@/lib/utils";
 import { lastModified } from "@/lib/post-updates";
 import avatar from "../../../../public/images/avatar.webp";
 
@@ -31,6 +32,9 @@ interface Props {
 }
 
 const AUTHOR = { name: "고경석", url: `${SITE_URL}/about` } as const;
+
+/** 관련 글 수만큼만 칸을 나눈다. 세 칸으로 고정하면 한두 편일 때 빈 칸이 회색으로 남는다 */
+const RELATED_COLUMNS: Record<number, string> = { 2: "md:grid-cols-2", 3: "md:grid-cols-3" };
 
 /** pnpm og 가 미리 만든 1200×675 그림. 빠지면 pnpm content 가 실패한다 */
 const ogImageOf = (slug: string) => ({ url: `/images/og/${slug}.jpg`, width: 1200, height: 675 });
@@ -283,7 +287,7 @@ export default async function BlogPostPage({ params }: Props) {
             <h2 id="related-title" className="type-label text-on-surface">함께 읽을 기록</h2>
             <span className="font-code text-xs text-on-surface-muted">태그 기준</span>
           </div>
-          <ul className="grid gap-px bg-hairline border border-hairline md:grid-cols-3">
+          <ul className={cn("grid gap-px bg-hairline border border-hairline", RELATED_COLUMNS[related.length])}>
             {related.map((p) => (
               <li key={p.slug}>
                 <Link href={`/blog/${p.slug}`} className="group cell-link">
