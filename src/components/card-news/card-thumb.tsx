@@ -21,7 +21,7 @@ interface CardThumbProps {
 
 /**
  * 카드 대표 이미지 — 화면에서 이미지를 쓰는 곳은 모두 이 컴포넌트를 거친다.
- * 그림은 scripts/card-images/make.py 가 만들어 넣는다. 제목은 늘 옆에 글자로 나오므로 그림 속에는 제목을 넣지 않는다.
+ * 그림은 매일 파이프라인(scripts/card-news-pipeline/lib/cardart)과 scripts/card-images 가 만든다. 그림 속 글자는 옆에 나오는 제목을 줄인 것이다.
  */
 export function CardThumb({ card, size }: CardThumbProps) {
   const [stage, setStage] = useState<Stage>("resized");

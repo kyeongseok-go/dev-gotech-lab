@@ -8,6 +8,7 @@ import {
   CATEGORY_LABEL,
   GALLERY_LEAD_COUNT as LEAD_COUNT,
   GALLERY_PAGE_SIZE as PAGE_SIZE,
+  LOGO_NOTICE,
   SOURCE_KIND_LABEL,
   isMeaningfulTag,
   type CardNewsItem,
@@ -70,7 +71,7 @@ function matches(card: GalleryCard, f: Filters): boolean {
   if (f.tag && !card.tags.some((t) => t.toLowerCase() === f.tag.toLowerCase())) return false;
   if (f.q) {
     const needle = f.q.trim().toLowerCase();
-    const hay = `${card.title} ${card.excerpt} ${card.tags.join(" ")} ${card.source?.name ?? ""}`.toLowerCase();
+    const hay = `${card.title} ${card.original_title ?? ""} ${card.excerpt} ${card.tags.join(" ")} ${card.source?.name ?? ""}`.toLowerCase();
     if (!hay.includes(needle)) return false;
   }
   return true;
@@ -290,6 +291,7 @@ export default function CardNewsGallery({ lead, initialCards, total, categoryCou
               </button>
             </div>
           )}
+          <p className="cn-legal">{LOGO_NOTICE}</p>
         </section>
       )}
     </div>

@@ -128,13 +128,30 @@ def test_short_body_falls_back():
     assert src.fetch_status == "ok_but_short" and src.confidence == "low"
 
 
-def test_d2_uses_content_api():
-    post_html = "<div><p>" + "에이전트 하네스 설명 문장. " * 10 + "</p></div>"
-    api = "https://d2.naver.com/api/v1/contents/8118359"
-    fetcher = RecordingFetcher({api: st.FetchResponse(200, "application/json", json.dumps({"postHtml": post_html}).encode())})
-    src = st.acquire_source(st.CaptionItem(title="D2", url="https://d2.naver.com/helloworld/8118359"), FETCH_CFG, fetcher)
-    assert fetcher.calls == [api]
+D2_PAGE = "https://d2.naver.com/helloworld/8118359"
+D2_API = "https://d2.naver.com/api/v1/contents/8118359"
+D2_TEXT = "<div><p>" + "에이전트 하네스 설명 문장. " * 40 + "</p></div>"
+
+
+def test_d2_reads_the_page_without_calling_the_api():
+    fetcher = RecordingFetcher({D2_PAGE: st.FetchResponse(200, "text/html; charset=utf-8", D2_TEXT.encode())})
+    src = st.acquire_source(st.CaptionItem(title="D2", url=D2_PAGE), FETCH_CFG, fetcher)
+    assert fetcher.calls == [D2_PAGE]
+    assert src.method == "html" and src.confidence == "high" and "하네스" in src.text
+
+
+def test_d2_falls_back_to_the_content_api_when_the_page_has_no_body():
+    fetcher = RecordingFetcher({D2_PAGE: st.FetchResponse(200, "text/html", b"<div id=app></div>"),
+                                D2_API: st.FetchResponse(200, "application/json", json.dumps({"postHtml": D2_TEXT}).encode())})
+    src = st.acquire_source(st.CaptionItem(title="D2", url=D2_PAGE), FETCH_CFG, fetcher)
+    assert fetcher.calls == [D2_PAGE, D2_API]
     assert src.method == "d2_api" and src.confidence == "high" and "하네스" in src.text
+
+
+def test_d2_reports_the_page_failure_when_both_fail():
+    fetcher = RecordingFetcher({D2_PAGE: st.FetchResponse(503, "text/html", b""), D2_API: st.FetchResponse(404, "text/html", b"")})
+    src = st.acquire_source(st.CaptionItem(title="D2", url=D2_PAGE, summary="요약"), FETCH_CFG, fetcher)
+    assert src.confidence == "low" and src.fetch_status == "http_503"
 
 
 @pytest.mark.parametrize("url", ["file:///etc/passwd", "http://127.0.0.1/x", "http://localhost:8080", "http://10.0.0.5/a", "ftp://a.com/x"])

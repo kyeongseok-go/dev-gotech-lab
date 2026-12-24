@@ -4,7 +4,7 @@
  */
 import { expect, test } from "@playwright/test";
 import { buildStory, findFlow, type Figure } from "../src/components/card-news/story";
-import { comparableAmounts, findNumbers, parseAmount } from "../src/components/card-news/numbers";
+import { comparableAmounts, findNumbers, koreanValue, parseAmount } from "../src/components/card-news/numbers";
 import { cleanText, summaryBody, toCardView, type CardNewsItem } from "../src/lib/card-news";
 import { cards } from "./support/site";
 
@@ -75,6 +75,20 @@ test("Hacker News 메타 문구는 본문이 아니라 반응 숫자로 나온�
   expect(route.steps.map((s) => s.name)).toEqual(["acme.dev", "Hacker News", "GoTechy"]);
 });
 
+test("요점이 있으면 요약 나머지를 슬라이드에서 되풀이하지 않는다", () => {
+  const summary = "Acme가 위젯 2를 공개했다고 오늘 블로그에서 밝혔다. 두 번째 문장이다. 세 번째 문장이다.";
+  expect(keys({ summary })).toContain("more");
+  expect(keys({ summary, points: ["하나다.", "둘이다.", "셋이다."] })).toEqual(["what", "source"]);
+  // 넘길 장이 둘은 남으면 위 문단과 겹치는 첫 장도 뺀다
+  expect(keys({ summary, why: "빌드가 짧아진다.", points: ["하나다.", "둘이다.", "셋이다."] })).toEqual(["why", "source"]);
+});
+
+test("영어 원문에서 온 숫자는 둘레 낱말만 우리말로 바꾼다", () => {
+  expect(["more than 7,000", "3 points", "up to 20%", "about $5", "12 percent", "$2.50", "1.2 million", "about 40cm", "~15 months", "14-day", "24h", "5,311 tokens", "3x"].map(koreanValue)).toEqual([
+    "7,000 넘게", "3점", "최대 20%", "약 $5", "12%", "$2.50", "1.2 million", "약 40cm", "약 15개월", "14일", "24시간", "5,311토큰", "3x",
+  ]);
+});
+
 test("단위 환산은 막대 길이에만 쓰고 같은 단위일 때만 견준다", () => {
   expect(parseAmount("3억 달러")).toEqual({ n: 3e8, unit: "달러" });
   expect(comparableAmounts(["$5", "$2.50"])).toEqual([5, 2.5]);
@@ -92,6 +106,6 @@ test("모든 카드: 2장 이상이고, 도판의 숫자는 그 카드 데이터
     const fig = slides.find((s) => s.key === "numbers")?.figure;
     if (!fig) continue;
     const values = fig.kind === "multiple" ? [fig.row.value] : "rows" in fig ? fig.rows.map((r) => r.value) : [];
-    for (const v of values) expect(raw, `#${item.id} ${v}`).toContain(v.replace(/[점개]$/, ""));
+    for (const v of values) expect(raw, `#${item.id} ${v}`).toContain(v.replace(/^(?:최대|약) | 넘게$/g, "").replace(/(?<=\d)(?:점|%|분|시간|일|주|개월|년|행|개|토큰|센트|명)$/, ""));
   }
 });

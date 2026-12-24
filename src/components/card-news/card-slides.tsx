@@ -75,8 +75,9 @@ const BIG_ANSWER_MAX = 120;
 const isBigAnswer = ({ figure, text, points }: StorySlide) =>
   !figure && [text ?? "", ...(points ?? [])].join("").length <= BIG_ANSWER_MAX;
 
-/** 첫 장에 도판이 없으면 그 자리에 대표 이미지를 둔다. 좁은 화면에서는 답을 밀어내므로 숨긴다(CSS) */
-const showsImage = (slide: StorySlide, card: CardView) => slide.key === "what" && !slide.figure && !!card.image_url;
+/** 첫 장에 도판이 없으면 그 자리에 대표 이미지를 둔다. 좁은 화면에서는 답을 밀어내므로 숨긴다(CSS). 요점이 있는 카드는 위의 요점 칸에 이미 있다 */
+const showsImage = (slide: StorySlide, card: CardView) =>
+  slide.key === "what" && !slide.figure && !!card.image_url && card.points.length === 0;
 
 function SlideBody({ slide, card }: { slide: StorySlide; card: CardView }) {
   return (
