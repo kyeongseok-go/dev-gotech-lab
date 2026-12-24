@@ -95,10 +95,12 @@ for (const card of picks) {
       await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "article");
       await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary");
       await expect(page).toHaveTitle(new RegExp(`${card.serial.replace("#", "\\#")}`));
-      if (card.image_url) {
-        await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", `${PRODUCTION_ORIGIN}${encodeURI(card.image_url)}`);
+      // 새 그림이 있는 카드는 짧은 제목이 든 공유용 그림을 쓴다
+      const shareImage = card.cover?.share ?? card.image_url;
+      if (shareImage) {
+        await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", `${PRODUCTION_ORIGIN}${encodeURI(shareImage)}`);
         // og:image 가 가리키는 파일이 실제로 있다
-        const img = await page.request.get(encodeURI(card.image_url));
+        const img = await page.request.get(encodeURI(shareImage));
         expect(img.status()).toBe(200);
         expect(img.headers()["content-type"]).toMatch(/^image\//);
       }
@@ -317,6 +319,20 @@ test.describe("스크립트가 꺼진 브라우저", () => {
     }
     await expect(page.getByRole("button", { name: "다음 장" })).toBeHidden();
   });
+});
+
+test("공식 자료를 쓴 카드는 그림의 출처와 이용 조건을 화면에 밝힌다", async ({ page, diag }) => {
+  const official = cardViews.filter((c) => c.cover?.kind === "official");
+  expect(official.length).toBeGreaterThan(0);
+  for (const card of official) {
+    await gotoReady(page, `/card-news/${card.id}`);
+    const credit = card.cover!.credit!;
+    const record = page.locator("dl.spec-table");
+    await expect(record).toContainText("공식 자료");
+    await expect(record).toContainText(credit.license);
+    await expect(record.getByRole("link", { name: credit.text })).toHaveAttribute("href", credit.url);
+  }
+  diag.assertClean();
 });
 
 test.describe("손가락으로 밀기", () => {

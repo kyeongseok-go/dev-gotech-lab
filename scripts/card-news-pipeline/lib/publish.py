@@ -36,7 +36,7 @@ def _ts(value: object) -> str:
 
 
 # 있을 때만 쓰는 필드. 중첩 값도 한 줄 JSON 으로 써야 merge_and_publish 가 다시 읽는다
-OPTIONAL_FIELDS = ("why", "key_numbers", "comparison")
+OPTIONAL_FIELDS = ("why", "key_numbers", "comparison", "cover")
 
 
 def render_entries(entries: list[dict]) -> str:

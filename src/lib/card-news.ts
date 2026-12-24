@@ -4,6 +4,18 @@
  * 화면에 보일 때만 엔티티 디코드·문장 단위 발췌·출처 분류를 한다.
  */
 
+/** 대표 이미지의 내력 — scripts/card-images 가 넣는다. 없으면 예전 방식으로 만든 그림이다 */
+export interface CoverImage {
+  /** scene: 새로 그린 그림, official: 공식 자료, basic: 코드로 그린 기본 모양 */
+  kind: "scene" | "official" | "basic";
+  /** 공유 미리보기용 JPEG(짧은 제목이 든 그림). 화면에는 글자 없는 image_url 을 쓴다 */
+  share: string;
+  head?: string[];
+  alt?: string;
+  made_by?: string;
+  credit?: { text: string; license: string; url: string };
+}
+
 export interface CardNewsItem {
   id: number;
   slug: string;
@@ -22,7 +34,19 @@ export interface CardNewsItem {
   key_numbers?: { value: string; label: string }[];
   /** 같은 단위로 견줄 수 있는 값 2~4개 */
   comparison?: { label: string; items: { name: string; value: string }[] };
+  cover?: CoverImage;
 }
+
+/** 공유 이미지 한 변(px) — scripts/card-images/picture.py 의 SHARE_SIZE, 예전 그림은 600 */
+export const SHARE_IMAGE_SIZE = 800;
+export const OLD_IMAGE_SIZE = 600;
+
+/** 상세의 "그림" 칸 문구 */
+export const COVER_KIND_LABEL: Record<CoverImage["kind"], string> = {
+  scene: "내용에 맞춰 AI로 그린 그림",
+  official: "공식 자료",
+  basic: "코드로 그린 기본 그림",
+};
 
 export const CATEGORY_LABEL: Record<string, string> = {
   ai: "AI",
@@ -280,6 +304,7 @@ export function toCardView(item: CardNewsItem) {
     tags: [...new Set(item.tags.map((t) => cleanText(t)))].filter(Boolean),
     dateDot: item.created_at.slice(0, 10).replaceAll("-", "."),
     serial: `#${String(item.id).padStart(3, "0")}`,
+    image_alt: item.cover?.alt ?? "대표 이미지",
   };
 }
 
@@ -290,8 +315,8 @@ export type CardView = ReturnType<typeof toCardView>;
  * 원문 요약·본문 전체와 클라이언트 쪽 재계산(문장 분리·엔티티 디코드)을 페이지 페이로드에서 뺀다.
  */
 export function toGalleryCard(item: CardNewsItem) {
-  const { id, title, excerpt, category, image_url, tags, dateDot, serial, source } = toCardView(item);
-  return { id, title, excerpt, category, image_url, tags, dateDot, serial, source };
+  const { id, title, excerpt, category, image_url, tags, dateDot, serial, source, image_alt } = toCardView(item);
+  return { id, title, excerpt, category, image_url, image_alt, tags, dateDot, serial, source };
 }
 
 export type GalleryCard = ReturnType<typeof toGalleryCard>;

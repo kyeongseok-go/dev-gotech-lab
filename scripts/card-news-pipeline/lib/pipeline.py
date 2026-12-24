@@ -165,6 +165,7 @@ def run_backfill(
         try:
             path = render_entry_image(e, force=force_recompose)
             e["image_url"] = f"/card-news/{path.name}"
+            e.pop("cover", None)  # 새 그림(scripts/card-images)의 출처·공유 이미지가 옛 그림에 남지 않게
         except Exception as exc:
             print(f"[pipeline] compose failed {e['slug']}: {exc}", file=sys.stderr)
             e["image_url"] = None

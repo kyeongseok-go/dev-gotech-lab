@@ -15,13 +15,13 @@ type Stage = "resized" | "original" | "none";
 const NEXT_STAGE: Record<Stage, Stage> = { resized: "original", original: "none", none: "none" };
 
 interface CardThumbProps {
-  card: Pick<GalleryCard, "image_url" | "title" | "category" | "serial">;
+  card: Pick<GalleryCard, "image_url" | "image_alt" | "title" | "category" | "serial">;
   size: keyof typeof SIZE;
 }
 
 /**
  * 카드 대표 이미지 — 화면에서 이미지를 쓰는 곳은 모두 이 컴포넌트를 거친다.
- * 그림을 바꾸려면 public/card-news/ 의 같은 이름 파일만 갈아 끼우면 된다.
+ * 그림은 scripts/card-images/make.py 가 만들어 넣는다. 제목은 늘 옆에 글자로 나오므로 그림 속에는 제목을 넣지 않는다.
  */
 export function CardThumb({ card, size }: CardThumbProps) {
   const [stage, setStage] = useState<Stage>("resized");
@@ -39,7 +39,7 @@ export function CardThumb({ card, size }: CardThumbProps) {
     <span className="cn-thumb" data-size={size}>
       <Image
         src={card.image_url}
-        alt={`${card.title} — 대표 이미지`}
+        alt={`${card.title} — ${card.image_alt}`}
         width={SIZE[size]}
         height={SIZE[size]}
         loading={isLead ? "eager" : "lazy"}
