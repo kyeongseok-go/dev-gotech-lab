@@ -7,7 +7,7 @@ import { CardSlides } from "@/components/card-news/card-slides";
 import { ShareButtons } from "@/components/card-news/share-buttons";
 import { JsonLd } from "@/components/seo/json-ld";
 import { DocHeader } from "@/components/section/doc-header";
-import { CATEGORY_LABEL, SOURCE_KIND_LABEL, isMeaningfulTag, toCardView } from "@/lib/card-news";
+import { CATEGORY_LABEL, COVER_KIND_LABEL, OLD_IMAGE_SIZE, SHARE_IMAGE_SIZE, SOURCE_KIND_LABEL, isMeaningfulTag, toCardView } from "@/lib/card-news";
 import { getPublishedBlogs } from "@/lib/content";
 import { formatDateDot } from "@/lib/format";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
@@ -38,6 +38,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const found = findCard(id);
   if (!found) return {};
   const { card } = found;
+  // 채팅방 미리보기는 그림만 크게 보이는 곳이 있어 짧은 제목이 든 그림을 쓴다
+  const shareImage = card.cover?.share ?? card.image_url;
+  const shareSize = card.cover ? SHARE_IMAGE_SIZE : OLD_IMAGE_SIZE;
   const description = card.excerpt || `${card.title} — GoTechy 카드뉴스`;
   return {
     title: `${card.title} · 카드뉴스 ${card.serial}`,
@@ -51,7 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: card.title,
       description,
       publishedTime: card.created_at,
-      ...(card.image_url ? { images: [{ url: card.image_url, width: 600, height: 600, alt: `${card.title} 카드 썸네일` }] } : {}),
+      ...(shareImage ? { images: [{ url: shareImage, width: shareSize, height: shareSize, alt: `${card.title} 카드 썸네일` }] } : {}),
     },
     twitter: { card: "summary", title: card.title, description },
   };
@@ -171,6 +174,22 @@ export default async function CardNewsDetailPage({ params }: Props) {
                   <dd>
                     {card.source.name}
                     <span className="ml-2 font-code text-xs text-on-surface-muted">{SOURCE_KIND_LABEL[card.source.kind]}</span>
+                  </dd>
+                </>
+              )}
+              {card.cover && (
+                <>
+                  <dt>그림</dt>
+                  <dd>
+                    {COVER_KIND_LABEL[card.cover.kind]}
+                    {card.cover.credit && (
+                      <span className="mt-1 block text-xs text-on-surface-muted">
+                        <a href={card.cover.credit.url} target="_blank" rel="noopener noreferrer" className="text-link font-normal">
+                          {card.cover.credit.text}
+                        </a>{" "}
+                        · {card.cover.credit.license}
+                      </span>
+                    )}
                   </dd>
                 </>
               )}

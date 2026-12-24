@@ -11,9 +11,11 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import os
+import re
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 _DEFAULT_REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
@@ -36,7 +38,7 @@ def _ts(value: object) -> str:
 
 
 # 있을 때만 쓰는 필드. 중첩 값도 한 줄 JSON 으로 써야 merge_and_publish 가 다시 읽는다
-OPTIONAL_FIELDS = ("why", "key_numbers", "comparison")
+OPTIONAL_FIELDS = ("why", "key_numbers", "comparison", "cover")
 
 
 def render_entries(entries: list[dict]) -> str:
@@ -64,9 +66,25 @@ def render_entries(entries: list[dict]) -> str:
     return ",\n".join(lines)
 
 
+def replace_text(target: Path, text: str) -> None:
+    """옆에 다 쓴 뒤 한 번에 바꾼다. 쓰다가 멈춰도 원래 파일이 온전히 남는다."""
+    real = target.resolve()      # 링크면 링크가 아니라 가리키는 파일을 바꾼다
+    fd, name = tempfile.mkstemp(dir=real.parent, prefix=f".{real.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        shutil.copymode(real, name)
+        os.replace(name, real)
+    except BaseException:
+        Path(name).unlink(missing_ok=True)
+        raise
+
+
 def write_to_page_tsx(entries: list[dict], target: Path = DEFAULT_TARGET) -> None:
     """page.tsx 의 마커 사이를 entries 로 교체. 마커 없으면 생성."""
-    src = target.read_text()
+    src = target.read_text(encoding="utf-8")
     rendered = render_entries(sorted(entries, key=lambda e: e["created_at"], reverse=True))
 
     marker_block = f"{START_MARKER}\n{rendered},\n  {END_MARKER}"
@@ -91,7 +109,7 @@ def write_to_page_tsx(entries: list[dict], target: Path = DEFAULT_TARGET) -> Non
             raise RuntimeError("CARD_NEWS_DATA array not found in target file")
         new_src = pattern.sub(lambda _: replacement, src)
 
-    target.write_text(new_src)
+    replace_text(target, new_src)
 
 
 def main() -> int:
