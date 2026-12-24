@@ -159,12 +159,15 @@
 .aimap-group { display: flex; align-items: baseline; gap: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--do-on-surface); font-size: var(--ts-title); font-weight: 650; letter-spacing: -0.015em; color: var(--do-on-surface); }
 .aimap-group + ul { margin-top: 0.75rem; }
 .aimap-row { display: grid; gap: 0.1875rem; padding: 0.75rem 0; border-top: 1px solid var(--do-hairline); }
-.aimap-name { font-weight: 650; color: var(--do-on-surface); transition: color var(--dur-fast) ease-out; }
-.aimap-name:hover { color: var(--do-primary); }
+.aimap-row a { font-weight: 650; color: var(--do-on-surface); transition: color var(--dur-fast) ease-out; }
+.aimap-row a:hover { color: var(--do-primary); }
 .aimap-meta { display: flex; gap: 1rem; font-size: 0.8125rem; line-height: 1.7; color: var(--do-on-surface); }
-.aimap-maker { font-size: 0.8125rem; color: var(--do-on-surface-muted); }
+.aimap-row small { font-size: 0.8125rem; color: var(--do-on-surface-muted); }
+.aimap-row > div { font-size: var(--ts-small); line-height: 1.65; color: var(--do-on-surface-variant); }
+.aimap-row > div p + p { margin-top: 0.375rem; }
+.aimap-meta span + span { font-variant-numeric: tabular-nums; color: var(--do-on-surface-muted); }
 @media (min-width: 768px) {
-	.aimap-maker { display: block; }
+	.aimap-row small { display: block; }
 	.aimap-row { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 7.5rem; gap: 2rem; }
 	.aimap-meta { display: block; text-align: right; }
 	.aimap-meta span { display: block; }

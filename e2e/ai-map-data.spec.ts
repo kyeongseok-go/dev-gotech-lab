@@ -4,8 +4,10 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { explorerData, pickViews } from "../src/lib/ai-map/explorer";
 import { FIELDS } from "../src/lib/ai-map/fields";
 import { loadMap } from "../src/lib/ai-map/load";
+import { unpackMap } from "../src/lib/ai-map/pack";
 import { EMPTY_QUERY, matchTool, parseQuery, toSearch } from "../src/lib/ai-map/query";
 import { byRecent, limitOf, picksForHome, relatedPosts } from "../src/lib/ai-map/select";
 import { briefsOf, checkedRange } from "../src/lib/ai-map/view";
@@ -158,5 +160,26 @@ test.describe("AI 도구 지도 거르기", () => {
   test("관련 글은 공개된 것만 잇는다", () => {
     expect(relatedPosts("assistant", [])).toEqual([]);
     expect(relatedPosts("assistant", [{ slug: "pickle-ai-agent-explained", title: "피클" }])).toEqual([{ href: "/blog/pickle-ai-agent-explained", title: "피클", tools: ["pickle"] }]);
+  });
+});
+
+test.describe("AI 도구 지도를 브라우저로 보내는 모양", () => {
+  const map = loadMap();
+  const sent = explorerData(map);
+
+  test("줄여 보낸 자료를 펴면 도구와 고르는 법이 하나도 빠지지 않고 원래와 같다", () => {
+    // 실제로 오가는 것은 JSON 이다
+    const { fields, tools } = unpackMap((JSON.parse(JSON.stringify(sent)) as typeof sent).fields);
+    expect(tools).toEqual(map.fields.flatMap(briefsOf));
+    expect(fields).toEqual(map.fields.map((f) => ({ id: f.id, name: f.name, intent: f.intent, summary: f.summary, picks: pickViews(map, f) })));
+  });
+
+  test("빈 값과 분야 페이지에만 쓰는 설명은 보내지 않는다", () => {
+    const text = JSON.stringify(sent);
+    const tools = map.fields.flatMap((f) => f.tools);
+    for (const t of tools) expect(text.includes(JSON.stringify(t.useWhen)), t.id).toBe(false);
+    expect(text).not.toMatch(/[:,[]null[,\]}]/);
+    // 도구 하나에 평균 260바이트를 넘으면 자세한 설명이 섞였거나 모양이 풀린 것이다
+    expect(Buffer.byteLength(JSON.stringify(sent.fields.map((f) => f.tools))) / tools.length).toBeLessThan(260);
   });
 });

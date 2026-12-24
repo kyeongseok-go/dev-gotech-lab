@@ -7,11 +7,13 @@ import { MapStage } from "@/components/home/map-stage";
 import { loadDetail } from "@/lib/ai-map/detail";
 import type { ExplorerData, FieldView } from "@/lib/ai-map/explorer";
 import { fullModel } from "@/lib/ai-map/model";
+import { unpackMap } from "@/lib/ai-map/pack";
 import { parseQuery, toSearch, type MapQuery } from "@/lib/ai-map/query";
 import { matchTrend } from "@/lib/ai-map/trends";
-import { fieldHref } from "@/lib/ai-map/view";
+import { fieldHref, type ToolBrief } from "@/lib/ai-map/view";
 import { padNumber } from "@/lib/format";
-import type { StaticModel } from "@/lib/graph/home-svg";
+import { STAGE } from "@/lib/graph/home-camera";
+import { renderStaticModel } from "@/lib/graph/home-svg";
 import { isPlainClick, PickList } from "./pick-list";
 import { QuickFind, type OutsideBrief } from "./quick-find";
 import { ToolDetail } from "./tool-detail";
@@ -22,7 +24,6 @@ const PATH = "/ai-map";
 const STACKED = "(max-width: 1023.98px)";
 
 interface Props extends ExplorerData {
-  labels: StaticModel["labels"];
   /** 지도에 자리가 없는 뜨는 오픈소스 */
   outside: readonly OutsideBrief[];
   /** 찾기 옆에 놓는 뜨는 오픈소스 링크 */
@@ -31,8 +32,6 @@ interface Props extends ExplorerData {
   caption: ReactNode;
   /** 지도와 목록 사이에 놓는 서버가 그린 구역 */
   between: ReactNode;
-  /** 서버가 그린 정지 도판(SVG) */
-  children: ReactNode;
 }
 
 /** 주소가 밖에서 바뀔 때(뒤로 가기, 메뉴) 알려 준다. 정적 페이지라 주소는 브라우저에서만 읽는다 */
@@ -40,6 +39,18 @@ function SearchReader({ onSearch }: { onSearch: (search: string) => void }) {
   const params = useSearchParams();
   useEffect(() => onSearch(window.location.search), [params, onSearch]);
   return null;
+}
+
+/**
+ * 모형과 정지 도판. 클라이언트 경계 안에서 그려야 SVG 가 HTML 에 한 번만 실린다
+ * (서버 컴포넌트에서 넘기면 같은 문자열이 RSC 자료에도 들어간다)
+ */
+function useStaticMap(fields: readonly FieldView[], tools: readonly ToolBrief[]) {
+  return useMemo(() => {
+    const model = fullModel(fields, tools);
+    const firstPillar = model.pillars.findIndex((p) => p.id === fields[0].id);
+    return { model, firstPillar, ...renderStaticModel(model, firstPillar) };
+  }, [fields, tools]);
 }
 
 /** 주소가 단 하나의 원본이다. 기록에 남길지(push)는 부르는 쪽이 정한다 */
@@ -54,9 +65,10 @@ function useMapQuery() {
   return { query, go, setSearch };
 }
 
-export function MapExplorer({ fields, tools, checkedOn, labels, outside, hot, caption, between, children }: Props) {
+export function MapExplorer({ fields: packed, checkedOn, outside, hot, caption, between }: Props) {
   const { query, go, setSearch } = useMapQuery();
-  const model = useMemo(() => fullModel(fields, tools), [fields, tools]);
+  const { fields, tools } = useMemo(() => unpackMap(packed), [packed]);
+  const { model, firstPillar, svg, labels } = useStaticMap(fields, tools);
   const [hover, setHover] = useState(-1);
   const [isTopFind, setTopFind] = useState(true);
   const answerRef = useRef<HTMLElement>(null);
@@ -135,7 +147,7 @@ export function MapExplorer({ fields, tools, checkedOn, labels, outside, hot, ca
           <MapStage
             model={model}
             labels={labels}
-            firstPillar={model.pillars.findIndex((p) => p.id === fields[0].id)}
+            firstPillar={firstPillar}
             pillar={model.pillars.findIndex((p) => p.id === field.id)}
             point={hover >= 0 ? hover : picked}
             noun="분야"
@@ -144,7 +156,8 @@ export function MapExplorer({ fields, tools, checkedOn, labels, outside, hot, ca
             onPoint={setHover}
             onOpen={(i) => openTool(model.points[i].id)}
           >
-            {children}
+            {/* 우리 좌표로 만든 문자열이라 외부 입력이 섞이지 않는다 */}
+            <svg aria-hidden className="kmap-svg" viewBox={`0 0 ${STAGE.width} ${STAGE.height}`} dangerouslySetInnerHTML={{ __html: svg }} />
           </MapStage>
           {tool && <ToolDetail key={tool.id} tool={tool} backTo={field.name} headingRef={toolTitle} onBack={closeTool} />}
         </div>

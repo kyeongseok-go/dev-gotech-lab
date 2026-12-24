@@ -9,14 +9,11 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { explorerData } from "@/lib/ai-map/explorer";
 import { getAiMap } from "@/lib/ai-map/load";
 import { getTrends } from "@/lib/ai-map/load-trends";
-import { fullModel } from "@/lib/ai-map/model";
 import { recentTools } from "@/lib/ai-map/select";
 import type { AiMap } from "@/lib/ai-map/types";
 import { checkedRange, SHARE_IMAGE, toolHref } from "@/lib/ai-map/view";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
 import { formatDateDot } from "@/lib/format";
-import { STAGE } from "@/lib/graph/home-camera";
-import { renderStaticModel } from "@/lib/graph/home-svg";
 
 const RECENT_COUNT = 6;
 const TITLE = "AI 도구 지도";
@@ -31,9 +28,6 @@ export default function AiMapPage() {
   const map = getAiMap();
   const trends = getTrends();
   const outside = trends.groups.flatMap((g) => g.items).filter((t) => t.isOutside).map(({ id, name, what, aliases }) => ({ id, name, what, aliases }));
-  const data = explorerData(map);
-  const model = fullModel(data.fields, data.tools);
-  const { svg, labels } = renderStaticModel(model, model.pillars.findIndex((p) => p.id === map.fields[0].id));
 
   return (
     <main className="mx-auto max-w-[84rem] px-[var(--gutter)] pb-24 pt-24 md:pt-28">
@@ -67,8 +61,7 @@ export default function AiMapPage() {
       </header>
 
       <MapExplorer
-        {...data}
-        labels={labels}
+        {...explorerData(map)}
         outside={outside}
         hot={<HotLinks key="hot" trends={trends} />}
         caption={(
@@ -78,10 +71,7 @@ export default function AiMapPage() {
           </figcaption>
         )}
         between={[<TrendSection key="trends" trends={trends} />, <RecentChanges key="recent" map={map} />]}
-      >
-        {/* 빌드 때 우리 좌표로 만든 문자열이라 외부 입력이 섞이지 않는다 */}
-        <svg aria-hidden className="kmap-svg" viewBox={`0 0 ${STAGE.width} ${STAGE.height}`} dangerouslySetInnerHTML={{ __html: svg }} />
-      </MapExplorer>
+      />
       <MapNote checked={checkedRange(map.checkedFrom, map.checkedOn)} />
     </main>
   );

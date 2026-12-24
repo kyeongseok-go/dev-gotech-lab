@@ -1,6 +1,7 @@
+import { packPick, packTool, unpackPick, type PackedField, type PackedPick } from "./pack";
 import { limitOf } from "./select";
 import type { AiMap, MapField } from "./types";
-import { briefsOf, toolHref, type ToolBrief } from "./view";
+import { briefsOf, toolHref } from "./view";
 
 export interface ToolLink {
   id: string;
@@ -28,10 +29,11 @@ export interface FieldView {
 }
 
 export interface ExplorerData {
-  fields: FieldView[];
-  tools: ToolBrief[];
+  fields: PackedField[];
   checkedOn: string;
 }
+
+const packPicks = (map: AiMap, field: MapField): PackedPick[] => field.picks.map((p) => packPick(p, limitOf(map, field, p.source)));
 
 export function pickViews(map: AiMap, field: MapField): PickView[] {
   const linkOf = (id: string): ToolLink => {
@@ -40,20 +42,13 @@ export function pickViews(map: AiMap, field: MapField): PickView[] {
     if (!home || !tool) throw new Error(`${field.id}.json 고르는 법이 가리키는 도구 ${id} 이(가) 없습니다`);
     return { id, name: tool.name, href: toolHref(home.id, id) };
   };
-  return field.picks.map(({ situation, why, pick, alternative, source }) => {
-    const limit = limitOf(map, field, source);
-    return {
-      situation, why, source,
-      tool: linkOf(pick),
-      alternative: alternative ? linkOf(alternative) : null,
-      limit: limit && { tool: linkOf(limit.id), misses: limit.misses },
-    };
-  });
+  return packPicks(map, field).map((p) => unpackPick(p, linkOf));
 }
 
 /** 전용 페이지가 브라우저로 보내는 전부. 도구의 자세한 설명은 넣지 않는다(고를 때 분야별 JSON 으로 받는다) */
 export const explorerData = (map: AiMap): ExplorerData => ({
-  fields: map.fields.map((f) => ({ id: f.id, name: f.name, intent: f.intent, summary: f.summary, picks: pickViews(map, f) })),
-  tools: map.fields.flatMap(briefsOf),
+  fields: map.fields.map((f) => ({
+    id: f.id, name: f.name, intent: f.intent, summary: f.summary, picks: packPicks(map, f), tools: briefsOf(f).map(packTool),
+  })),
   checkedOn: map.checkedOn,
 });

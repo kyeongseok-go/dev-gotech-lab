@@ -68,6 +68,7 @@ function Filters({ query, onQuery }: Pick<Props, "query" | "onQuery">) {
   );
 }
 
+/** 줄이 200개쯤이라 모양은 줄마다 클래스를 달지 않고 ai-map.css 의 .aimap-row 한곳에서 정한다 */
 function Group({ id, name, tools }: { id: string; name: string; tools: readonly ToolBrief[] }) {
   if (tools.length === 0) return null;
   return (
@@ -80,16 +81,16 @@ function Group({ id, name, tools }: { id: string; name: string; tools: readonly 
         {tools.map((t) => (
           <li key={t.id} className="aimap-row" data-tool={t.id}>
             <p>
-              <Link href={toolHref(id, t.id)} prefetch={false} className="aimap-name">{t.name}</Link>{" "}
-              <span className="aimap-maker">{KIND_NAME[t.kind]} · {t.maker}</span>
+              <Link href={toolHref(id, t.id)} prefetch={false}>{t.name}</Link>{" "}
+              <small>{`${KIND_NAME[t.kind]} · ${t.maker}`}</small>
             </p>
-            <div className="type-small text-on-surface-variant">
+            <div>
               <p>{t.line}</p>
-              {t.limits.length > 0 && <p className="mt-1.5"><LimitBadges limits={t.limits} /> {t.limitNote}</p>}
+              {t.limits.length > 0 && <p><LimitBadges limits={t.limits} /> {t.limitNote}</p>}
             </div>
             <p className="aimap-meta">
               <span>{TIER_NAME[t.tier]}</span>
-              {t.date && <span className="tabular text-on-surface-muted">{formatDateDot(t.date)}</span>}
+              {t.date && <span>{formatDateDot(t.date)}</span>}
             </p>
           </li>
         ))}
