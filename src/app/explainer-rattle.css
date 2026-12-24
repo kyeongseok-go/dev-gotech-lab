@@ -1,0 +1,58 @@
+/* Rattle 해설 글 도판: 테스트가 본 칸(CoverageLab) · 계약 고르기(ContractLab) · 믿어야 하는 층(TrustLayers)
+   움직임은 transform 과 opacity 만 쓰고, 움직임 줄이기에서는 끝난 상태로 바로 간다. */
+
+/* 스크립트가 꺼져 있으면 만질 수 없는 조작부를 숨기고 noscript 의 멈춘 그림을 보여 준다 */
+@media (scripting: none) { .needs-script { display: none !important; } }
+
+/* 지도 — 세로축 이름, 판, 가로축 이름 */
+.coverage-frame { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); gap: 0.375rem 0.25rem; padding: 1rem 1rem 0.75rem 0.5rem; max-width: 24rem; }
+.coverage-b { align-self: center; text-align: center; }
+.coverage-a { grid-column: 2; display: flex; justify-content: space-between; }
+.coverage-a, .coverage-b { font-family: var(--font-code); font-size: 0.8125rem; color: var(--do-on-surface-muted); }
+.coverage-plate { position: relative; overflow: hidden; aspect-ratio: 1; box-shadow: 0 0 0 1px var(--do-outline); }
+/* 글자색 = 통과, 윤곽선 색 = 틀림, 테두리 색 = 확인한 바탕. canvas 가 이 세 값을 읽어 그린다 */
+.coverage-map { display: block; width: 100%; height: 100%; cursor: crosshair; background: var(--do-surface-container-highest); color: var(--do-on-surface); outline-color: var(--do-primary); border: 0 solid var(--do-page); }
+/* 모든 칸을 볼 때 아래에서 위로 덮개가 걷힌다 */
+.coverage-cover { position: absolute; inset: 0; background: var(--do-surface-container-highest); transform: scaleY(0); transform-origin: top; pointer-events: none; animation: coverage-reveal 0.7s cubic-bezier(0.65, 0, 0.35, 1); }
+@keyframes coverage-reveal { from { transform: scaleY(1); } }
+
+/* 계약 — 거절된 구현은 문 앞에서 멈추고, 통과한 구현은 문이 열린다 */
+.contract-card { display: block; padding: 0.875rem 1rem; font-family: var(--font-code); font-size: 0.875rem; line-height: 1.8; color: var(--do-on-surface); background: var(--do-surface-container-low); overflow-wrap: anywhere; }
+.contract-clause { display: block; padding-left: 1.25rem; animation: contract-in 0.4s var(--ease-out-expo); }
+.contract-row { display: grid; grid-template-columns: minmax(0, 1fr) 1.5rem minmax(0, 8.5rem); align-items: center; gap: 0.75rem; min-height: 4.25rem; padding: 0.5rem 1rem; border-bottom: 1px solid var(--do-hairline); }
+.contract-gate { position: relative; height: 2.25rem; border-block: 1.5px solid var(--do-on-surface); }
+.contract-gate::before { content: ""; position: absolute; inset-block: 0; left: calc(50% - 2px); width: 4px; background: var(--do-on-surface); transform: scaleY(0); transform-origin: top; transition: transform 0.4s var(--ease-out-expo); }
+.contract-row[data-out] .contract-gate::before { transform: scaleY(1); }
+.contract-result { font-size: 0.9375rem; line-height: 1.45; }
+@media (max-width: 379px) { .contract-row { grid-template-columns: minmax(0, 1fr) 1rem minmax(0, 6.5rem); gap: 0.5rem; } }
+@keyframes contract-in { from { opacity: 0; transform: translateX(-0.75rem); } }
+
+/* 믿어야 하는 층 — 열기 전에는 줄 대신 물음표, 열면 이어진 줄(증명)이나 끊어진 줄(믿음)로 갈린다 */
+.trust-layer { border-bottom: 1px solid var(--do-hairline); }
+.trust-layer summary { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) auto; gap: 0.75rem; align-items: center; padding-inline: 1rem; cursor: pointer; list-style: none; }
+.trust-layer summary::-webkit-details-marker { display: none; }
+.trust-layer summary:hover { background: var(--do-surface-container-low); }
+.trust-layer summary:focus-visible { outline: 2px solid var(--do-primary); outline-offset: -2px; }
+.trust-rail { justify-self: center; align-self: center; }
+.trust-rail::before { content: "?"; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--do-outline); font-size: 0.875rem; font-weight: 600; color: var(--do-on-surface-muted); }
+.trust-layer[open] .trust-rail { align-self: stretch; }
+.trust-layer[open] .trust-rail::before { content: none; }
+.trust-layer[open] .trust-rail { border-left: 6px dashed var(--do-primary); }
+.trust-layer[open][data-proved] .trust-rail { border-left: 6px solid var(--do-on-surface); }
+.trust-stamp, .trust-hint { font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
+.trust-hint { color: var(--do-on-surface-muted); text-decoration: underline; text-underline-offset: 3px; }
+.trust-stamp { display: none; padding: 0.25rem 0.625rem; color: var(--do-primary); box-shadow: inset 0 0 0 1.5px currentColor; }
+.trust-layer[data-proved] .trust-stamp { background: var(--do-on-surface); color: var(--do-page); box-shadow: none; }
+.trust-layer[open] .trust-stamp { display: block; animation: trust-stamp 0.35s var(--ease-out-expo); }
+.trust-layer[open] .trust-hint { display: none; }
+.trust-body { padding: 0 1rem 1.125rem 3.25rem; }
+/* 받침은 굵은 바닥선으로 위의 다섯 층과 나눈다 */
+.trust-base { border-top: 4px solid var(--do-on-surface); }
+.trust-base .trust-layer { border-bottom: 0; }
+@keyframes trust-stamp { from { transform: scale(1.35); opacity: 0; } }
+@media (max-width: 479px) { .trust-body { padding-left: 1rem; } }
+
+@media (prefers-reduced-motion: reduce) {
+	.coverage-cover, .contract-clause, .trust-layer[open] .trust-stamp { animation: none; }
+	.contract-gate::before { transition: none; }
+}

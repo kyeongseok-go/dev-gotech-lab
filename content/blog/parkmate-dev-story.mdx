@@ -3,6 +3,15 @@ title: "주차 고민 끝! ParkMate 개발기 — AI + 5개 API 연동기"
 slug: parkmate-dev-story
 date: 2026-04-11
 description: "목적지만 검색하면 주차장 유무부터 실시간 잔여석, AI 리뷰 분석까지 한 번에. Next.js + FastAPI + Claude Haiku로 만든 주차 어시스턴트 개발 스토리."
+cover:
+  src: /images/covers/parkmate-dev-story.webp
+  alt: "ParkMate 첫 화면. 주차 자리가 없다면? 이라는 문구와 매장 이름이나 주소를 넣는 검색창"
+  kind: official
+  source:
+    name: "ParkMate"
+    url: "https://park-mate-seven.vercel.app"
+    license: "직접 만든 서비스의 실제 화면"
+  note: "2026년 12월 23일 화면입니다."
 category: devlog
 tags: ["ParkMate", "Next.js", "FastAPI", "Claude Haiku", "Naver Maps", "PWA", "PostGIS"]
 draft: false
@@ -71,7 +80,7 @@ Python 생태계의 지도/위치 라이브러리가 풍부하고, FastAPI의 as
 4. Claude 호출 → 템플릿 기반 텍스트 생성
 ```
 
-하나가 죽어도 다른 소스로 대체되니까, 사용자는 항상 결과를 받을 수 있어요.
+하나가 죽어도 다른 소스로 대체되니까, 사용자는 항상 결과를 받을 수 있어요. 다른 프로젝트에서 LLM 호출 장애를 겪고 만든 폴백 체인은 [Workmate AI Lab 개발기](/blog/workmate-dev-story)에 코드로 남겼어요.
 
 ## Claude Haiku 리뷰 분석
 
@@ -137,6 +146,6 @@ GIST 인덱스 하나로 수만 개 주차장 중에서 반경 내 결과를 밀
 오늘 내용 어떠셨나요? "주차"라는 하나의 문제를 5개 API + AI + PostGIS로 풀어본 이야기였어요.
 혹시 주차 관련 불편함이 있으시면 댓글로 알려주세요 — 다음 업데이트에 반영할게요!
 
-다음에는 YouTube Shorts 자동 제작 파이프라인 이야기로 찾아올게요. 오늘도 이지하게, 고!! 🚀
+다음에는 [YouTube Shorts 자동 제작 파이프라인](/blog/youtube-shorts-automation-pipeline) 이야기로 찾아올게요. 오늘도 이지하게, 고!! 🚀
 
 기술을 만들고, 더 쉽게 삽시다! 🚀

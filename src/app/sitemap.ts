@@ -5,6 +5,7 @@ import {
   getPublishedShowcase,
 } from "@/lib/content";
 import { SITE_URL } from "@/lib/constants";
+import { lastModified } from "@/lib/post-updates";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages: MetadataRoute.Sitemap = [
@@ -20,7 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const blogPages: MetadataRoute.Sitemap = getPublishedBlogs().map((post) => ({
     url: `${SITE_URL}/blog/${post.slug}`,
-    lastModified: post.date,
+    lastModified: lastModified(post),
     changeFrequency: "weekly",
     priority: 0.8,
   }));

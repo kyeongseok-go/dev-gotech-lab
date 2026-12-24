@@ -3,6 +3,14 @@ title: "Day 1 회고 — shadcn/ui 초기화와 레이아웃 구성"
 slug: claude-day1-recap
 date: 2026-03-10
 description: "Claude Code로 프로젝트 기본 구조를 잡은 Day 1 과정 요약. shadcn/ui, ESLint 마이그레이션, 공통 레이아웃."
+cover:
+  src: /images/covers/claude-day1-recap.webp
+  alt: "shadcn/ui 부품으로 만든 어두운 대시보드 예시 화면"
+  kind: official
+  source:
+    name: "shadcn/ui 저장소"
+    url: "https://github.com/shadcn-ui/ui/blob/main/apps/v4/public/opengraph-image.png"
+    license: "MIT 라이선스"
 category: devlog
 tags: ["Claude Code", "shadcn/ui", "devlog"]
 draft: false
@@ -25,6 +33,7 @@ CLI 플래그가 바뀌어서 여러 번 시도가 필요했습니다.
 
 Next.js 16에서 `next lint`가 제거되었습니다.
 공식 codemod를 사용해 `eslint .`로 전환했습니다.
+에러 메시지와 실행한 명령은 [Day 0 & Day 1 기록](/blog/building-with-claude-day0-day1)에 남겨 두었습니다.
 
 ### 공통 레이아웃
 
@@ -38,3 +47,5 @@ Next.js 16에서 `next lint`가 제거되었습니다.
 
 - 메이저 버전 업그레이드 시 **공식 마이그레이션 가이드를 먼저 확인**하는 게 가장 빠르다
 - Claude에게 계획을 먼저 설명하게 하면 방향이 잘못됐을 때 코드 없이 수정할 수 있다
+
+반대로 방향을 늦게 바로잡아 오래 걸린 날의 기록은 [로고 하나 바꾸는데 4시간](/blog/logo-debugging-rabbit-hole)에 있습니다.

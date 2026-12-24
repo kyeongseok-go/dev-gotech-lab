@@ -3,6 +3,10 @@ title: "YouTube Shorts 자동 제작 파이프라인 — 9단계 영상 자동�
 slug: youtube-shorts-automation-pipeline
 date: 2026-04-11
 description: "YouTube 영상 URL 하나로 3분짜리 오리지널 쇼츠를 자동 생성하는 9단계 파이프라인. FastAPI + Celery + Claude + Gemini + FFmpeg 풀스택 자동화."
+cover:
+  src: /images/covers/youtube-shorts-automation-pipeline.webp
+  alt: "펠트로 만든 공장에 필름이 들어가 원고, 마이크, 가위, 물감을 거쳐 세로 화면 영상으로 나오는 모습"
+  kind: generated
 category: devlog
 tags: ["YouTube", "자동화", "FastAPI", "Celery", "Claude", "Gemini", "FFmpeg", "Docker"]
 draft: false
@@ -91,7 +95,7 @@ YouTube 쇼츠는 트래픽의 보물창고인데, 진입 장벽이 높아요 �
 | ElevenLabs | 10K 자/월 | Edge-TTS로 폴백 (무료 무제한) |
 | YouTube Data API | 10,000 유닛/일 | 업로드 1건 = 1,600 유닛 → 일 6편 제한 |
 
-핵심은 **각 단계마다 폴백이 있다는 것**. Gemini 할당량 소진되면 스톡 이미지로, ElevenLabs 소진되면 Edge-TTS로 자동 전환돼요.
+핵심은 **각 단계마다 폴백이 있다는 것**. Gemini 할당량 소진되면 스톡 이미지로, ElevenLabs 소진되면 Edge-TTS로 자동 전환돼요. 지도와 주차 API 5개를 같은 방식으로 엮은 이야기는 [ParkMate 개발기](/blog/parkmate-dev-story)에 있어요.
 
 ## Celery 파이프라인의 핵심 — 체크포인트
 
@@ -145,6 +149,6 @@ Google Veo (AI 영상 생성)가 아직 API를 제공하지 않아요. Flow 웹 
 솔직히 이 프로젝트는 아직 진행 중이에요. Veo API가 열리면 완전 자동화가 되는 날이 올 거예요.
 영상 자동화에 관심 있으시면 댓글로 이야기해요!
 
-다음에는 SafeShare — Cloudflare 풀스택으로 서버비 0원 문서 공유 서비스 이야기로 돌아올게요. 오늘도 이지하게, 고!! 🚀
+다음에는 [SafeShare — Cloudflare 풀스택으로 서버비 0원 문서 공유 서비스](/blog/safeshare-dev-story) 이야기로 돌아올게요. 오늘도 이지하게, 고!! 🚀
 
 기술을 만들고, 더 쉽게 삽시다! 🚀

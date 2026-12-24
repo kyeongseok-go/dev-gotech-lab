@@ -5,6 +5,10 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { MDXContent } from "@/components/mdx/mdx-content";
 import { Toc } from "@/components/mdx/toc";
+import { Backlinks } from "@/components/blog/backlinks";
+import { ChangeLog, UpdatedLink } from "@/components/blog/change-log";
+import { NeighborMap } from "@/components/blog/neighbor-map";
+import { PostCoverFigure } from "@/components/blog/post-cover";
 import { ReadingProgress } from "@/components/blog/reading-progress";
 import { JsonLd } from "@/components/seo/json-ld";
 import { DocHeader } from "@/components/section/doc-header";
@@ -14,11 +18,14 @@ import {
   getAdjacentBlogs,
   extractToc,
   getSeriesForPost,
+  getBacklinks,
   getRelatedPosts,
   getRelatedProjectsForPost,
 } from "@/lib/content";
 import { formatDateDot, padNumber } from "@/lib/format";
 import { SITE_URL, SITE_NAME } from "@/lib/constants";
+import { cn } from "@/lib/utils";
+import { lastModified } from "@/lib/post-updates";
 import avatar from "../../../../public/images/avatar.webp";
 
 interface Props {
@@ -26,6 +33,9 @@ interface Props {
 }
 
 const AUTHOR = { name: "고경석", url: `${SITE_URL}/about` } as const;
+
+/** 관련 글 수만큼만 칸을 나눈다. 세 칸으로 고정하면 한두 편일 때 빈 칸이 회색으로 남는다 */
+const RELATED_COLUMNS: Record<number, string> = { 2: "md:grid-cols-2", 3: "md:grid-cols-3" };
 
 /** pnpm og 가 미리 만든 1200×675 그림. 빠지면 pnpm content 가 실패한다 */
 const ogImageOf = (slug: string) => ({ url: `/images/og/${slug}.jpg`, width: 1200, height: 675 });
@@ -43,6 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: post.title,
       description: post.description ?? undefined,
       publishedTime: post.date,
+      modifiedTime: lastModified(post),
       authors: [AUTHOR.name],
       tags: post.tags,
       images: [{ ...ogImageOf(slug), alt: post.title }],
@@ -68,7 +79,7 @@ function buildJsonLd(post: NonNullable<ReturnType<typeof getBlogBySlug>>, series
     description: post.description,
     image: `${SITE_URL}${ogImageOf(post.slug).url}`,
     datePublished: post.date,
-    dateModified: post.date,
+    dateModified: lastModified(post),
     inLanguage: "ko-KR",
     url,
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
@@ -120,6 +131,7 @@ export default async function BlogPostPage({ params }: Props) {
         stamp={{ k: "Entry", v: `No.${padNumber(number)}` }}
         meta={[
           <time key="d" dateTime={post.date}>{formatDateDot(post.date)}</time>,
+          ...(post.updated ? [<UpdatedLink key="u" date={post.updated} />] : []),
           `${post.readingMinutes} min read`,
           ...(toc.length > 0 ? [`§ ${padNumber(toc.filter((t) => t.level === 2).length, 2)}`] : []),
         ]}
@@ -151,6 +163,8 @@ export default async function BlogPostPage({ params }: Props) {
 
       <div className="grid grid-cols-12 gap-x-6 lg:gap-x-10">
         <article className="col-span-12 lg:col-span-8 min-w-0">
+          {post.cover && <PostCoverFigure cover={post.cover} />}
+
           {/* 요약 박스 — tldr(3줄)이 있으면 그것, 없으면 description 그대로 (지어내지 않음) */}
           {(tldr || post.description) && (
             <section aria-labelledby="summary-title" className="abstract-box mb-12">
@@ -183,6 +197,8 @@ export default async function BlogPostPage({ params }: Props) {
           <div id="article-body" className="max-w-[44rem]">
             <MDXContent collection="blogs" slug={slug} />
           </div>
+
+          <ChangeLog changes={post.changes} />
 
           {/* 시리즈 전체 목록 */}
           {series && (
@@ -229,14 +245,17 @@ export default async function BlogPostPage({ params }: Props) {
           </section>
         </article>
 
-        {/* 데스크톱 목차 — 따라오는 사이드바 */}
-        {toc.length > 0 && (
-          <aside className="hidden lg:block lg:col-span-3 lg:col-start-10">
-            <div className="sticky top-28">
-              <Toc items={toc} />
-            </div>
-          </aside>
-        )}
+        {/* 데스크톱: 목차와 이웃 글이 따라오는 사이드바 / 모바일: 글 아래 이웃 글 목록만 (연재 목록·언급한 글과 겹치면 없음) */}
+        <aside className="col-span-12 lg:col-span-3 lg:col-start-10">
+          <div className="post-rail lg:sticky lg:top-28">
+            {toc.length > 0 && (
+              <div className="post-rail-toc hidden lg:flex">
+                <Toc items={toc} />
+              </div>
+            )}
+            <NeighborMap slug={slug} />
+          </div>
+        </aside>
       </div>
 
       {/* 관련 프로젝트 */}
@@ -261,6 +280,8 @@ export default async function BlogPostPage({ params }: Props) {
         </section>
       )}
 
+      <Backlinks posts={getBacklinks(slug)} />
+
       {/* 관련 글 */}
       {related.length > 0 && (
         <section aria-labelledby="related-title" className="mt-20">
@@ -269,7 +290,7 @@ export default async function BlogPostPage({ params }: Props) {
             <h2 id="related-title" className="type-label text-on-surface">함께 읽을 기록</h2>
             <span className="font-code text-xs text-on-surface-muted">태그 기준</span>
           </div>
-          <ul className="grid gap-px bg-hairline border border-hairline md:grid-cols-3">
+          <ul className={cn("grid gap-px bg-hairline border border-hairline", RELATED_COLUMNS[related.length])}>
             {related.map((p) => (
               <li key={p.slug}>
                 <Link href={`/blog/${p.slug}`} className="group cell-link">
