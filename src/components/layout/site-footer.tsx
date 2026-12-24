@@ -7,6 +7,8 @@ const SITE_LINKS = [
   { href: "/projects", label: "Projects" },
   { href: "/showcase", label: "Showcase" },
   { href: "/card-news", label: "Card News" },
+  { href: "/graph", label: "지식 그래프" },
+  { href: "/ai-map", label: "AI 도구 지도" },
   { href: "/about", label: "About" },
   { href: "/subscribe", label: "Subscribe" },
 ];

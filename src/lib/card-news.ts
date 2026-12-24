@@ -4,6 +4,18 @@
  * 화면에 보일 때만 엔티티 디코드·문장 단위 발췌·출처 분류를 한다.
  */
 
+/** 대표 이미지의 내력 — scripts/card-images 가 넣는다. 없으면 예전 방식으로 만든 그림이다 */
+export interface CoverImage {
+  /** scene: 새로 그린 그림, official: 공식 자료, basic: 코드로 그린 기본 모양 */
+  kind: "scene" | "official" | "basic";
+  /** 공유 미리보기용 JPEG(짧은 제목이 든 그림). 화면에는 글자 없는 image_url 을 쓴다 */
+  share: string;
+  head?: string[];
+  alt?: string;
+  made_by?: string;
+  credit?: { text: string; license: string; url: string };
+}
+
 export interface CardNewsItem {
   id: number;
   slug: string;
@@ -16,7 +28,25 @@ export interface CardNewsItem {
   tags: string[];
   created_at: string;
   span: string;
+  /** 왜 중요한가 한 문장 — 파이프라인이 원문과 대조해 통과한 것만 (2026-12 이후 카드) */
+  why?: string;
+  /** 원문에 있는 핵심 숫자와 짧은 설명 */
+  key_numbers?: { value: string; label: string }[];
+  /** 같은 단위로 견줄 수 있는 값 2~4개 */
+  comparison?: { label: string; items: { name: string; value: string }[] };
+  cover?: CoverImage;
 }
+
+/** 공유 이미지 한 변(px) — scripts/card-images/picture.py 의 SHARE_SIZE, 예전 그림은 600 */
+export const SHARE_IMAGE_SIZE = 800;
+export const OLD_IMAGE_SIZE = 600;
+
+/** 상세의 "그림" 칸 문구 */
+export const COVER_KIND_LABEL: Record<CoverImage["kind"], string> = {
+  scene: "내용에 맞춰 AI로 그린 그림",
+  official: "공식 자료",
+  basic: "코드로 그린 기본 그림",
+};
 
 export const CATEGORY_LABEL: Record<string, string> = {
   ai: "AI",
@@ -66,6 +96,47 @@ export function cleanText(input: string): string {
     .replace(/[​-‍﻿]/g, "")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+/* ── 피드가 덧붙인 문구 걷어 내기 ── */
+
+const HN_REACTION = /Points:\s*(\d+)\s*#\s*Comments:\s*(\d+)/i;
+/** 내용이 아니라 피드·행사 안내인 구절 */
+const FEED_NOISE: RegExp[] = [
+  /(?:Article|Comments) URL:\s*\S+/gi,
+  /Points:\s*\d+/gi,
+  /#\s*Comments:\s*\d+/gi,
+  /^Release:\s*\S+\s+v?\d\S*\s*/i,
+  /^\s*TL;?DR\s*[:\-]?\s*/i,
+  /^네이버 사내 [^.]{0,80}(?:공개|공유)합니다\.\s*/,
+  /^발표 내용\s*/,
+  /\s*발표 대상 .*$/,
+  /https?:\/\/\S+/gi,
+  /글\.\s*[^/.]{1,20}\/\s*[가-힣 ]{1,12}팀\s*/,
+  /^(?:들어가며[:.]?|안녕하세요[.,]?)\s*/,
+];
+
+export interface Reaction {
+  points: number;
+  comments: number;
+}
+
+/** Hacker News 피드가 요약 자리에 남긴 추천·댓글 수 */
+export function getReaction(summary: string): Reaction | null {
+  const m = summary.match(HN_REACTION);
+  return m ? { points: Number(m[1]), comments: Number(m[2]) } : null;
+}
+
+/** 요약에서 피드 문구와 앞머리에 되풀이된 제목을 뺀 본문. 남는 내용이 없으면 빈 문자열 */
+export function summaryBody(title: string, summary: string): string {
+  const cleanTitle = cleanText(title);
+  const text = cleanText(summary);
+  const rest = text.startsWith(cleanTitle) ? text.slice(cleanTitle.length).replace(/^[\s.:—-]+/, "") : text;
+  // 소문자로 이어지면 제목이 아니라 같은 문장의 앞부분이다
+  const start = /^[a-z]/.test(rest) ? text : rest;
+  const body = FEED_NOISE.reduce((out, noise) => out.replace(noise, " ").trim(), start);
+  // 피드가 문단을 붙여 "예요.대부분" 처럼 된 곳을 띄운다
+  return cleanText(body.replace(/([가-힣])\.(?=[가-힣])/g, "$1. "));
 }
 
 const SENTENCE_END = /[.!?。！？…]["”’')\]]?$/;
@@ -192,15 +263,7 @@ export function getSource(link: string | null): CardSource | null {
   return { name: host, kind: "media", host, isMediaLink: false };
 }
 
-/* ── 숫자 · 태그 ───────────────────────────────────────── */
-
-/** 원문 표기 그대로의 "단위가 붙은" 숫자만 (버전 번호 같은 맨 숫자는 제외) */
-export function extractKeyNumbers(text: string, limit = 3): string[] {
-  const re =
-    /(?:\$|US\$|₩)?\d[\d,]*(?:\.\d+)?\s?(?:%|GW|MW|TB|GB|ms|x\b|배|억|만|조|명|건|개|년|분|초|시간|billion|million|thousand|tokens?|users?|stars?|params?)/gi;
-  const found = cleanText(text).match(re) ?? [];
-  return [...new Set(found.map((s) => s.trim()))].slice(0, limit);
-}
+/* ── 태그 ───────────────────────────────────────── */
 
 const TAG_STOPWORDS = new Set(["show", "hn", "introducing", "the", "how", "open", "part", "기술", "트렌드", "english", "a", "new"]);
 
@@ -227,17 +290,21 @@ export function getPopularTags(items: CardNewsItem[], minCount = 3, limit = 16):
 /** 카드 표시 모델 — 한 곳에서 계산해 갤러리·상세·슬라이드가 같은 값을 쓰게 한다 */
 export function toCardView(item: CardNewsItem) {
   const title = cleanText(item.title);
-  const summary = excerpt(item.summary || item.title);
+  const body = summaryBody(item.title, item.summary);
+  const summary = excerpt(body);
   return {
     ...item,
     title,
+    /** 피드 문구를 걷어 낸 요약 전체 */
+    body,
+    reaction: getReaction(item.summary),
     excerpt: summary.text,
     excerptTruncated: summary.truncated,
     source: getSource(item.external_link),
-    numbers: extractKeyNumbers(`${item.title} ${item.summary}`),
     tags: [...new Set(item.tags.map((t) => cleanText(t)))].filter(Boolean),
     dateDot: item.created_at.slice(0, 10).replaceAll("-", "."),
     serial: `#${String(item.id).padStart(3, "0")}`,
+    image_alt: item.cover?.alt ?? "대표 이미지",
   };
 }
 
@@ -248,23 +315,23 @@ export type CardView = ReturnType<typeof toCardView>;
  * 원문 요약·본문 전체와 클라이언트 쪽 재계산(문장 분리·엔티티 디코드)을 페이지 페이로드에서 뺀다.
  */
 export function toGalleryCard(item: CardNewsItem) {
-  const { id, title, excerpt, category, image_url, tags, dateDot, serial, source } = toCardView(item);
-  return { id, title, excerpt, category, image_url, tags, dateDot, serial, source };
+  const { id, title, excerpt, category, image_url, tags, dateDot, serial, source, image_alt } = toCardView(item);
+  return { id, title, excerpt, category, image_url, image_alt, tags, dateDot, serial, source };
 }
 
 export type GalleryCard = ReturnType<typeof toGalleryCard>;
 
 /* ── 목록 페이로드 고정 ────────────────────────────────── */
 
-/** 목록 첫 화면: 벤토(최신 1 + 4) */
-export const GALLERY_BENTO_COUNT = 5;
-/** 아카이브 한 번에 보여줄 개수 */
+/** 목록 첫 화면에서 크게 보여 주는 최신 카드 수 */
+export const GALLERY_LEAD_COUNT = 1;
+/** 목록에서 한 번에 보여줄 줄 수 */
 export const GALLERY_PAGE_SIZE = 24;
 /**
  * 목록 HTML/RSC 에는 첫 화면 카드만 싣는다 — 카드 수가 늘어도 /card-news 응답 크기가 그대로이게.
  * 전체 표시 모델은 빌드 때 만든 정적 JSON(아래 주소)으로 분리해 필터·검색·더 보기를 처음 쓸 때 한 번 불러온다.
  */
-export const GALLERY_INITIAL_COUNT = GALLERY_BENTO_COUNT + GALLERY_PAGE_SIZE;
+export const GALLERY_INITIAL_COUNT = GALLERY_LEAD_COUNT + GALLERY_PAGE_SIZE;
 export const CARD_INDEX_URL = "/card-news/index.json";
 
 /** 분류별 카드 수 (분류 버튼 숫자용 — 전체 목록을 불러오기 전에도 정확해야 한다) */

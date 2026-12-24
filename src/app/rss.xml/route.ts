@@ -1,7 +1,11 @@
+import { createElement } from "react";
+import { feedComponents } from "@/components/mdx/feed-components";
+import { getMdxModule } from "@/generated/mdx/registry";
 import { getPublishedBlogs } from "@/lib/content";
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/constants";
 import { CARD_NEWS_DATA } from "@/app/card-news/page";
 import { toCardView } from "@/lib/card-news";
+import { toFeedHtml } from "@/lib/feed-html";
 
 /** 요청 정보를 쓰지 않는 피드 — 빌드 때 한 번 만들어 정적 자산 캐시에서 내보낸다(런타임 렌더 0) */
 export const dynamic = "force-static";
@@ -18,12 +22,33 @@ function escapeXml(str: string): string {
     .replace(/'/g, "&apos;");
 }
 
-export function GET() {
+/** XML 1.0 이 허용하지 않는 제어 문자. CDATA 안에서도 파서가 멈춘다 */
+const INVALID_XML_CHARS = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g;
+
+/** 본문에 "]]>" 가 있어도 CDATA 가 일찍 닫히지 않게 둘로 나눈다 */
+function toCdata(html: string): string {
+  return `<![CDATA[${html.replace(INVALID_XML_CHARS, "").replaceAll("]]>", "]]]]><![CDATA[>")}]]>`;
+}
+
+/** 글 본문 전체를 리더용 HTML 로 만든다. 바꾸지 못하는 내용이 있으면 빌드가 실패한다 */
+async function renderBody(slug: string, link: string): Promise<string> {
+  const load = getMdxModule("blogs", slug);
+  if (!load) throw new Error(`RSS: ${slug} 의 컴파일된 본문이 없습니다`);
+  const { default: Post } = await load();
+  try {
+    return toFeedHtml(createElement(Post, { components: feedComponents(link) }), link);
+  } catch (cause) {
+    throw new Error(`RSS: ${slug} 본문을 만들지 못했습니다. 새 MDX 컴포넌트라면 src/components/mdx/feed-components.tsx 에 더하세요.`, { cause });
+  }
+}
+
+export async function GET() {
   const posts = getPublishedBlogs();
 
-  const blogEntries = posts
-    .map((post) => {
+  const blogEntries = await Promise.all(posts
+    .map(async (post) => {
       const link = `${SITE_URL}/blog/${post.slug}`;
+      const body = await renderBody(post.slug, link);
       const pubDate = new Date(post.date).toUTCString();
       return `    <item>
       <title>${escapeXml(post.title)}</title>
@@ -38,8 +63,9 @@ export function GET() {
           ? `\n      <category>${escapeXml(post.category)}</category>`
           : ""
       }
+      <content:encoded>${toCdata(body)}</content:encoded>
     </item>`;
-    });
+    }));
 
   // 카드뉴스: 원문 발췌(짧게) + 출처 표기, 링크는 사이트 상세 페이지
   const cardEntries = CARD_NEWS_DATA.slice(0, RSS_CARD_LIMIT).map((item) => {
@@ -64,7 +90,7 @@ export function GET() {
   const items = dated.map((d) => d.xml).join("\n");
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>${escapeXml(SITE_NAME)}</title>
     <link>${SITE_URL}</link>

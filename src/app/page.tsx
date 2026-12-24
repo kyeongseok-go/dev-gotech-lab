@@ -9,6 +9,7 @@ import {
 } from "@/lib/content";
 import { formatDateDot, padNumber } from "@/lib/format";
 import { HomeHero } from "@/components/home/home-hero";
+import { KnowledgeFigure } from "@/components/home/knowledge-figure";
 import { LabStats } from "@/components/home/lab-stats";
 import { StackTicker } from "@/components/home/stack-ticker";
 import { MethodSection } from "@/components/home/method-section";
@@ -18,6 +19,7 @@ import { Badge } from "@/components/reui/badge";
 import { CARD_NEWS_DATA } from "@/app/card-news/page";
 import { toCardView } from "@/lib/card-news";
 import { CardCover } from "@/components/card-news/card-slides";
+import { CardThumb } from "@/components/card-news/card-thumb";
 
 /** 연구 노트 시작 이후 엔진 개발 경력 (5년 5개월) */
 const ENGINE_MONTHS = 65;
@@ -70,6 +72,8 @@ export default async function Home() {
         lastEntryDate={allBlogs[0] ? formatDateDot(allBlogs[0].date) : "—"}
         lastCardDate={lastCardDate ? formatDateDot(lastCardDate) : "—"}
       />
+      {/* Fig. 02 — 지식 모형. 번호 섹션(§)이 아니라 히어로에 딸린 도판이다 */}
+      <KnowledgeFigure />
       <LabStats stats={stats} />
       <StackTicker />
 
@@ -233,7 +237,7 @@ export default async function Home() {
             </Link>
           </div>
         </div>
-        {/* 최신 3장 — 실제 슬라이드 표지(카본 노트)를 표본처럼 나란히 */}
+        {/* 최신 3장 — 대표 그림이 있으면 그림과 제목, 없으면 글자 표지 */}
         <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {latestCards.map((card, i) => (
             <li key={card.id} className={i === 2 ? "sm:hidden lg:block" : undefined}>
@@ -242,7 +246,14 @@ export default async function Home() {
                 aria-label={`${card.serial} ${card.title}`}
                 className="group block transition-transform duration-300 hover:-translate-y-1 active:translate-y-0 focus-visible:outline-offset-4"
               >
-                <CardCover card={card} />
+                {card.image_url ? (
+                  <>
+                    <CardThumb card={card} size="slide" />
+                    <h3 className="mt-4 line-clamp-3 type-title text-on-surface group-hover:text-do-primary transition-colors">{card.title}</h3>
+                  </>
+                ) : (
+                  <CardCover card={card} />
+                )}
                 <span className="mt-3 flex items-baseline justify-between gap-3 font-code text-xs tabular text-on-surface-muted">
                   <span>
                     <span className="text-on-surface">{card.serial}</span> · {card.dateDot}

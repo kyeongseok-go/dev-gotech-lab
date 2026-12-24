@@ -3,6 +3,10 @@ title: "SafeShare 개발기 — Cloudflare 풀스택으로 서버비 0원 문서
 slug: safeshare-dev-story
 date: 2026-04-11
 description: "가입 없이 PDF를 공유하는 SafeShare를 Cloudflare Pages + R2 + D1 + Workers로 만들었어요. 서버비 0원으로 운영하는 방법."
+cover:
+  src: /images/covers/safeshare-dev-story.webp
+  alt: "모래시계가 달린 빨간 고리에 꿰인 문서 한 장이 학교에서 휴대전화로 건너가는 모습"
+  kind: generated
 category: devlog
 tags: ["SafeShare", "Cloudflare", "R2", "D1", "Next.js", "서버리스", "PDF"]
 draft: false
@@ -37,7 +41,7 @@ AWS나 Vercel 써도 되는데, 왜 Cloudflare로 올인했냐면요:
 | 서버 비용 | Workers — 무료 10만 req/일 |
 | 호스팅 비용 | Pages — 무제한 무료 |
 
-핵심은 **R2의 이그레스 무료**예요. S3는 파일 다운로드할 때마다 전송 비용이 나가는데, R2는 아무리 다운로드해도 0원. PDF 공유 서비스에서 이건 게임 체인저예요.
+핵심은 **R2의 이그레스 무료**예요. S3는 파일 다운로드할 때마다 전송 비용이 나가는데, R2는 아무리 다운로드해도 0원. PDF 공유 서비스에서 이건 게임 체인저예요. 참고로 Cloudflare 대신 Vercel, Railway, Supabase를 섞어 월 7,000원 수준으로 운영한 사례는 [ParkMate 개발기](/blog/parkmate-dev-story)에 있어요.
 
 ## 보안 — 교육 문서니까 신경 써야 해요
 
@@ -65,6 +69,8 @@ AWS나 Vercel 써도 되는데, 왜 Cloudflare로 올인했냐면요:
 **월 운영비 $0**으로 돌아가는 문서 공유 서비스가 탄생했어요. Cloudflare 무료 티어만으로 R2 10GB/월, D1 5GB, Workers 10만 req/일이면 소규모 서비스에 충분하거든요.
 
 만들면서 느낀 건, Cloudflare 풀스택이 **사이드 프로젝트의 최강 조합**이라는 거예요. 서버 관리 없이, 비용 걱정 없이, 글로벌 CDN까지. 복잡하게 생각하지 말고 걍 고!!
+
+이 블로그도 Cloudflare 위에서 돌아가요. 고른 이유는 [Day 0 & Day 1 기록](/blog/building-with-claude-day0-day1)에 있어요.
 
 ---
 

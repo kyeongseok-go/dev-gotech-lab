@@ -116,6 +116,14 @@ san.framer 풍 **에디토리얼 디자이너 포트폴리오**. 다크는 웜 �
 - `<Reveal index y as>` — fade-up 진입 (whileInView, reduced-motion 자동)
 - `<Magnetic strength>` — 포인터 추종 CTA
 
+### 글 대표 그림 (`cover`)
+- 글 머리말에 `cover: { src, alt, kind, source?, note? }` 를 적는다. 빌드가 파일 세 크기, 대체 글, 공식 그림의 출처, 돌려쓰기를 검사한다 (`src/lib/post-cover.ts`).
+  - `kind: official` = 만든 곳이 공개한 그림이나 실제 제품 화면. `source: { name, url, license }` 필수. **자르거나 색을 바꾸지 않는다.**
+  - `kind: generated` = 새로 그린 그림. 화면에 "AI로 그린 그림"이 붙는다. 그림 안에 글자·로고·실제 인물을 넣지 않는다.
+- 파일 만들기: `node scripts/cover-images.mjs <원본.png> <글 주소>` → `public/images/covers/`. 그다음 `pnpm og` 로 공유 이미지를 다시 만든다.
+- 그림은 글이 다루는 도구나 장면이 보이게, 글마다 색과 표현을 다르게 고른다. 사이트 색에 맞추지 않는다.
+- `.post-cover` 상세 머리 · `.lead-post` 목록 맨 위 글 · `.list-row` 목록 한 줄 · `.cover-frame` 16:9 그림 칸
+
 ### Decorative
 - `.pill-tag` + `.pill-{green/coral/violet/surface}` — 떠다니는 주석 핀
 - `.cta-atmos` — 그라데이션 분위기 CTA (radial teal+lavender wash)

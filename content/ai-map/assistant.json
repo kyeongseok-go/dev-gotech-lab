@@ -1,0 +1,620 @@
+{
+  "field": "assistant",
+  "summary": "전화, 예약, 쇼핑, 사무 일을 대신 처리하는 개인 비서를 고르는 분야",
+  "picks": [
+    {
+      "situation": "한국어로 전화와 예약 같은 잔일을 맡길 때",
+      "pick": "pickle",
+      "why": "한국 계정은 무료이고 하루 한도 안에서 쓴다",
+      "alternative": "muse",
+      "source": "https://www.pickle.com/help/credits/plans"
+    },
+    {
+      "situation": "한국 쇼핑 서비스에서 고르고 결제까지 이어 갈 때",
+      "pick": "muse",
+      "why": "카카오페이 결제가 연결됐고 구매마다 승인을 받는다",
+      "alternative": "naver-bird",
+      "source": "https://about.fb.com/ko/news/2026/12/muse-partners-with-kakao-pay/"
+    },
+    {
+      "situation": "네이버 쇼핑, 예약, 지도, 메일을 주로 쓸 때",
+      "pick": "naver-bird",
+      "why": "네이버가 자기 서비스와 직접 연결해 만들었다",
+      "alternative": "pickle",
+      "source": "https://navercorp.com/media/pressReleasesDetail?seq=10035002"
+    },
+    {
+      "situation": "돈을 더 내지 않고 구글 서비스와 함께 쓸 때",
+      "pick": "gemini-agent",
+      "why": "한국의 만 18세 이상 개인 계정에 무료로 열렸다",
+      "alternative": "pickle",
+      "source": "https://blog.google/intl/ko-kr/company-news/technology/new-gemini-agent-kr/"
+    },
+    {
+      "situation": "Slack이나 Teams에서 팀 일을 맡길 때",
+      "pick": "openai-dots",
+      "why": "ChatGPT, Slack, Teams에서 부를 수 있고 요금제에 첫 dot이 들어 있다",
+      "alternative": "grok-bot",
+      "source": "https://openai.com/index/introducing-dots/"
+    },
+    {
+      "situation": "비서를 내 컴퓨터에 직접 설치하고 싶을 때",
+      "pick": "openclaw",
+      "why": "MIT 라이선스이고 한국어 문서가 있다",
+      "alternative": "hermes-agent",
+      "source": "https://docs.openclaw.ai/"
+    },
+    {
+      "situation": "직접 설치하되 비서의 접근 범위를 좁히고 싶을 때",
+      "pick": "nanoclaw",
+      "why": "에이전트를 컨테이너 안에서 돌린다",
+      "alternative": "openclaw",
+      "source": "https://github.com/nanocoai/nanoclaw"
+    },
+    {
+      "situation": "앱을 깔지 않고 전화나 카카오톡으로 물어보고 싶을 때",
+      "pick": "modu-ai",
+      "why": "이용료가 없고 에이닷올은 전화와 문자로, 톡톡박사는 카카오톡 안에서 쓴다",
+      "alternative": "pickle",
+      "source": "https://www.korea.kr/news/policyNewsView.do?newsId=148977912"
+    }
+  ],
+  "tools": [
+    {
+      "id": "pickle",
+      "name": "피클",
+      "aliases": [
+        "pickle"
+      ],
+      "maker": "피클",
+      "kind": "app",
+      "oneLine": "한국 서비스에서 전화, 예약, 주문을 대신하는 개인 비서 앱",
+      "useWhen": "한국어로 전화 걸기, 예약, 온라인 업무 같은 잔일을 맡기고 싶을 때",
+      "avoidWhen": "네이버나 쿠팡 계정 작업이 꼭 필요할 때. 두 곳이 12월 초 접근을 제한했다고 보도됐다",
+      "price": {
+        "tier": "freemium",
+        "note": "한국 계정은 무료이고 하루 한도가 있다. 한도 초기화 티켓 5,900원·3,500원"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "iOS 1.1.24",
+        "date": "2026-12-20"
+      },
+      "korea": "한국어 지원. 만 16세부터 쓰고 19세 미만은 법정대리인 동의가 필요하다",
+      "also": [
+        "computer"
+      ],
+      "links": {
+        "site": "https://www.pickle.com/",
+        "docs": "https://www.pickle.com/help/credits/plans",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "피클 공식 사이트",
+          "url": "https://www.pickle.com/"
+        },
+        {
+          "title": "피클 요금 도움말",
+          "url": "https://www.pickle.com/help/credits/plans"
+        },
+        {
+          "title": "한도 초기화 티켓 도움말",
+          "url": "https://www.pickle.com/help/credits/reset-tickets"
+        },
+        {
+          "title": "피클 개인정보 처리방침",
+          "url": "https://pickle.com/ko/privacy-policy"
+        },
+        {
+          "title": "한국경제: 네이버의 로그인 연동 제한",
+          "url": "https://www.hankyung.com/article/202612036904i"
+        },
+        {
+          "title": "블로터: 네이버·쿠팡의 접근 제한",
+          "url": "https://www.bloter.net/news/articleView.html?idxno=681004"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "muse",
+      "name": "뮤즈 (Muse)",
+      "maker": "Meta",
+      "kind": "app",
+      "oneLine": "한국 쇼핑·예약 서비스와 연결된 메타의 개인 비서",
+      "useWhen": "연결된 한국 서비스에서 물건을 고르고 카카오페이로 결제까지 이어 가고 싶을 때",
+      "avoidWhen": "유료 요금을 미리 따져야 할 때. 원화 구독 가격을 공식 페이지에서 확인하지 못했다",
+      "price": {
+        "tier": "freemium",
+        "note": "기본 기능 무료, 유료 구독 있음. 구독 금액은 확인 못 함"
+      },
+      "license": null,
+      "released": "2026-09-08",
+      "latest": {
+        "label": "카카오페이 결제 연동. 한국 출시는 12월 10일",
+        "date": "2026-12-15"
+      },
+      "korea": "2026년 12월 10일 한국 출시. 카카오페이로 결제하고 구매마다 승인한다",
+      "also": [
+        "computer"
+      ],
+      "links": {
+        "site": "https://muse.ai",
+        "docs": null,
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "메타 뉴스룸: 뮤즈 한국 출시",
+          "url": "https://about.fb.com/ko/news/2026/12/meta-muse-launch-in-korea/"
+        },
+        {
+          "title": "메타 뉴스룸: 카카오페이 연동",
+          "url": "https://about.fb.com/ko/news/2026/12/muse-partners-with-kakao-pay/"
+        },
+        {
+          "title": "메타 뉴스룸: 뮤즈 첫 공개",
+          "url": "https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "naver-bird",
+      "name": "버드 (Bird)",
+      "maker": "네이버",
+      "kind": "app",
+      "oneLine": "네이버 쇼핑, 예약, 지도, 메일을 다루는 개인 비서 앱",
+      "useWhen": "일상 업무가 네이버 쇼핑, 예약, 지도, 캘린더, 메일에 모여 있을 때",
+      "avoidWhen": "지금 바로 누구나 써야 할 때. 친구 초대로 차례차례 열고 만 19세 이상만 쓴다",
+      "price": {
+        "tier": "unknown",
+        "note": "확인 못 함. 출시 보도자료에 요금 안내가 없다"
+      },
+      "license": null,
+      "released": "2026-12-16",
+      "latest": {
+        "label": "iOS·Android 출시",
+        "date": "2026-12-16"
+      },
+      "korea": "만 19세 이상 네이버 회원, 본인인증 필요. 결제와 예약 확정은 승인을 받는다",
+      "also": [],
+      "links": {
+        "site": "https://navercorp.com/media/pressReleasesDetail?seq=10035002",
+        "docs": null,
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "네이버 보도자료: 버드 출시",
+          "url": "https://navercorp.com/media/pressReleasesDetail?seq=10035002"
+        }
+      ],
+      "claim": "회사 주장: 일부 작업에서 다른 에이전트보다 최대 8배 빠르다",
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "gemini-agent",
+      "name": "Gemini 에이전트",
+      "aliases": [
+        "제미나이 에이전트"
+      ],
+      "maker": "Google",
+      "kind": "app",
+      "oneLine": "Gemini 앱에서 여러 단계의 일을 맡기는 구글의 비서 기능",
+      "useWhen": "Gmail, 캘린더 같은 구글 서비스를 쓰고 추가 비용 없이 비서를 써 보고 싶을 때",
+      "avoidWhen": "가게 전화나 결제까지 맡기려 할 때. 이 두 기능은 한국에서 아직 안 된다",
+      "price": {
+        "tier": "free",
+        "note": "만 18세 이상 개인 계정은 무료"
+      },
+      "license": null,
+      "released": "2026-12-14",
+      "latest": {
+        "label": "한국 포함 무료 출시. 5월에 나온 Gemini Spark는 '태스크'로 이름이 바뀜",
+        "date": "2026-12-14"
+      },
+      "korea": "한국어 지원, 만 18세 이상 개인 계정. 업소 전화와 Google Pay 결제는 빠진다",
+      "also": [
+        "computer"
+      ],
+      "links": {
+        "site": "https://gemini.google/overview/agent/",
+        "docs": "https://gemini.google/kr/release-notes/",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "구글 한국 블로그: Gemini 에이전트",
+          "url": "https://blog.google/intl/ko-kr/company-news/technology/new-gemini-agent-kr/"
+        },
+        {
+          "title": "Gemini 출시 노트",
+          "url": "https://gemini.google/kr/release-notes/"
+        },
+        {
+          "title": "Gemini 에이전트 소개",
+          "url": "https://gemini.google/overview/agent/"
+        },
+        {
+          "title": "Gemini 태스크 도움말(Spark 이름 변경)",
+          "url": "https://support.google.com/gemini/answer/17094507"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "openai-dots",
+      "name": "dots",
+      "maker": "OpenAI",
+      "kind": "agent",
+      "oneLine": "자기 클라우드 컴퓨터를 갖고 계속 일하는 OpenAI의 비서",
+      "useWhen": "ChatGPT 유료 요금제를 쓰면서 Slack이나 Teams에서도 일을 맡기고 싶을 때",
+      "avoidWhen": "무료 요금제만 쓸 때. 대상은 Plus, Pro, Business다",
+      "price": {
+        "tier": "paid",
+        "note": "첫 dot은 ChatGPT Plus·Pro·Business 요금제에 포함"
+      },
+      "license": null,
+      "released": "2026-09-29",
+      "latest": {
+        "label": "Plus, Pro, 모든 Business로 전 세계 확대",
+        "date": "2026-12-14"
+      },
+      "korea": "대상 요금제면 전 세계에서 쓴다고 안내한다. 한국어 지원 범위는 확인 못 함",
+      "also": [
+        "automation"
+      ],
+      "links": {
+        "site": "https://openai.com/index/introducing-dots/",
+        "docs": null,
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "OpenAI: dots 소개",
+          "url": "https://openai.com/index/introducing-dots/"
+        }
+      ],
+      "claim": "회사 주장: 4,000개가 넘는 앱과 연결된다",
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "grok-bot",
+      "name": "Grok Bot",
+      "aliases": [
+        "그록 봇"
+      ],
+      "maker": "SpaceXSI (xAI)",
+      "kind": "agent",
+      "oneLine": "전용 클라우드 컴퓨터에서 일하는 Grok의 비서. 베타",
+      "useWhen": "Grok 유료 요금제를 쓰고 Slack이나 Teams에서 비서를 부르고 싶을 때",
+      "avoidWhen": "월 $30 미만으로 쓰려 할 때. Premium부터 들어 있다",
+      "price": {
+        "tier": "paid",
+        "note": "Premium $30, Super $100, Ultra $200(월)에 포함"
+      },
+      "license": null,
+      "released": "2026-08-11",
+      "latest": {
+        "label": "화면을 짚어 지시하는 Point and Chat, Slack @Bot 추가",
+        "date": "2026-12-20"
+      },
+      "korea": null,
+      "also": [
+        "automation"
+      ],
+      "links": {
+        "site": "https://grok.com/product/bot",
+        "docs": "https://grok.com/product/bot/changelog",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Grok Bot 소개",
+          "url": "https://grok.com/news/introducing-grok-bot"
+        },
+        {
+          "title": "Grok Bot 변경 기록",
+          "url": "https://grok.com/product/bot/changelog"
+        },
+        {
+          "title": "Grok 요금",
+          "url": "https://grok.com/pricing"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "claude-cowork",
+      "name": "Claude Cowork",
+      "aliases": [
+        "클로드 코워크"
+      ],
+      "maker": "Anthropic",
+      "kind": "app",
+      "oneLine": "파일과 도구를 다루며 사무 일을 끝내는 Claude의 작업 방식",
+      "useWhen": "문서, 표, 파일 정리처럼 결과물이 남는 사무 일을 맡기고 싶을 때",
+      "avoidWhen": "무료 요금제로 쓰려 할 때. 유료 요금제에서 쓴다",
+      "price": {
+        "tier": "paid",
+        "note": "Claude Pro 월 $20부터 포함"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "Claude 본 화면으로 통합하는 중. Pro·Max·Ultra부터 차례로 적용",
+        "date": null
+      },
+      "korea": "한국어 제품 페이지가 있다",
+      "also": [
+        "computer",
+        "automation"
+      ],
+      "links": {
+        "site": "https://claude.com/product/cowork",
+        "docs": null,
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Claude Cowork 제품 페이지",
+          "url": "https://claude.com/product/cowork"
+        },
+        {
+          "title": "Claude 요금",
+          "url": "https://claude.com/pricing"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "manus",
+      "name": "Manus",
+      "aliases": [
+        "마누스"
+      ],
+      "maker": "Manus AI",
+      "kind": "agent",
+      "oneLine": "조사, 문서, 웹 제작을 맡기는 범용 에이전트",
+      "useWhen": "조사부터 결과물 제작까지 한 번에 맡기고, 한국어 화면으로 쓰고 싶을 때",
+      "avoidWhen": "한 달 비용을 미리 정해야 할 때. 작업마다 크레딧을 쓴다",
+      "price": {
+        "tier": "freemium",
+        "note": "무료 하루 300크레딧. Pro 월 4,000, Max 월 40,000크레딧. 달러 금액은 확인 못 함"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "Manus 2.0. 9월 1일에는 독립 운영을 다시 시작",
+        "date": "2026-09-28"
+      },
+      "korea": "한국어 화면과 블로그가 있다",
+      "also": [
+        "automation"
+      ],
+      "links": {
+        "site": "https://manus.im/pricing",
+        "docs": "https://manus.im/ko/blog/introducing-manus-2-0",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Manus 2.0 소개",
+          "url": "https://manus.im/ko/blog/introducing-manus-2-0"
+        },
+        {
+          "title": "Manus 요금",
+          "url": "https://manus.im/pricing"
+        },
+        {
+          "title": "독립 운영 재개 안내",
+          "url": "https://manus.im/ko/blog/manus-resumes-independent-operations"
+        }
+      ],
+      "claim": "회사 주장: 2.0은 토큰을 23.2% 적게 쓴다",
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "hermes-agent",
+      "name": "Hermes Agent",
+      "aliases": [
+        "헤르메스",
+        "에르메스 에이전트"
+      ],
+      "maker": "Nous Research",
+      "kind": "opensource",
+      "oneLine": "직접 설치하거나 호스팅으로 쓰는 오픈소스 개인 비서",
+      "useWhen": "오픈소스 비서를 텔레그램, 디스코드, 슬랙에서 쓰되 호스팅도 고를 수 있길 바랄 때",
+      "avoidWhen": "설치와 모델 연결, 권한 관리를 맡을 사람이 없을 때",
+      "price": {
+        "tier": "open",
+        "note": "직접 설치는 무료. 호스팅은 Plus $20, Super $100, Ultra $200(월)"
+      },
+      "license": "MIT",
+      "released": null,
+      "latest": {
+        "label": "v1.0.8. 1.0은 12월 8일 공개",
+        "date": "2026-12-20"
+      },
+      "korea": null,
+      "also": [
+        "automation"
+      ],
+      "links": {
+        "site": "https://hermesagent.com",
+        "docs": "https://hermesagent.com/docs",
+        "repo": "https://github.com/NousResearch/hermes-agent"
+      },
+      "sources": [
+        {
+          "title": "Hermes Agent 저장소",
+          "url": "https://github.com/NousResearch/hermes-agent"
+        },
+        {
+          "title": "Hermes Agent 공식 사이트",
+          "url": "https://hermesagent.com"
+        },
+        {
+          "title": "Hermes Agent 문서",
+          "url": "https://hermesagent.com/docs"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "openclaw",
+      "name": "OpenClaw",
+      "aliases": [
+        "오픈클로",
+        "오픈클로우",
+        "clawdbot",
+        "moltbot",
+        "몰트봇",
+        "클로드봇"
+      ],
+      "maker": "OpenClaw Foundation",
+      "kind": "opensource",
+      "oneLine": "내 컴퓨터에서 돌리고 채팅 앱으로 부르는 오픈소스 비서",
+      "useWhen": "비서를 내 장비에 두고 평소 쓰는 채팅 앱으로 지시하고 싶을 때",
+      "avoidWhen": "컴퓨터를 켜 둘 수 없을 때. 모바일 앱도 컴퓨터의 OpenClaw가 있어야 한다",
+      "price": {
+        "tier": "open",
+        "note": "프로그램은 무료. 모델 비용은 따로"
+      },
+      "license": "MIT",
+      "released": "2025-11-24",
+      "latest": {
+        "label": "v2026.12.18",
+        "date": "2026-12-22"
+      },
+      "korea": "한국어 문서가 있다",
+      "also": [
+        "automation"
+      ],
+      "links": {
+        "site": "https://openclaw.ai",
+        "docs": "https://docs.openclaw.ai/",
+        "repo": "https://github.com/openclaw/openclaw"
+      },
+      "sources": [
+        {
+          "title": "OpenClaw 저장소",
+          "url": "https://github.com/openclaw/openclaw"
+        },
+        {
+          "title": "OpenClaw 문서",
+          "url": "https://docs.openclaw.ai/"
+        },
+        {
+          "title": "OpenClaw 블로그",
+          "url": "https://openclaw.ai/blog"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "nanoclaw",
+      "name": "NanoClaw",
+      "aliases": [
+        "나노클로"
+      ],
+      "maker": "NanoCo",
+      "kind": "opensource",
+      "oneLine": "에이전트를 컨테이너 안에 가둬 돌리는 작은 개인 비서",
+      "useWhen": "비서가 내 파일 전체를 만지지 못하게 리눅스 컨테이너로 나누고 싶을 때",
+      "avoidWhen": "명령줄과 컨테이너가 낯설 때",
+      "price": {
+        "tier": "open",
+        "note": "프로그램은 무료. 모델 비용은 따로"
+      },
+      "license": "MIT",
+      "released": "2026-01-31",
+      "latest": {
+        "label": "v2026.11.0",
+        "date": "2026-11-20"
+      },
+      "korea": "한국어 사이트와 README가 있다",
+      "also": [
+        "automation"
+      ],
+      "links": {
+        "site": "https://nanoclaw.dev",
+        "docs": null,
+        "repo": "https://github.com/nanocoai/nanoclaw"
+      },
+      "sources": [
+        {
+          "title": "NanoClaw 저장소",
+          "url": "https://github.com/nanocoai/nanoclaw"
+        },
+        {
+          "title": "NanoClaw 공식 사이트",
+          "url": "https://nanoclaw.dev"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "modu-ai",
+      "name": "모두의 AI (에이닷올·톡톡박사·이음큐브)",
+      "maker": "SK텔레콤·카카오·KT",
+      "kind": "app",
+      "oneLine": "전화, 문자, 카카오톡, TV로 쓰는 정부 지원 무료 AI 서비스 세 가지",
+      "useWhen": "새 앱을 깔지 않고 전화나 카카오톡으로 정부 혜택과 KTX 같은 생활 일을 물어보고 싶을 때",
+      "avoidWhen": "한 서비스로 다 하려 할 때. 셋의 기능이 다르고, 전화 대신 걸기는 SKT 고객부터 쓸 수 있다",
+      "price": {
+        "tier": "free",
+        "note": "이용료 무료. 이음큐브는 데이터 통화료가 따로 들 수 있다고 안내한다"
+      },
+      "license": null,
+      "terms": null,
+      "released": "2026-12-15",
+      "latest": {
+        "label": "세 서비스가 함께 출시. 국민체험단은 12월 30일까지",
+        "date": "2026-12-15"
+      },
+      "korea": "국산 모델을 쓰는 한국어 서비스. 통신사와 상관없이 쓰고, 에이닷올은 1532-1000으로 전화하거나 문자를 보낸다",
+      "also": [],
+      "links": {
+        "site": "https://ai4all.go.kr/",
+        "docs": null,
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "모두의 AI 공식 안내",
+          "url": "https://ai4all.go.kr/"
+        },
+        {
+          "title": "정책브리핑: 모두의 AI 첫선",
+          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148977912"
+        },
+        {
+          "title": "SK텔레콤: 에이닷올 출시",
+          "url": "https://news.sktelecom.com/233980"
+        },
+        {
+          "title": "카카오: 톡톡박사 출시",
+          "url": "https://www.kakaocorp.com/page/detail/12228"
+        },
+        {
+          "title": "KT: 이음큐브 안내",
+          "url": "https://ax.kt.com/eeumcube"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    }
+  ]
+}

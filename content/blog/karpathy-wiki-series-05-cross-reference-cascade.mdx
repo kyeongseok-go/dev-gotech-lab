@@ -3,6 +3,10 @@ title: "5편: 한 번의 캡처가 N개 페이지를 자동 갱신하는 패턴"
 slug: karpathy-wiki-series-05-cross-reference-cascade
 date: 2026-05-05
 description: "LY Corp 아티클 1개를 ingest했더니 10개 페이지가 동시에 만들어졌다. 크로스 레퍼런스가 복리로 쌓이는 LLM Wiki의 진짜 힘과 RAG와의 본질 차이."
+cover:
+  src: /images/covers/karpathy-wiki-series-05-cross-reference-cascade.webp
+  alt: "흰 도미노 하나가 쓰러지며 실로 이어진 여러 줄의 색색 도미노를 함께 넘어뜨리는 모습"
+  kind: generated
 category: knowledge-management
 tags: ["지식관리", "LLMWiki", "크로스레퍼런스", "Karpathy", "ClaudeCode"]
 draft: false
@@ -96,7 +100,7 @@ Claude Code에서 다른 세션 열 때 vault 디렉터리를 추가 컨텍스�
 
 완전 자동화는 아니에요.
 
-ingest의 3가지 질문 단계는 내가 직접 답해야 해요. "이 글을 왜 캡처했어?" — AI가 대신 답할 수 없어요. 내 의도가 들어가야 "내 맥락"이 있는 wiki가 돼요. 이 인간 큐레이션이 LLM Wiki의 병목이자, 동시에 가장 중요한 가치이기도 해요.
+[ingest의 3가지 질문 단계](/blog/karpathy-wiki-series-04-slash-commands)는 내가 직접 답해야 해요. "이 글을 왜 캡처했어?" — AI가 대신 답할 수 없어요. 내 의도가 들어가야 "내 맥락"이 있는 wiki가 돼요. 이 인간 큐레이션이 LLM Wiki의 병목이자, 동시에 가장 중요한 가치이기도 해요.
 
 lint도 제안만 하고 수정은 내가 승인해야 해요. 자동 수정이 더 망가뜨리는 경우가 있어서요.
 
@@ -108,7 +112,7 @@ lint도 제안만 하고 수정은 내가 승인해야 해요. 자동 수정이 
 
 1. **Obsidian 설치** + vault 폴더 하나 만들기
 2. **`raw/`, `wiki/`, `Output/` 3개 폴더** 만들기
-3. **루트 `CLAUDE.md` 1개** — Librarian 역할 + 금지사항 + 맥락 상수 3가지만 넣기
+3. **루트 `CLAUDE.md` 1개** — [Librarian 역할](/blog/karpathy-wiki-series-03-claude-as-librarian) + 금지사항 + 맥락 상수 3가지만 넣기
 4. **Claude Code 설치** + vault 디렉터리에서 열기
 5. **raw/에 첫 파일 하나** 넣고 `/ingest` 불러보기
 
@@ -118,7 +122,7 @@ lint도 제안만 하고 수정은 내가 승인해야 해요. 자동 수정이 
 
 4월 21일에 "흥분 식기 전에 첫 글 쓴다"고 했어요. 지금 돌아보면 그때 바로 시작하길 잘했어요.
 
-1편에서 "RAG보다 wiki가 낫다"고 했는데, 2주 동안 직접 써보니까 맞았어요. 적어도 제 상황(1인 개발 + 이직 준비 + AI 협업)에선 확실히요.
+[1편](/blog/karpathy-wiki-series-01-rag-vs-wiki)에서 "RAG보다 wiki가 낫다"고 했는데, 2주 동안 직접 써보니까 맞았어요. 적어도 제 상황(1인 개발 + 이직 준비 + AI 협업)에선 확실히요.
 
 지식이 파편으로 흩어지지 않고 연결되고, 질문이 자산이 되고, 다른 세션에서도 이어지는 경험. 이게 이 2주의 수확이에요.
 

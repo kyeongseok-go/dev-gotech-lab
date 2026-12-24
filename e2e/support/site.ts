@@ -5,6 +5,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { loadMap } from "../../src/lib/ai-map/load";
 import { toCardView, type CardNewsItem } from "../../src/lib/card-news";
 
 const ROOT = path.resolve(__dirname, "..", "..");
@@ -22,6 +23,19 @@ export interface BlogDoc {
   draft: boolean;
   body: string;
   tldr?: string[];
+  /** 본문이 가리키는 다른 글의 slug */
+  links: string[];
+  updated?: string;
+  changes: { date: string; note: string }[];
+  cover?: {
+    src: string;
+    alt: string;
+    kind: "official" | "generated";
+    source?: { name: string; url: string; license: string };
+    note?: string;
+    width: number;
+    height: number;
+  };
 }
 
 export interface ProjectDoc {
@@ -70,7 +84,8 @@ function readCards(): CardNewsItem[] {
   if (!m) throw new Error("카드뉴스 데이터 마커를 찾지 못했습니다");
   const json = `[${m[1]}]`
     .replace(/^\s*(\w+):/gm, (_, k: string) => `"${k}":`)
-    .replace(/,(\s*[}\]])/g, "$1");
+    // 문자열은 그대로 두고 그 밖의 마지막 쉼표만 지운다
+    .replace(/("(?:\\.|[^"\\])*")|,(?=\s*[}\]])/g, (_, text?: string) => text ?? "");
   return JSON.parse(json) as CardNewsItem[];
 }
 export const cards = readCards();
@@ -94,8 +109,11 @@ export const projectRoutes = projects.map((p) => `/projects/${p.slug}`);
 export const showcaseRoutes = showcase.map((s) => `/showcase/${s.slug}`);
 export const cardRoutes = cards.map((c) => `/card-news/${c.id}`);
 
+/** AI 도구 지도와, 자료가 있는 분야마다 한 페이지 */
+export const aiMapRoutes = ["/ai-map", ...loadMap().fields.map((f) => `/ai-map/${f.id}`)];
+
 /** 공개된 모든 페이지 */
-export const ALL_ROUTES: string[] = [...STATIC_ROUTES, ...blogRoutes, ...projectRoutes, ...showcaseRoutes, ...cardRoutes];
+export const ALL_ROUTES: string[] = [...STATIC_ROUTES, ...aiMapRoutes, ...blogRoutes, ...projectRoutes, ...showcaseRoutes, ...cardRoutes];
 
 /** 컴파일된 MDX 본문에 코드 블록(rehype-pretty-code)이 있는지 */
 export function hasCodeBlock(doc: { body: string }): boolean {

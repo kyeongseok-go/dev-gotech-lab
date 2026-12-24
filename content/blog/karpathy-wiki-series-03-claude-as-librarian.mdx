@@ -3,6 +3,10 @@ title: "3편: Claude를 Librarian으로 부리는 법"
 slug: karpathy-wiki-series-03-claude-as-librarian
 date: 2026-04-28
 description: "CLAUDE.md를 계층별로 쪼개 Librarian 역할을 박아두면 매 세션 Claude가 일관되게 일한다. 1주 운영 회고와 맥락 상수 설계 이야기."
+cover:
+  src: /images/covers/karpathy-wiki-series-03-claude-as-librarian.webp
+  alt: "앞치마를 두른 나무 인형이 도서관에서 색인 카드를 정리하고, 옆의 원본 보관장은 붉은 줄로 막아 둔 모습"
+  kind: generated
 category: knowledge-management
 tags: ["지식관리", "ClaudeCode", "CLAUDE.md", "Librarian", "Obsidian"]
 draft: false
@@ -10,7 +14,7 @@ draft: false
 
 안녕하세요 고텍이예요! 한 주가 좀 지났네요.
 
-그동안 vault에 페이지가 좀 쌓였어요. 4월 22일에 구조 잡고, 23일에 ingest 두 번 돌렸더니 벌써 20개 넘는 wiki 페이지가 생겼거든요. LY Corp MCP 아티클 하나에서 10개, GPT Image 2 영상 하나에서 7개. 이게 LLM Wiki의 맛이에요.
+그동안 vault에 페이지가 좀 쌓였어요. 4월 22일에 [구조 잡고](/blog/karpathy-wiki-series-02-3-layer-architecture), 23일에 ingest 두 번 돌렸더니 벌써 20개 넘는 wiki 페이지가 생겼거든요. LY Corp MCP 아티클 하나에서 10개, GPT Image 2 영상 하나에서 7개. 이게 LLM Wiki의 맛이에요.
 
 근데 1주일 굴리면서 제일 크게 배운 게 있어요. **Claude한테 "wiki 정리해줘"라고 하면 안 된다는 것.** 이유 설명할게요. 같이 고!!
 
@@ -104,7 +108,7 @@ Claude가 판단이 필요한 순간마다 참조하는 상수들이에요:
 
 ## 다음 편 예고
 
-근로자의 날 즈음 4편으로 돌아올게요 — 슬래시 커맨드 코드 워크스루예요. `/ingest`, `/query`, `/lint` 실제 SKILL.md 들여다보고, 3가지 질문 패턴이 왜 핵심인지 얘기할게요.
+근로자의 날 즈음 [4편](/blog/karpathy-wiki-series-04-slash-commands)으로 돌아올게요 — 슬래시 커맨드 코드 워크스루예요. `/ingest`, `/query`, `/lint` 실제 SKILL.md 들여다보고, 3가지 질문 패턴이 왜 핵심인지 얘기할게요.
 
 이지하게 고!
 

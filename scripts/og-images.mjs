@@ -8,6 +8,7 @@
  *
  * 실행 중에 만들지 않는 이유: Worker 에 한글 글꼴과 그림 엔진을 실으면 용량과 CPU 한도에 걸린다.
  */
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -19,8 +20,12 @@ const FONT_SIZES = [112, 98, 84, 78, 72, 66, 60, 54, 48];
 
 const readJson = (file) => JSON.parse(readFileSync(file, "utf8"));
 const fileOf = (slug) => path.join(OUT, `${slug}.jpg`);
+const coverBytes = ({ cover }) => readFileSync(path.join(ROOT, "public", cover.src));
+/** 대표 그림에서 공유 이미지에 들어가는 것: 출처 표시와 파일 내용 */
+const coverKey = (post) => [post.cover.source?.name ?? post.cover.kind, createHash("sha256").update(coverBytes(post)).digest("hex").slice(0, 12)];
 /** 그림에 들어가는 값. 달라지면 다시 만든다 */
-const keyOf = ({ title, date, category }) => [title, date.slice(0, 10), category ?? ""].join(" | ");
+const keyOf = (post) => [post.title, post.date.slice(0, 10), post.category ?? "", ...(post.cover ? coverKey(post) : [])].join(" | ");
+const withCoverUrl = (post) => (post.cover ? { ...post, coverUrl: `data:image/webp;base64,${coverBytes(post).toString("base64")}` } : post);
 
 const posts = readJson(path.join(ROOT, ".velite/blogs.json")).filter((p) => !p.draft);
 const made = existsSync(MANIFEST) ? readJson(MANIFEST) : {};
@@ -33,7 +38,7 @@ async function render(targets) {
   try {
     const page = await browser.newPage({ viewport: { width: 1200, height: 675 } });
     for (const post of targets) {
-      await page.setContent(ogHtml(post), { waitUntil: "networkidle" });
+      await page.setContent(ogHtml(withCoverUrl(post)), { waitUntil: "networkidle" });
       const hasFont = await page.evaluate(async () => {
         await document.fonts.ready;
         return [...document.fonts].some((f) => f.family.includes("Pretendard") && f.status === "loaded");

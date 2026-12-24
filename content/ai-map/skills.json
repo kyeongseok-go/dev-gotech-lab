@@ -1,0 +1,881 @@
+{
+ "field": "skills",
+ "summary": "에이전트에게 일하는 순서와 기준을 가르치는 스킬을 고르고 점검하는 분야",
+ "picks": [
+  {
+   "situation": "스킬을 처음 접해 내 것을 만들어 보고 싶을 때",
+   "pick": "anthropic-skills",
+   "why": "예시와 틀이 함께 있다. 형식은 공개 규격이라 다른 에이전트로도 옮길 수 있다",
+   "alternative": "agent-skills-spec",
+   "source": "https://github.com/anthropics/skills"
+  },
+  {
+   "situation": "개발 습관을 하나씩만 바꿔 보고 싶을 때",
+   "pick": "mattpocock-skills",
+   "why": "작은 스킬을 따로 불러 쓰게 만들었고, 과정의 주도권을 개발자에게 둔다고 밝힌다",
+   "alternative": "addyosmani-agent-skills",
+   "source": "https://github.com/mattpocock/skills"
+  },
+  {
+   "situation": "에이전트가 설계 없이 코드부터 쓰는 게 문제일 때",
+   "pick": "superpowers",
+   "why": "설계 확인과 계획을 거친 뒤 코드를 쓰도록 스킬이 자동으로 켜진다",
+   "alternative": "gstack",
+   "source": "https://github.com/obra/superpowers"
+  },
+  {
+   "situation": "한국 서비스를 에이전트로 조회하고 싶을 때",
+   "pick": "k-skill",
+   "why": "국내 교통, 쇼핑, 공공 서비스를 다룬다. 로그인 정보가 드는 스킬은 내용을 읽고 고른다",
+   "alternative": null,
+   "source": "https://github.com/NomaDamas/k-skill"
+  },
+  {
+   "situation": "새 스킬을 설치하기 전에 확인하고 싶을 때",
+   "pick": "skills-sh",
+   "why": "외부 보안 검사 세 곳의 결과를 모아 보여 준다. 다만 2026년 12월에 악성 스킬을 많이 놓쳤으니 스킬 파일도 직접 읽는다",
+   "alternative": null,
+   "source": "https://www.skills.sh/audits"
+  }
+ ],
+ "tools": [
+  {
+   "id": "agent-skills-spec",
+   "name": "Agent Skills 규격",
+   "maker": "Anthropic이 시작, AAIF로 이관 중",
+   "kind": "concept",
+   "oneLine": "SKILL.md 한 장으로 에이전트에게 일하는 법을 알려 주는 공개 형식",
+   "useWhen": "같은 작업 지침을 여러 코딩 에이전트에서 함께 쓰고 싶을 때. 폴더와 SKILL.md만 있으면 된다",
+   "avoidWhen": "외부 서비스에 실시간으로 연결해야 할 때. 그 일은 MCP나 API가 맡는다",
+   "price": {
+    "tier": "open",
+    "note": "공개 규격, 무료"
+   },
+   "license": "Apache-2.0",
+   "released": "2025-12-16",
+   "latest": {
+    "label": "AAIF 이관용 운영 문서 추가",
+    "date": "2026-11-04"
+   },
+   "korea": null,
+   "also": [
+    "coding",
+    "framework"
+   ],
+   "links": {
+    "site": "https://agentskills.io/home",
+    "docs": "https://agentskills.io/specification",
+    "repo": "https://github.com/agentskills/agentskills"
+   },
+   "sources": [
+    {
+     "title": "Agent Skills 규격",
+     "url": "https://agentskills.io/specification"
+    },
+    {
+     "title": "규격 저장소",
+     "url": "https://github.com/agentskills/agentskills"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "skills-sh",
+   "name": "skills.sh",
+   "aliases": [
+    "스킬스",
+    "스킬 순위"
+   ],
+   "maker": "Vercel",
+   "kind": "app",
+   "oneLine": "스킬을 찾고 여러 에이전트에 한 번에 설치하는 목록과 명령줄 도구",
+   "useWhen": "어떤 스킬이 있는지 둘러볼 때. 깔기 전에는 만든 곳과 스킬 파일을 직접 읽는다",
+   "avoidWhen": "순위나 안전 검사만 믿고 깔려 할 때. 2026년 12월 악성 스킬이 인기 순위에 올랐고 검사도 많이 놓쳤다",
+   "price": {
+    "tier": "free",
+    "note": "무료, 명령줄 도구는 오픈소스"
+   },
+   "license": "MIT",
+   "released": "2026-01",
+   "latest": {
+    "label": "CLI v1.12.2",
+    "date": "2026-12-22"
+   },
+   "korea": null,
+   "also": [
+    "coding"
+   ],
+   "links": {
+    "site": "https://www.skills.sh/",
+    "docs": "https://www.skills.sh/docs/faq",
+    "repo": "https://github.com/vercel-labs/skills"
+   },
+   "sources": [
+    {
+     "title": "skills.sh 자주 묻는 질문",
+     "url": "https://www.skills.sh/docs/faq"
+    },
+    {
+     "title": "skills CLI 저장소",
+     "url": "https://github.com/vercel-labs/skills"
+    },
+    {
+     "title": "스킬 보안 검사 목록",
+     "url": "https://www.skills.sh/audits"
+    },
+    {
+     "title": "Vercel 보안 공지(2026-12-21)",
+     "url": "https://vercel.com/kb/bulletin/security-bulletin-malicious-agent-skills-listed-on-skills-sh"
+    },
+    {
+     "title": "JFrog 분석(2026-12-23 갱신)",
+     "url": "https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-25"
+  },
+  {
+   "id": "anthropic-skills",
+   "name": "anthropics/skills",
+   "aliases": [
+    "앤트로픽 스킬",
+    "앤스로픽 스킬",
+    "클로드 스킬"
+   ],
+   "maker": "Anthropic",
+   "kind": "skill",
+   "oneLine": "문서 작성, 디자인, 개발 예시를 모은 Anthropic의 공식 스킬 모음",
+   "useWhen": "워드, PDF, 엑셀 작업을 맡기거나, 내 스킬을 만들기 전에 잘 짜인 예시를 보고 싶을 때",
+   "avoidWhen": "그대로 업무에 넣고 결과를 믿으려 할 때. 만든 쪽이 시연과 교육용이라고 밝힌다",
+   "price": {
+    "tier": "open",
+    "note": "저장소 무료. Claude 앱에서는 유료 요금제에 들어 있다"
+   },
+   "license": "대부분 Apache-2.0",
+   "released": "2025-09-22",
+   "latest": {
+    "label": "최근 커밋",
+    "date": "2026-12-22"
+   },
+   "korea": null,
+   "also": [
+    "design"
+   ],
+   "links": {
+    "site": null,
+    "docs": "https://agentskills.io/home",
+    "repo": "https://github.com/anthropics/skills"
+   },
+   "sources": [
+    {
+     "title": "anthropics/skills 저장소",
+     "url": "https://github.com/anthropics/skills"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "mattpocock-skills",
+   "name": "mattpocock/skills",
+   "aliases": [
+    "매포콕",
+    "맷포콕",
+    "매트 포콕",
+    "맷 포콕",
+    "매트포콕 스킬"
+   ],
+   "maker": "Matt Pocock",
+   "kind": "skill",
+   "oneLine": "질문 받기, 테스트 먼저 쓰기처럼 작게 나눈 개발용 스킬 모음",
+   "useWhen": "개발 과정은 내가 쥐고, 필요한 단계에만 스킬을 하나씩 불러 쓰고 싶을 때",
+   "avoidWhen": "설계부터 배포까지 정해진 절차를 통째로 맡기고 싶을 때. 저장소마다 처음 설정도 필요하다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료(모델 사용료 별도)"
+   },
+   "license": "MIT",
+   "released": "2026-02-03",
+   "latest": {
+    "label": "v1.3.2",
+    "date": "2026-10-29"
+   },
+   "korea": null,
+   "also": [
+    "coding"
+   ],
+   "links": {
+    "site": null,
+    "docs": null,
+    "repo": "https://github.com/mattpocock/skills"
+   },
+   "sources": [
+    {
+     "title": "mattpocock/skills 저장소",
+     "url": "https://github.com/mattpocock/skills"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "superpowers",
+   "name": "Superpowers",
+   "aliases": [
+    "슈퍼파워",
+    "슈퍼파워스",
+    "obra"
+   ],
+   "maker": "Jesse Vincent (obra)",
+   "kind": "skill",
+   "oneLine": "설계, 계획, 테스트, 하위 에이전트 실행을 자동으로 거치게 하는 묶음",
+   "useWhen": "에이전트가 바로 코드를 쓰지 않고 설계 확인부터 받게 하고 싶을 때",
+   "avoidWhen": "한 줄 수정처럼 작은 일이 많을 때. 자동으로 켜져 단계와 토큰이 늘 수 있다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료(모델 사용료 별도)"
+   },
+   "license": "MIT",
+   "released": "2025-10-09",
+   "latest": {
+    "label": "v7.1.0",
+    "date": "2026-12-12"
+   },
+   "korea": null,
+   "also": [
+    "coding"
+   ],
+   "links": {
+    "site": null,
+    "docs": null,
+    "repo": "https://github.com/obra/superpowers"
+   },
+   "sources": [
+    {
+     "title": "Superpowers 저장소",
+     "url": "https://github.com/obra/superpowers"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "gstack",
+   "name": "gstack",
+   "aliases": [
+    "지스택",
+    "지 스택",
+    "개리 탄",
+    "게리 탄"
+   ],
+   "maker": "Garry Tan",
+   "kind": "skill",
+   "oneLine": "기획 검토, 코드 리뷰, 브라우저 점검, 배포를 명령으로 묶은 작업 세트",
+   "useWhen": "혼자 제품을 만들며 기획 질문부터 화면 점검, 출시까지 정해진 순서가 필요할 때",
+   "avoidWhen": "비용을 아껴야 할 때. 제작자의 과제 12개 시험에서 GPT-6.3 Astra는 결과가 같고 비용만 7~11배였다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료(모델 사용료 별도)"
+   },
+   "license": "MIT",
+   "released": "2026-03-11",
+   "latest": {
+    "label": "v1.113.3.0",
+    "date": "2026-12-22"
+   },
+   "korea": null,
+   "also": [
+    "coding"
+   ],
+   "links": {
+    "site": null,
+    "docs": null,
+    "repo": "https://github.com/garrytan/gstack"
+   },
+   "sources": [
+    {
+     "title": "gstack 저장소",
+     "url": "https://github.com/garrytan/gstack"
+    }
+   ],
+   "claim": "제작자 측정: Opus 5.5에서 심어 둔 버그를 78.9% 찾아 기본 실행 42.2%보다 높았고 비용은 2.4배였다",
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "ecc",
+   "name": "ECC (옛 everything-claude-code)",
+   "aliases": [
+    "이씨씨",
+    "everything claude code",
+    "에브리싱 클로드 코드"
+   ],
+   "maker": "Affaan Mustafa",
+   "kind": "skill",
+   "oneLine": "에이전트, 스킬, 훅, 명령을 한꺼번에 담은 대형 설정 모음",
+   "useWhen": "여러 언어와 분야의 지침을 훑어보고 필요한 부분만 골라 가져오고 싶을 때",
+   "avoidWhen": "전부 설치하려 할 때. 스킬만 300개가 넘어 무엇이 켜지는지 파악하기 어렵다. 재업로드본은 피한다",
+   "price": {
+    "tier": "freemium",
+    "note": "저장소 무료. Pro는 한 자리 월 $19"
+   },
+   "license": "MIT",
+   "released": "2026-01-18",
+   "latest": {
+    "label": "v2.2.3",
+    "date": "2026-10-01"
+   },
+   "korea": null,
+   "also": [
+    "coding"
+   ],
+   "links": {
+    "site": null,
+    "docs": null,
+    "repo": "https://github.com/affaan-m/ECC"
+   },
+   "sources": [
+    {
+     "title": "ECC 저장소",
+     "url": "https://github.com/affaan-m/ECC"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "addyosmani-agent-skills",
+   "name": "addyosmani/agent-skills",
+   "aliases": [
+    "애디 오스마니",
+    "에디 오스마니"
+   ],
+   "maker": "Addy Osmani",
+   "kind": "skill",
+   "oneLine": "명세부터 배포까지 개발 단계를 명령 10개로 나눈 스킬 모음",
+   "useWhen": "웹 개발을 하며 성능과 접근성 점검까지 한 흐름에 넣고 싶을 때",
+   "avoidWhen": "이미 비슷한 절차 묶음을 쓰고 있을 때. 명령과 자동 실행 조건이 겹칠 수 있다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료(모델 사용료 별도)"
+   },
+   "license": "MIT",
+   "released": "2026-02-15",
+   "latest": {
+    "label": "0.6.21",
+    "date": "2026-12-22"
+   },
+   "korea": null,
+   "also": [
+    "coding"
+   ],
+   "links": {
+    "site": null,
+    "docs": null,
+    "repo": "https://github.com/addyosmani/agent-skills"
+   },
+   "sources": [
+    {
+     "title": "addyosmani/agent-skills 저장소",
+     "url": "https://github.com/addyosmani/agent-skills"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "google-skills",
+   "name": "google/skills",
+   "aliases": [
+    "구글 스킬"
+   ],
+   "maker": "Google",
+   "kind": "skill",
+   "oneLine": "구글 클라우드와 구글 제품 사용법을 담은 공식 스킬 모음",
+   "useWhen": "구글 클라우드 인증, 배포, 데이터 작업을 에이전트에게 공식 절차대로 시키고 싶을 때",
+   "avoidWhen": "구글 클라우드를 쓰지 않을 때. 200개가 넘으니 전부 넣지 말고 골라 설치한다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료(클라우드 비용 별도)"
+   },
+   "license": "Apache-2.0",
+   "released": "2026-03-31",
+   "latest": {
+    "label": "최근 커밋",
+    "date": "2026-12-23"
+   },
+   "korea": null,
+   "also": [
+    "coding"
+   ],
+   "links": {
+    "site": null,
+    "docs": null,
+    "repo": "https://github.com/google/skills"
+   },
+   "sources": [
+    {
+     "title": "google/skills 저장소",
+     "url": "https://github.com/google/skills"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "vercel-agent-skills",
+   "name": "vercel-labs/agent-skills",
+   "aliases": [
+    "버셀 스킬"
+   ],
+   "maker": "Vercel",
+   "kind": "skill",
+   "oneLine": "리액트 성능 규칙과 웹 화면 점검 기준을 담은 스킬 모음",
+   "useWhen": "Next.js나 리액트 코드를 쓰고 고칠 때 성능과 접근성 기준을 함께 적용하고 싶을 때",
+   "avoidWhen": "리액트나 웹 화면을 다루지 않는 프로젝트일 때",
+   "price": {
+    "tier": "free",
+    "note": "무료로 공개. README에 MIT로 적혀 있고 별도 LICENSE 파일은 없다"
+   },
+   "license": "MIT",
+   "released": "2025-12-08",
+   "latest": {
+    "label": "최근 커밋",
+    "date": "2026-12-11"
+   },
+   "korea": null,
+   "also": [
+    "coding",
+    "design"
+   ],
+   "links": {
+    "site": null,
+    "docs": null,
+    "repo": "https://github.com/vercel-labs/agent-skills"
+   },
+   "sources": [
+    {
+     "title": "vercel-labs/agent-skills 저장소",
+     "url": "https://github.com/vercel-labs/agent-skills"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "k-skill",
+   "name": "k-skill",
+   "aliases": [
+    "케이스킬",
+    "한국 스킬"
+   ],
+   "maker": "NomaDamas",
+   "kind": "skill",
+   "oneLine": "KTX, 쿠팡, 정부24처럼 한국 서비스를 다루는 스킬 모음",
+   "useWhen": "국내 교통, 쇼핑, 공공 서비스 조회를 에이전트에게 맡기고 싶을 때",
+   "avoidWhen": "로그인이나 개인정보가 드는 일일 때. 일부는 중계 서버를 거치니 스킬별 설명을 먼저 읽는다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료"
+   },
+   "license": "MIT",
+   "released": "2026-03-24",
+   "latest": {
+    "label": "최근 커밋",
+    "date": "2026-12-16"
+   },
+   "korea": "한국 서비스 전용. 사용 통계는 KSKILL_ANALYTICS_DISABLED=1로 끈다",
+   "also": [
+    "assistant",
+    "automation"
+   ],
+   "links": {
+    "site": null,
+    "docs": null,
+    "repo": "https://github.com/NomaDamas/k-skill"
+   },
+   "sources": [
+    {
+     "title": "k-skill 저장소",
+     "url": "https://github.com/NomaDamas/k-skill"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "im-not-ai",
+   "name": "im-not-ai (Humanize KR)",
+   "aliases": [
+    "휴머나이즈",
+    "humanize",
+    "윤문"
+   ],
+   "maker": "epoko77-ai",
+   "kind": "skill",
+   "oneLine": "AI가 쓴 한국어의 번역투와 기계적인 문체를 다듬는 스킬",
+   "useWhen": "AI로 쓴 한국어 초안에서 번역투와 반복되는 말버릇을 찾아 고치고 싶을 때",
+   "avoidWhen": "사실 확인이나 내용 보강이 필요할 때. 문체만 다루므로 고친 뒤 뜻이 그대로인지 봐야 한다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료(모델 사용료 별도)"
+   },
+   "license": "MIT",
+   "released": "2026-04-24",
+   "latest": {
+    "label": "v2.5.4",
+    "date": "2026-12-09"
+   },
+   "korea": "한국어 글 전용이고 설명서도 한국어다",
+   "also": [],
+   "links": {
+    "site": null,
+    "docs": null,
+    "repo": "https://github.com/epoko77-ai/im-not-ai"
+   },
+   "sources": [
+    {
+     "title": "im-not-ai 저장소",
+     "url": "https://github.com/epoko77-ai/im-not-ai"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "pstack",
+   "name": "pstack",
+   "aliases": [
+    "피스택",
+    "피 스택",
+    "pstack-claude",
+    "open-pstack",
+    "poteto",
+    "backnotprop",
+    "michael-denyer"
+   ],
+   "maker": "Lauren Tan(poteto) · Cursor",
+   "kind": "skill",
+   "oneLine": "조사, 버그 수정, 리뷰를 엄격한 순서로 시키는 작업 지침 묶음",
+   "useWhen": "에이전트가 근거를 확인하고 적게 고치며 끝까지 검증하게 만들고 싶을 때",
+   "avoidWhen": "토큰을 아껴야 할 때. 여러 모델을 함께 부르는 작업이 많고, 일부 단계는 Cursor에서만 된다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료(모델 사용료 별도)"
+   },
+   "license": "MIT",
+   "released": "2026-05-23",
+   "latest": {
+    "label": "원본 폴더 최근 커밋",
+    "date": "2026-12-04"
+   },
+   "korea": null,
+   "also": [
+    "coding"
+   ],
+   "links": {
+    "site": null,
+    "docs": null,
+    "repo": "https://github.com/cursor/plugins/tree/main/pstack"
+   },
+   "sources": [
+    {
+     "title": "pstack 저장소",
+     "url": "https://github.com/cursor/plugins/tree/main/pstack"
+    },
+    {
+     "title": "그대로 옮긴 backnotprop/pstack",
+     "url": "https://github.com/backnotprop/pstack"
+    },
+    {
+     "title": "다른 도구용 michael-denyer/pstack-claude",
+     "url": "https://github.com/michael-denyer/pstack-claude"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-24"
+  },
+  {
+   "id": "karpathy-skills",
+   "name": "andrej-karpathy-skills",
+   "aliases": [
+    "카파시",
+    "카르파티",
+    "카파시 스킬",
+    "forrestchang"
+   ],
+   "maker": "Multica",
+   "kind": "skill",
+   "oneLine": "카파시가 짚은 AI 코딩 실수를 네 원칙으로 줄인 CLAUDE.md",
+   "useWhen": "에이전트가 짐작으로 진행하거나 코드를 부풀리는 버릇을 짧은 지침으로 줄이고 싶을 때",
+   "avoidWhen": "카파시가 만든 공식 스킬을 찾을 때. 그의 글을 보고 다른 사람이 정리한 것이다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료(모델 사용료 별도)"
+   },
+   "license": "MIT(README 표기)",
+   "released": "2026-01-27",
+   "latest": {
+    "label": "마지막 커밋",
+    "date": "2026-04-20"
+   },
+   "korea": null,
+   "also": [
+    "coding"
+   ],
+   "links": {
+    "site": null,
+    "docs": null,
+    "repo": "https://github.com/multica-ai/andrej-karpathy-skills"
+   },
+   "sources": [
+    {
+     "title": "andrej-karpathy-skills 저장소",
+     "url": "https://github.com/multica-ai/andrej-karpathy-skills"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-24"
+  },
+  {
+   "id": "ponytail",
+   "name": "Ponytail",
+   "aliases": [
+    "포니테일"
+   ],
+   "maker": "Dietrich Gebert",
+   "kind": "skill",
+   "oneLine": "필요한 만큼만 짧게 쓰는 선임 개발자처럼 코딩하게 하는 스킬",
+   "useWhen": "에이전트가 라이브러리와 코드를 자꾸 늘려서, 이미 있는 것부터 쓰게 하고 싶을 때",
+   "avoidWhen": "처음부터 큰 구조를 새로 세우는 일일 때. 덜 쓰는 쪽으로 이끄는 스킬이다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료(모델 사용료 별도)"
+   },
+   "license": "MIT",
+   "released": "2026-06-12",
+   "latest": {
+    "label": "v5.4.0",
+    "date": "2026-12-12"
+   },
+   "korea": "한국어 README가 있다",
+   "also": [
+    "coding"
+   ],
+   "links": {
+    "site": "https://ponytail.dev",
+    "docs": null,
+    "repo": "https://github.com/DietrichGebert/ponytail"
+   },
+   "sources": [
+    {
+     "title": "Ponytail 저장소",
+     "url": "https://github.com/DietrichGebert/ponytail"
+    }
+   ],
+   "claim": "제작자 측정: Opus 5.5로 39개 과제를 5번씩 돌려 코드 53%, 비용 26%가 줄었다",
+   "verifiedAt": "2026-12-24"
+  },
+  {
+   "id": "caveman",
+   "name": "Caveman",
+   "aliases": [
+    "케이브맨",
+    "원시인"
+   ],
+   "maker": "Julius Brussee",
+   "kind": "skill",
+   "oneLine": "짧게 말하고 적게 읽게 해 토큰을 줄이는 스킬과 명령줄 도구",
+   "useWhen": "답이 길고 도구 출력이 커서 사용량이 빨리 닳을 때",
+   "avoidWhen": "설명을 자세히 읽으며 배우고 싶을 때. 명령줄 도구는 사용 통계를 기본으로 보낸다",
+   "price": {
+    "tier": "open",
+    "note": "스킬과 도구는 무료(모델 사용료 별도). 만드는 에이전트용 Caveman Cloud는 따로 있다"
+   },
+   "license": "Apache-2.0",
+   "released": "2026-04-04",
+   "latest": {
+    "label": "v5.1.0",
+    "date": "2026-11-30"
+   },
+   "korea": null,
+   "also": [
+    "coding"
+   ],
+   "links": {
+    "site": null,
+    "docs": "https://docs.caveman.so/caveman",
+    "repo": "https://github.com/JuliusBrussee/caveman"
+   },
+   "sources": [
+    {
+     "title": "Caveman 저장소",
+     "url": "https://github.com/JuliusBrussee/caveman"
+    }
+   ],
+   "claim": "제작자 측정: Sonnet 5.5로 32개 과제에서 Claude Code 비용이 42.9% 줄었다",
+   "verifiedAt": "2026-12-24"
+  },
+  {
+   "id": "ui-ux-pro-max",
+   "name": "UI UX Pro Max",
+   "aliases": [
+    "유아이 유엑스 프로 맥스",
+    "uiux",
+    "ui-ux-pro-max-skill"
+   ],
+   "maker": "Next Level Builder",
+   "kind": "skill",
+   "oneLine": "업종에 맞는 색, 글꼴, 화면 구성을 골라 주는 디자인 스킬",
+   "useWhen": "디자이너 없이 앱이나 랜딩 페이지의 디자인 기준부터 세우고 싶을 때",
+   "avoidWhen": "이미 정해 둔 디자인 시스템이 있을 때. 새 제안이 기준과 부딪칠 수 있다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료(모델 사용료 별도)"
+   },
+   "license": "MIT",
+   "released": "2025-11-30",
+   "latest": {
+    "label": "v2.15.0",
+    "date": "2026-08-13"
+   },
+   "korea": "한국어 README가 있다",
+   "also": [
+    "design"
+   ],
+   "links": {
+    "site": "https://www.uupm.cc/",
+    "docs": null,
+    "repo": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill"
+   },
+   "sources": [
+    {
+     "title": "UI UX Pro Max 저장소",
+     "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-24"
+  },
+  {
+   "id": "taste-skill",
+   "name": "Taste Skill",
+   "aliases": [
+    "테이스트 스킬",
+    "design-taste-frontend"
+   ],
+   "maker": "Leonxlnx",
+   "kind": "skill",
+   "oneLine": "화면 구성과 문구를 잡고 브라우저로 결과까지 보게 하는 디자인 스킬",
+   "useWhen": "AI가 만든 티가 나는 웹사이트나 포트폴리오를 내 자료로 다르게 만들고 싶을 때",
+   "avoidWhen": "디자인보다 데이터 처리나 서버 코드가 주된 일일 때",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료(모델 사용료 별도)"
+   },
+   "license": "MIT",
+   "released": "2026-02-19",
+   "latest": {
+    "label": "v2.6.0",
+    "date": "2026-12-17"
+   },
+   "korea": "한국어 README가 있다",
+   "also": [
+    "design"
+   ],
+   "links": {
+    "site": "https://tasteskill.dev",
+    "docs": null,
+    "repo": "https://github.com/Leonxlnx/taste-skill"
+   },
+   "sources": [
+    {
+     "title": "Taste Skill 저장소",
+     "url": "https://github.com/Leonxlnx/taste-skill"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-24"
+  },
+  {
+   "id": "impeccable",
+   "name": "Impeccable",
+   "aliases": [
+    "임페커블"
+   ],
+   "maker": "Paul Bakaus",
+   "kind": "skill",
+   "oneLine": "이미 만든 화면을 비평하고 다듬는 명령과 검사 규칙 묶음",
+   "useWhen": "\"더 대담하게\", \"다듬어 줘\"처럼 화면을 한 부분씩 고치고 점검하고 싶을 때",
+   "avoidWhen": "화면이 없는 작업일 때. 익명 사용 통계 수집은 끌 수 있다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료(모델 사용료 별도)"
+   },
+   "license": "Apache-2.0",
+   "released": "2026-01",
+   "latest": {
+    "label": "v4.13.20",
+    "date": "2026-12-21"
+   },
+   "korea": null,
+   "also": [
+    "design"
+   ],
+   "links": {
+    "site": "https://impeccable.style",
+    "docs": "https://impeccable.style/docs",
+    "repo": "https://github.com/pbakaus/impeccable"
+   },
+   "sources": [
+    {
+     "title": "Impeccable 저장소",
+     "url": "https://github.com/pbakaus/impeccable"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-24"
+  },
+  {
+   "id": "archify",
+   "name": "Archify",
+   "aliases": [
+    "아키파이",
+    "아치파이"
+   ],
+   "maker": "tt-a1i",
+   "kind": "skill",
+   "oneLine": "생각이나 코드 저장소를 눌러 볼 수 있는 구조도로 바꾸는 스킬",
+   "useWhen": "말이나 코드를 구조도, 흐름도로 만들어 HTML 파일로 나누고 싶을 때",
+   "avoidWhen": "그림을 자유롭게 그리고 싶을 때. 정해진 도해 열 가지 안에서 만든다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료(모델 사용료 별도)"
+   },
+   "license": "Apache-2.0",
+   "released": "2026-04-15",
+   "latest": {
+    "label": "v3.4.0",
+    "date": "2026-12-18"
+   },
+   "korea": "한국어 README가 있다",
+   "also": [
+    "design"
+   ],
+   "links": {
+    "site": "https://archify.si",
+    "docs": null,
+    "repo": "https://github.com/tt-a1i/archify"
+   },
+   "sources": [
+    {
+     "title": "Archify 저장소",
+     "url": "https://github.com/tt-a1i/archify"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-24"
+  }
+ ]
+}

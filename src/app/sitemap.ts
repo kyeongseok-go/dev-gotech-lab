@@ -4,7 +4,10 @@ import {
   getPublishedProjects,
   getPublishedShowcase,
 } from "@/lib/content";
+import { getAiMap } from "@/lib/ai-map/load";
+import { fieldHref } from "@/lib/ai-map/view";
 import { SITE_URL } from "@/lib/constants";
+import { lastModified } from "@/lib/post-updates";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages: MetadataRoute.Sitemap = [
@@ -20,7 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const blogPages: MetadataRoute.Sitemap = getPublishedBlogs().map((post) => ({
     url: `${SITE_URL}/blog/${post.slug}`,
-    lastModified: post.date,
+    lastModified: lastModified(post),
     changeFrequency: "weekly",
     priority: 0.8,
   }));
@@ -37,6 +40,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }));
 
+  const aiMap = getAiMap();
+  const aiMapPages: MetadataRoute.Sitemap = [
+    { url: `${SITE_URL}/ai-map`, lastModified: aiMap.checkedOn, changeFrequency: "daily", priority: 0.9 },
+    ...aiMap.fields.map(({ id, tools }) => ({
+      url: SITE_URL + fieldHref(id),
+      lastModified: tools.map((t) => t.verifiedAt).sort().at(-1),
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
+  ];
+
   // 카드 상세는 noindex 라 싣지 않는다(card-news/[id]/page.tsx). 목록 /card-news 는 색인 대상이다
-  return [...staticPages, ...blogPages, ...projectPages, ...showcasePages];
+  return [...staticPages, ...aiMapPages, ...blogPages, ...projectPages, ...showcasePages];
 }

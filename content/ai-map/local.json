@@ -1,0 +1,685 @@
+{
+ "field": "local",
+ "summary": "내 컴퓨터나 회사 서버에서 모델을 직접 돌리는 도구와 공개 모델을 고르는 분야",
+ "picks": [
+  {
+   "situation": "로컬 모델을 처음 돌려 볼 때",
+   "pick": "ollama",
+   "why": "명령 한 줄로 받아 실행하고 로컬 API도 열린다. 로컬 사용은 무료다. 화면이 편하면 LM Studio가 낫다",
+   "alternative": "lm-studio",
+   "source": "https://ollama.com/pricing"
+  },
+  {
+   "situation": "메모리 16GB 안팎 노트북에 넣을 모델을 고를 때",
+   "pick": "gemma-4",
+   "why": "12B 기본 파일이 약 8GB이고 Apache-2.0이다. 더 작아야 하면 E4B나 Kanana-2 3B를 본다",
+   "alternative": "kanana-2",
+   "source": "https://ollama.com/library/gemma4/tags"
+  },
+  {
+   "situation": "메모리 48GB 이상 장비에서 로컬 에이전트를 돌릴 때",
+   "pick": "qwen4-35b-a3b",
+   "why": "37GB 파일로 1M 문맥과 이미지 입력을 지원한다. 긴 문맥을 다 쓰면 메모리가 더 든다",
+   "alternative": "muse-glimmer",
+   "source": "https://ollama.com/library/qwen4/tags"
+  },
+  {
+   "situation": "공개 모델을 팀용 API로 열 때",
+   "pick": "vllm",
+   "why": "OpenAI 형식 요청을 그대로 받고 여러 회사의 GPU를 지원한다",
+   "alternative": "sglang",
+   "source": "https://github.com/vllm-project/vllm"
+  },
+  {
+   "situation": "맥에서 내 자료로 미세조정해 볼 때",
+   "pick": "mlx-lm",
+   "why": "애플 실리콘에서 추론과 미세조정을 함께 지원한다",
+   "alternative": "llama-cpp",
+   "source": "https://github.com/ml-explore/mlx-lm"
+  }
+ ],
+ "tools": [
+  {
+   "id": "ollama",
+   "name": "Ollama",
+   "aliases": [
+    "올라마"
+   ],
+   "maker": "Ollama",
+   "kind": "app",
+   "oneLine": "명령 한 줄로 모델을 내려받아 실행하고 API로 여는 도구",
+   "useWhen": "내 컴퓨터에서 공개 모델을 처음 돌려 보거나, 다른 앱에 로컬 API를 붙이고 싶을 때",
+   "avoidWhen": "여러 사람이 동시에 쓰는 서버를 운영할 때. 그 용도로는 vLLM이나 SGLang을 먼저 본다",
+   "price": {
+    "tier": "freemium",
+    "note": "로컬 실행은 무료. 클라우드 모델은 쓴 만큼 또는 Pro 월 $20, Max 월 $100, Team 월 $500"
+   },
+   "license": "MIT",
+   "released": "2023-07-08",
+   "latest": {
+    "label": "v0.40.25",
+    "date": "2026-12-19"
+   },
+   "korea": null,
+   "also": [
+    "coding"
+   ],
+   "links": {
+    "site": "https://ollama.com/",
+    "docs": "https://docs.ollama.com/",
+    "repo": "https://github.com/ollama/ollama"
+   },
+   "sources": [
+    {
+     "title": "Ollama 저장소",
+     "url": "https://github.com/ollama/ollama"
+    },
+    {
+     "title": "Ollama 요금",
+     "url": "https://ollama.com/pricing"
+    },
+    {
+     "title": "Ollama 블로그",
+     "url": "https://ollama.com/blog"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-24"
+  },
+  {
+   "id": "llama-cpp",
+   "name": "llama.cpp",
+   "aliases": [
+    "라마 cpp"
+   ],
+   "maker": "ggml-org",
+   "kind": "opensource",
+   "oneLine": "CPU부터 GPU까지 폭넓게 지원하는 C/C++ 추론 엔진",
+   "useWhen": "설치할 것을 줄이고 양자화 모델(GGUF)을 세밀하게 조절하며 돌리고 싶을 때",
+   "avoidWhen": "화면으로 모델을 고르고 대화만 하고 싶을 때. 명령줄과 옵션을 직접 다뤄야 한다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료"
+   },
+   "license": "MIT",
+   "released": "2023-03",
+   "latest": {
+    "label": "v1.2.0",
+    "date": "2026-12-16"
+   },
+   "korea": null,
+   "also": [],
+   "links": {
+    "site": null,
+    "docs": null,
+    "repo": "https://github.com/ggml-org/llama.cpp"
+   },
+   "sources": [
+    {
+     "title": "llama.cpp 저장소",
+     "url": "https://github.com/ggml-org/llama.cpp"
+    },
+    {
+     "title": "llama.cpp v1 발표",
+     "url": "https://huggingface.co/blog/ggml-org/llama-cpp-v1"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-24"
+  },
+  {
+   "id": "lm-studio",
+   "name": "LM Studio",
+   "aliases": [
+    "엘엠 스튜디오",
+    "LM스튜디오"
+   ],
+   "maker": "Element Labs",
+   "kind": "app",
+   "oneLine": "모델 검색, 다운로드, 대화를 한 화면에서 하는 데스크톱 앱",
+   "useWhen": "명령줄 없이 로컬 모델을 고르고 대화해 보고 싶을 때. 업무용으로도 로컬 사용은 무료다",
+   "avoidWhen": "앱 자체가 오픈소스여야 할 때. 명령줄 도구는 MIT지만 앱은 공개 소스가 아니다",
+   "price": {
+    "tier": "freemium",
+    "note": "로컬 사용은 업무용 포함 무료. Bionic+ 월 $20, Pro 월 $100"
+   },
+   "license": null,
+   "released": null,
+   "latest": {
+    "label": "앱 0.4.32, Bionic 1.2.9(12-24)",
+    "date": "2026-12-19"
+   },
+   "korea": null,
+   "also": [],
+   "links": {
+    "site": "https://lmstudio.ai/",
+    "docs": "https://lmstudio.ai/docs/app",
+    "repo": "https://github.com/lmstudio-ai/lms"
+   },
+   "sources": [
+    {
+     "title": "LM Studio Bionic 변경 기록",
+     "url": "https://lmstudio.ai/changelog"
+    },
+    {
+     "title": "LM Studio 앱 변경 기록",
+     "url": "https://lmstudio.ai/changelog/lmstudio"
+    },
+    {
+     "title": "LM Studio 요금",
+     "url": "https://lmstudio.ai/pricing"
+    },
+    {
+     "title": "업무용 무료 안내",
+     "url": "https://lmstudio.ai/blog/free-for-work"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-24"
+  },
+  {
+   "id": "mlx-lm",
+   "name": "MLX LM",
+   "maker": "Apple (ml-explore)",
+   "kind": "opensource",
+   "oneLine": "애플 실리콘에서 언어 모델을 돌리고 미세조정하는 파이썬 도구",
+   "useWhen": "애플 실리콘 맥에서 모델을 돌리거나 내 자료로 가볍게 미세조정해 보고 싶을 때",
+   "avoidWhen": "윈도우나 엔비디아 GPU 서버가 주 장비일 때. 애플 실리콘을 중심으로 만든 도구다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료"
+   },
+   "license": "MIT",
+   "released": "2024-01-12",
+   "latest": {
+    "label": "v0.32.2 (기반 라이브러리 MLX는 12-18에 v0.33.0)",
+    "date": "2026-10-16"
+   },
+   "korea": null,
+   "also": [],
+   "links": {
+    "site": null,
+    "docs": null,
+    "repo": "https://github.com/ml-explore/mlx-lm"
+   },
+   "sources": [
+    {
+     "title": "MLX LM 저장소",
+     "url": "https://github.com/ml-explore/mlx-lm"
+    },
+    {
+     "title": "MLX 저장소",
+     "url": "https://github.com/ml-explore/mlx"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-24"
+  },
+  {
+   "id": "vllm",
+   "name": "vLLM",
+   "maker": "vLLM 프로젝트",
+   "kind": "opensource",
+   "oneLine": "여러 요청을 묶어 처리하는 GPU 서버용 추론 엔진",
+   "useWhen": "공개 모델을 팀이나 서비스용 API로 열 때. OpenAI와 Anthropic 형식의 요청을 받는다",
+   "avoidWhen": "노트북에서 혼자 쓸 때. GPU 서버 설정과 메모리 관리를 알아야 한다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료(GPU 비용 별도)"
+   },
+   "license": "Apache-2.0",
+   "released": "2023-06-20",
+   "latest": {
+    "label": "v0.35.0",
+    "date": "2026-12-08"
+   },
+   "korea": "국내 리벨리온 NPU용 플러그인이 있다",
+   "also": [],
+   "links": {
+    "site": null,
+    "docs": null,
+    "repo": "https://github.com/vllm-project/vllm"
+   },
+   "sources": [
+    {
+     "title": "vLLM 저장소",
+     "url": "https://github.com/vllm-project/vllm"
+    },
+    {
+     "title": "vLLM 릴리스",
+     "url": "https://github.com/vllm-project/vllm/releases"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-24"
+  },
+  {
+   "id": "sglang",
+   "name": "SGLang",
+   "maker": "SGLang 프로젝트",
+   "kind": "opensource",
+   "oneLine": "큰 공개 모델을 여러 GPU에 올려 서비스하는 추론 엔진",
+   "useWhen": "여러 GPU로 대형 모델을 서비스하며 vLLM과 처리량을 비교해 고르고 싶을 때",
+   "avoidWhen": "GPU 한 장이나 노트북에서 가볍게 써 볼 때. 설정할 것이 많다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료(GPU 비용 별도)"
+   },
+   "license": "Apache-2.0",
+   "released": "2024-01-18",
+   "latest": {
+    "label": "v1.0.1",
+    "date": "2026-12-22"
+   },
+   "korea": null,
+   "also": [],
+   "links": {
+    "site": null,
+    "docs": null,
+    "repo": "https://github.com/sgl-project/sglang"
+   },
+   "sources": [
+    {
+     "title": "SGLang 저장소",
+     "url": "https://github.com/sgl-project/sglang"
+    },
+    {
+     "title": "SGLang 릴리스",
+     "url": "https://github.com/sgl-project/sglang/releases"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-24"
+  },
+  {
+   "id": "open-webui",
+   "name": "Open WebUI",
+   "maker": "Open WebUI",
+   "kind": "app",
+   "oneLine": "로컬 모델과 외부 API를 함께 쓰는 자체 설치형 채팅 화면",
+   "useWhen": "가족이나 팀이 브라우저로 같은 로컬 모델에 접속하게 하고 싶을 때",
+   "avoidWhen": "우리 상표로 바꿔 크게 배포할 때. 30일 사용자가 50명을 넘으면 원래 상표를 유지해야 한다",
+   "price": {
+    "tier": "freemium",
+    "note": "자체 설치는 무료. 50명 초과 규모에서 상표를 바꾸려면 별도 계약"
+   },
+   "license": null,
+   "terms": null,
+   "released": "2024-02-23",
+   "latest": {
+    "label": "v0.14.3",
+    "date": "2026-12-18"
+   },
+   "korea": "한국어 README가 있다",
+   "also": [],
+   "links": {
+    "site": "https://openwebui.com/",
+    "docs": "https://docs.openwebui.com/",
+    "repo": "https://github.com/open-webui/open-webui"
+   },
+   "sources": [
+    {
+     "title": "Open WebUI 저장소",
+     "url": "https://github.com/open-webui/open-webui"
+    },
+    {
+     "title": "라이선스 안내",
+     "url": "https://docs.openwebui.com/license/"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-24"
+  },
+  {
+   "id": "qwen4-35b-a3b",
+   "name": "Qwen4-35B-A3B",
+   "maker": "Alibaba",
+   "kind": "model",
+   "oneLine": "토큰마다 30억 매개변수만 쓰는 12월 공개 모델",
+   "useWhen": "메모리가 48GB 안팎인 장비에서 이미지까지 읽는 범용 모델을 돌리고 싶을 때",
+   "avoidWhen": "메모리가 32GB 이하일 때. Ollama 기본 파일만 37GB다",
+   "price": {
+    "tier": "open",
+    "note": "가중치 무료"
+   },
+   "license": "Apache-2.0",
+   "released": "2026-12-03",
+   "latest": {
+    "label": "Qwen4-35B-A3B",
+    "date": "2026-12-03"
+   },
+   "korea": null,
+   "also": [],
+   "links": {
+    "site": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+    "docs": "https://ollama.com/library/qwen4",
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "Qwen4-35B-A3B 모델 카드",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B"
+    },
+    {
+     "title": "Ollama 파일 크기",
+     "url": "https://ollama.com/library/qwen4/tags"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-24"
+  },
+  {
+   "id": "muse-glimmer",
+   "name": "Muse Glimmer 1.5 30B",
+   "maker": "Meta",
+   "kind": "model",
+   "oneLine": "도구 사용과 긴 작업에 맞춘 Meta의 300억 매개변수 공개 모델",
+   "useWhen": "GPU 한 장이나 메모리가 넉넉한 맥에서 로컬 에이전트용 모델을 찾을 때",
+   "avoidWhen": "Ollama 기본 태그로 1.5를 기대할 때. 12월 24일 기준 그 태그는 넉 달 전 파일(18GB)이다. 1.5는 Meta의 GGUF(15.7GB)를 따로 받고 안내 문서대로 준비해야 한다",
+   "price": {
+    "tier": "open",
+    "note": "가중치 무료"
+   },
+   "license": "Apache-2.0",
+   "released": "2026-12-10",
+   "latest": {
+    "label": "Muse Glimmer 1.5",
+    "date": "2026-12-10"
+   },
+   "korea": null,
+   "also": [],
+   "links": {
+    "site": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B",
+    "docs": "https://ollama.com/library/muse-glimmer",
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "Muse Glimmer 1.5 모델 카드",
+     "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B"
+    },
+    {
+     "title": "Ollama 파일 목록",
+     "url": "https://ollama.com/library/muse-glimmer/tags"
+    },
+    {
+     "title": "Muse Glimmer 1.5 GGUF",
+     "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-24"
+  },
+  {
+   "id": "gemma-4",
+   "name": "Gemma 4",
+   "aliases": [
+    "젬마"
+   ],
+   "maker": "Google DeepMind",
+   "kind": "model",
+   "oneLine": "휴대폰용부터 310억 매개변수까지 다섯 크기로 나온 공개 모델",
+   "useWhen": "메모리가 16GB 안팎인 노트북에서 시작할 때. 12B 기본 파일이 약 8GB다",
+   "avoidWhen": "25.6만 토큰보다 긴 입력을 한 번에 넣어야 할 때. 작은 E2B와 E4B는 12.8만까지다",
+   "price": {
+    "tier": "open",
+    "note": "가중치 무료"
+   },
+   "license": "Apache-2.0",
+   "released": null,
+   "latest": {
+    "label": "E2B, E4B, 12B, 26B-A4B, 31B",
+    "date": null
+   },
+   "korea": "140개 넘는 언어로 학습했다고 밝힌다. 한국어 성능은 따로 확인 못 함",
+   "also": [],
+   "links": {
+    "site": "https://gemma.ai/models/gemma-4/model-card/",
+    "docs": "https://huggingface.co/google/gemma-4-12B-it",
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "Gemma 4 12B 모델 카드",
+     "url": "https://huggingface.co/google/gemma-4-12B-it"
+    },
+    {
+     "title": "Gemma 4 공식 문서",
+     "url": "https://gemma.ai/models/gemma-4/model-card/"
+    },
+    {
+     "title": "Ollama 파일 크기",
+     "url": "https://ollama.com/library/gemma4/tags"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-24"
+  },
+  {
+   "id": "loyal-6gb",
+   "name": "Loyal 6GB",
+   "aliases": [
+    "로열 6GB"
+   ],
+   "maker": "Loyal AI",
+   "kind": "model",
+   "oneLine": "270억 매개변수를 6.16GB 파일 하나로 줄인 개인 비서용 공개 모델",
+   "useWhen": "메모리가 빠듯한 컴퓨터에서 도구를 부르는 개인 비서를 시험해 보고 싶을 때",
+   "avoidWhen": "받아서 바로 켜고 싶을 때. 모델 카드가 정한 llama.cpp 판에 패치를 적용해 직접 빌드해야 한다. 아직 학습 중인 첫 판이다",
+   "price": {
+    "tier": "open",
+    "note": "가중치 무료"
+   },
+   "license": "Apache-2.0",
+   "released": "2026-12-16",
+   "latest": {
+    "label": "첫 공개 판",
+    "date": "2026-12-16"
+   },
+   "korea": null,
+   "also": [
+    "assistant"
+   ],
+   "links": {
+    "site": "https://huggingface.co/LoyalAI/loyal-6gb",
+    "docs": null,
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "Loyal 6GB 모델 카드",
+     "url": "https://huggingface.co/LoyalAI/loyal-6gb"
+    }
+   ],
+   "claim": "회사 주장: 도구 호출 시험 BFCL v3에서 76.2점으로, 바탕이 된 Qwen3.8 27B 원본(71.2점)보다 높다",
+   "verifiedAt": "2026-12-24"
+  },
+  {
+   "id": "mistral-5-nano",
+   "name": "Mistral 5 Nano",
+   "maker": "Mistral AI",
+   "kind": "model",
+   "oneLine": "서버용 GPU 한 장을 겨냥한 950억 매개변수 공개 모델",
+   "useWhen": "메모리 64GB 이상 장비나 H100급 GPU 한 장으로 사내 에이전트를 돌리려 할 때",
+   "avoidWhen": "정식판이 필요하거나 연매출이 10억 달러를 넘을 때. 아직 미리보기이고 큰 회사는 별도 계약이 필요하다",
+   "price": {
+    "tier": "open",
+    "note": "가중치 무료(연매출 10억 달러 초과나 모델 서비스 사업은 별도 계약). API는 1M 토큰당 $0.105/$0.30"
+   },
+   "license": null,
+   "terms": {
+    "limits": [
+     "commercial"
+    ],
+    "note": "연매출 10억 달러를 넘거나 모델 서비스로 팔면 별도 계약"
+   },
+   "released": "2026-12-17",
+   "latest": {
+    "label": "Mistral 5 Nano 미리보기",
+    "date": "2026-12-17"
+   },
+   "korea": "모델 카드의 지원 언어에 한국어가 있다",
+   "also": [],
+   "links": {
+    "site": "https://mistral.ai/news/mistral-5",
+    "docs": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview",
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "Mistral 5 발표",
+     "url": "https://mistral.ai/news/mistral-5"
+    },
+    {
+     "title": "Mistral 5 Nano 모델 카드",
+     "url": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview"
+    },
+    {
+     "title": "Ollama 파일 크기",
+     "url": "https://ollama.com/library/mistral-5-nano/tags"
+    },
+    {
+     "title": "Mistral 5 Nano 라이선스",
+     "url": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/main/LICENSE.md"
+    }
+   ],
+   "claim": "회사 주장: 비용 대비 지능이 공개 모델 가운데 가장 높다",
+   "verifiedAt": "2026-12-24"
+  },
+  {
+   "id": "kanana-2",
+   "name": "Kanana-2 3B",
+   "aliases": [
+    "카나나"
+   ],
+   "maker": "카카오",
+   "kind": "model",
+   "oneLine": "카카오가 공개한 30억 매개변수 소형 모델",
+   "useWhen": "작은 장비에서 돌아가는 국내 회사의 모델을 내 서비스 안에 넣어 보고 싶을 때",
+   "avoidWhen": "모델 자체를 API, 구축형, 기기 내장으로 되팔 때. 카카오의 상업 허가를 따로 받아야 한다",
+   "price": {
+    "tier": "open",
+    "note": "가중치 무료. 모델 재판매는 별도 상업 허가"
+   },
+   "license": null,
+   "terms": {
+    "limits": [
+     "commercial"
+    ],
+    "note": "모델 자체를 되팔려면 카카오의 상업 허가를 따로 받아야 한다"
+   },
+   "released": "2026-07-27",
+   "latest": {
+    "label": "kanana-2-3b-instruct",
+    "date": "2026-07-27"
+   },
+   "korea": "한국 회사가 만든 모델. 자체 서비스에 쓰는 것은 추가 허가 없이 된다",
+   "also": [],
+   "links": {
+    "site": "https://huggingface.co/kakaocorp/kanana-2-3b-instruct",
+    "docs": null,
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "Kanana-2 3B 모델 카드와 라이선스",
+     "url": "https://huggingface.co/kakaocorp/kanana-2-3b-instruct"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-24"
+  },
+  {
+   "id": "kanana-2-o",
+   "name": "Kanana-2-o 1.3B",
+   "aliases": [
+    "카나나 오"
+   ],
+   "maker": "카카오",
+   "kind": "model",
+   "oneLine": "글, 이미지, 소리를 함께 알아듣고 글로 답하는 카카오의 소형 모델",
+   "useWhen": "한국어 받아쓰기, 문서 사진 읽기, 음성 명령을 작은 모델 하나로 내 서버에서 처리해 보고 싶을 때",
+   "avoidWhen": "답을 목소리로 들어야 하거나 모델 자체를 되팔 때. 답은 글로만 나오고, 재판매는 카카오의 상업 허가가 필요하다",
+   "price": {
+    "tier": "open",
+    "note": "가중치 무료. 모델 재판매는 별도 상업 허가"
+   },
+   "license": null,
+   "terms": {
+    "limits": [
+     "commercial"
+    ],
+    "note": "모델 자체를 되팔려면 카카오의 상업 허가를 따로 받아야 한다"
+   },
+   "released": "2026-12-11",
+   "latest": {
+    "label": "kanana-2-o-1.3b",
+    "date": "2026-12-11"
+   },
+   "korea": "한국 회사가 만든 모델이고 한국어와 영어를 지원한다. 자체 서비스에 쓰는 것은 추가 허가 없이 된다",
+   "also": [
+    "audio"
+   ],
+   "links": {
+    "site": "https://huggingface.co/kakaocorp/kanana-2-o-1.3b",
+    "docs": null,
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "Kanana-2-o 1.3B 모델 카드",
+     "url": "https://huggingface.co/kakaocorp/kanana-2-o-1.3b"
+    },
+    {
+     "title": "Kanana-2-o 라이선스",
+     "url": "https://huggingface.co/kakaocorp/kanana-2-o-1.3b/blob/main/LICENSE"
+    }
+   ],
+   "claim": "회사 주장: 최대 7명이 20분까지 나눈 대화를 말한 사람별로 받아쓴다",
+   "verifiedAt": "2026-12-24"
+  },
+  {
+   "id": "k-exaone",
+   "name": "K-EXAONE 2.0",
+   "aliases": [
+    "엑사원"
+   ],
+   "maker": "LG AI연구원",
+   "kind": "model",
+   "oneLine": "Apache-2.0으로 공개된 7,500억 매개변수 국산 모델",
+   "useWhen": "여러 장의 서버용 GPU를 갖춘 조직이 국산 대형 모델을 직접 운영하려 할 때",
+   "avoidWhen": "개인 장비에서 돌리려 할 때. 활성 매개변수만 370억이고 전체는 7,500억이다",
+   "price": {
+    "tier": "open",
+    "note": "가중치 무료(GPU 비용 별도)"
+   },
+   "license": "Apache-2.0",
+   "released": "2026-07-29",
+   "latest": {
+    "label": "K-EXAONE 2.0 750B-A37B",
+    "date": "2026-07-29"
+   },
+   "korea": "국산 모델. SKT의 A.X K2(688B)도 같은 달 Apache-2.0으로 나왔다",
+   "also": [
+    "model"
+   ],
+   "links": {
+    "site": "https://huggingface.co/LGAI-EXAONE/K-EXAONE-2.0-750B-A37B",
+    "docs": null,
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "K-EXAONE 2.0 모델 카드",
+     "url": "https://huggingface.co/LGAI-EXAONE/K-EXAONE-2.0-750B-A37B"
+    },
+    {
+     "title": "A.X K2 모델 카드",
+     "url": "https://huggingface.co/skt/A.X-K2"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-24"
+  }
+ ]
+}
