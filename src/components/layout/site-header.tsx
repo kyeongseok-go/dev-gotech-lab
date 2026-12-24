@@ -12,6 +12,7 @@ const NAV_LINKS = [
   { href: "/blog", label: "Blog" },
   { href: "/card-news", label: "카드뉴스" },
   { href: "/graph", label: "지식 그래프" },
+  { href: "/ai-map", label: "AI 도구 지도" },
   { href: "/projects", label: "Projects" },
   { href: "/showcase", label: "Showcase" },
   { href: "/about", label: "About" },

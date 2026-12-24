@@ -5,6 +5,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { loadMap } from "../../src/lib/ai-map/load";
 import { toCardView, type CardNewsItem } from "../../src/lib/card-news";
 
 const ROOT = path.resolve(__dirname, "..", "..");
@@ -108,8 +109,11 @@ export const projectRoutes = projects.map((p) => `/projects/${p.slug}`);
 export const showcaseRoutes = showcase.map((s) => `/showcase/${s.slug}`);
 export const cardRoutes = cards.map((c) => `/card-news/${c.id}`);
 
+/** AI 도구 지도와, 자료가 있는 분야마다 한 페이지 */
+export const aiMapRoutes = ["/ai-map", ...loadMap().fields.map((f) => `/ai-map/${f.id}`)];
+
 /** 공개된 모든 페이지 */
-export const ALL_ROUTES: string[] = [...STATIC_ROUTES, ...blogRoutes, ...projectRoutes, ...showcaseRoutes, ...cardRoutes];
+export const ALL_ROUTES: string[] = [...STATIC_ROUTES, ...aiMapRoutes, ...blogRoutes, ...projectRoutes, ...showcaseRoutes, ...cardRoutes];
 
 /** 컴파일된 MDX 본문에 코드 블록(rehype-pretty-code)이 있는지 */
 export function hasCodeBlock(doc: { body: string }): boolean {

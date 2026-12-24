@@ -1,0 +1,206 @@
+{
+  "items": [
+    {
+      "id": "mattpocock-skills",
+      "group": "skill",
+      "repo": "mattpocock/skills"
+    },
+    {
+      "id": "gstack",
+      "group": "skill",
+      "repo": "garrytan/gstack"
+    },
+    {
+      "id": "pstack",
+      "group": "skill",
+      "repo": "cursor/plugins",
+      "opened": "2026-05-23",
+      "countFrom": [
+        "backnotprop/pstack",
+        "michael-denyer/pstack-claude"
+      ],
+      "countNote": "원본은 Cursor의 플러그인 모음 안에 있어 별을 따로 셀 수 없어요. 그대로 옮긴 저장소와 이식판, 두 곳의 별로 셌어요."
+    },
+    {
+      "id": "superpowers",
+      "group": "skill",
+      "repo": "obra/superpowers"
+    },
+    {
+      "id": "ecc",
+      "group": "skill",
+      "repo": "affaan-m/ECC",
+      "formerly": [
+        "affaan-m/everything-claude-code"
+      ]
+    },
+    {
+      "id": "addyosmani-agent-skills",
+      "group": "skill",
+      "repo": "addyosmani/agent-skills"
+    },
+    {
+      "id": "karpathy-skills",
+      "group": "skill",
+      "repo": "multica-ai/andrej-karpathy-skills",
+      "formerly": [
+        "forrestchang/andrej-karpathy-skills"
+      ]
+    },
+    {
+      "id": "ponytail",
+      "group": "skill",
+      "repo": "DietrichGebert/ponytail"
+    },
+    {
+      "id": "caveman",
+      "group": "skill",
+      "repo": "JuliusBrussee/caveman"
+    },
+    {
+      "id": "ui-ux-pro-max",
+      "group": "skill",
+      "repo": "nextlevelbuilder/ui-ux-pro-max-skill"
+    },
+    {
+      "id": "taste-skill",
+      "group": "skill",
+      "repo": "Leonxlnx/taste-skill"
+    },
+    {
+      "id": "impeccable",
+      "group": "skill",
+      "repo": "pbakaus/impeccable"
+    },
+    {
+      "id": "archify",
+      "group": "skill",
+      "repo": "tt-a1i/archify"
+    },
+    {
+      "id": "k-skill",
+      "group": "skill",
+      "repo": "NomaDamas/k-skill"
+    },
+    {
+      "id": "graphify",
+      "group": "skill",
+      "repo": "Graphify-Labs/graphify",
+      "formerly": [
+        "safishamsi/graphify"
+      ]
+    },
+    {
+      "id": "openclaw",
+      "group": "app",
+      "repo": "openclaw/openclaw",
+      "formerly": [
+        "clawdbot/clawdbot",
+        "moltbot/moltbot",
+        "moltbot/clawdbot",
+        "steipete/clawdis"
+      ]
+    },
+    {
+      "id": "hermes-agent",
+      "group": "app",
+      "repo": "NousResearch/hermes-agent"
+    },
+    {
+      "id": "deepseek-harness",
+      "group": "app",
+      "repo": "deepseek-ai/deepseek-harness"
+    },
+    {
+      "id": "orca",
+      "group": "app",
+      "repo": "stablyai/orca"
+    },
+    {
+      "id": "t3code",
+      "group": "app",
+      "repo": "pingdotgg/t3code"
+    },
+    {
+      "id": "freefall",
+      "group": "app",
+      "repo": "walidboulanouar/freefall"
+    },
+    {
+      "id": "rea",
+      "group": "app",
+      "repo": "morluto/rea"
+    },
+    {
+      "id": "open-design",
+      "group": "app",
+      "repo": "nexu-io/open-design"
+    },
+    {
+      "id": "awesome-design-md",
+      "group": "app",
+      "repo": "VoltAgent/awesome-design-md"
+    },
+    {
+      "id": "voicestudio",
+      "group": "app",
+      "repo": "debpalash/VoiceStudio",
+      "formerly": [
+        "debpalash/OmniVoice-Studio"
+      ]
+    },
+    {
+      "id": "hyperframes",
+      "group": "app",
+      "repo": "heygen-com/hyperframes"
+    },
+    {
+      "id": "autoresearch",
+      "group": "app",
+      "repo": "karpathy/autoresearch",
+      "outside": {
+        "name": "autoresearch",
+        "maker": "Andrej Karpathy",
+        "what": "에이전트가 밤새 작은 언어 모델의 학습 실험을 반복하는 연구용 코드",
+        "notice": null,
+        "aliases": [
+          "오토리서치",
+          "카파시",
+          "카르파티"
+        ]
+      }
+    },
+    {
+      "id": "argus",
+      "group": "app",
+      "repo": "Ray-lea/Argus",
+      "outside": {
+        "name": "Argus",
+        "maker": "Ray-lea",
+        "what": "Rust로 만든 윈도우 작업 관리자",
+        "notice": "AI 도구가 아니에요",
+        "aliases": [
+          "아르고스",
+          "아거스",
+          "아르거스",
+          "작업 관리자"
+        ]
+      }
+    },
+    {
+      "id": "photocraft",
+      "group": "app",
+      "repo": "storytold/photocraft",
+      "outside": {
+        "name": "PhotoCraft",
+        "maker": "ArtCraft 팀",
+        "what": "Rust로 만든 오픈소스 사진 편집기",
+        "notice": "AI 도구가 아니에요",
+        "aliases": [
+          "포토크래프트",
+          "포토샵 대안"
+        ]
+      }
+    }
+  ]
+}

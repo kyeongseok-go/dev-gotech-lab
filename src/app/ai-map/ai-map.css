@@ -1,0 +1,179 @@
+/* ──────────────────────────────────────────────────────
+   /ai-map — 하려는 일을 고르는 칸, 추천, 지도가 한 틀이다.
+   모형과 표제란의 기본 모양은 home-graph.css 에 있다.
+────────────────────────────────────────────────────── */
+
+/* 고르는 칸: 틀의 윗단 */
+.aimap-chooser { overflow: hidden; border: 1px solid var(--do-on-surface); border-bottom: 0; }
+.aimap-chooser ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 -1px -1px 0; }
+.aimap-chooser li { border-right: 1px solid var(--do-hairline); border-bottom: 1px solid var(--do-hairline); }
+.aimap-chooser a {
+	display: grid;
+	align-content: start;
+	height: 100%;
+	min-height: 3.5rem;
+	padding: 0.625rem 0.75rem 0.6875rem;
+	color: var(--do-on-surface);
+	transition: background-color var(--dur-fast) ease-out, color var(--dur-fast) ease-out;
+}
+.aimap-chooser b { font-size: 0.9375rem; font-weight: 650; line-height: 1.35; letter-spacing: -0.015em; word-break: keep-all; }
+.aimap-chooser small { margin-top: 0.1875rem; font-size: 0.75rem; line-height: 1.4; color: var(--do-on-surface-muted); }
+.aimap-no { display: none; font-family: var(--font-code); font-size: 0.6875rem; color: var(--do-on-surface-muted); }
+.aimap-chooser a:hover { background: var(--do-surface-container-high); }
+.aimap-chooser a:active { background: var(--do-surface-container-highest); }
+.aimap-chooser a:focus-visible { outline-offset: -3px; }
+.aimap-chooser a[aria-current] { color: var(--do-page); background: var(--do-on-surface); }
+.aimap-chooser a[aria-current] :is(small, .aimap-no) { color: inherit; opacity: 0.78; }
+@media (min-width: 640px) { .aimap-chooser ul { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1024px) {
+	.aimap-chooser ul { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+	.aimap-chooser a { min-height: 5.75rem; padding: 0.625rem 0.875rem 0.75rem; }
+	.aimap-no { display: block; margin-bottom: 0.375rem; }
+}
+
+/* 추천 | 지도. 좁으면 추천 → 지도 → 도구 설명 순서로 쌓인다 */
+@media (min-width: 1024px) {
+	.kmap.aimap { grid-template-columns: 25rem minmax(0, 1fr); background: var(--do-surface-container-low); }
+	.dark .kmap.aimap { background: var(--do-surface-container-lowest); }
+	/* 추천이 지도보다 길면 읽는 동안 지도가 따라온다 */
+	.aimap > .kmap-board { grid-area: 1 / 2; align-self: start; position: sticky; top: 4.5rem; }
+	.aimap > .kmap-board > .kmap-tools { border-bottom: 1px solid var(--do-hairline); }
+	/* 머리띠와 도구 줄을 뺀 화면 높이 안에 모형이 다 들어온다 */
+	.aimap .kmap-stage { max-width: min(50rem, (100dvh - 10.5rem) * 1000 / 840); }
+	.aimap > .aimap-side { grid-area: 1 / 1; border-right: 1px solid var(--do-on-surface); }
+	.aimap[data-tool] > .aimap-answer { display: none; }
+}
+@media (max-width: 1023.98px) {
+	.aimap > .kmap-board { border-block: 1px solid var(--do-on-surface); }
+	.aimap:not([data-tool]) > .kmap-board { border-bottom: 0; }
+}
+@media (max-width: 639.98px) {
+	/* 도구를 모두 걸어 점이 빽빽하다. 좁은 화면에서는 더 작고 옅게 */
+	.kmap.aimap { --km-dot: 0.58; --km-dim: color-mix(in oklab, var(--do-on-surface) 14%, var(--do-surface-container-lowest)); }
+	.dark .kmap.aimap { --km-dim: color-mix(in oklab, var(--do-on-surface) 16%, var(--do-surface-container)); }
+}
+.aimap-side { display: flex; flex-direction: column; min-width: 0; background: var(--do-page); scroll-margin-top: 4.5rem; }
+.aimap-side-body { padding: 1.5rem 1.25rem 1.75rem; font-size: var(--ts-small); line-height: 1.65; }
+.aimap-side h2 { scroll-margin-top: 8rem; outline: none; overflow-wrap: anywhere; }
+.aimap-more { margin-top: auto; padding: 0 1.25rem; border-top: 1px solid var(--do-hairline); }
+.aimap-more::after { content: "→"; font-weight: 400; }
+.aimap-back {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-height: 2.75rem;
+	padding: 0 1.25rem;
+	border-bottom: 1px solid var(--do-hairline);
+	font-size: 0.8125rem;
+	font-weight: 600;
+	color: var(--do-on-surface);
+	cursor: pointer;
+	transition: background-color var(--dur-fast) ease-out;
+}
+.aimap-back:hover { background: var(--do-surface-container-high); }
+.aimap-wait { margin-top: 1.5rem; padding-top: 0.875rem; border-top: 1px solid var(--do-hairline); color: var(--do-on-surface-variant); }
+
+/* 고르는 법 한 줄 */
+.aimap-picks { margin-top: 1.25rem; }
+.aimap-pick { padding: 0.75rem 0 0.8125rem; border-top: 1px solid var(--do-hairline); font-size: var(--ts-small); line-height: 1.6; }
+.aimap-situation { color: var(--do-on-surface-variant); text-wrap: pretty; }
+.aimap-first {
+	font-size: 1.0625rem;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	color: var(--do-primary);
+	text-decoration: underline transparent;
+	text-underline-offset: 0.25em;
+	transition: text-decoration-color var(--dur-fast) ease-out;
+}
+.aimap-first:hover { text-decoration-color: currentColor; }
+.aimap-why { color: var(--do-on-surface); text-wrap: pretty; }
+.aimap-other { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; margin-top: 0.125rem; color: var(--do-on-surface-muted); }
+/* 분야 페이지에서는 상황과 답을 나란히 */
+@media (min-width: 768px) {
+	.aimap-wide .aimap-picks { border-bottom: 1px solid var(--do-hairline); }
+	.aimap-wide .aimap-pick { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem; padding: 1.125rem 0 1.25rem; }
+	.aimap-wide .aimap-situation { font-size: var(--ts-body); font-weight: 600; color: var(--do-on-surface); }
+	.aimap-wide .aimap-first { font-size: 1.25rem; }
+	.aimap-wide .aimap-other { justify-content: flex-start; margin-top: 0.375rem; }
+}
+
+/* 도구 설명 */
+.aimap-facts { margin-top: 1.25rem; border-top: 1px solid var(--do-hairline); }
+.aimap-fact { padding: 0.6875rem 0; border-bottom: 1px solid var(--do-hairline); font-size: var(--ts-small); line-height: 1.65; }
+.aimap-fact dt { font-weight: 600; color: var(--do-on-surface-muted); }
+.aimap-fact dd { min-width: 0; color: var(--do-on-surface); overflow-wrap: anywhere; }
+.aimap-date { font-family: var(--font-code); font-size: 0.8125rem; white-space: nowrap; color: var(--do-on-surface-muted); }
+.aimap-sources { margin-top: 1rem; font-size: var(--ts-small); line-height: 1.8; }
+.aimap-limit {
+	display: inline-block;
+	padding: 0 0.375rem;
+	font-family: var(--font-headline);
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 1.5rem;
+	white-space: nowrap;
+	color: var(--do-primary);
+	box-shadow: inset 0 0 0 1px currentColor;
+	border-radius: 1px;
+}
+@media (min-width: 768px) {
+	.aimap-tool .aimap-fact { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 1.5rem; }
+}
+
+/* 분야 페이지의 도구 */
+.aimap-tools { display: grid; gap: 2rem; margin-top: 2rem; }
+.aimap-toc ul { display: flex; flex-wrap: wrap; gap: 0 1.125rem; }
+.aimap-toc a { display: block; padding: 0.375rem 0; font-size: var(--ts-small); color: var(--do-on-surface-variant); transition: color var(--dur-fast) ease-out; }
+.aimap-toc a:hover { color: var(--do-primary); }
+.aimap-tool { scroll-margin-top: 5.5rem; padding: 1.25rem 0 3.5rem; border-top: 1px solid var(--do-on-surface); }
+.aimap-tool:target > h3 { color: var(--do-primary); }
+@media (min-width: 1024px) {
+	.aimap-tools { grid-template-columns: 15rem minmax(0, 1fr); gap: 4rem; }
+	.aimap-toc { position: sticky; top: 6.5rem; align-self: start; }
+	.aimap-toc ul { display: block; }
+}
+
+/* 전체 목록 */
+.aimap-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem; margin-top: 1.75rem; }
+.aimap-search {
+	flex: 1 1 16rem;
+	max-width: 24rem;
+	min-width: 0;
+	height: 2.75rem;
+	padding: 0 0.875rem;
+	font-size: 1rem;
+	color: var(--do-on-surface);
+	background: var(--do-surface-container-lowest);
+	border: 1px solid var(--do-outline);
+	border-radius: 0.125rem;
+}
+.aimap-search::placeholder { color: var(--do-on-surface-muted); opacity: 1; }
+.aimap-search:hover { border-color: var(--do-on-surface); }
+.aimap-flag { min-height: 2.75rem; padding-inline: 0.875rem; font-family: inherit; }
+.aimap-clear { min-height: 2.75rem; padding: 0 0.5rem; font-size: 0.875rem; cursor: pointer; }
+.aimap-count { margin-top: 1rem; font-size: var(--ts-small); color: var(--do-on-surface); }
+@media (max-width: 639.98px) { .aimap-search { flex-basis: 100%; max-width: none; } }
+@media (scripting: none) { .aimap-filters { display: none; } }
+
+.aimap-group { display: flex; align-items: baseline; gap: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--do-on-surface); font-size: var(--ts-title); font-weight: 650; letter-spacing: -0.015em; color: var(--do-on-surface); }
+.aimap-group + ul { margin-top: 0.75rem; }
+.aimap-row { display: grid; gap: 0.1875rem; padding: 0.75rem 0; border-top: 1px solid var(--do-hairline); }
+.aimap-row a { font-weight: 650; color: var(--do-on-surface); transition: color var(--dur-fast) ease-out; }
+.aimap-row a:hover { color: var(--do-primary); }
+.aimap-meta { display: flex; gap: 1rem; font-size: 0.8125rem; line-height: 1.7; color: var(--do-on-surface); }
+.aimap-row small { font-size: 0.8125rem; color: var(--do-on-surface-muted); }
+.aimap-row > div { font-size: var(--ts-small); line-height: 1.65; color: var(--do-on-surface-variant); }
+.aimap-row > div p + p { margin-top: 0.375rem; }
+.aimap-meta span + span { font-variant-numeric: tabular-nums; color: var(--do-on-surface-muted); }
+@media (min-width: 768px) {
+	.aimap-row small { display: block; }
+	.aimap-row { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 7.5rem; gap: 2rem; }
+	.aimap-meta { display: block; text-align: right; }
+	.aimap-meta span { display: block; }
+}
+
+@media (forced-colors: active) {
+	.aimap-chooser a[aria-current] { forced-color-adjust: none; color: HighlightText; background: Highlight; }
+	.aimap-limit { border: 1px solid CanvasText; }
+}

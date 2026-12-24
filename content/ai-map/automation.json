@@ -1,0 +1,544 @@
+{
+  "field": "automation",
+  "summary": "앱과 AI를 이어 되풀이되는 일을 맡기는 도구. 직접 설치형과 구독형으로 나뉜다",
+  "picks": [
+    {
+      "situation": "내 서버에 두고 실행 횟수 걱정 없이 쓸 때",
+      "pick": "n8n",
+      "why": "Community판을 무료로 직접 설치할 수 있다",
+      "alternative": "activepieces",
+      "source": "https://n8n.io/pricing/"
+    },
+    {
+      "situation": "설치 없이 업무 앱을 바로 이을 때",
+      "pick": "zapier",
+      "why": "구독형이고 무료로 월 100작업을 시험할 수 있다",
+      "alternative": "make",
+      "source": "https://zapier.com/pricing"
+    },
+    {
+      "situation": "분기가 많은 흐름을 적은 구독료로 만들 때",
+      "pick": "make",
+      "why": "유료가 월 $9부터이고 무료로 월 1,000크레딧을 준다",
+      "alternative": "zapier",
+      "source": "https://www.make.com/en/pricing"
+    },
+    {
+      "situation": "문서를 읽는 사내 챗봇과 AI 앱을 만들 때",
+      "pick": "dify",
+      "why": "AI 앱 제작에 맞춘 도구이고 직접 설치도 된다",
+      "alternative": "sim",
+      "source": "https://dify.ai/pricing"
+    },
+    {
+      "situation": "스크립트를 예약 실행하고 화면까지 붙일 때",
+      "pick": "windmill",
+      "why": "코드 중심이고 자체 설치판은 실행 횟수 제한이 없다",
+      "alternative": "trigger-dev",
+      "source": "https://www.windmill.dev/pricing"
+    },
+    {
+      "situation": "MIT 라이선스 자동화 도구를 직접 설치할 때",
+      "pick": "activepieces",
+      "why": "Community판이 MIT라 조건이 단순하다(ee 폴더 제외)",
+      "alternative": "node-red",
+      "source": "https://github.com/activepieces/activepieces"
+    },
+    {
+      "situation": "윈도우 업무와 마이크로소프트 앱을 원화로 자동화할 때",
+      "pick": "power-automate",
+      "why": "한국 페이지에 원화 요금이 있다",
+      "alternative": "zapier",
+      "source": "https://www.microsoft.com/ko-kr/power-platform/products/power-automate/pricing"
+    }
+  ],
+  "tools": [
+    {
+      "id": "n8n",
+      "name": "n8n",
+      "aliases": [
+        "엔에잇엔"
+      ],
+      "maker": "n8n",
+      "kind": "app",
+      "oneLine": "직접 설치와 구독을 모두 지원하는 노드형 자동화 도구",
+      "useWhen": "내 서버에서 앱, API, AI 에이전트를 이어 자동화하고 싶을 때",
+      "avoidWhen": "고객에게 n8n 자체를 서비스로 팔 때. 라이선스가 제한하는 이용이 있어 먼저 읽어야 한다",
+      "price": {
+        "tier": "freemium",
+        "note": "직접 설치 Community는 무료. 클라우드 Starter €20(2,500회), Pro €50(1만 회)(월, 연 결제)"
+      },
+      "license": null,
+      "terms": {
+        "limits": [
+          "commercial"
+        ],
+        "note": "고객에게 n8n 자체를 서비스로 파는 것은 라이선스가 제한한다"
+      },
+      "released": null,
+      "latest": {
+        "label": "안정판 3.7.6. 큰 판올림인 3.0은 2026-10-27에 나왔다",
+        "date": "2026-12-24"
+      },
+      "korea": null,
+      "also": [
+        "framework"
+      ],
+      "links": {
+        "site": "https://n8n.io/",
+        "docs": "https://docs.n8n.io/changelog",
+        "repo": "https://github.com/n8n-io/n8n"
+      },
+      "sources": [
+        {
+          "title": "n8n 요금",
+          "url": "https://n8n.io/pricing/"
+        },
+        {
+          "title": "n8n 출시 기록",
+          "url": "https://docs.n8n.io/changelog"
+        },
+        {
+          "title": "n8n 저장소(Sustainable Use License)",
+          "url": "https://github.com/n8n-io/n8n"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "zapier",
+      "name": "Zapier",
+      "aliases": [
+        "재피어"
+      ],
+      "maker": "Zapier",
+      "kind": "app",
+      "oneLine": "업무 앱을 설치 없이 이어 주는 구독형 자동화 서비스",
+      "useWhen": "서버를 두지 않고 많이 쓰는 업무 앱끼리 빨리 이어야 할 때",
+      "avoidWhen": "실행량이 많거나 AI 단계를 자주 쓸 때. AI 단계는 모델 등급에 따라 한 번에 1~5작업으로 계산된다",
+      "price": {
+        "tier": "freemium",
+        "note": "무료 월 100작업, Professional $29.99(연 결제 $19.99), Team $103.50(연 결제 $69)(월). MCP 호출은 2027-01-05까지 무료이고 그 뒤 1작업씩 센다"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "Claude, ChatGPT 같은 에이전트가 만든 자동화를 Zapier에서 돌리는 Next Gen Zaps를 모든 요금제에 공개(베타)",
+        "date": "2026-12-01"
+      },
+      "korea": null,
+      "also": [],
+      "links": {
+        "site": "https://zapier.com/",
+        "docs": "https://zapier.com/changelog",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Zapier 요금",
+          "url": "https://zapier.com/pricing"
+        },
+        {
+          "title": "Zapier 변경 기록",
+          "url": "https://zapier.com/changelog"
+        },
+        {
+          "title": "Zapier 작업 계산표",
+          "url": "https://zapier.com/pricing/rates"
+        },
+        {
+          "title": "Next Gen Zaps 공개 안내",
+          "url": "https://community.zapier.com/next-gen-zaps-144/now-in-open-beta-next-gen-zaps-54150"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "make",
+      "name": "Make",
+      "aliases": [
+        "메이크"
+      ],
+      "maker": "Make",
+      "kind": "app",
+      "oneLine": "흐름을 그림으로 이어 만드는 구독형 자동화 서비스",
+      "useWhen": "조건 분기가 있는 흐름을 화면에서 그려 가며 만들고 싶을 때",
+      "avoidWhen": "중간에 멈추면 안 되는 일일 때. 크레딧을 다 쓰면 실행이 멈춘다",
+      "price": {
+        "tier": "freemium",
+        "note": "무료 월 1,000크레딧(시나리오 2개), Core $9, Pro $16, Teams $29(월, 연 결제 기준)"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "문서를 모아 에이전트가 찾게 하는 Make Knowledge 공개 베타",
+        "date": "2026-12-15"
+      },
+      "korea": null,
+      "also": [],
+      "links": {
+        "site": "https://www.make.com/en",
+        "docs": "https://help.make.com/2026",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Make 요금",
+          "url": "https://www.make.com/en/pricing"
+        },
+        {
+          "title": "Make 2026 변경 기록",
+          "url": "https://help.make.com/2026"
+        },
+        {
+          "title": "Make 2026 돌아보기",
+          "url": "https://www.make.com/blog/a-lookback-at-2026-at-make"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "dify",
+      "name": "Dify",
+      "aliases": [
+        "디파이"
+      ],
+      "maker": "LangGenius",
+      "kind": "app",
+      "oneLine": "챗봇과 AI 작업 흐름을 화면에서 만드는 도구. 직접 설치도 된다",
+      "useWhen": "사내 문서를 읽는 챗봇이나 AI 앱을 화면에서 조립하고 싶을 때",
+      "avoidWhen": "여러 고객사가 나눠 쓰는 서비스로 팔 때. 라이선스가 멀티테넌트 제공을 막는다",
+      "price": {
+        "tier": "freemium",
+        "note": "직접 설치 Community 무료. 클라우드 Sandbox 무료, Professional 연 $590, Team 연 $1,590"
+      },
+      "license": null,
+      "terms": {
+        "limits": [
+          "commercial"
+        ],
+        "note": "여러 고객사가 나눠 쓰는 서비스로 파는 것은 라이선스가 막는다"
+      },
+      "released": null,
+      "latest": {
+        "label": "1.21.0",
+        "date": "2026-12-11"
+      },
+      "korea": null,
+      "also": [
+        "framework",
+        "knowledge"
+      ],
+      "links": {
+        "site": "https://dify.ai/",
+        "docs": null,
+        "repo": "https://github.com/langgenius/dify"
+      },
+      "sources": [
+        {
+          "title": "Dify 저장소와 라이선스",
+          "url": "https://github.com/langgenius/dify"
+        },
+        {
+          "title": "Dify 요금",
+          "url": "https://dify.ai/pricing"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "activepieces",
+      "name": "Activepieces",
+      "maker": "Activepieces",
+      "kind": "opensource",
+      "oneLine": "직접 설치할 수 있는 MIT 기반 업무 자동화 도구",
+      "useWhen": "조건이 단순한 오픈소스로 업무 앱 연결을 직접 운영하고 싶을 때",
+      "avoidWhen": "직접 설치한 무료판에서 AI 에이전트를 쓰려 할 때. 에이전트와 채팅은 클라우드 무료 요금제나 유료 요금제에 있다",
+      "price": {
+        "tier": "freemium",
+        "note": "직접 설치 Community 무료. 클라우드 무료 월 1,000크레딧, Plus $20, Team $200(월). ee 폴더 기능은 별도 라이선스"
+      },
+      "license": "MIT",
+      "terms": null,
+      "released": null,
+      "latest": {
+        "label": "0.95.0",
+        "date": "2026-12-14"
+      },
+      "korea": null,
+      "also": [],
+      "links": {
+        "site": "https://www.activepieces.com/",
+        "docs": null,
+        "repo": "https://github.com/activepieces/activepieces"
+      },
+      "sources": [
+        {
+          "title": "Activepieces 저장소",
+          "url": "https://github.com/activepieces/activepieces"
+        },
+        {
+          "title": "Activepieces 요금",
+          "url": "https://www.activepieces.com/pricing"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "windmill",
+      "name": "Windmill",
+      "maker": "Windmill Labs",
+      "kind": "opensource",
+      "oneLine": "스크립트를 작업 흐름과 사내 화면으로 바꾸는 개발자용 도구",
+      "useWhen": "파이썬이나 타입스크립트 스크립트를 예약 실행하고 사내 도구로 묶고 싶을 때",
+      "avoidWhen": "코드를 쓰지 않는 팀이 쓸 때. 스크립트를 중심에 둔 도구다",
+      "price": {
+        "tier": "freemium",
+        "note": "직접 설치 무료(실행 무제한, 작업공간 3개·사용자 50명까지). Enterprise 월 $120부터"
+      },
+      "license": "AGPL-3.0",
+      "terms": {
+        "limits": [
+          "commercial"
+        ],
+        "note": "사내에서 쓰는 것은 된다. 되팔거나 관리형 서비스로 제공하거나 제품에 넣으려면 별도 계약이 필요하다"
+      },
+      "released": null,
+      "latest": {
+        "label": "v1.918.0",
+        "date": "2026-12-21"
+      },
+      "korea": null,
+      "also": [],
+      "links": {
+        "site": "https://www.windmill.dev/",
+        "docs": null,
+        "repo": "https://github.com/windmill-labs/windmill"
+      },
+      "sources": [
+        {
+          "title": "Windmill 저장소",
+          "url": "https://github.com/windmill-labs/windmill"
+        },
+        {
+          "title": "Windmill 요금",
+          "url": "https://www.windmill.dev/pricing"
+        },
+        {
+          "title": "Windmill 라이선스 원문",
+          "url": "https://github.com/windmill-labs/windmill/blob/main/LICENSE"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "sim",
+      "name": "Sim",
+      "maker": "Sim Studio",
+      "kind": "opensource",
+      "oneLine": "AI 에이전트 작업 흐름을 화면에서 잇는 오픈소스 도구",
+      "useWhen": "AI 에이전트를 여러 업무 앱과 이어 직접 운영하고 싶을 때",
+      "avoidWhen": "판이 자주 바뀌면 곤란할 때. 아직 1.0 전이다",
+      "price": {
+        "tier": "open",
+        "note": "직접 설치는 무료. 클라우드는 무료(처음 한 번 1,000크레딧), Pro $25, Max $100(1인, 월). ee 폴더의 기업용 기능은 별도 라이선스"
+      },
+      "license": "Apache-2.0",
+      "terms": null,
+      "released": null,
+      "latest": {
+        "label": "v0.9.91",
+        "date": "2026-12-23"
+      },
+      "korea": null,
+      "also": [
+        "framework"
+      ],
+      "links": {
+        "site": "https://github.com/simstudioai/sim",
+        "docs": null,
+        "repo": "https://github.com/simstudioai/sim"
+      },
+      "sources": [
+        {
+          "title": "Sim 저장소",
+          "url": "https://github.com/simstudioai/sim"
+        },
+        {
+          "title": "Sim 요금",
+          "url": "https://www.sim.ai/pricing"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "node-red",
+      "name": "Node-RED",
+      "maker": "OpenJS Foundation",
+      "kind": "opensource",
+      "oneLine": "장치와 API를 노드로 잇는 직접 설치형 자동화 도구",
+      "useWhen": "집이나 공장의 장치 신호를 받아 API와 이어 처리하고 싶을 때",
+      "avoidWhen": "업무 앱 연결과 AI 에이전트가 중심일 때. 장치와 데이터 흐름에 더 맞는다",
+      "price": {
+        "tier": "open",
+        "note": "무료. 직접 설치해 쓴다"
+      },
+      "license": "Apache-2.0",
+      "released": null,
+      "latest": {
+        "label": "5.0.12. 4.x 유지보수판은 4.1.20",
+        "date": "2026-12-18"
+      },
+      "korea": null,
+      "also": [],
+      "links": {
+        "site": "https://github.com/node-red/node-red",
+        "docs": null,
+        "repo": "https://github.com/node-red/node-red"
+      },
+      "sources": [
+        {
+          "title": "Node-RED 저장소",
+          "url": "https://github.com/node-red/node-red"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "trigger-dev",
+      "name": "Trigger.dev",
+      "maker": "Trigger.dev",
+      "kind": "opensource",
+      "oneLine": "오래 걸리는 작업과 AI 에이전트를 코드로 돌리는 도구",
+      "useWhen": "앱 서버에서 오래 걸리는 AI 작업을 떼어 내 재시도와 예약까지 맡기고 싶을 때",
+      "avoidWhen": "화면에서 끌어다 잇는 자동화를 원할 때. 코드로 작업을 정의한다",
+      "price": {
+        "tier": "open",
+        "note": "직접 설치는 무료. 클라우드는 무료(월 $5 크레딧), Hobby $10, Pro $50(월)에 사용량 별도"
+      },
+      "license": "Apache-2.0",
+      "released": null,
+      "latest": {
+        "label": "v4.9.10",
+        "date": "2026-12-18"
+      },
+      "korea": null,
+      "also": [
+        "framework"
+      ],
+      "links": {
+        "site": "https://github.com/triggerdotdev/trigger.dev",
+        "docs": null,
+        "repo": "https://github.com/triggerdotdev/trigger.dev"
+      },
+      "sources": [
+        {
+          "title": "Trigger.dev 저장소",
+          "url": "https://github.com/triggerdotdev/trigger.dev"
+        },
+        {
+          "title": "Trigger.dev 요금",
+          "url": "https://trigger.dev/pricing"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "power-automate",
+      "name": "Power Automate",
+      "maker": "Microsoft",
+      "kind": "app",
+      "oneLine": "마이크로소프트 앱과 윈도우 업무를 자동화하는 구독 서비스",
+      "useWhen": "회사가 마이크로소프트 앱을 쓰고 있고 원화 요금으로 업무를 자동화하고 싶을 때",
+      "avoidWhen": "무료로 계속 쓰려 할 때. 요금 페이지의 무료 이용은 30일 평가판이다",
+      "price": {
+        "tier": "paid",
+        "note": "30일 평가판. Premium 1인 ₩20,300, Process 봇당 ₩202,700(월, 연 결제, 부가세 별도)"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "데스크톱판 2612가 12월 중순에 한국까지 배포됐다",
+        "date": null
+      },
+      "korea": "한국어 페이지에 원화 요금이 있다",
+      "also": [
+        "computer"
+      ],
+      "links": {
+        "site": "https://www.microsoft.com/ko-kr/power-platform/products/power-automate/pricing",
+        "docs": null,
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Power Automate 한국 요금",
+          "url": "https://www.microsoft.com/ko-kr/power-platform/products/power-automate/pricing"
+        },
+        {
+          "title": "Power Automate 데스크톱판 배포 기록",
+          "url": "https://learn.microsoft.com/en-us/power-platform/released-versions/power-automate-desktop"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "chatgpt-workspace-agents",
+      "name": "ChatGPT Workspace Agents",
+      "maker": "OpenAI",
+      "kind": "agent",
+      "oneLine": "팀이 함께 쓰는 에이전트를 ChatGPT와 Slack에 두는 기능",
+      "useWhen": "회사에서 ChatGPT를 쓰고 있고 정해진 시간에 되풀이할 일을 맡기고 싶을 때",
+      "avoidWhen": "개인 요금제로 쓸 때. Business, Enterprise, Edu, Teachers에서만 된다",
+      "price": {
+        "tier": "usage",
+        "note": "해당 ChatGPT 요금제에 더해 쓴 토큰만큼 크레딧으로 과금(2026-07-06부터). Business는 기본 사용량이 들어 있다. Enterprise·Edu 요금표는 GPT-5.6 실행 한 번을 보통 5~25크레딧으로 적는다"
+      },
+      "license": null,
+      "released": "2026-04-22",
+      "latest": {
+        "label": "무료 기간이 끝나고 토큰 사용량 기준 과금으로 바뀌었다. Agent Builder는 2026-11-30에 끝났다",
+        "date": "2026-07-06"
+      },
+      "korea": null,
+      "also": [
+        "assistant"
+      ],
+      "links": {
+        "site": "https://openai.com/index/introducing-workspace-agents-in-chatgpt/",
+        "docs": null,
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Workspace Agents 발표",
+          "url": "https://openai.com/index/introducing-workspace-agents-in-chatgpt/"
+        },
+        {
+          "title": "OpenAI 종료 목록",
+          "url": "https://developers.openai.com/api/docs/deprecations"
+        },
+        {
+          "title": "ChatGPT Business 변경 기록",
+          "url": "https://help.openai.com/en/articles/11391654-chatgpt-business-release-notes"
+        },
+        {
+          "title": "ChatGPT 크레딧 요금표",
+          "url": "https://help.openai.com/en/articles/11481834-chatgpt-rate-card-business-enterpriseedu-credit-based-pricing"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    }
+  ]
+}

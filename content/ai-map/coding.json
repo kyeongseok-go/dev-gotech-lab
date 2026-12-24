@@ -1,0 +1,831 @@
+{
+  "field": "coding",
+  "summary": "저장소를 읽고, 고치고, 실행까지 하는 AI 개발 도구를 고르는 분야",
+  "picks": [
+    {
+      "situation": "ChatGPT를 이미 구독하고 원화로 시작하고 싶을 때",
+      "pick": "codex",
+      "why": "ChatGPT 요금제에 들어 있고 한국 페이지가 원화로 표시한다",
+      "alternative": "claude-code",
+      "source": "https://chatgpt.com/codex/pricing/"
+    },
+    {
+      "situation": "터미널, IDE, 웹에서 같은 에이전트를 이어 쓰고 싶을 때",
+      "pick": "claude-code",
+      "why": "한 제품을 터미널, IDE, 데스크톱, 웹에서 쓸 수 있다",
+      "alternative": "codex",
+      "source": "https://claude.com/product/claude-code"
+    },
+    {
+      "situation": "편집기 안에서 여러 회사 모델을 바꿔 쓰고 싶을 때",
+      "pick": "grok-build",
+      "why": "옛 Cursor로, 이름을 바꾼 뒤에도 다른 회사 모델을 고를 수 있다. 다만 그 모델은 구독료와 따로 과금된다",
+      "alternative": "github-copilot",
+      "source": "https://grok.com/pricing"
+    },
+    {
+      "situation": "코드 리뷰와 이슈 처리를 GitHub 안에서 끝내고 싶을 때",
+      "pick": "github-copilot",
+      "why": "코드 완성, 에이전트, 코드 리뷰가 GitHub 요금제 하나에 묶여 있다",
+      "alternative": "devin",
+      "source": "https://docs.github.com/en/copilot/get-started/plans"
+    },
+    {
+      "situation": "오픈소스로 모델을 자유롭게 고르고 싶을 때",
+      "pick": "opencode",
+      "why": "MIT 라이선스이고 여러 회사 모델을 붙일 수 있다. 한국어 README가 있다",
+      "alternative": "qwen-code",
+      "source": "https://github.com/anomalyco/opencode"
+    },
+    {
+      "situation": "개인 계정으로 Gemini CLI를 써 왔을 때",
+      "pick": "antigravity",
+      "why": "6월 18일부터 무료·개인 구독 사용자는 Antigravity CLI로 옮기도록 안내한다",
+      "alternative": "opencode",
+      "source": "https://github.com/google-gemini/gemini-cli"
+    },
+    {
+      "situation": "요구사항 문서를 남기며 개발하고 싶을 때",
+      "pick": "kiro",
+      "why": "스펙을 먼저 만드는 흐름이 제품의 중심이다",
+      "alternative": "claude-code",
+      "source": "https://kiro.dev/"
+    }
+  ],
+  "tools": [
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "aliases": [
+        "클로드 코드",
+        "클로드코드"
+      ],
+      "maker": "Anthropic",
+      "kind": "agent",
+      "oneLine": "저장소를 읽고 고치고 명령까지 실행하는 코딩 에이전트",
+      "useWhen": "터미널, IDE, 데스크톱, 웹을 오가며 같은 에이전트에게 코드 작업을 맡기고 싶을 때",
+      "avoidWhen": "무료로만 쓰려 할 때. 무료 요금제에는 Claude Code가 없다",
+      "price": {
+        "tier": "paid",
+        "note": "Pro 월 $20(연 결제 시 월 $17), Max 월 $100, Ultra 월 $200. API 키로 쓰면 쓴 만큼"
+      },
+      "license": null,
+      "released": "2025-02-24",
+      "latest": {
+        "label": "2.1.358. 2.1.354(12-21)부터 기본 모델이 Opus 5.6·Sonnet 5.6",
+        "date": "2026-12-24"
+      },
+      "korea": "한국어 제품·요금 페이지가 있다. 가격은 달러로 표시",
+      "also": [
+        "skills"
+      ],
+      "links": {
+        "site": "https://claude.com/product/claude-code",
+        "docs": "https://code.claude.com/docs/en/overview",
+        "repo": "https://github.com/anthropics/claude-code"
+      },
+      "sources": [
+        {
+          "title": "Claude Code 변경 기록",
+          "url": "https://code.claude.com/docs/en/changelog.md"
+        },
+        {
+          "title": "Claude 요금",
+          "url": "https://claude.com/pricing"
+        },
+        {
+          "title": "Claude Code 제품 페이지",
+          "url": "https://claude.com/product/claude-code"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "codex",
+      "name": "Codex",
+      "aliases": [
+        "코덱스"
+      ],
+      "maker": "OpenAI",
+      "kind": "agent",
+      "oneLine": "ChatGPT 계정으로 쓰는 코딩 에이전트. CLI는 오픈소스",
+      "useWhen": "이미 ChatGPT를 구독하고 있거나, 원화 요금으로 코딩 에이전트를 시작하고 싶을 때",
+      "avoidWhen": "ChatGPT 대화를 많이 쓰는 계정. 12월 14일부터 Plus·Pro는 둘이 한도를 함께 쓴다(Instant 글 답변은 제외)",
+      "price": {
+        "tier": "freemium",
+        "note": "무료 ₩0, Go ₩13,000, Plus ₩29,000, Pro ₩159,000부터(월, 한국 페이지 표시)"
+      },
+      "license": "Apache-2.0",
+      "released": "2025-04-16",
+      "latest": {
+        "label": "CLI 0.180.0",
+        "date": "2026-12-23"
+      },
+      "korea": "한국어 요금 페이지가 있고 원화로 표시한다",
+      "also": [],
+      "links": {
+        "site": "https://chatgpt.com/codex/pricing/",
+        "docs": "https://learn.chatgpt.com/docs/changelog",
+        "repo": "https://github.com/openai/codex"
+      },
+      "sources": [
+        {
+          "title": "Codex 요금(한국)",
+          "url": "https://chatgpt.com/codex/pricing/"
+        },
+        {
+          "title": "ChatGPT·Codex 변경 기록",
+          "url": "https://learn.chatgpt.com/docs/changelog"
+        },
+        {
+          "title": "openai/codex 저장소",
+          "url": "https://github.com/openai/codex"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "grok-build",
+      "name": "Grok Build (옛 Cursor)",
+      "aliases": [
+        "커서",
+        "그록 빌드",
+        "cursor"
+      ],
+      "maker": "SpaceXSI",
+      "kind": "app",
+      "oneLine": "Cursor가 2026년 11월 30일 이름을 바꾼 AI 코드 편집기·에이전트",
+      "useWhen": "편집기 화면에서 여러 회사 모델을 골라 쓰고 싶을 때. OpenAI·Claude·Gemini 등을 고른다",
+      "avoidWhen": "구독료 하나로 다른 회사 모델까지 쓰려 할 때. 그 모델은 따로 과금된다. 클라우드 에이전트도 월 $30부터다",
+      "price": {
+        "tier": "freemium",
+        "note": "무료, Plus $8, Premium $30, Super $100, Ultra $200(월). 다른 회사 모델은 별도 과금"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "데스크톱 3.35. 12월 7일부터 호출 이름도 @Cursor에서 @Build로 변경",
+        "date": "2026-12-16"
+      },
+      "korea": "공식 사이트는 영어다. 데스크톱 앱은 여러 언어로 나오고 설정을 한국어로 찾을 수 있다",
+      "also": [],
+      "links": {
+        "site": "https://grok.com/product/build",
+        "docs": "https://grok.com/product/build/changelog",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Cursor is now Grok Build",
+          "url": "https://grok.com/news/cursor-is-now-grok-build"
+        },
+        {
+          "title": "Grok Build 변경 기록",
+          "url": "https://grok.com/product/build/changelog"
+        },
+        {
+          "title": "Grok 요금",
+          "url": "https://grok.com/pricing"
+        }
+      ],
+      "claim": "회사 주장: 새 에이전트 창이 이전보다 3배 빠르게 반응한다",
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "github-copilot",
+      "name": "GitHub Copilot",
+      "aliases": [
+        "코파일럿",
+        "깃허브 코파일럿"
+      ],
+      "maker": "GitHub",
+      "kind": "agent",
+      "oneLine": "GitHub와 여러 편집기에 붙는 코드 완성·에이전트·코드 리뷰",
+      "useWhen": "이슈, 풀 리퀘스트, 코드 리뷰가 이미 GitHub에서 돌아가는 팀일 때",
+      "avoidWhen": "에이전트를 오래 돌리면서 비용을 고정하고 싶을 때. 에이전트·리뷰는 크레딧을 쓴다",
+      "price": {
+        "tier": "freemium",
+        "note": "무료(코드 완성 월 2,000회), Pro $10, Pro+ $39, Max $100. 회사용은 1인 $19·$39(월)"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "Opus 5.6(Pro+부터)·Sonnet 5.6(Pro부터) 추가. Copilot CLI는 1.0.129",
+        "date": "2026-12-21"
+      },
+      "korea": null,
+      "also": [],
+      "links": {
+        "site": "https://github.com/features/copilot",
+        "docs": "https://docs.github.com/en/copilot/get-started/plans",
+        "repo": "https://github.com/github/copilot-cli"
+      },
+      "sources": [
+        {
+          "title": "Copilot 요금제 비교",
+          "url": "https://docs.github.com/en/copilot/get-started/plans"
+        },
+        {
+          "title": "Copilot 요금",
+          "url": "https://github.com/features/copilot/plans"
+        },
+        {
+          "title": "Copilot 변경 기록",
+          "url": "https://github.blog/changelog/label/copilot/"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "antigravity",
+      "name": "Google Antigravity",
+      "aliases": [
+        "안티그래비티",
+        "제미나이 CLI"
+      ],
+      "maker": "Google",
+      "kind": "app",
+      "oneLine": "구글의 코딩 에이전트 앱과 CLI. 개인용 Gemini CLI의 후속",
+      "useWhen": "Gemini 모델로 코딩하거나, 개인 계정으로 쓰던 Gemini CLI를 옮겨야 할 때",
+      "avoidWhen": "오픈소스 CLI가 필요할 때. Gemini CLI는 남았지만 기업 라이선스·유료 API 키용이다",
+      "price": {
+        "tier": "freemium",
+        "note": "무료(Helium·Hydrogen 모델), Google AI Pro 월 $19.99, Ultra 월 $99.99부터, 팀 1인 월 $20부터(연 결제)"
+      },
+      "license": null,
+      "terms": null,
+      "released": "2025-11-18",
+      "latest": {
+        "label": "v2.43.1. 12월 18일 Gemini Helium 추가",
+        "date": "2026-12-24"
+      },
+      "korea": null,
+      "also": [],
+      "links": {
+        "site": "https://antigravity.google/product/antigravity-cli",
+        "docs": "https://antigravity.google/changelog",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Antigravity 변경 기록",
+          "url": "https://antigravity.google/changelog"
+        },
+        {
+          "title": "Antigravity 요금",
+          "url": "https://antigravity.google/pricing"
+        },
+        {
+          "title": "Gemini CLI 저장소의 이전 안내",
+          "url": "https://github.com/google-gemini/gemini-cli"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "opencode",
+      "name": "OpenCode",
+      "aliases": [
+        "오픈코드"
+      ],
+      "maker": "Anomaly",
+      "kind": "opensource",
+      "oneLine": "모델 회사를 가리지 않는 오픈소스 코딩 에이전트",
+      "useWhen": "한 회사에 묶이지 않고 모델을 바꿔 가며 터미널이나 데스크톱에서 쓰고 싶을 때",
+      "avoidWhen": "모델 연결과 비용 관리를 직접 하고 싶지 않을 때",
+      "price": {
+        "tier": "open",
+        "note": "프로그램은 무료. 모델 묶음 Go 월 $10, Go Plus 월 $40, 또는 쓴 만큼 내는 OpenCode Models(옛 Zen)"
+      },
+      "license": "MIT",
+      "released": "2025-06-12",
+      "latest": {
+        "label": "v2.6.7. v2.6.0(12-17)에서 데스크톱 앱을 Electron에서 Rust로 바꿈",
+        "date": "2026-12-22"
+      },
+      "korea": "한국어 README가 있다. 한국어 문서는 V1판이고 V2 문서는 아직 영어로 나온다",
+      "also": [
+        "local"
+      ],
+      "links": {
+        "site": "https://opencode.ai",
+        "docs": "https://opencode.ai/ko/docs",
+        "repo": "https://github.com/anomalyco/opencode"
+      },
+      "sources": [
+        {
+          "title": "OpenCode 저장소",
+          "url": "https://github.com/anomalyco/opencode"
+        },
+        {
+          "title": "OpenCode 변경 기록",
+          "url": "https://opencode.ai/changelog"
+        },
+        {
+          "title": "OpenCode Go 요금",
+          "url": "https://opencode.ai/go"
+        }
+      ],
+      "claim": "회사 주장: Rust로 바꾼 데스크톱 앱이 최대 100배 빠르다",
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "qwen-code",
+      "name": "Qwen Code",
+      "maker": "Alibaba Qwen",
+      "kind": "opensource",
+      "oneLine": "Qwen 팀이 만드는 오픈소스 코딩 에이전트",
+      "useWhen": "Qwen 모델이나 Ollama·vLLM으로 띄운 로컬 모델로 코딩 에이전트를 돌리고 싶을 때",
+      "avoidWhen": "기능이 굳은 제품이 필요할 때. 1.0은 아직 미리보기다",
+      "price": {
+        "tier": "open",
+        "note": "프로그램은 무료. 모델은 Qwen 구독, Alibaba Cloud 요금제, 자기 API 키 중에서 고른다"
+      },
+      "license": "Apache-2.0",
+      "released": "2025-07-22",
+      "latest": {
+        "label": "v0.31.1. 11월 11일 1.0 미리보기 공개",
+        "date": "2026-12-24"
+      },
+      "korea": "한국어 사용자 문서가 있다",
+      "also": [
+        "local"
+      ],
+      "links": {
+        "site": "https://qwenlm.github.io/qwen-code-docs/en/blog/",
+        "docs": "https://qwenlm.github.io/qwen-code-docs/en/users/configuration/auth/",
+        "repo": "https://github.com/QwenLM/qwen-code"
+      },
+      "sources": [
+        {
+          "title": "Qwen Code 저장소",
+          "url": "https://github.com/QwenLM/qwen-code"
+        },
+        {
+          "title": "Qwen Code 로그인·요금 방식",
+          "url": "https://qwenlm.github.io/qwen-code-docs/en/users/configuration/auth/"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "kiro",
+      "name": "Kiro",
+      "aliases": [
+        "키로"
+      ],
+      "maker": "AWS",
+      "kind": "app",
+      "oneLine": "요구사항 문서부터 쓰고 코드를 만드는 AWS의 에이전트 도구",
+      "useWhen": "말로 시킨 내용을 요구사항, 설계, 할 일로 남기면서 개발하고 싶을 때",
+      "avoidWhen": "편집 중 탭 자동완성이 필요할 때. 12월 17일 판에서 없어졌다. 짧은 수정만 할 때도 문서 흐름이 짐이 된다",
+      "price": {
+        "tier": "freemium",
+        "note": "무료 월 50크레딧, Pro $20, Pro+ $40, Pro Max $100, Power $200(월). 추가 크레딧 $0.04"
+      },
+      "license": null,
+      "released": "2025-07-14",
+      "latest": {
+        "label": "IDE 1.7.76. 승인 요청을 줄이고 대화 압축 시점을 고르게 함",
+        "date": "2026-12-22"
+      },
+      "korea": "유료 요금제 청구지로 한국을 지원한다",
+      "also": [],
+      "links": {
+        "site": "https://kiro.dev/",
+        "docs": "https://kiro.dev/changelog/",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Kiro 요금",
+          "url": "https://kiro.dev/pricing/"
+        },
+        {
+          "title": "Kiro 자주 묻는 질문(지원 국가)",
+          "url": "https://kiro.dev/faq/"
+        },
+        {
+          "title": "Kiro 변경 기록",
+          "url": "https://kiro.dev/changelog/"
+        },
+        {
+          "title": "Kiro 정식 출시 글",
+          "url": "https://kiro.dev/blog/general-availability/"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "devin",
+      "name": "Devin",
+      "aliases": [
+        "데빈"
+      ],
+      "maker": "Cognition",
+      "kind": "agent",
+      "oneLine": "자기 클라우드 컴퓨터에서 개발 작업을 이어 가는 에이전트",
+      "useWhen": "내 컴퓨터를 켜 두지 않고 작업을 통째로 맡긴 뒤 풀 리퀘스트로 받고 싶을 때",
+      "avoidWhen": "코드를 외부 클라우드로 보낼 수 없을 때",
+      "price": {
+        "tier": "freemium",
+        "note": "무료 $0, Pro $20, Max $200, Teams 월 $80 정액에 공유 사용량 추가"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "세션 기록 전체 검색, 음성 통화 중 화면 공유, 3D 파일 미리보기 추가",
+        "date": "2026-12-22"
+      },
+      "korea": null,
+      "also": [],
+      "links": {
+        "site": "https://devin.ai",
+        "docs": "https://docs.devin.ai/release-notes/2026",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Devin 2026년 출시 기록",
+          "url": "https://docs.devin.ai/release-notes/2026"
+        },
+        {
+          "title": "Devin 요금",
+          "url": "https://devin.ai/pricing"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "junie",
+      "name": "Junie",
+      "maker": "JetBrains",
+      "kind": "agent",
+      "oneLine": "JetBrains IDE 안의 Air와 CLI, GitHub·GitLab에서 쓰는 코딩 에이전트",
+      "useWhen": "JetBrains 계정과 요금제를 쓰고 있어 같은 회사의 에이전트로 이어 가고 싶을 때",
+      "avoidWhen": "JetBrains 제품을 쓰지 않는 팀일 때",
+      "price": {
+        "tier": "freemium",
+        "note": "Junie Lite 무료(안내된 기한 2026-12-31). 그 밖은 크레딧이나 자기 API 키"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "JetBrains IDE용 Junie 플러그인은 끝나고 Air로 옮겨 갔다. 2026.2판에서도 12월 3일에 멈췄다",
+        "date": "2026-12-03"
+      },
+      "korea": null,
+      "also": [],
+      "links": {
+        "site": "https://junie.jetbrains.com/",
+        "docs": null,
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Junie 공식 페이지",
+          "url": "https://junie.jetbrains.com/"
+        }
+      ],
+      "claim": "회사 주장: 같은 모델로 작업당 비용을 최대 35% 줄인다",
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "pi",
+      "name": "Pi",
+      "maker": "Earendil Works",
+      "kind": "opensource",
+      "oneLine": "기본 기능을 작게 두고 직접 늘려 쓰는 터미널 코딩 에이전트",
+      "useWhen": "에이전트의 동작을 확장과 스킬로 직접 짜 맞추고 싶을 때",
+      "avoidWhen": "하위 에이전트나 계획 모드가 처음부터 들어 있길 바랄 때. 기본에는 없다",
+      "price": {
+        "tier": "open",
+        "note": "프로그램은 무료. 모델 비용은 따로"
+      },
+      "license": "MIT",
+      "released": "2025-11-12",
+      "latest": {
+        "label": "v1.11.0. 1.0은 10월 1일 공개",
+        "date": "2026-12-21"
+      },
+      "korea": null,
+      "also": [
+        "framework"
+      ],
+      "links": {
+        "site": "https://pi.dev",
+        "docs": null,
+        "repo": "https://github.com/earendil-works/pi"
+      },
+      "sources": [
+        {
+          "title": "Pi 저장소",
+          "url": "https://github.com/earendil-works/pi"
+        },
+        {
+          "title": "Pi 공식 사이트",
+          "url": "https://pi.dev"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "kimi-code",
+      "name": "Kimi Code",
+      "aliases": [
+        "키미 코드"
+      ],
+      "maker": "Moonshot AI",
+      "kind": "opensource",
+      "oneLine": "Kimi 모델을 만든 회사의 오픈소스 코딩 에이전트",
+      "useWhen": "Kimi 구독으로 터미널이나 데스크톱에서 코딩하고 싶을 때. 영상 입력도 받는다",
+      "avoidWhen": "옛 kimi-cli를 그대로 쓰려 할 때. 그 저장소는 보관 처리됐다",
+      "price": {
+        "tier": "paid",
+        "note": "프로그램은 무료. Kimi 구독 Plus $19, Pro $39, Max $99, Ultra $199(월)에 사용량 포함"
+      },
+      "license": "MIT",
+      "released": "2026-05-21",
+      "latest": {
+        "label": "CLI 2.11.0, 데스크톱 1.8.0. 12월 22일 K3.2 Flash 모델 추가",
+        "date": "2026-12-23"
+      },
+      "korea": null,
+      "also": [],
+      "links": {
+        "site": "https://www.kimi.com/code/docs/en/",
+        "docs": "https://moonshotai.github.io/kimi-code/en/guides/getting-started",
+        "repo": "https://github.com/MoonshotAI/kimi-code"
+      },
+      "sources": [
+        {
+          "title": "Kimi Code 저장소",
+          "url": "https://github.com/MoonshotAI/kimi-code"
+        },
+        {
+          "title": "Kimi 요금",
+          "url": "https://www.kimi.com/membership/pricing"
+        },
+        {
+          "title": "Kimi Code 시작 안내",
+          "url": "https://moonshotai.github.io/kimi-code/en/guides/getting-started"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "muse-code",
+      "name": "Muse Code",
+      "maker": "Meta",
+      "kind": "agent",
+      "oneLine": "메타의 Muse Spark 모델로 도는 터미널·CI용 코딩 에이전트",
+      "useWhen": "Muse Spark 모델을 터미널이나 자동화 흐름에서 바로 쓰고 싶을 때",
+      "avoidWhen": "구독 기본값을 그대로 두고 회사 코드를 다룰 때. 코드가 메타 모델 학습에 쓰일 수 있다",
+      "price": {
+        "tier": "paid",
+        "note": "구독 월 $5, $15, $50, $200 또는 쓴 만큼"
+      },
+      "license": null,
+      "released": null,
+      "latest": {
+        "label": "실행 중인 세션에 다른 터미널을 붙이는 muse attach 추가",
+        "date": "2026-12-23"
+      },
+      "korea": "한국 구독에는 Muse Wonder가 빠진다. 나머지 혜택은 같다고 안내한다",
+      "also": [],
+      "links": {
+        "site": "https://dev.meta.ai/docs/muse-code",
+        "docs": "https://dev.meta.ai/docs/pricing-rate-limits",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Muse Code 문서",
+          "url": "https://dev.meta.ai/docs/muse-code"
+        },
+        {
+          "title": "Muse Code 구독 안내(가격, 한국 제외 모델)",
+          "url": "https://dev.meta.ai/help/subscriptions/what-is-a-muse-code-subscription"
+        },
+        {
+          "title": "Muse Code 변경 기록",
+          "url": "https://dev.meta.ai/docs/muse-code/changelog"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "goose",
+      "name": "goose",
+      "aliases": [
+        "구스"
+      ],
+      "maker": "Agentic AI Foundation",
+      "kind": "opensource",
+      "oneLine": "리눅스 재단 산하로 옮긴 오픈소스 에이전트. 코딩 밖의 일도 한다",
+      "useWhen": "특정 회사 제품이 아닌 에이전트를 내 컴퓨터와 로컬 모델로 돌리고 싶을 때",
+      "avoidWhen": "모델 사용료까지 묶인 구독 하나로 끝내고 싶을 때",
+      "price": {
+        "tier": "open",
+        "note": "프로그램은 무료. 모델 비용은 따로"
+      },
+      "license": "Apache-2.0",
+      "released": null,
+      "latest": {
+        "label": "v1.64.0",
+        "date": "2026-12-17"
+      },
+      "korea": null,
+      "also": [
+        "local"
+      ],
+      "links": {
+        "site": "https://goose-docs.ai/",
+        "docs": "https://goose-docs.ai/docs/quickstart",
+        "repo": "https://github.com/aaif-goose/goose"
+      },
+      "sources": [
+        {
+          "title": "goose 저장소",
+          "url": "https://github.com/aaif-goose/goose"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "orca",
+      "name": "Orca",
+      "aliases": [
+        "오르카"
+      ],
+      "maker": "Stably AI",
+      "kind": "opensource",
+      "oneLine": "여러 코딩 에이전트를 나란히 돌리고 결과를 살피는 작업 앱",
+      "useWhen": "Claude Code나 Codex를 여러 개 동시에 돌리며 휴대폰으로도 확인하고 싶을 때",
+      "avoidWhen": "에이전트 하나만 터미널에서 쓰면 충분할 때. 익명 사용 정보 수집은 끌 수 있다",
+      "price": {
+        "tier": "open",
+        "note": "앱은 오픈소스, 무료. 에이전트 구독이나 사용료는 따로 든다"
+      },
+      "license": "MIT",
+      "released": "2026-03",
+      "latest": {
+        "label": "v1.4.321",
+        "date": "2026-12-23"
+      },
+      "korea": "한국어 README가 있다",
+      "also": [
+        "automation"
+      ],
+      "links": {
+        "site": "https://orca.dev",
+        "docs": "https://orca.dev/docs",
+        "repo": "https://github.com/stablyai/orca"
+      },
+      "sources": [
+        {
+          "title": "Orca 저장소",
+          "url": "https://github.com/stablyai/orca"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "t3code",
+      "name": "T3 Code",
+      "aliases": [
+        "티쓰리 코드",
+        "티쓰리코드",
+        "t3 code"
+      ],
+      "maker": "T3 Tools",
+      "kind": "opensource",
+      "oneLine": "컴퓨터에서 도는 코딩 에이전트를 웹과 휴대폰으로 다루는 화면",
+      "useWhen": "쓰던 구독 그대로 에이전트를 바꿔 가며, 밖에서도 다음 단계를 승인하고 싶을 때",
+      "avoidWhen": "에이전트 없이 바로 코딩을 맡기고 싶을 때. 모델이나 사용량을 팔지 않는다",
+      "price": {
+        "tier": "open",
+        "note": "오픈소스, 무료. 연결할 에이전트의 구독이 필요하다"
+      },
+      "license": "MIT",
+      "released": "2026-03",
+      "latest": {
+        "label": "v0.1.17",
+        "date": "2026-12-19"
+      },
+      "korea": null,
+      "also": [],
+      "links": {
+        "site": "https://t3.codes",
+        "docs": null,
+        "repo": "https://github.com/pingdotgg/t3code"
+      },
+      "sources": [
+        {
+          "title": "T3 Code 저장소",
+          "url": "https://github.com/pingdotgg/t3code"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "deepseek-harness",
+      "name": "DeepSeek Harness",
+      "aliases": [
+        "딥시크 하네스",
+        "dsh"
+      ],
+      "maker": "DeepSeek",
+      "kind": "opensource",
+      "oneLine": "모든 기능을 플러그인으로 끼우는 DeepSeek의 에이전트 실행 틀",
+      "useWhen": "에이전트의 부품을 바꿔 끼우며 나만의 작업 환경을 만들어 보고 싶을 때",
+      "avoidWhen": "업무용 컴퓨터에 바로 쓸 때. 보안 점검을 받지 않은 개발자용 미리보기라고 밝힌다",
+      "price": {
+        "tier": "open",
+        "note": "오픈소스, 무료(모델 사용료 별도)"
+      },
+      "license": "MIT",
+      "released": "2026-08-13",
+      "latest": {
+        "label": "v0.4.0-alpha.1",
+        "date": "2026-12-23"
+      },
+      "korea": null,
+      "also": [
+        "framework"
+      ],
+      "links": {
+        "site": "https://deepseek.com/harness",
+        "docs": "https://deepseek-harness.github.io/deepseek-harness/",
+        "repo": "https://github.com/deepseek-ai/deepseek-harness"
+      },
+      "sources": [
+        {
+          "title": "DeepSeek Harness 저장소",
+          "url": "https://github.com/deepseek-ai/deepseek-harness"
+        },
+        {
+          "title": "DeepSeek Harness 안전 안내",
+          "url": "https://github.com/deepseek-ai/deepseek-harness/blob/master/SAFETY.md"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "rea",
+      "name": "REA",
+      "aliases": [
+        "리아",
+        "reverse engineer anything",
+        "리버스 엔지니어링",
+        "역공학"
+      ],
+      "maker": "morluto",
+      "kind": "opensource",
+      "oneLine": "앱, 게임, 웹사이트가 어떻게 움직이는지 에이전트가 뜯어보게 하는 도구",
+      "useWhen": "직접 만들었거나 분석 허락을 받은 프로그램의 동작을 근거와 함께 알고 싶을 때",
+      "avoidWhen": "남의 프로그램을 허락 없이 분석하려 할 때. 분석기는 정식으로 얻은 것만 쓰라고 한다",
+      "price": {
+        "tier": "open",
+        "note": "오픈소스, 무료. Hopper, IDA 같은 분석기는 따로 구한다"
+      },
+      "license": "MIT",
+      "released": "2026-07-12",
+      "latest": {
+        "label": "v7.2.0",
+        "date": "2026-12-17"
+      },
+      "korea": "한국어 README가 있다",
+      "also": [
+        "computer"
+      ],
+      "links": {
+        "site": "https://rea.tools",
+        "docs": null,
+        "repo": "https://github.com/morluto/rea"
+      },
+      "sources": [
+        {
+          "title": "REA 저장소",
+          "url": "https://github.com/morluto/rea"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    }
+  ]
+}
