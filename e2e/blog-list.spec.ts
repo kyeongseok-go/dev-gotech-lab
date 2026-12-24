@@ -3,7 +3,7 @@
  */
 import type { Page } from "@playwright/test";
 import { blogs } from "./support/site";
-import { expect, test, gotoReady } from "./support/fixtures";
+import { expect, test, gotoReady, horizontalOverflow } from "./support/fixtures";
 
 const categories = [...new Set(blogs.map((b) => b.category).filter((c): c is string => !!c))];
 const tags = [...new Set(blogs.flatMap((b) => b.tags))];
@@ -104,4 +104,32 @@ test("목록 행을 누르면 해당 글로 이동한다", async ({ page, diag }
   await expect(page).toHaveURL(new RegExp(`/blog/${blogs[1].slug}$`));
   await expect(page.locator("h1")).toHaveText(blogs[1].title);
   diag.assertClean();
+});
+
+test("대표 이미지는 맨 위 글에만 크게 나오고, 거르면 모두 같은 줄로 돌아간다", async ({ page, diag }) => {
+  await gotoReady(page, "/blog");
+  const list = page.locator('[data-slot="tabs-content"]');
+  const images = list.locator("img");
+  await expect(images).toHaveCount(1);
+  const lead = list.locator("a").first();
+  await expect(lead).toHaveAttribute("href", `/blog/${blogs[0].slug}`);
+  await expect(lead.getByRole("heading", { level: 2 })).toHaveText(blogs[0].title);
+  // 제목이 바로 옆에 있으므로 그림은 장식이다
+  await expect(lead.locator("img")).toHaveAttribute("alt", "");
+  expect(await lead.locator("img").evaluate((el: HTMLImageElement) => decodeURIComponent(el.currentSrc))).toContain(`/images/og/${blogs[0].slug}.jpg`);
+  // 위계 — 맨 위 글의 제목이 다음 글보다 뚜렷하게 크다
+  const size = (i: number) => list.locator("h2").nth(i).evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize));
+  expect(await size(0)).toBeGreaterThan((await size(1)) * 1.8);
+
+  await page.getByRole("tab", { name: new RegExp(`^${categories[0]}`) }).click();
+  await expect(images).toHaveCount(0);
+  diag.assertClean();
+});
+
+test("맨 위 글은 320px 에서도 넘치지 않고, 홈의 글 목록에는 대표 이미지가 없다", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await gotoReady(page, "/blog");
+  expect((await horizontalOverflow(page)).overflow).toBeLessThanOrEqual(0);
+  await gotoReady(page, "/");
+  await expect(page.locator('section[aria-labelledby="insights-title"] img')).toHaveCount(0);
 });

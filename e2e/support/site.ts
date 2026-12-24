@@ -22,6 +22,10 @@ export interface BlogDoc {
   draft: boolean;
   body: string;
   tldr?: string[];
+  /** 본문이 가리키는 다른 글의 slug */
+  links: string[];
+  updated?: string;
+  changes: { date: string; note: string }[];
 }
 
 export interface ProjectDoc {
