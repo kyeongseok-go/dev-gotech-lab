@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { bitsOf, driftDegrees, type Iq, iqAt, STEPS } from "@/lib/nomodem";
+import { bitsOf, driftDegrees, type Iq, iqAt, readingOf, STEPS } from "@/lib/nomodem";
 
 const TICK_MS = 160;
 const MAX_PPM = 10;
@@ -76,15 +76,19 @@ function Slider({ name, unit, value, ...range }: { name: string; unit: string; v
 }
 
 function Verdict({ ppm }: { ppm: number }) {
-  const read = bitsOf(iqAt(ppm, STEPS));
-  if (ppm === 0) return <><strong className="block text-lg text-on-surface">점이 멈췄어요</strong>두 시계가 맞으면 점은 제자리에 있고, 보낸 값 00이 그대로 읽혀요.</>;
-  const drift = Math.round(driftDegrees(ppm));
+  const reading = readingOf(ppm);
+  if (reading === "still") return <><strong className="block text-lg text-on-surface">점이 멈췄어요</strong>두 시계가 맞으면 점은 제자리에 있고, 보낸 값 00이 그대로 읽혀요.</>;
+  const title = {
+    kept: "기호가 끝날 때도 그대로 00이에요",
+    lucky: "한 바퀴쯤 돌아서 우연히 00으로 읽혀요",
+    wrong: `보낸 값은 00인데 기호가 끝날 때는 ${bitsOf(iqAt(ppm, STEPS))}로 읽혀요`,
+  }[reading];
   return (
     <>
-      <strong className={`block text-lg ${read === "00" ? "text-on-surface" : "text-do-primary"}`}>
-        {read === "00" ? "아직 그대로 00이에요" : `보낸 값은 00인데 ${read}로 읽혀요`}
+      <strong className={`block text-lg ${reading === "kept" ? "text-on-surface" : "text-do-primary"}`}>
+        {title}
       </strong>
-      시계가 {ppm}ppm 빨라서, 기호 하나를 받는 동안 점이 {drift}도 돌았어요.{drift > 360 && " 한 바퀴를 넘었어요."}
+      시계가 {ppm}ppm 빨라서, 기호 하나를 받는 동안 점이 {Math.round(driftDegrees(ppm))}도 돌아요.{reading === "lucky" && " 제자리에 온 것처럼 보여도 맞게 읽은 것이 아니에요."}
     </>
   );
 }
@@ -129,7 +133,7 @@ export function IqLab() {
             <Slider name="시계 오차" unit="ppm" value={ppm} min={0} max={MAX_PPM} step={0.1} onChange={setPpm} />
             <Slider name="읽는 순서" unit={`/${STEPS}`} value={step} min={0} max={STEPS} step={1} onChange={scrub} />
             <div className="mt-1 flex flex-wrap gap-2">
-              <button type="button" className="stage-control motion-only" onClick={togglePlay}>{isRunning ? "멈춤" : "재생"}</button>
+              <button type="button" className="stage-control motion-only" aria-label={isRunning ? "점이 도는 모습 멈춤" : "점이 도는 모습 재생"} onClick={togglePlay}>{isRunning ? "멈춤" : "재생"}</button>
               <button type="button" className="stage-control" onClick={() => setPpm(0)}>기지국에 맞추기</button>
             </div>
           </div>

@@ -79,7 +79,7 @@ export function DeadlineLab() {
           <input id={slider} type="range" autoComplete="off" aria-label="계산에 걸리는 시간" aria-valuetext={`${work}ms`} min={0.5} max={6} step={0.5} value={work}
             onChange={(e) => change(() => setWork(Number(e.target.value)))} className="h-11 w-full cursor-pointer accent-[var(--do-primary)]" />
         </div>
-        <button type="button" className="stage-control motion-only justify-self-start" onClick={() => setRun((n) => n + 1)}>재생</button>
+        <button type="button" className="stage-control motion-only justify-self-start" aria-label="시간표 재생" onClick={() => setRun((n) => n + 1)}>재생</button>
         <fieldset className="flex flex-wrap gap-2 sm:col-span-2">
           <legend className="sr-only">부탁이 얼마나 자주 오는지 고르기</legend>
           {MODES.map(({ name }, i) => (

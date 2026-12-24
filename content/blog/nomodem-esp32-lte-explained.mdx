@@ -2,9 +2,9 @@
 title: "5달러 칩이 모뎀 없이 4G에 붙기까지: 모뎀이 하던 일을 하나씩"
 slug: nomodem-esp32-lte-explained
 date: 2026-12-24
-description: "스마트홈 기기에 쓰는 Wi-Fi 칩 하나가 모뎀 칩 없이 4G LTE에 접속한 오픈소스 NoModem을 풀었어요. 전파를 숫자로 읽고, 4ms 뒤에 정확히 답하고, 여덟 단계로 접속하는 과정을 직접 만져 볼 수 있어요."
+description: "스마트홈 기기에 쓰는 Wi-Fi 칩 하나가 실험실에서 모뎀 칩 없이 4G LTE에 접속했다는 오픈소스 NoModem을 풀었어요. 전파를 숫자로 읽고, 4ms 뒤에 정확히 답하고, 여덟 단계로 접속하는 과정을 직접 만져 볼 수 있어요."
 tldr:
-  - "NoModem은 5달러쯤 하는 Wi-Fi 칩 ESP32-S3로 모뎀이 하던 일을 소프트웨어로 해내요."
+  - "NoModem은 5달러쯤 하는 Wi-Fi 칩 ESP32-S3로 모뎀이 하던 일을 소프트웨어로 해 보는 오픈소스예요."
   - "가장 까다로운 것은 시간이에요. 기지국이 부탁하면 정확히 4ms(1,000분의 4초) 뒤에 답해야 해요."
   - "허가 없이 4G 전파를 내보내는 것은 거의 모든 곳에서 불법이에요. 만든 사람도 접속 시험은 실험실 기지국에서만 했어요."
 category: explainer
@@ -12,16 +12,18 @@ tags: ["하드웨어", "통신", "오픈소스"]
 draft: false
 ---
 
-안녕하세요, 고텍이예요! 휴대폰이 4G에 붙는 일은 **모뎀**이라는 전용 칩이 맡아요. 그런데 [스마트홈 기기 같은 데 쓰는](https://documentation.espressif.com/esp32-s3_datasheet_en.pdf) 5달러쯤 하는 Wi-Fi 칩 하나가 모뎀 없이 4G 기지국에 접속해서 인터넷 주소까지 받았어요. SIM 카드도 꽂지 않았고요. 통역사 없이 외국에 가서, 사전을 통째로 외운 사람이 혼자 대화를 해낸 셈이에요.
+안녕하세요, 고텍이예요! 휴대폰이 4G에 붙는 일은 **모뎀**이라는 전용 칩이 맡아요. 그런데 [스마트홈 기기 같은 데 쓰는](https://documentation.espressif.com/esp32-s3_datasheet_en.pdf) 5달러쯤 하는 Wi-Fi 칩 하나가 모뎀 없이, 실험실에 둔 4G 기지국에 접속해서 인터넷 주소(IP)까지 받았다고 해요. SIM 카드도 꽂지 않았고요. 만든 사람이 공개한 결과예요. 통역사 없이 외국에 가서, 사전을 통째로 외운 사람이 혼자 대화를 해낸 셈이에요.
 
 이 오픈소스의 이름은 [NoModem](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/README.md)이에요. 결론부터 말하면요, 싼 칩도 4G 전파를 들을 수는 있어요. 어려운 것은 들은 내용을 **제시간에** 풀어서 답하는 일이에요.
 
 이 글은 통신을 몰라도 읽을 수 있게 썼어요. 다 읽고 나면 모뎀이 무슨 일을 하는지, 1,000분의 1초가 왜 중요한지, 이 프로젝트가 어디까지 왔는지 알 수 있어요.
 
 <Callout type="warning">
-**따라서 송신하지 마세요.** 4G 주파수는 허가받은 곳만 써요. 저장소는 통신사 허락 없이 전파를 내보내는 것이 [거의 모든 곳에서 불법](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/README.md)이고 실제 휴대폰을 방해할 수 있다고 경고해요. 한국의 [전파법](https://www.law.go.kr/LSW//lsInfoP.do?lsiSeq=277373&chrClsCd=010202&urlMode=lsInfoP&efYd=20251001&ancYnChk=0)도 무선국을 열려면 원칙적으로 허가를 받게 하고(제19조), 허가 없이 열거나 운용하면 3년 이하의 징역이나 3천만 원 이하의 벌금을 정해 뒀어요(제84조).
+**따라 하면서 전파를 내보내지 마세요.** 4G 주파수는 허가받은 곳만 써요. NoModem 공개 페이지(저장소)는 통신사 허락 없이 전파를 내보내는 것이 [거의 모든 곳에서 불법](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/README.md)이고 실제 휴대폰을 방해할 수 있다고 경고해요. 한국의 [전파법](https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=285531&efYd=20261022)도 무선국을 열려면 원칙적으로 허가를 받게 하고(제19조), 허가 없이 열거나 운용하면 3년 이하의 징역이나 3천만 원 이하의 벌금을 정해 뒀어요(제84조).
 
-만든 사람의 접속 시험은 모두 실험실 기지국에서 했고, 공공 기지국에는 붙지 않았어요. 그래서 이 글은 원리만 다루고, 송신을 켜는 방법은 적지 않아요. 저도 직접 해 보지 않았어요. 문서와 규격을 읽고 정리한 글이에요.
+만든 사람의 접속 시험은 모두 실험실 기지국에서 했고, 공공 기지국에는 붙지 않았다고 해요. 실험실이기만 하면 되는 것도 아니에요. 원문이 내건 조건은 전파가 새지 않게 막은 실험실, 써도 되는 시험 기지국에 케이블로 연결, 그 주파수의 송신 허가 **세 가지 모두**예요.
+
+그래서 이 글은 원리만 다루고, 송신을 켜는 방법은 적지 않아요. 저도 직접 해 보지 않았어요. 문서와 규격을 읽고 정리한 글이에요.
 </Callout>
 
 ## 모뎀이 하던 일을 나눠 봤어요
@@ -32,24 +34,24 @@ draft: false
 |---|---|
 | 전파를 듣고 내보내기 | 칩에 원래 있던 Wi-Fi 라디오 |
 | 신호를 풀고 만들기 | 칩의 CPU 코어 두 개에서 도는 소프트웨어 |
-| 신분 증명하기 | SIM 카드 대신 [SIM 파일](https://github.com/onomondo/onomondo-uicc) |
+| 신분 증명하기 | SIM 카드 대신 SIM 정보를 담은 파일과, 그 파일로 SIM 역할을 하는 [프로그램](https://github.com/onomondo/onomondo-uicc) |
 | 앱에 인터넷 이어 주기 | Wi-Fi를 쓸 때와 같은 네트워크 기능 |
 
 주인공은 **ESP32-S3**예요. [데이터시트](https://documentation.espressif.com/esp32-s3_datasheet_en.pdf)에 적힌 사양은 최대 240MHz로 도는 코어 두 개와 내부 메모리 512KB예요. 휴대폰 사진 한 장보다 작은 메모리에서 4G를 처리하는 거예요.
 
-처음부터 혼자 만든 것은 아니에요. Wi-Fi 라디오에서 날것의 신호를 꺼내는 길은 [esp-sdr](https://github.com/ESPARGOS/esp-sdr)이, 4G 신호 처리의 일부는 [srsRAN](https://github.com/srsran/srsRAN_4G)이 먼저 열었어요. NoModem은 여기에 신호를 내보내는 기능을 더하고 이 작은 칩에 맞게 이었어요.
+처음부터 혼자 만든 것은 아니에요. Wi-Fi 라디오에서 Wi-Fi로 바꾸기 전의 원래 신호를 꺼내는 길은 [esp-sdr](https://github.com/ESPARGOS/esp-sdr)이, 4G 신호 처리의 일부는 [srsRAN](https://github.com/srsran/srsRAN_4G)이 먼저 열었어요. NoModem은 여기에 신호를 내보내는 기능을 더하고 이 작은 칩에 맞게 이었어요.
 
 ## 전파를 숫자로 바꿔요
 
 Wi-Fi 칩은 보통 전파를 받아 Wi-Fi 데이터로 바꾼 결과만 내줘요. 가운데 과정은 숨겨져 있어요. NoModem은 그 앞에서 **전파 자체를 숫자로** 읽어요. 초당 [1,600만~4,000만 번](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/README.md#why-this-is-hard)이요.
 
-한 번 읽을 때마다 숫자가 두 개 나와요. I와 Q라고 불러요. 시곗바늘 끝의 가로 위치와 세로 위치라고 생각하면 돼요. 바늘이 어느 쪽을 가리키는지가 곧 데이터예요. 4G가 쓰는 방법 하나는 판을 네 칸으로 나눠 [한 칸에 두 비트씩](https://www.etsi.org/deliver/etsi_ts/136200_136299/136211/19.03.00_60/ts_136211v190300p.pdf#page=191) 담는 거예요.
+한 번 읽을 때마다 숫자가 두 개 나와요. I와 Q라고 불러요. 시곗바늘 끝의 가로 위치와 세로 위치라고 생각하면 돼요. 4G는 이런 점을 여러 개 섞어 보내요. 그래서 먼저 섞인 신호를 풀어야 하고, 풀고 난 뒤의 점이 어느 자리에 있는지가 데이터가 돼요. 자리를 정하는 방법 하나는 판을 네 칸으로 나눠 [한 칸에 두 비트씩](https://www.etsi.org/deliver/etsi_ts/136200_136299/136211/19.03.00_60/ts_136211v190300p.pdf#page=191) 담는 거예요.
 
 문제는 칩의 시계예요. 기지국과 박자가 조금만 달라도 바늘이 저절로 돌아요. 직접 만져 보세요.
 
 <IqLab />
 
-원문은 이 보드의 시계가 [몇 ppm 어긋나 있고](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/README.md#why-this-is-hard), 4G에는 너무 큰 오차라고 설명해요. 몇 ppm은 하루에 1초도 안 틀리는 정도예요. 손목시계라면 훌륭하죠. 그런데 4G 규격은 휴대폰이 내보내는 주파수를 기지국 신호와 비교해 [±0.1ppm 안에](https://www.etsi.org/deliver/etsi_ts/136100_136199/136101/14.27.00_60/ts_136101v142700p.pdf#page=213) 맞추라고 해요.
+원문은 이 보드의 시계가 [몇 ppm(백만분의 몇) 어긋나 있고](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/README.md#why-this-is-hard), 4G에는 너무 큰 오차라고 설명해요. 몇 ppm은 하루에 1초도 안 틀리는 정도예요. 손목시계라면 훌륭하죠. 그런데 4G 규격은 휴대폰이 내보내는 주파수를 기지국 신호와 비교해 [±0.1ppm 안에](https://www.etsi.org/deliver/etsi_ts/136100_136199/136101/14.27.00_60/ts_136101v142700p.pdf#page=213) 맞추라고 해요.
 
 그래서 NoModem은 기지국 신호를 자로 써요. 신호가 얼마나 어긋나 보이는지 재고, 그만큼 [소프트웨어로 고쳐요](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/README.md#why-this-is-hard).
 
@@ -65,11 +67,11 @@ Wi-Fi 칩은 보통 전파를 받아 Wi-Fi 데이터로 바꾼 결과만 내줘�
 
 그래서 NoModem은 [코어 하나를 라디오에 통째로 맡기고](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/docs/how-it-works.md), 다른 코어가 신호 처리를 거들어요. 자주 쓰는 코드는 손으로 다듬어 빠른 내부 메모리에 올려 두고요.
 
-5G가 아직 안 되는 이유도 시간이에요. 문서는 접속할 때 이 칩에 필요한 시간이 6.5ms인데 [허용된 시간은 약 4.5ms](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/README.md#progress)라고 적었어요. 계산과 시간 측정으로만 따져 본 값이고, 5G 전파를 내보낸 적은 없다고 해요.
+5G는 아직 듣기까지만 돼요. 스캐너로 기지국을 찾아 [첫 기본 정보(MIB)를 읽는 데까지](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/README.md#progress)예요. 접속이 막힌 큰 이유는 이번에도 시간이에요. 문서는 접속할 때 이 칩에 필요한 시간이 6.5ms인데 [허용된 시간은 약 4.5ms](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/README.md#progress)라고 적었어요. 계산과 시간 측정으로만 따져 본 값이고, 5G 전파를 내보낸 적은 없다고 해요. 시간만 문제인 것도 아니에요. 그다음 정보를 읽는 데 필요한 해독 코드도 [아직 만들지 않았어요](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/docs/roadmap.md).
 
 ## 접속은 여덟 단계예요
 
-이제 처음부터 끝까지 이어 볼게요. 저장소의 [설명 문서](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/docs/how-it-works.md#a-sign-in-step-by-step)에 나온 순서예요. 처음 두 단계는 듣기만 하고, 셋째 단계부터 전파를 내보내요.
+이제 처음부터 끝까지 이어 볼게요. 저장소의 [설명 문서](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/docs/how-it-works.md#a-sign-in-step-by-step)에 나온 순서예요. 처음 두 단계는 듣기만 하고, 셋째 단계부터는 전파를 내보내야 이어져요.
 
 <SignInStage />
 
@@ -87,11 +89,11 @@ Wi-Fi 칩은 보통 전파를 받아 Wi-Fi 데이터로 바꾼 결과만 내줘�
 |---|---|
 | 연결 길이 | 기지국이 놓거나 패킷을 끝내 잃어버리면 [끊기고 다시 접속해요](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/docs/sockets.md#limits). 10분 동안 안정된 것은 [특별히 만든 실험용 기지국](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/README.md#progress)에서뿐이에요 |
 | 속도 | 작은 패킷 하나를 올리는 데 [0.4~2초](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/docs/sockets.md#limits)가 걸려요 |
-| 한 번에 보내는 크기 | [최대 80바이트](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/docs/sockets.md#limits)예요. 웹페이지를 열기에는 너무 느리다고 해요 |
-| 기지국 | 10MHz 폭에서는 [빌드 하나에 주파수 하나](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/docs/how-it-works.md#why-the-limits)만 써요. 20MHz 폭은 실험 단계이고 [약 85%만](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/README.md#progress) 연결돼요 |
+| 한 번에 보내는 크기 | 머리말까지 합쳐 [최대 80바이트](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/docs/sockets.md#limits)예요. UDP로 보내는 실제 내용은 52바이트까지로 잡으라고 해요. 웹페이지를 열기에는 너무 느리다고 해요 |
+| 기지국 | 10MHz 폭에서는 칩에 넣을 프로그램을 만들 때 [정해 둔 주파수 하나](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/docs/how-it-works.md#why-the-limits)만 써요. 20MHz 폭은 실험 단계이고 [약 85%만](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/README.md#progress) 연결돼요 |
 | 없는 기능 | [문자, 전화](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/README.md#progress), [로밍, 절전, IPv6](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/docs/sockets.md#limits) |
 
-이 표는 금방 낡을 수 있어요. 하루 전 문서에는 연결이 [약 1분 또는 올려 보낸 패킷 20개](https://github.com/jonathanmuller/NoModem/blob/961c3ac1c07193c6ed492eb3cc1704ffa9005651/docs/sockets.md#limits)면 끝난다고 적혀 있었어요. 지금 문서는 [1분 제한이 사라졌고](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/README.md#join-in) 긴 연결을 시험하는 중이라고 해요. 하루 사이에 칩을 휴대폰이 아니라 [작은 시험용 기지국](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/README.md#progress)으로 쓰는 코드도 들어왔어요.
+이 표는 금방 낡을 수 있어요. 하루 전 문서에는 연결이 [약 1분 또는 올려 보낸 패킷 20개](https://github.com/jonathanmuller/NoModem/blob/961c3ac1c07193c6ed492eb3cc1704ffa9005651/docs/sockets.md#limits)면 끝난다고 적혀 있었어요. 지금 문서는 [1분 제한이 사라졌고](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/README.md#join-in) 긴 연결을 시험하는 중이라고 해요. 하루 사이에 칩을 휴대폰이 아니라 [작은 시험용 기지국](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/README.md#progress)으로 쓰는 코드도 들어왔어요. 이쪽도 전파를 내보내는 일이라 똑같이 허가가 필요해요.
 
 ## 듣기만 하는 스캐너도 있어요
 
@@ -102,7 +104,7 @@ NoModem에는 주변 기지국을 찾아 보여 주는 **스캐너**가 따로 �
 - **규정은 나라마다 달라요.** 문서는 방송 신호를 받는 일이 대부분의 나라에서 허용된다면서도 현지 규정을 확인하라고 해요. 한국에서 이 스캐너를 써도 되는지는 제가 확인하지 못했어요.
 - **결과를 그대로 올리면 위치가 드러나요.** 기지국 번호와 지역 번호, 통신사를 합치면 내 주변 기지국을 짚을 수 있어요. 문서도 공유하기 전에 가리라고 해요.
 
-들을 수 있는 주파수도 [약 1,840~2,780MHz](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/README.md#bands)로 한정돼요. 원래 2.4GHz Wi-Fi에 맞춘 라디오라서요. 그 밖의 대역을 쓰는 기지국은 목록에 나오지 않아요.
+들을 수 있는 주파수도 한정돼요. 원래 2.4GHz Wi-Fi에 맞춘 라디오라서 [약 1,840~2,780MHz](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/README.md#bands)까지만 닿고, 4G 스캐너는 그 안에서도 [정해진 다섯 구간](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/docs/getting-started.md)만 훑어요. 지금까지 실제로 받아 본 4G 대역은 [1, 3, 7번](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/README.md)이라고 해요. 그 밖의 주파수를 쓰는 기지국은 근처에 있어도 목록에 나오지 않아요.
 
 ## 제 판단
 
@@ -112,15 +114,15 @@ NoModem에는 주변 기지국을 찾아 보여 주는 **스캐너**가 따로 �
 
 대신 **속을 들여다볼 수 있는 교과서**로는 아주 좋다고 봐요. 모뎀은 보통 열어 볼 수 없는 상자인데, 여기서는 단계마다 무슨 일이 일어나는지 코드로 따라갈 수 있어요.
 
-가장 배우고 싶은 것은 5G를 설명하는 방식이에요. "어렵다"에서 멈추지 않고 "6.5ms가 필요한데 4.5ms뿐이다"라고 적었어요. 막힌 곳을 숫자로 적으면 다음 사람이 어디를 줄일지 바로 알 수 있어요. 저도 안 되는 일을 기록할 때 이렇게 써 보려고 해요.
+가장 배우고 싶은 것은 5G 접속이 막힌 이유를 설명하는 방식이에요. "어렵다"에서 멈추지 않고 6.5ms가 필요한데 약 4.5ms만 허용된다고 적었어요. 막힌 곳을 숫자로 적으면 다음 사람이 어디를 줄일지 바로 알 수 있어요. 저도 안 되는 일을 기록할 때 이렇게 써 보려고 해요.
 
 ## 확인한 자료
 
-- NoModem 저장소의 2026년 12월 24일 아침(한국 시각) 커밋: [README](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/README.md), [작동 원리](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/docs/how-it-works.md), [소켓 문서의 한계](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/docs/sockets.md#limits), [앞으로 할 일](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/docs/roadmap.md)
+- NoModem 저장소의 2026년 12월 24일 아침(한국 시각) 커밋: [README](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/README.md), [작동 원리](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/docs/how-it-works.md), [소켓 문서의 한계](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/docs/sockets.md#limits), [시작 안내](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/docs/getting-started.md), [앞으로 할 일](https://github.com/jonathanmuller/NoModem/blob/9d2c0de44b8a285ef93622aacff0a7deec94aa25/docs/roadmap.md)
 - 비교한 하루 전 커밋: [README](https://github.com/jonathanmuller/NoModem/blob/961c3ac1c07193c6ed492eb3cc1704ffa9005651/README.md), [소켓 문서](https://github.com/jonathanmuller/NoModem/blob/961c3ac1c07193c6ed492eb3cc1704ffa9005651/docs/sockets.md#limits)
 - 4G 규격(3GPP, ETSI 발행본): [TS 36.211 시간 칸](https://www.etsi.org/deliver/etsi_ts/136200_136299/136211/19.03.00_60/ts_136211v190300p.pdf#page=17)과 [점 배치표](https://www.etsi.org/deliver/etsi_ts/136200_136299/136211/19.03.00_60/ts_136211v190300p.pdf#page=191), [TS 36.213 네 칸 뒤 규칙](https://www.etsi.org/deliver/etsi_ts/136200_136299/136213/19.05.00_60/ts_136213v190500p.pdf#page=287), [TS 36.321 첫 답의 내용](https://www.etsi.org/deliver/etsi_ts/136300_136399/136321/19.03.00_60/ts_136321v190300p.pdf#page=30), [TS 36.101 주파수 오차](https://www.etsi.org/deliver/etsi_ts/136100_136199/136101/14.27.00_60/ts_136101v142700p.pdf#page=213)
 - Espressif [ESP32-S3 데이터시트](https://documentation.espressif.com/esp32-s3_datasheet_en.pdf), [esp-sdr](https://github.com/ESPARGOS/esp-sdr), [onomondo-uicc](https://github.com/onomondo/onomondo-uicc)
-- 국가법령정보센터 [전파법](https://www.law.go.kr/LSW//lsInfoP.do?lsiSeq=277373&chrClsCd=010202&urlMode=lsInfoP&efYd=20251001&ancYnChk=0)(2025년 10월 1일 시행본) 제19조와 제84조
+- 국가법령정보센터 [전파법](https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=285531&efYd=20261022)(2026년 10월 22일 시행, 법률 제21553호) 제19조와 제84조
 
 자료 조사와 초안은 Claude Code와 함께 했어요. 도판은 이 페이지에서 계산한 그림이고, 칩을 사거나 프로그램을 돌려 보지는 않았어요. 시험 결과는 모두 만든 사람의 문서에 적힌 내용이에요. 저장소의 코드와 사진은 옮기지 않았어요.
 

@@ -1,5 +1,5 @@
 /** NoModem 해설 글: 전파를 숫자로, 4ms 시간표, 접속 여덟 단계 */
-import { bitsOf, driftDegrees, FIRST_TRANSMIT, heldAt, iqAt, MANY_JOBS, schedule, SIGN_IN, SPAN, STEPS } from "../src/lib/nomodem";
+import { bitsOf, driftDegrees, FIRST_TRANSMIT, heldAt, iqAt, MANY_JOBS, readingMs, readingOf, schedule, SIGN_IN, SPAN, STEPS } from "../src/lib/nomodem";
 import { expect, horizontalOverflow, presetTheme, seriousA11yViolations, test, waitForHydration } from "./support/fixtures";
 
 const POST = "/blog/nomodem-esp32-lte-explained";
@@ -29,6 +29,16 @@ test.describe("NoModem 도판의 계산", () => {
     expect(bitsOf(iqAt(0, STEPS))).toBe("00");
     expect(bitsOf(iqAt(0.1, STEPS))).toBe("00");
     expect(bitsOf(iqAt(3, STEPS))).toBe("11");
+  });
+
+  test("한 바퀴쯤 돌아 00 자리에 돌아온 것은 맞게 읽은 것과 구별한다", () => {
+    expect([0, 0.1, 3, 6, 6.2, 7, 7.8, 8].map(readingOf)).toEqual(["still", "kept", "wrong", "wrong", "lucky", "lucky", "lucky", "wrong"]);
+  });
+
+  test("자동 넘김은 글이 길수록 오래 기다리고 적어도 6초는 준다", () => {
+    const waits = SIGN_IN.map(readingMs);
+    expect(Math.min(...waits)).toBeGreaterThanOrEqual(6000);
+    expect(readingMs({ title: "가", body: "가".repeat(80) })).toBeGreaterThan(readingMs({ title: "가", body: "가".repeat(40) }));
   });
 
   test("부탁 하나는 4ms 까지 제때, 넘으면 늦는다", () => {
@@ -66,6 +76,10 @@ test.describe("NoModem 도판", () => {
     await page.keyboard.press("ArrowRight");
     await expect(status).toContainText("0.1ppm");
     await expect(status).toContainText("그대로 00");
+    await lab.getByRole("slider", { name: "시계 오차" }).fill("7");
+    await expect(status).toContainText("한 바퀴쯤 돌아서 우연히 00으로 읽혀요");
+    await expect(status).not.toContainText("그대로 00");
+    await lab.getByRole("slider", { name: "시계 오차" }).focus();
     await page.keyboard.press("End");
     await expect(status).toContainText("514도");
     await lab.getByRole("button", { name: "기지국에 맞추기" }).press("Enter");
@@ -81,6 +95,8 @@ test.describe("NoModem 도판", () => {
     await order.fill("0");
     await expect(lab.getByTestId("iq-now")).toContainText("+0.71");
     await expect(lab.getByTestId("iq-now")).not.toContainText("-");
+    // 판정은 읽는 순서와 상관없이 기호가 끝날 때를 말한다
+    await expect(lab.getByRole("status")).toContainText("기호가 끝날 때는 11로 읽혀요");
     await lab.getByRole("button", { name: "재생" }).click();
     await expect(order).toHaveValue(String(STEPS));
     await expect(lab.getByRole("button", { name: "재생" })).toBeVisible();
@@ -113,7 +129,8 @@ test.describe("NoModem 도판", () => {
     const next = lab.getByRole("button", { name: "다음 단계" });
     for (const [i, { title }] of SIGN_IN.entries()) {
       await expect(lab.getByTestId("sign-in-now")).toContainText(title);
-      await expect(lab.getByTestId("sign-in-now")).toContainText(i < FIRST_TRANSMIT ? "듣기만 해요" : "송신");
+      await expect(lab.getByTestId("sign-in-now")).toContainText(i < FIRST_TRANSMIT ? "듣기만 해요" : "송신이 필요한 구간, 허가가 있어야 해요");
+      await expect(lab.getByTestId("sign-in-now")).toContainText("손에 쥔 것");
       if (i < SIGN_IN.length - 1) await next.press("Enter");
     }
     await expect(next).toHaveAttribute("aria-disabled", "true");
@@ -144,11 +161,20 @@ test.describe("NoModem 도판", () => {
     expect(await moving("reduce")).toBe(0);
   });
 
+  test("재생 버튼 셋은 이름이 서로 다르다", async ({ page }) => {
+    await page.goto(POST);
+    await waitForHydration(page);
+    const names = await page.locator(".lab-prose .motion-only").evaluateAll((all) => all.map((el) => el.getAttribute("aria-label") ?? ""));
+    expect(names).toHaveLength(3);
+    expect(new Set(names).size).toBe(3);
+    for (const name of names) expect(name).toContain("재생");
+  });
+
   test("송신 경고와 해 보지 않았다는 말이 첫 도판보다 앞에 있고, 설정값은 없다", async ({ page }) => {
     await page.goto(POST);
     const text = await page.locator(".lab-prose").innerText();
     const before = text.slice(0, text.indexOf("시계 오차"));
-    for (const phrase of ["불법", "실험실", "직접 해 보지 않았어요"]) expect(before).toContain(phrase);
+    for (const phrase of ["불법", "실험실", "케이블", "허가", "만든 사람이 공개한 결과", "직접 해 보지 않았어요"]) expect(before).toContain(phrase);
     expect(text).not.toMatch(/CONFIG_|idf\.py|export |LTE_SOCKETS_LAB|sdkconfig/);
     expect(text).not.toContain("**");
   });

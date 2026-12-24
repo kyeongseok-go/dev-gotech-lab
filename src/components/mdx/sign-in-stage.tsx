@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FIRST_TRANSMIT, heldAt, SIGN_IN, type Way } from "@/lib/nomodem";
+import { FIRST_TRANSMIT, heldAt, readingMs, SIGN_IN, type Way } from "@/lib/nomodem";
 
-const STEP_MS = 4200;
 const LAST = SIGN_IN.length - 1;
 /** 신분 확인은 기지국 뒤의 통신망이 한다 */
 const NETWORK_STEP = 5;
@@ -57,7 +56,7 @@ function AllSteps() {
     <ol className="border-t border-hairline">
       {SIGN_IN.map(({ title, body }, i) => (
         <li key={title} className="border-b border-hairline px-4 py-3 text-[15px] leading-relaxed text-on-surface-variant last:border-b-0">
-          <strong className="block text-on-surface">{i + 1}. {title}{i === FIRST_TRANSMIT && " (여기부터 송신)"}</strong>
+          <strong className="block text-on-surface">{i + 1}. {title}{i === FIRST_TRANSMIT && " (여기부터 송신이 필요한 구간)"}</strong>
           {body}
         </li>
       ))}
@@ -76,7 +75,7 @@ export function SignInStage() {
 
   useEffect(() => {
     if (!isRunning) return;
-    const timer = setTimeout(() => setStep((s) => s + 1), STEP_MS);
+    const timer = setTimeout(() => setStep((s) => s + 1), readingMs(SIGN_IN[step]));
     return () => clearTimeout(timer);
   }, [isRunning, step]);
 
@@ -103,28 +102,30 @@ export function SignInStage() {
         <div className="flex items-center gap-2 border-b border-hairline px-4 py-2">
           <span className="mr-auto font-code text-sm tabular text-do-primary">{step + 1}/{SIGN_IN.length}</span>
           <button type="button" className="stage-control" onClick={() => go(step - 1)} aria-disabled={step === 0} aria-label="이전 단계">←</button>
-          <button type="button" className="stage-control motion-only" onClick={togglePlay}>{isRunning ? "멈춤" : "재생"}</button>
+          <button type="button" className="stage-control motion-only" aria-label={isRunning ? "접속 단계 멈춤" : "접속 단계 재생"} onClick={togglePlay}>{isRunning ? "멈춤" : "재생"}</button>
           <button type="button" className="stage-control" onClick={() => go(step + 1)} aria-disabled={step === LAST} aria-label="다음 단계">→</button>
         </div>
-        <div aria-live="polite" data-testid="sign-in-now" className="min-h-40 px-4 py-4 sm:min-h-32">
-          <p className="flex flex-wrap items-baseline gap-x-3 text-lg font-semibold text-on-surface">
-            {title}
-            <span className={`text-sm ${step < FIRST_TRANSMIT ? "text-on-surface-muted" : "text-do-primary"}`}>
-              {step < FIRST_TRANSMIT ? "듣기만 해요" : "송신, 허가가 필요해요"}
-            </span>
-          </p>
-          <p className="mt-1 text-[15px] leading-[1.75] text-on-surface-variant">{body}</p>
-        </div>
-        <div className="min-h-24 border-t border-hairline px-4 py-3 text-sm sm:min-h-16">
-          <span className="mr-3 font-semibold text-on-surface">손에 쥔 것</span>
-          {held.length === 0
-            ? <span className="text-on-surface-muted">연결이 끝나서 처음부터 다시 얻어야 해요</span>
-            : held.map((name) => <span key={name} className="sign-in-held">{name}</span>)}
+        <div aria-live="polite" aria-atomic="true" data-testid="sign-in-now">
+          <div className="min-h-40 px-4 py-4 sm:min-h-32">
+            <p className="flex flex-wrap items-baseline gap-x-3 text-lg font-semibold text-on-surface">
+              {title}
+              <span className={`text-sm ${step < FIRST_TRANSMIT ? "text-on-surface-muted" : "text-do-primary"}`}>
+                {step < FIRST_TRANSMIT ? "듣기만 해요" : "송신이 필요한 구간, 허가가 있어야 해요"}
+              </span>
+            </p>
+            <p className="mt-1 text-[15px] leading-[1.75] text-on-surface-variant">{body}</p>
+          </div>
+          <div className="min-h-24 border-t border-hairline px-4 py-3 text-sm sm:min-h-16">
+            <span className="mr-3 font-semibold text-on-surface">손에 쥔 것</span>
+            {held.length === 0
+              ? <span className="text-on-surface-muted">연결이 끝나서 처음부터 다시 얻어야 해요</span>
+              : held.map((name) => <span key={name} className="sign-in-held">{name} </span>)}
+          </div>
         </div>
       </div>
       <noscript><AllSteps /></noscript>
       <p className="border-t border-hairline px-4 py-3 text-sm leading-relaxed text-on-surface-muted">
-        저장소의 설명 문서에 나온 여덟 단계를 제가 풀어 쓰고 새로 그렸어요. 받기 전용 스캐너는 2단계까지만 하고, 3단계부터는 허가받은 실험실에서만 할 수 있어요.
+        저장소의 설명 문서에 나온 여덟 단계를 제가 풀어 쓰고 새로 그렸어요. 받기 전용 스캐너는 2단계에 해당하는 일까지만 해요. 3단계부터는 전파가 새지 않게 막은 곳에서, 써도 되는 시험 기지국에 케이블로 잇고, 그 주파수의 송신 허가까지 받아야 해요.
       </p>
     </figure>
   );

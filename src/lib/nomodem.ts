@@ -28,6 +28,16 @@ export function iqAt(ppm: number, step: number): Iq {
 /** 점이 놓인 자리를 두 비트로 읽는다 (3GPP TS 36.211 표 7.1.2-1, QPSK) */
 export const bitsOf = ({ i, q }: Iq) => `${i < -EDGE ? 1 : 0}${q < -EDGE ? 1 : 0}`;
 
+/**
+ * 기호가 끝날 때 보낸 00 이 어떻게 읽히는지.
+ * lucky: 한 바퀴쯤 돌아 00 자리에 다시 왔을 뿐, 맞게 읽은 것이 아니다
+ */
+export function readingOf(ppm: number): "still" | "kept" | "lucky" | "wrong" {
+  if (ppm === 0) return "still";
+  if (bitsOf(iqAt(ppm, STEPS)) !== "00") return "wrong";
+  return driftDegrees(ppm) > 180 ? "lucky" : "kept";
+}
+
 /* ── (나) 4ms 시간표 ────────────────────────────────── */
 
 /** 부탁을 받은 칸에서 답하는 칸까지. FDD 의 기본값이다 (3GPP TS 36.213 8.0. 짧은 처리 시간 설정이면 3) */
@@ -79,9 +89,14 @@ export const SIGN_IN: readonly SignInStep[] = [
   { title: "끊기고 다시 붙기", way: "none", body: "기지국이 연결을 놓거나, 패킷을 끝내 잃어버리거나, 답이 오지 않으면 끝나요. 그러면 처음부터 다시 접속해요." },
 ];
 
-/** 이 순번부터 전파를 내보낸다. 받기 전용 스캐너는 그 앞에서 멈춘다 */
+/** 이 순번부터는 송신을 해야 이어지는 구간이다(받기만 하는 단계도 끼어 있다). 받기 전용 스캐너는 그 앞에서 멈춘다 */
 export const FIRST_TRANSMIT = SIGN_IN.findIndex(({ way }) => way !== "down");
 
 /** step 까지 와서 손에 쥔 것. 마지막 단계에서는 모두 놓는다 */
 export const heldAt = (step: number): readonly string[] =>
   step === SIGN_IN.length - 1 ? [] : SIGN_IN.slice(0, step + 1).flatMap(({ gain }) => gain ?? []);
+
+const READ_START_MS = 2500;
+const READ_CHAR_MS = 100;
+/** 자동으로 넘기기 전에 기다리는 시간. 글이 길수록 오래 둔다 */
+export const readingMs = ({ title, body }: Pick<SignInStep, "title" | "body">) => READ_START_MS + (title.length + body.length) * READ_CHAR_MS;
