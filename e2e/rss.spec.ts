@@ -5,6 +5,7 @@ import { createElement as h, Fragment } from "react";
 import { toFeedHtml } from "../src/lib/feed-html";
 import { clipScene } from "../src/lib/shorts-clips";
 import { TIME_CAVEAT } from "../src/lib/shorts-time";
+import { SCENES, trialRows } from "../src/lib/skill-effect";
 import { expect, test } from "./support/fixtures";
 import { blogs, draftBlogs, PRODUCTION_ORIGIN } from "./support/site";
 
@@ -13,6 +14,7 @@ const MAX_FEED_BYTES = 1024 * 1024;
 const POST_URL = `${PRODUCTION_ORIGIN}/blog/sample`;
 const EXPLAINER = "skydive-computer-use-explained";
 const BAKEOFF = "cinetic-vs-hyperframes-shorts";
+const SKILL_EFFECT = "do-agent-skills-help-explained";
 
 const linkOf = (slug: string) => `${PRODUCTION_ORIGIN}/blog/${slug}`;
 const squash = (text: string) => text.replace(/\s+/g, "");
@@ -139,4 +141,13 @@ test("피드: 공개 글마다 본문 전체가 있고, 초안·상대 주소·�
   expect(times?.at(-1)).toEqual(["합계", "약 72분", "약 54분", "약 73분"]);
   expect(times?.find(([stage]) => stage === "전체 렌더")).toEqual(["전체 렌더", "42분", "8분", "12분"]);
   expect(bakeoff?.text).toContain(TIME_CAVEAT);
+
+  // 스킬 실험 막대는 모든 조건의 표로, 막힌 자리는 글로
+  const skill = parsed.items.find((i) => i.link === linkOf(SKILL_EFFECT));
+  const trials = skill?.tables.find((rows) => rows[0]?.[0] === "실험" && rows[0]?.[3] === "값");
+  expect(trials?.slice(1)).toEqual(trialRows().map(({ trial, view, label, text }) => [trial, view, label, text]));
+  for (const { title, todo } of SCENES) {
+    expect(skill?.text).toContain(title);
+    expect(skill?.text).toContain(todo);
+  }
 });
