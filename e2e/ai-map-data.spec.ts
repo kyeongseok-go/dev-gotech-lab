@@ -108,6 +108,8 @@ test.describe("AI 도구 지도 거르기", () => {
     const all = loadMap().fields.flatMap(briefsOf);
     const limitsOf = (id: string) => all.find((t) => t.id === id)?.limits;
     expect(limitsOf("minimax-h3")).toEqual(["korea", "commercial"]);
+    // 세 모델 가운데 Wonder 만 한국에서 못 쓴다. 전체를 못 쓰는 것처럼 적지 않는다
+    expect(limitsOf("muse-wonder")).toEqual(["korea-part"]);
     // 같은 매출 조건이면 어느 도구든 같은 표시가 붙는다
     for (const id of ["fish-audio-drama", "ace-music", "ltx", "mistral-5-nano", "ideogram", "n8n", "dify", "kimi"]) expect(limitsOf(id), id).toEqual(["commercial"]);
     expect(limitsOf("qwen-image")).toEqual(["noncommercial"]);

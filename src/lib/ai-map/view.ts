@@ -13,7 +13,7 @@ export const MARK_NAMES = ["앱·에이전트", "모델·API", "오픈소스·�
 const MARK_OF: Record<Kind, number> = { app: 0, agent: 0, model: 1, api: 1, opensource: 2, framework: 2, skill: 3, benchmark: 3, concept: 3 };
 export const markOf = (kind: Kind) => MARK_OF[kind];
 
-export const LIMIT_NAME: Record<Limit, string> = { korea: "한국 제외", noncommercial: "비상업 조건", commercial: "상업 이용 조건" };
+export const LIMIT_NAME: Record<Limit, string> = { korea: "한국 제외", "korea-part": "일부 한국 제외", noncommercial: "비상업 조건", commercial: "상업 이용 조건" };
 
 /** 라이선스 이름만 적힌 것을 오픈소스로 센다. 비상업·변경 금지와, 판마다 달라 말로 풀어 적은 것은 뺀다 */
 const isOpenLicense = (license: string | null) => license !== null && /^[\w.+ -]+$/.test(license) && !isRestricted(license);

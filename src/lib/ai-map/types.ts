@@ -3,8 +3,8 @@ export type Kind = (typeof KINDS)[number];
 export const TIERS = ["free", "freemium", "paid", "usage", "open", "unknown"] as const;
 export type Tier = (typeof TIERS)[number];
 
-/** 고르기 전에 알아야 할 사용 조건의 종류 */
-export const LIMITS = ["korea", "noncommercial", "commercial"] as const;
+/** 고르기 전에 알아야 할 사용 조건의 종류. korea 는 도구 전체를, korea-part 는 묶어 적은 모델 가운데 일부만 한국에서 못 쓸 때 */
+export const LIMITS = ["korea", "korea-part", "noncommercial", "commercial"] as const;
 export type Limit = (typeof LIMITS)[number];
 
 /** 비상업(NC)이나 변경 금지(ND) 라이선스 */

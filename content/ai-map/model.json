@@ -259,7 +259,7 @@
    "license": null,
    "terms": {
     "limits": [
-     "korea"
+     "korea-part"
     ],
     "note": "Wonder만 한국에서 쓸 수 없다. Spark와 Ember는 제외 목록에 없다"
    },
