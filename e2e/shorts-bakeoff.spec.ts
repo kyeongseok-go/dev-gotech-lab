@@ -1,8 +1,9 @@
 /** 쇼츠 두 편 비교 글 — 소리 없는 반복 영상, 멈춤 단추, 시간 도판 */
 import fs from "node:fs";
 import path from "node:path";
+import { clipScene } from "../src/lib/shorts-clips";
 import { FILMS, minutes, totalMinutes } from "../src/lib/shorts-time";
-import { expect, test, waitForHydration } from "./support/fixtures";
+import { expect, horizontalOverflow, test, waitForHydration } from "./support/fixtures";
 
 const POST = "/blog/cinetic-vs-hyperframes-shorts";
 const DIR = path.resolve(__dirname, "../public/images/blog/cinetic-vs-hyperframes");
@@ -21,6 +22,12 @@ test.describe("반복 영상 파일", () => {
       expect(fs.existsSync(path.join(DIR, clip.replace(".mp4", ".webp"))), `${clip} 포스터`).toBe(true);
     }
   });
+});
+
+test("없는 장면 이름이면 쓸 수 있는 이름을 알려 준다", () => {
+  expect(clipScene("color").clips).toHaveLength(2);
+  expect(() => clipScene("colour")).toThrow(/colour.*color, code/);
+  expect(() => clipScene("toString")).toThrow(/toString/);
 });
 
 test.describe("시간 계산", () => {
@@ -60,6 +67,41 @@ test.describe("글 화면", () => {
     diag.assertClean("반복 영상");
   });
 
+  test("화면을 벗어나면 멈추고, 돌아오면 다시 재생한다", async ({ page }) => {
+    await page.goto(POST);
+    await waitForHydration(page);
+    const pair = page.getByRole("figure", { name: "낱말 하나로 색이 바뀌는 장면" });
+    const videos = pair.locator("video");
+    await pair.scrollIntoViewIfNeeded();
+    await expect.poll(() => videos.evaluateAll(playing)).toBe(2);
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+    await expect.poll(() => videos.evaluateAll(playing)).toBe(0);
+    await pair.scrollIntoViewIfNeeded();
+    await expect.poll(() => videos.evaluateAll(playing)).toBe(2);
+  });
+
+  test("영상 하나를 못 불러와도 단추가 남은 영상의 상태를 따른다", async ({ page }) => {
+    await page.route("**/cinetic-color.mp4", (route) => route.abort());
+    await page.goto(POST);
+    await waitForHydration(page);
+    const pair = page.getByRole("figure", { name: "낱말 하나로 색이 바뀌는 장면" });
+    await pair.scrollIntoViewIfNeeded();
+    await expect.poll(() => pair.locator("video").evaluateAll(playing)).toBe(1);
+    await pair.getByRole("button", { name: "멈춤" }).click();
+    await expect(pair.getByRole("button", { name: "재생" })).toBeVisible();
+  });
+
+  test("영상을 모두 못 불러오면 단추는 재생으로 남는다", async ({ page }) => {
+    await page.route("**/*-color.mp4", (route) => route.abort());
+    await page.goto(POST);
+    await waitForHydration(page);
+    const pair = page.getByRole("figure", { name: "낱말 하나로 색이 바뀌는 장면" });
+    const button = pair.getByRole("button", { name: "재생: 낱말 하나로 색이 바뀌는 장면" });
+    await button.click();
+    await expect.poll(() => pair.locator("video").evaluateAll((vs: HTMLVideoElement[]) => vs.every((v) => v.error && v.paused))).toBe(true);
+    await expect(button).toBeVisible();
+  });
+
   test("움직임 줄이기를 켜면 저절로 재생하지 않고, 단추로는 볼 수 있다", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(POST);
@@ -87,9 +129,11 @@ test.describe("글 화면", () => {
   });
 });
 
-test("좁은 화면에서도 시간 표가 넘치지 않는다", async ({ page }) => {
+test("폭 320px에서 페이지와 시간 표가 넘치지 않는다", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto(POST);
   const figure = page.getByRole("figure", { name: "두 편을 만드는 데 걸린 시간" });
   expect(await figure.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  const { overflow, culprits } = await horizontalOverflow(page);
+  expect(overflow, culprits.join(", ")).toBeLessThanOrEqual(0);
 });
