@@ -14,6 +14,7 @@ import picture
 import plan as planning
 
 SCENE = "A big red toaster stands on a table and a single slice of toast jumps out of it."
+CREDIT = {"text": "© Acme", "license": "MIT", "url": "https://acme.dev"}
 PLAN = {"scene": SCENE, "head": ["Acme Widget", "빌드 시간 35% 단축"], "alt": "빵이 튀어나오는 빨간 토스터 그림"}
 
 
@@ -107,10 +108,118 @@ def test_hand_written_plan_must_match_the_card(sandbox):
 
 def test_official_picture_keeps_its_credit(sandbox):
     png(sandbox / "official.png")
-    credit = {"text": "© Acme", "license": "MIT", "url": "https://acme.dev"}
-    (sandbox / "plan.json").write_text(json.dumps({"9001": {**PLAN, "image": str(sandbox / "official.png"), "credit": credit}}))
+    (sandbox / "plan.json").write_text(json.dumps({"9001": {**PLAN, "image": str(sandbox / "official.png"), "credit": CREDIT}}))
     make.main(["--ids", "9001", "--plan", str(sandbox / "plan.json")])
-    assert stored()["cover"]["kind"] == "official" and stored()["cover"]["credit"] == credit
+    assert stored()["cover"]["kind"] == "official" and stored()["cover"]["credit"] == CREDIT
+
+
+# ── 실패해도 잃지 않기 ────────────────────────────────────
+
+def good_card(sandbox, kind="scene") -> dict:
+    """좋은 그림이 들어 있는 카드를 만들어 둔다."""
+    if kind == "official":
+        png(sandbox / "official.png")
+        plan = {**PLAN, "image": str(sandbox / "official.png"), "credit": CREDIT}
+        (sandbox / "plan.json").write_text(json.dumps({"9001": plan}))
+        make.main(["--ids", "9001", "--plan", str(sandbox / "plan.json")])
+    else:
+        fake_tool(sandbox)
+        make.main(["--ids", "9001"])
+    assert stored()["cover"]["kind"] == kind
+    return stored()
+
+
+def cover_files(sandbox) -> dict[str, bytes]:
+    return {p.name: p.read_bytes() for p in (sandbox / "covers").iterdir()}
+
+
+@pytest.mark.parametrize("failure", ["quota", "tool", "timeout", "twin", "no_plan"])
+def test_failed_redraw_keeps_the_good_picture(sandbox, monkeypatch, capsys, failure):
+    before, files = good_card(sandbox), cover_files(sandbox)
+    kept_raw = (sandbox / "cache" / "9001.png").read_bytes()
+    png(sandbox / "ready.png", box=(50, 600, 500, 700), color="#2040d0")
+    if failure in ("quota", "tool"):
+        fake_tool(sandbox, code=make.EXIT_NO_QUOTA if failure == "quota" else 1)
+    elif failure == "timeout":
+        (sandbox / "gen.sh").write_text("#!/bin/bash\nexec sleep 5\n")
+        monkeypatch.setattr(make, "GEN_TIMEOUT", 0.2)
+    elif failure == "twin":
+        monkeypatch.setattr(make, "similar_card", lambda *_: 7)
+    else:
+        monkeypatch.setattr(planning, "default_client", lambda: None)
+    capsys.readouterr()
+    assert make.main(["--ids", "9001", "--redraw"]) != 0
+    assert stored() == before
+    assert cover_files(sandbox) == files
+    assert (sandbox / "cache" / "9001.png").read_bytes() == kept_raw
+    out = capsys.readouterr().out
+    assert "그대로" in out and "#9001" in out
+
+
+def test_failed_redraw_keeps_the_official_picture(sandbox):
+    before, files = good_card(sandbox, "official"), cover_files(sandbox)
+    fake_tool(sandbox, code=1)
+    (sandbox / "plan.json").write_text(json.dumps({"9001": PLAN}))      # 사람이 장면으로 바꾸려 한 경우
+    assert make.main(["--ids", "9001", "--redraw", "--plan", str(sandbox / "plan.json")]) != 0
+    assert stored() == before and cover_files(sandbox) == files
+
+
+def test_old_files_go_only_after_the_card_data_is_saved(sandbox, monkeypatch):
+    before, files = good_card(sandbox), cover_files(sandbox)
+    png(sandbox / "ready.png", box=(50, 600, 500, 700), color="#2040d0")
+    monkeypatch.setattr(make, "_render", lambda jobs: [Image.new("RGB", (800, 800), "#c9f24b").save(j["out"]) for j in jobs])
+
+    def broken(*_):
+        assert files.items() <= cover_files(sandbox).items(), "자료를 저장하기 전에 옛 그림을 지웠다"
+        raise OSError("디스크가 가득 참")
+    with monkeypatch.context() as m:
+        m.setattr(make, "write_to_page_tsx", broken)
+        assert make.main(["--ids", "9001", "--redraw"]) != 0
+    assert stored() == before and cover_files(sandbox) == files         # 새 파일도 남기지 않는다
+    assert make.main(["--ids", "9001", "--redraw"]) == 0
+    assert stored()["image_url"] != before["image_url"]
+    assert set(cover_files(sandbox)).isdisjoint(files) and len(cover_files(sandbox)) == 2
+
+
+@pytest.mark.parametrize("extra", [[], ["--redraw"]])
+def test_official_card_without_a_plan_is_skipped(sandbox, capsys, extra):
+    before, files = good_card(sandbox, "official"), cover_files(sandbox)
+    fake_tool(sandbox)
+    capsys.readouterr()
+    make.main(["--ids", "9001", *extra])
+    assert stored() == before and cover_files(sandbox) == files
+    assert calls(sandbox) == 0
+    assert "--plan" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("broken", [
+    {"credit": CREDIT},                                   # 출처만 있고 그림이 없음
+    {"credit": CREDIT, "image": ""},
+    {"credit": CREDIT, "image": None},
+    {"site": "/tmp/none.png"},                            # 화면용만 있음
+])
+def test_plan_with_credit_but_no_picture_is_refused(sandbox, broken):
+    (sandbox / "plan.json").write_text(json.dumps({"9001": {**PLAN, **broken}}))
+    with pytest.raises(SystemExit, match="image"):
+        make.main(["--ids", "9001", "--plan", str(sandbox / "plan.json")])
+
+
+def test_one_broken_card_does_not_stop_the_rest(sandbox, monkeypatch, capsys):
+    fake_tool(sandbox)
+    monkeypatch.setattr(make, "similar_card", lambda *_: None)
+    second = make.extract_existing(make.PAGE.read_text(encoding="utf-8"))[1]["id"]
+    original = make._render
+
+    def render(jobs):
+        if jobs[0]["id"] == 9001:
+            raise RuntimeError("렌더 실패: 글꼴을 받지 못함")
+        original(jobs)
+    monkeypatch.setattr(make, "_render", render)
+    monkeypatch.setattr(headline, "problems", lambda *_: [])
+    assert make.main(["--ids", "9001", str(second), "--redraw"]) == 1
+    assert stored()["image_url"] == "/card-news/old.png"
+    out = capsys.readouterr().out
+    assert "글꼴을 받지 못함" in out and "끝: 2장" in out and f"#{second} " in out
 
 
 # ── 제목·장면 검사 ────────────────────────────────────────
