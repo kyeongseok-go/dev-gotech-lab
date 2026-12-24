@@ -1,5 +1,6 @@
 /* 해설 글 도판 — 제품 고르기(ProductLineup) · 클릭 장면(ClickStage) · 승인 시험(ApprovalLab)
    · 피클 무대(PickleStage) · 누구에게 보이나(SeesLab) · 다시 묻나(ConsentLab)
+   · 짧은 영상(ClipPair) · 만든 시간(MakingTime)
    그림은 잉크 선과 주홍 표시 두 가지로만 그린다. 움직임은 transform 과 opacity 만 쓴다. */
 @import "./explainer-rattle.css";
 
@@ -175,6 +176,29 @@
 .consent-now { background: var(--do-primary); }
 .consent-agreed { background: var(--do-on-surface); }
 .consent-line { position: absolute; inset-block: -0.375rem; width: 2px; background: var(--do-primary); outline: 1px solid var(--do-page); }
+
+/* 짧은 영상 나란히(ClipPair) — 두 테마 모두 영상이 돋보이게 어두운 무대를 쓴다 */
+.clip-stage { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.5rem; background: #06081a; }
+.clip-stage video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; background: #06081a; }
+.clip-stage p { padding: 0.625rem 0.25rem 0.25rem; font-size: 0.9375rem; font-weight: 600; color: #f1f2fb; }
+@media (min-width: 640px) { .clip-stage { gap: 1.25rem; padding: 1.25rem 2.5rem 0.75rem; } }
+
+/* 만든 시간(MakingTime) — 렌더 칸만 그 편의 장면으로 채우고 나머지는 무채색 무늬로 구별한다 */
+.making-bar { display: flex; gap: 2px; height: 5rem; margin-top: 0.5rem; }
+.making-bar [data-stage="render"] { background-size: auto 100%; background-repeat: repeat-x; }
+:is(.making-bar > span, .making-key)[data-stage="plan"] { box-shadow: inset 0 0 0 1.5px var(--do-on-surface); }
+:is(.making-bar > span, .making-key)[data-stage="code"] { background: var(--do-on-surface); }
+:is(.making-bar > span, .making-key)[data-stage="check"] { background: repeating-linear-gradient(135deg, var(--do-on-surface) 0 1.5px, transparent 1.5px 6px); box-shadow: inset 0 0 0 1.5px var(--do-on-surface); }
+.making-key { display: inline-block; width: 1rem; height: 1rem; margin: 0 0.625rem 0 -1.625rem; vertical-align: -0.125rem; }
+.making-key[data-stage="render"] { background: linear-gradient(135deg, #154cf7 50%, #ff3a22 50%); }
+.making-table { width: 100%; border-collapse: collapse; border-top: 1px solid var(--do-hairline); font-size: 0.9375rem; color: var(--do-on-surface); }
+.making-table :is(th, td) { padding: 0.5rem 0.75rem; white-space: nowrap; text-align: right; font-weight: 400; border-bottom: 1px solid var(--do-hairline); font-variant-numeric: tabular-nums; }
+.making-table th:first-child { padding-left: 1rem; text-align: left; white-space: normal; word-break: keep-all; overflow-wrap: normal; }
+.making-table tbody tr:not(:last-child) > th { padding-left: 2.625rem; }
+.making-table :is(th, td):last-child { padding-right: 1rem; }
+@media (max-width: 359px) { .making-table :is(th, td) { padding-inline: 0.375rem; } }
+.making-table :is(thead th, tr:last-child > *) { font-weight: 600; }
+.making-table tbody tr:last-child > * { border-bottom: 0; }
 
 @media (prefers-reduced-motion: reduce) {
 	.errand-packet { animation: none; }

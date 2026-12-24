@@ -3,6 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { createElement as h, Fragment } from "react";
 import { toFeedHtml } from "../src/lib/feed-html";
+import { clipScene } from "../src/lib/shorts-clips";
+import { TIME_CAVEAT } from "../src/lib/shorts-time";
 import { expect, test } from "./support/fixtures";
 import { blogs, draftBlogs, PRODUCTION_ORIGIN } from "./support/site";
 
@@ -10,6 +12,7 @@ import { blogs, draftBlogs, PRODUCTION_ORIGIN } from "./support/site";
 const MAX_FEED_BYTES = 1024 * 1024;
 const POST_URL = `${PRODUCTION_ORIGIN}/blog/sample`;
 const EXPLAINER = "skydive-computer-use-explained";
+const BAKEOFF = "cinetic-vs-hyperframes-shorts";
 
 const linkOf = (slug: string) => `${PRODUCTION_ORIGIN}/blog/${slug}`;
 const squash = (text: string) => text.replace(/\s+/g, "");
@@ -79,6 +82,7 @@ test("피드: 공개 글마다 본문 전체가 있고, 초안·상대 주소·�
         html,
         text: body.textContent ?? "",
         code: [...body.querySelectorAll("pre")].map((pre) => pre.textContent ?? ""),
+        tables: [...body.querySelectorAll("table")].map((table) => [...table.rows].map((row) => [...row.cells].map((cell) => cell.textContent ?? ""))),
         steps: [...body.querySelectorAll("ol > li")].map((li) => li.textContent ?? "").filter((t) => t.includes("오가는 것: ")),
         notes: [...body.querySelectorAll("p")].filter((p) => p.textContent?.includes("만져 보는 도판")).map((p) => p.querySelector("a")?.getAttribute("href")),
         tags: [...new Set(elements.map((el) => el.localName))],
@@ -90,7 +94,8 @@ test("피드: 공개 글마다 본문 전체가 있고, 초안·상대 주소·�
     // 화면 본문의 문단. 도판은 피드에서 안내로 바뀌므로 글, 표, Callout, 흐름도 설명을 본다
     const onSite = pages.map(({ slug, html }) => {
       const root = new DOMParser().parseFromString(html, "text/html").querySelector(".lab-prose");
-      const images = [...(root?.querySelectorAll(".lab-fig img") ?? [])].map((img) => img.getAttribute("src") ?? "");
+      // 영상은 피드에서 정지 그림(포스터)으로 바뀐다
+      const images = [...(root?.querySelectorAll(".lab-fig img, video[poster]") ?? [])].map((el) => el.getAttribute("poster") ?? el.getAttribute("src") ?? "");
       root?.querySelectorAll(".lab-fig").forEach((el) => el.remove());
       return { slug, images, blocks: [...(root?.querySelectorAll(":scope > :is(h2,h3,h4,p,ul,ol,blockquote,aside,div:has(> table)), details.flow-step > div > p:first-child") ?? [])].map((el) => el.textContent ?? "") };
     });
@@ -123,4 +128,15 @@ test("피드: 공개 글마다 본문 전체가 있고, 초안·상대 주소·�
   expect(explainer?.notes, "만져 보는 도판 4개는 안내와 원문 링크로").toEqual(Array(4).fill(linkOf(EXPLAINER)));
   expect(explainer?.steps, "흐름도 아홉 단계는 글로").toHaveLength(9);
   expect(explainer?.steps[0]).toContain("말로 하면 먼저 글자로 바꾸는 과정");
+
+  // 영상 도판은 두 편의 정지 그림과 장면 설명, 시간 도판은 화면과 같은 숫자의 표로
+  const bakeoff = parsed.items.find((i) => i.link === linkOf(BAKEOFF));
+  for (const { clips } of [clipScene("color"), clipScene("code")]) {
+    expect(bakeoff?.images).toEqual(expect.arrayContaining(clips.map(({ src }) => `${PRODUCTION_ORIGIN}${src}.webp`)));
+    expect(bakeoff?.tables.some((rows) => clips.every(({ alt }) => rows.flat().includes(alt))), "장면 설명").toBe(true);
+  }
+  const times = bakeoff?.tables.find((rows) => rows.at(-1)?.[0] === "합계");
+  expect(times?.at(-1)).toEqual(["합계", "약 72분", "약 54분", "약 73분"]);
+  expect(times?.find(([stage]) => stage === "전체 렌더")).toEqual(["전체 렌더", "42분", "8분", "12분"]);
+  expect(bakeoff?.text).toContain(TIME_CAVEAT);
 });
