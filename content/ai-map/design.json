@@ -50,6 +50,13 @@
       "why": "MPL-2.0 오픈소스라 자체 서버에 둘 수 있다",
       "alternative": "onlook",
       "source": "https://github.com/penpot/penpot"
+    },
+    {
+      "situation": "코딩 에이전트가 만든 발표 자료를 직접 고칠 때",
+      "pick": "open-artifacts",
+      "why": "내 컴퓨터에서 편집하고 PPTX와 PDF로 내보낸다",
+      "alternative": "claude-design",
+      "source": "https://github.com/openartifactsai/open-artifacts"
     }
   ],
   "tools": [
@@ -488,6 +495,47 @@
       ],
       "claim": null,
       "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "open-artifacts",
+      "name": "Open Artifacts",
+      "maker": "openartifactsai",
+      "kind": "opensource",
+      "oneLine": "코딩 에이전트가 만든 슬라이드, 시안, 문서를 직접 고치는 편집기",
+      "useWhen": "에이전트가 만든 발표 자료나 화면 시안을 내 컴퓨터에서 고치고, 의견을 달아 다시 맡기고 싶을 때",
+      "avoidWhen": "코딩 에이전트를 쓰지 않을 때. 에이전트에 붙여 쓰는 도구이고 플러그인은 Node.js 22.18 이상이 필요하다",
+      "price": {
+        "tier": "open",
+        "note": "프로그램은 무료. 에이전트와 모델 비용은 따로"
+      },
+      "license": "Apache-2.0",
+      "terms": null,
+      "released": "2026-11-19",
+      "latest": {
+        "label": "v0.35.0. 12월 5일 0.23.0부터 지금 이름을 쓴다",
+        "date": "2026-12-23"
+      },
+      "korea": null,
+      "also": [
+        "coding"
+      ],
+      "links": {
+        "site": "https://open-artifacts.ai",
+        "docs": "https://github.com/openartifactsai/open-artifacts/blob/main/docs/overview.md",
+        "repo": "https://github.com/openartifactsai/open-artifacts"
+      },
+      "sources": [
+        {
+          "title": "Open Artifacts 저장소",
+          "url": "https://github.com/openartifactsai/open-artifacts"
+        },
+        {
+          "title": "변경 기록",
+          "url": "https://github.com/openartifactsai/open-artifacts/releases"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
     }
   ]
 }

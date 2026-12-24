@@ -50,6 +50,13 @@
       "why": "에이전트를 컨테이너 안에서 돌린다",
       "alternative": "openclaw",
       "source": "https://github.com/nanocoai/nanoclaw"
+    },
+    {
+      "situation": "앱을 깔지 않고 전화나 카카오톡으로 물어보고 싶을 때",
+      "pick": "modu-ai",
+      "why": "이용료가 없고 에이닷올은 전화와 문자로, 톡톡박사는 카카오톡 안에서 쓴다",
+      "alternative": "pickle",
+      "source": "https://www.korea.kr/news/policyNewsView.do?newsId=148977912"
     }
   ],
   "tools": [
@@ -527,6 +534,57 @@
       ],
       "claim": null,
       "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "modu-ai",
+      "name": "모두의 AI (에이닷올·톡톡박사·이음큐브)",
+      "maker": "SK텔레콤·카카오·KT",
+      "kind": "app",
+      "oneLine": "전화, 문자, 카카오톡, TV로 쓰는 정부 지원 무료 AI 서비스 세 가지",
+      "useWhen": "새 앱을 깔지 않고 전화나 카카오톡으로 정부 혜택과 KTX 같은 생활 일을 물어보고 싶을 때",
+      "avoidWhen": "한 서비스로 다 하려 할 때. 셋의 기능이 다르고, 전화 대신 걸기는 SKT 고객부터 쓸 수 있다",
+      "price": {
+        "tier": "free",
+        "note": "이용료 무료. 이음큐브는 데이터 통화료가 따로 들 수 있다고 안내한다"
+      },
+      "license": null,
+      "terms": null,
+      "released": "2026-12-15",
+      "latest": {
+        "label": "세 서비스가 함께 출시. 국민체험단은 12월 30일까지",
+        "date": "2026-12-15"
+      },
+      "korea": "국산 모델을 쓰는 한국어 서비스. 통신사와 상관없이 쓰고, 에이닷올은 1532-1000으로 전화하거나 문자를 보낸다",
+      "also": [],
+      "links": {
+        "site": "https://ai4all.go.kr/",
+        "docs": null,
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "모두의 AI 공식 안내",
+          "url": "https://ai4all.go.kr/"
+        },
+        {
+          "title": "정책브리핑: 모두의 AI 첫선",
+          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148977912"
+        },
+        {
+          "title": "SK텔레콤: 에이닷올 출시",
+          "url": "https://news.sktelecom.com/233980"
+        },
+        {
+          "title": "카카오: 톡톡박사 출시",
+          "url": "https://www.kakaocorp.com/page/detail/12228"
+        },
+        {
+          "title": "KT: 이음큐브 안내",
+          "url": "https://ax.kt.com/eeumcube"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
     }
   ]
 }

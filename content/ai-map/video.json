@@ -27,7 +27,7 @@
       "situation": "코딩 에이전트에게 설명 영상이나 자막 영상을 맡길 때",
       "pick": "hyperframes",
       "why": "HTML로 장면을 쓰고 MP4로 뽑아 고치기 쉽고 렌더 요금이 없다",
-      "alternative": "runway",
+      "alternative": "cinetic",
       "source": "https://github.com/heygen-com/hyperframes"
     },
     {
@@ -140,7 +140,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-24"
     },
     {
       "id": "gemini-omni",
@@ -292,8 +292,8 @@
       "license": "Apache-2.0",
       "released": null,
       "latest": {
-        "label": "v0.10.64",
-        "date": "2026-12-23"
+        "label": "v0.10.68",
+        "date": "2026-12-24"
       },
       "korea": null,
       "also": [
@@ -312,7 +312,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-24"
     },
     {
       "id": "creatify",
@@ -332,7 +332,7 @@
         "label": "연말 할인 진행 중. 최신 기능 날짜는 확인 못 함",
         "date": null
       },
-      "korea": "75개 넘는 언어를 지원한다고 하나 한국어는 페이지에서 확인 못 함",
+      "korea": "75개 넘는 언어를 지원하고, 안내한 언어 목록에 한국어가 있다",
       "also": [],
       "links": {
         "site": "https://creatify.ai/pricing",
@@ -346,7 +346,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-24"
     },
     {
       "id": "vcat",
@@ -466,7 +466,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-24"
     },
     {
       "id": "muse-video",
@@ -589,6 +589,48 @@
       ],
       "claim": null,
       "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "cinetic",
+      "name": "Cinetic",
+      "maker": "Leonxlnx",
+      "kind": "skill",
+      "oneLine": "코딩 에이전트에게 모션그래픽 연출과 편집을 가르치는 영상 스킬",
+      "useWhen": "Claude Code나 Codex로 출시 영상, 기능 소개, 설명 영상을 만들고 고칠 수 있는 코드까지 받고 싶을 때",
+      "avoidWhen": "설치 없이 앱에서 바로 만들고 싶을 때. 딸린 도구를 쓰려면 Python 3.10 이상과 FFmpeg가 필요하다",
+      "price": {
+        "tier": "open",
+        "note": "스킬은 무료. 에이전트와 모델 비용은 따로. 안내하는 음악과 효과음은 녹음마다 사용 조건이 다르다"
+      },
+      "license": "MIT",
+      "terms": null,
+      "released": "2026-09-28",
+      "latest": {
+        "label": "v3.0.0. 쓰던 렌더러와 함께 쓰는 Cinetic Studio 스킬 추가",
+        "date": "2026-12-16"
+      },
+      "korea": null,
+      "also": [
+        "skills",
+        "coding"
+      ],
+      "links": {
+        "site": "https://github.com/Leonxlnx/cinetic",
+        "docs": "https://github.com/Leonxlnx/cinetic/blob/main/docs/studio.md",
+        "repo": "https://github.com/Leonxlnx/cinetic"
+      },
+      "sources": [
+        {
+          "title": "Cinetic 저장소",
+          "url": "https://github.com/Leonxlnx/cinetic"
+        },
+        {
+          "title": "v3.0.0 변경 내용",
+          "url": "https://github.com/Leonxlnx/cinetic/releases/tag/v3.0.0"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
     }
   ]
 }

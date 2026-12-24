@@ -62,7 +62,7 @@
       "released": null,
       "latest": {
         "label": "GPT Image 2.6(정밀 편집용 Sunburst, 빠른 Flare). gpt-image-2는 2027-02-10 종료 예정",
-        "date": null
+        "date": "2026-11-04"
       },
       "korea": null,
       "also": [
@@ -85,10 +85,14 @@
         {
           "title": "종료 예정 목록",
           "url": "https://developers.openai.com/api/docs/deprecations"
+        },
+        {
+          "title": "OpenAI API 변경 기록",
+          "url": "https://developers.openai.com/api/docs/changelog"
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-24"
     },
     {
       "id": "nano-banana",
@@ -139,23 +143,24 @@
       "name": "FLUX 3.1 · FLUX 3 Image Klein",
       "maker": "Black Forest Labs",
       "kind": "model",
-      "oneLine": "API용 3.1과 내려받는 Klein으로 나뉜 이미지 모델",
+      "oneLine": "API용 3.1(이미지·영상)과 내려받는 이미지 모델 Klein",
       "useWhen": "색 코드와 위치를 지정해 만들거나, 작은 공개 가중치 모델을 내 서버에서 돌리고 싶을 때",
       "avoidWhen": "Klein을 돈 받는 제품에 바로 넣으려 할 때. 상업용 라이선스를 따로 확인해야 한다",
       "price": {
         "tier": "usage",
-        "note": "FLUX 3.1은 100만 화소당 Fast $0.015, Quality $0.030. Klein 상업 라이선스 금액은 확인 못 함"
+        "note": "3.1 이미지 장당 1K $0.015~0.03, 4K $0.11~0.28(12-31까지 25% 할인). 3.1 Video 초당 $0.10부터(1-6까지 25% 할인). Klein 상업 라이선스 금액은 확인 못 함"
       },
       "license": null,
       "terms": { "limits": ["commercial"], "note": "Klein을 돈 받는 제품에 쓰려면 상업용 라이선스를 따로 확인해야 한다" },
       "released": null,
       "latest": {
-        "label": "FLUX 3.1 Image 출시",
-        "date": "2026-12-03"
+        "label": "FLUX 3.1 Video 정식 출시. 소리까지 함께 만든다",
+        "date": "2026-12-09"
       },
       "korea": null,
       "also": [
-        "local"
+        "local",
+        "video"
       ],
       "links": {
         "site": "https://bfl.ai/models/flux-3-image-klein",
@@ -174,10 +179,18 @@
         {
           "title": "공개 가중치 라이선스 안내",
           "url": "https://bfl.ai/open-weights"
+        },
+        {
+          "title": "BFL API 요금",
+          "url": "https://bfl.ai/pricing"
+        },
+        {
+          "title": "BFL 변경 기록",
+          "url": "https://docs.bfl.ai/release-notes"
         }
       ],
       "claim": "회사 주장: 최상위급 이미지 모델 가운데 속도가 가장 빠르다",
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-24"
     },
     {
       "id": "ideogram",
@@ -256,7 +269,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-24"
     },
     {
       "id": "qwen-image",
@@ -509,6 +522,53 @@
       ],
       "claim": null,
       "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "diffusers-js",
+      "name": "Diffusers.js",
+      "maker": "Hugging Face",
+      "kind": "opensource",
+      "oneLine": "브라우저 안에서 이미지·영상·음악 모델을 돌리는 JS 라이브러리",
+      "useWhen": "서버와 API 키 없이 사용자 기기에서 그림을 만드는 웹앱을 시험해 보고 싶을 때",
+      "avoidWhen": "바로 서비스에 넣으려 할 때. 미리보기판이라 API가 바뀔 수 있고 첫 실행에 몇 GB를 받는다",
+      "price": {
+        "tier": "open",
+        "note": "라이브러리는 무료. 불러오는 모델마다 라이선스가 다르고 비상업 모델도 있다"
+      },
+      "license": "Apache-2.0",
+      "terms": null,
+      "released": "2026-12-15",
+      "latest": {
+        "label": "0.0.1-preview.2",
+        "date": "2026-12-16"
+      },
+      "korea": null,
+      "also": [
+        "local",
+        "video",
+        "audio"
+      ],
+      "links": {
+        "site": "https://github.com/huggingface/diffusers.js",
+        "docs": null,
+        "repo": "https://github.com/huggingface/diffusers.js"
+      },
+      "sources": [
+        {
+          "title": "Diffusers.js 저장소",
+          "url": "https://github.com/huggingface/diffusers.js"
+        },
+        {
+          "title": "Diffusers.js 소개 글 원문",
+          "url": "https://raw.githubusercontent.com/huggingface/blog/main/diffusersjs.md"
+        },
+        {
+          "title": "npm 패키지",
+          "url": "https://registry.npmjs.org/@huggingface%2fdiffusers"
+        }
+      ],
+      "claim": "회사 측정: M4 Max에서 한 단계 처리 속도가 PyTorch와 비슷하거나 최대 1.18배",
+      "verifiedAt": "2026-12-24"
     }
   ]
 }

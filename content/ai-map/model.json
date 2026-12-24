@@ -140,7 +140,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-24"
   },
   {
    "id": "gemini",
@@ -186,7 +186,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-24"
   },
   {
    "id": "grok",
@@ -504,7 +504,7 @@
    "avoidWhen": "민감한 자료를 contributor 요금으로 보내려 할 때. 싼 대신 프롬프트가 학습에 쓰인다",
    "price": {
     "tier": "usage",
-    "note": "1M 토큰당 정가 Pro 4 $0.30/$1.20(현재 $0.15/$0.60 표시), Mini 4.5 $0.10/$0.40(1월 6일까지 70% 할인)"
+    "note": "1M 토큰당 정가 Pro 4 $0.30/$1.20(현재 $0.15/$0.60 표시), Mini 4.5 $0.10/$0.40(1월 6일까지 70% 할인, 7일부터 $0.08/$0.32)"
    },
    "license": null,
    "released": null,
@@ -534,7 +534,7 @@
     }
    ],
    "claim": "회사 주장: Mini 4.5가 한국어 평가 3종에서 비교한 국내 공개 모델보다 점수가 높다",
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-24"
   },
   {
    "id": "hyperclova-x",
@@ -573,6 +573,61 @@
    ],
    "claim": null,
    "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "ergo",
+   "name": "Amazon Ergo",
+   "maker": "Amazon",
+   "kind": "model",
+   "oneLine": "코딩과 에이전트 작업에 맞춘 아마존의 공개 가중치 모델",
+   "useWhen": "AWS에서 코딩 에이전트용 모델을 쓰다가 나중에 가중치를 받아 직접 운영할 수도 있을 때",
+   "avoidWhen": "이미지를 넣거나 개인 컴퓨터에서 돌리려 할 때. 글만 받고 가장 작은 가중치도 626GB다",
+   "price": {
+    "tier": "usage",
+    "note": "Bedrock 글로벌 추론 1M 토큰당 입력/출력 $1/$3. 가중치는 무료로 받는다"
+   },
+   "license": null,
+   "terms": {
+    "limits": [
+     "commercial"
+    ],
+    "note": "모델을 API로 제공하는 사업을 하면서 계열사를 더한 매출이 12개월 동안 2,000만 달러를 넘으면 별도 계약이 필요하다"
+   },
+   "released": "2026-12-01",
+   "latest": {
+    "label": "Ergo 1.0 공개. 문맥 1M 토큰",
+    "date": "2026-12-01"
+   },
+   "korea": "Bedrock 서울 리전에서 글로벌 추론으로 부를 수 있다. 한국어 지원 안내는 확인 못 함",
+   "also": [
+    "coding",
+    "local"
+   ],
+   "links": {
+    "site": "https://aws.amazon.com/products/ergo/",
+    "docs": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html",
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "Amazon Ergo 소개",
+     "url": "https://aws.amazon.com/products/ergo/"
+    },
+    {
+     "title": "Bedrock 모델 카드",
+     "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html"
+    },
+    {
+     "title": "Hugging Face 모델 카드",
+     "url": "https://huggingface.co/amazon-fmr/ergo"
+    },
+    {
+     "title": "라이선스 원문",
+     "url": "https://huggingface.co/amazon-fmr/ergo/raw/main/LICENSE.md"
+    }
+   ],
+   "claim": "회사 주장: 발표한 코딩 평가 7종에서 미국 공개 가중치 모델 가운데 가장 앞선다",
+   "verifiedAt": "2026-12-24"
   }
  ]
 }

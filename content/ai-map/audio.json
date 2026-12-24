@@ -50,6 +50,13 @@
       "why": "요청당 $0.10으로 최대 약 5분짜리 곡을 만든다",
       "alternative": "ace-music",
       "source": "https://aistudio.google.com/docs/music-generation"
+    },
+    {
+      "situation": "앱에 실시간 음성 대화를 붙일 때",
+      "pick": "gemini-live",
+      "why": "한국어를 지원하고 API 무료 등급이 있다",
+      "alternative": null,
+      "source": "https://aistudio.google.com/docs/live-api/capabilities"
     }
   ],
   "tools": [
@@ -578,6 +585,55 @@
       ],
       "claim": null,
       "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "gemini-live",
+      "name": "Gemini Live 1",
+      "maker": "Google",
+      "kind": "model",
+      "oneLine": "앱에 실시간 음성 대화를 붙이는 구글 모델",
+      "useWhen": "상담이나 전화 응대처럼 말을 주고받으며 도구까지 부르는 앱을 만들 때",
+      "avoidWhen": "대화를 오래 이어야 할 때. 따로 처리하지 않으면 한 번에 음성 15분, 영상을 함께 쓰면 2분까지다",
+      "price": {
+        "tier": "usage",
+        "note": "무료 등급 있음. 음성은 분당 입력 $0.005, 출력 $0.018. 글은 100만 토큰당 입력 $0.75, 출력 $4.50"
+      },
+      "license": null,
+      "terms": null,
+      "released": "2026-12-16",
+      "latest": {
+        "label": "Live 1 정식 출시. 들으면서 동시에 말하는 Live Duplex 1도 함께 공개",
+        "date": "2026-12-16"
+      },
+      "korea": "지원 언어 목록에 한국어가 있다. Live Duplex 1은 영어에 맞춰져 있다",
+      "also": [
+        "model"
+      ],
+      "links": {
+        "site": "https://aistudio.google.com/docs/live",
+        "docs": "https://aistudio.google.com/docs/live-api/capabilities",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "Gemini Live API 문서",
+          "url": "https://aistudio.google.com/docs/live"
+        },
+        {
+          "title": "Live API 기능과 지원 언어",
+          "url": "https://aistudio.google.com/docs/live-api/capabilities"
+        },
+        {
+          "title": "Gemini API 요금",
+          "url": "https://aistudio.google.com/docs/pricing"
+        },
+        {
+          "title": "Gemini API 변경 기록",
+          "url": "https://aistudio.google.com/docs/changelog"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
     }
   ]
 }
