@@ -92,7 +92,7 @@ test("피드: 공개 글마다 본문 전체가 있고, 초안·상대 주소·�
       const root = new DOMParser().parseFromString(html, "text/html").querySelector(".lab-prose");
       const images = [...(root?.querySelectorAll(".lab-fig img") ?? [])].map((img) => img.getAttribute("src") ?? "");
       root?.querySelectorAll(".lab-fig").forEach((el) => el.remove());
-      return { slug, images, blocks: [...(root?.querySelectorAll(":scope > :is(h2,h3,h4,p,ul,ol,blockquote,aside,div:has(> table)), details > div > p:first-child") ?? [])].map((el) => el.textContent ?? "") };
+      return { slug, images, blocks: [...(root?.querySelectorAll(":scope > :is(h2,h3,h4,p,ul,ol,blockquote,aside,div:has(> table)), details.flow-step > div > p:first-child") ?? [])].map((el) => el.textContent ?? "") };
     });
     return { error: doc.querySelector("parsererror")?.textContent ?? null, items, onSite };
   }, { xml, pages });
