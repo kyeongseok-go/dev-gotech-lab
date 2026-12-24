@@ -12,6 +12,7 @@ import { FlowSteps } from "./flow-steps";
 import { GlanceLab } from "./glance-lab";
 import { MakingTime } from "./making-time";
 import { PickleStage } from "./pickle-stage";
+import { DeadlineLab, IqLab, SignInStage } from "./nomodem-labs";
 import { ProductLineup } from "./product-lineup";
 import { ContractLab, CoverageLab } from "./rattle-labs";
 import { SeesLab } from "./sees-lab";
@@ -145,6 +146,9 @@ const defaultComponents = {
   TrustLayers,
   ClipPair,
   MakingTime,
+  IqLab,
+  DeadlineLab,
+  SignInStage,
 };
 
 interface MDXContentProps {
