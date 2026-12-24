@@ -58,6 +58,11 @@ const CSS = `
   .wide { overflow-x: auto; }
   details { margin-top: 18px; background: #fff; border-radius: 14px; border: 1px solid var(--line); padding: 14px 16px; } summary { cursor: pointer; font-weight: 700; }
   footer { height: 60px; }
+  .posts { list-style: none; padding: 0; margin-top: 22px; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); }
+  .posts a { display: block; height: 100%; min-height: 44px; padding: 11px 16px 12px; background: #fff; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); text-decoration: none; font-weight: 700; line-height: 1.4; }
+  .posts small { display: block; color: var(--soft); font-weight: 500; font-size: 14px; }
+  .posts a:hover { border-color: var(--blue); } .posts [aria-current] { background: var(--ink); border-color: var(--ink); color: #fff; } .posts [aria-current] small { color: #c9cede; }
+  .notes { padding-left: 20px; margin-top: 12px; display: grid; gap: 10px; font-size: 15px; } .notes b { display: block; }
 `;
 
 const JS = `
@@ -86,7 +91,28 @@ const downloads = (folder, count) => `<div class="acts">${Array.from({ length: c
 const copy = (id, label) => `<button type="button" data-copy="${id}">${label}</button>`;
 const used = (count, max, what) => `<b>${what} ${count.toLocaleString("ko")}</b> / ${max.toLocaleString("ko")}자`;
 
-function instagram(sets, root) {
+/** 만든 글을 오가는 자리와, 거절한 글의 까닭 */
+function postList(posts, refused, current) {
+  const kind = (p) => (p.isAuto ? "자동 초안" : "사람이 쓴 원본");
+  const links = posts.map((p) => `<li><a href="${esc(p.id)}.html"${p.id === current ? ' aria-current="page"' : ""}><small>${kind(p)}</small>${esc(p.title)}</a></li>`).join("");
+  const no = refused.map((r) => `<li><b>${esc(r.title)}</b><span style="white-space:pre-line">${esc(r.reason)}</span></li>`).join("");
+  return `<ul class="posts" aria-label="글 고르기">${links}</ul>${no ? `<details><summary>검토에서 거절한 글 ${refused.length}편</summary><ul class="notes">${no}</ul></details>` : ""}`;
+}
+
+/** 자동 초안이 거친 검사와, 나중에 그릴 그림의 장면 설명 */
+function checked({ checks, instagram: sets }) {
+  if (!checks) return "";
+  const count = (list) => new Set(list.map((p) => p.path)).size;
+  const rows = (list) => list.map((p) => `<li><b>${esc(p.text)}</b>${esc(`${p.by}: ${p.why}`)}</li>`).join("");
+  const problems = [["고친 줄", checks.fixed], ["뺀 줄", checks.dropped]].filter(([, list]) => list.length).map(([name, list]) => `<details><summary>${name} ${count(list)}개와 까닭</summary><ul class="notes">${rows(list)}</ul></details>`).join("");
+  const art = sets.map((s) => `<details><summary>${esc(s.name)}에 나중에 그릴 장면</summary><ol class="notes">${s.cards.map((c) => `<li>${esc(c.art)}</li>`).join("")}</ol></details>`).join("");
+  return `<section id="checks"><h2>자동 초안이 거친 검사</h2><p>문장 ${checks.lines}개를 기계로 대조하고, 쓴 쪽과 다른 호출이 원문과 견줬어요. 걸려서 고친 줄 ${count(checks.fixed)}개, 뺀 줄 ${count(checks.dropped)}개, 걸린 시간 ${Math.round(checks.seconds / 60)}분이에요.</p>${problems}${art}</section>`;
+}
+
+const INTRO = "가안은 내 화면이 어디로 가는지를 3D 장면으로, 나안은 클릭 한 번이 지나가는 아홉 단계를 메일 화면으로 보여 줘요.";
+const PLAIN_INTRO = "아직 그림을 그리지 않은 글자 카드예요. 가안은 핵심을 하나씩, 나안은 차례를 따라가며 보여 줘요.";
+
+function instagram(sets, root, isAuto) {
   const one = (set) => {
     const folder = `${root}/instagram/${set.id}`;
     return `<article><h3>${esc(set.name)}</h3><div class="phone" style="margin-top:12px"><div class="who">내 계정</div>${deck(folder, set.alt_text, [1080, 1350])}<div class="text" id="ig-${set.id}">${esc(set.caption)}</div></div>
@@ -94,7 +120,7 @@ function instagram(sets, root) {
       <div class="acts">${copy(`ig-${set.id}`, "캡션 복사")}</div>${downloads(folder, set.alt_text.length)}
       <div class="cut"><figure><img src="${folder}/01.jpg" alt="" style="aspect-ratio:3/4"><figcaption>목록에서 3:4로 잘린 모습</figcaption></figure><figure><img src="${folder}/01.jpg" alt="" style="aspect-ratio:1"><figcaption>정사각으로 잘린 모습</figcaption></figure></div></article>`;
   };
-  return `<section id="instagram"><h2>인스타그램, 둘 중 하나를 골라요</h2><p>가안은 내 화면이 어디로 가는지를 3D 장면으로, 나안은 클릭 한 번이 지나가는 아홉 단계를 메일 화면으로 보여 줘요.</p><div class="pair">${sets.map(one).join("")}</div></section>`;
+  return `<section id="instagram"><h2>인스타그램, 둘 중 하나를 골라요</h2><p>${isAuto ? PLAIN_INTRO : INTRO}</p><div class="pair">${sets.map(one).join("")}</div></section>`;
 }
 
 function threads([link, images], { root, story, og }) {
@@ -123,24 +149,26 @@ const youtube = ({ title, description, tags }, root) => `<section id="youtube"><
 function sources({ story, url }, root) {
   const { lines } = sourcesOf(story, url);
   const row = (name, where) => `<tr><td>${name}</td><td>${where}</td></tr>`;
-  return `<section id="sources"><h2>그림 출처와 문장 근거</h2><table><tbody>
-    ${row("인스타그램 가안의 3D 그림 7장", "ChatGPT로 새로 만들었어요. 글자는 그림 위에 따로 얹었어요.")}
-    ${row("나안, 쓰레드, 네이버 그림", "코드로 그렸어요. 메일과 로그인, 승인 화면은 설명용 예시이고 실제 제품 화면이 아니에요.")}
-    ${row("OpenAI 로고", '<a href="https://openai.com/brand/">OpenAI 브랜드 페이지</a>')}
-    ${row("Freefall, Opensky, DeskDive 로고", '각 저장소: <a href="https://github.com/walidboulanouar/freefall">Freefall</a>, <a href="https://github.com/saadkamal/opensky">Opensky</a>, <a href="https://github.com/lymvista/DeskDive">DeskDive</a>')}
+  const drawn = story.made_by === "auto" ? row("모든 그림", "코드로 만든 글자 카드예요. 사진, 로고, AI 그림은 쓰지 않았어요.") : [
+    row("인스타그램 가안의 3D 그림 7장", "ChatGPT로 새로 만들었어요. 글자는 그림 위에 따로 얹었어요."),
+    row("나안, 쓰레드, 네이버 그림", "코드로 그렸어요. 메일과 로그인, 승인 화면은 설명용 예시이고 실제 제품 화면이 아니에요."),
+    row("OpenAI 로고", '<a href="https://openai.com/brand/">OpenAI 브랜드 페이지</a>'),
+    row("Freefall, Opensky, DeskDive 로고", '각 저장소: <a href="https://github.com/walidboulanouar/freefall">Freefall</a>, <a href="https://github.com/saadkamal/opensky">Opensky</a>, <a href="https://github.com/lymvista/DeskDive">DeskDive</a>'),
+  ].join("");
+  return `<section id="sources"><h2>그림 출처와 문장 근거</h2><table><tbody>${drawn}
     ${row("쓰레드 링크 카드 그림", "블로그의 대표 이미지예요. 실제 카드는 쓰레드가 주소를 읽어 만들어요.")}</tbody></table>
     <details><summary>문장 ${lines.length}개의 원문 근거 보기</summary><div class="wide"><table><thead><tr><th>나가는 문장</th><th>원문</th></tr></thead><tbody>${lines.map((l) => `<tr><td>${esc(l.text)}</td><td>${l.guide ? "안내 문장" : l.quotes.map((q) => esc(q.quote)).join("<br><br>")}</td></tr>`).join("")}</tbody></table></div></details>
     <div class="acts"><a download href="${root}/sources.json">근거 파일 받기</a></div></section>`;
 }
 
-export function previewHtml({ story, url, texts }) {
+export function previewHtml({ story, url, texts, posts, refused }) {
   const root = `../${story.id}`;
   const place = { root, story, og: `${story.id}-og.jpg` };
   return `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>채널별 시안: ${esc(story.source.title)}</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style>${CSS}</style></head><body>
-<header><h1>글 한 편, 채널 네 곳</h1><p>${esc(story.source.title)}. 아직 아무 데도 올리지 않았어요. 주소는 <span style="word-break:break-all">${esc(new URL(url).host)}</span> 기준이라, 도메인을 바꾸면 다시 만들어요.</p></header>
+<header><h1>글 한 편, 채널 네 곳</h1><p>${esc(story.source.title)}. 아직 아무 데도 올리지 않았어요. 주소는 <span style="word-break:break-all">${esc(new URL(url).host)}</span> 기준이라, 도메인을 바꾸면 다시 만들어요.</p>${postList(posts, refused, story.id)}</header>
 <nav aria-label="채널"><div><a href="#instagram">인스타그램</a><a href="#threads">쓰레드</a><a href="#naver">네이버</a><a href="#youtube">유튜브</a><a href="#sources">출처와 근거</a></div></nav>
-<main>${instagram(texts.instagram, root)}${threads(texts.threads, place)}${naver(texts.naver, place)}${youtube(texts.youtube, root)}${sources({ story, url }, root)}</main><footer></footer><script>${JS}</script></body></html>
+<main>${instagram(texts.instagram, root, story.made_by === "auto")}${threads(texts.threads, place)}${naver(texts.naver, place)}${youtube(texts.youtube, root)}${checked(story)}${sources({ story, url }, root)}</main><footer></footer><script>${JS}</script></body></html>
 `;
 }

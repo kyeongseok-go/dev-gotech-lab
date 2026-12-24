@@ -6,7 +6,13 @@ const WIDTH = 1080;
 /** 뛰어내리듯 카드를 넘길수록 하늘이 밝아진다. 흰 글씨가 읽히는 만큼만 밝힌다 */
 const SKIES = ["#0B1A5E", "#0D2272", "#0F2C88", "#10369D", "#1141B2", "#114CC4", "#1157D2", "#1163DE"];
 
-const CSS = `
+/** 앱 창의 머리 */
+export const WINDOW_BAR = `
+  .bar { height: 58px; background: #E8EAF2; display: flex; align-items: center; gap: 13px; padding: 0 24px; }
+  .bar i { width: 20px; height: 20px; border-radius: 50%; }
+`;
+
+const CSS = `${WINDOW_BAR}
   body { color: #fff; }
   .sky { position: absolute; inset: 0; background: linear-gradient(var(--sky) 45%, #7CC4FF 135%); overflow: hidden; }
   .top { position: absolute; left: 76px; right: 76px; top: 138px; }
@@ -14,8 +20,6 @@ const CSS = `
   .end { margin-top: 22px; font-size: 38px; font-weight: 700; color: #FFE45C; }
   .stage { position: absolute; left: 0; top: 560px; width: 1080px; height: 620px; }
   .win { position: absolute; border-radius: 26px; background: #fff; color: #14172b; box-shadow: 0 30px 70px #0007; overflow: hidden; }
-  .bar { height: 58px; background: #E8EAF2; display: flex; align-items: center; gap: 13px; padding: 0 24px; }
-  .bar i { width: 20px; height: 20px; border-radius: 50%; }
   .mail { padding: 34px 44px; }
   .from { display: flex; align-items: center; gap: 22px; }
   .face { width: 78px; height: 78px; border-radius: 50%; background: #FF8FA3; display: grid; place-items: center; font-size: 38px; font-weight: 800; color: #fff; }
@@ -33,7 +37,7 @@ const CSS = `
 `;
 
 /** 여덟 장이 한 장의 하늘로 이어지게, 넓은 그림을 카드마다 한 칸씩 밀어서 보여 준다 */
-function sky(index) {
+export function sky(index) {
   const puff = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#fff" opacity=".16"><circle cx="0" cy="0" r="70"/><circle cx="85" cy="-35" r="95"/><circle cx="190" cy="0" r="75"/><rect x="-70" y="0" width="335" height="72" rx="36"/></g>`;
   const clouds = Array.from({ length: 13 }, (_, i) => puff(260 + i * 700, [700, 1130, 860][i % 3], 1.1 + (i % 4) * 0.25)).join("");
   return `<div class="sky" style="--sky:${SKIES[index]}"><svg width="${WIDTH * 8}" height="1350" style="position:absolute;left:${-index * WIDTH}px;top:0">${clouds}</svg></div>`;
