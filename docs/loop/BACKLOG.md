@@ -25,12 +25,13 @@
 ## 진행 중
 
 - Skydive 쇼츠 영상: 48.6초, 업로드 설정 검사까지 통과(`~/workspace/videos/skydive-explained`). 사람이 소리를 들어 보고 유튜브 로그인하면 비공개로 올린다
-- **툴이 보이는 그림 넣기**: 시안은 경석님이 "너무 좋았다"고 했다. 블로그 대표 이미지는 #30. 피클(#23)과 비교(#27) 글의 그림은 `~/workspace/gotechy-loop/image-pilot/ready/`에 준비됨(합칠 때 넣고 `pnpm og`). Rattle(#28) 그림은 아직 없음. 카드 이미지는 세 방향 가운데 A(장면)를 골라 최근 24장에 넣는 중(`feat/card-images`, #26 위). 시안 http://100.106.3.128:3435/ . 그림은 ChatGPT 먼저, 한도가 끝나면 Genspark(`~/workspace/gotechy-loop/gen-image.sh`)
+- **툴이 보이는 그림 넣기**: 시안은 경석님이 "너무 좋았다"고 했다. 블로그 대표 이미지는 #30. 피클(#23)과 비교(#27) 글의 그림은 `~/workspace/gotechy-loop/image-pilot/ready/`에 준비됨(합칠 때 넣고 `pnpm og`). Rattle(#28) 그림은 아직 없음. 카드 이미지는 A(장면) 방향으로 최근 24장에 넣었고 독립 검토 중(`feat/card-images`, #26 위). 시안 http://100.106.3.128:3435/ . 그림은 ChatGPT 먼저, 한도가 끝나면 Genspark(`~/workspace/gotechy-loop/gen-image.sh`)
 - **내 목소리 쇼츠**(`feat/daily-shorts`): 그림과 "~해요" 해설까지 넣어 두 편을 만들었다(카드 256, 46). 독립 재검토에서 뜻이 바뀌는 사례가 나와 PR을 미뤘다(검토 전문 `~/workspace/gotechy-loop/shorts-review.md`). 규칙으로 뜻을 짐작하던 부분을 걷어내고, 문장마다 원문 근거를 단 대본을 만든 뒤 따로 대조하는 방식으로 바꾸는 중. 그다음 매일 쓸 연결 방식 정하기
-- **도구 소개 쇼츠 비교**(경석님 요청): 같은 대본과 목소리로 Cinetic 편과 HyperFrames 편을 만들어 고른다. 의뢰서 `~/workspace/gotechy-loop/video-bakeoff/BRIEF.md`. Cinetic 편 제작 중. HyperFrames 편은 한 번 완성했지만 마지막 화면에 열리지 않는 옛 주소가 있어 고치는 중. 해설이 "써 본 이야기는 블로그에서"라고 말하므로 **Cinetic 글을 먼저 공개한 뒤에** 올린다. 우리 제작기의 HyperFrames는 0.8.163이고 최신은 0.10.65다
-- **여러 채널에 내보내기**(경석님 요청): 채널마다 다른 디자인으로 내보낸다. 조사는 끝났다(`~/workspace/gotechy-loop/channels/`의 `RESEARCH.md`, `DOMAIN.md`, `AGENTS.md`). 연결 순서는 유튜브 → 쓰레드 → 인스타그램 → 링크드인이고, 네이버 블로그는 초안까지만 만들고 사람이 발행한다. 지금은 Skydive 글로 채널별 묶음 시안을 만드는 중(`feat/channel-kit`, 의뢰서 `KIT-BRIEF.md`)
+- **도구 소개 쇼츠 비교**(경석님 요청): 같은 대본과 목소리로 Cinetic 편과 HyperFrames 편을 만들어 고른다. 의뢰서 `~/workspace/gotechy-loop/video-bakeoff/BRIEF.md`. Cinetic 편은 완성했다(25.2초). HyperFrames 편(25.5초)은 마지막 장면의 작은 흠을 고치는 중. 해설이 "써 본 이야기는 블로그에서"라고 말하므로 **Cinetic 글을 먼저 공개한 뒤에** 올린다. 우리 제작기의 HyperFrames는 0.8.163이고 최신은 0.10.65다
+- **여러 채널에 내보내기**(경석님 요청): 채널마다 다른 디자인으로 내보낸다. 조사는 끝났다(`~/workspace/gotechy-loop/channels/`의 `RESEARCH.md`, `DOMAIN.md`, `AGENTS.md`). 연결 순서는 유튜브 → 쓰레드 → 인스타그램 → 링크드인이고, 네이버 블로그는 초안까지만 만들고 사람이 발행한다. Skydive 글로 채널별 묶음 시안을 만들었다(`feat/channel-kit`, PR은 인스타그램 방향을 고른 뒤). 남은 일: 글에서 원본 JSON을 만들고 뜻까지 검토하는 단계, 그림 프롬프트, 게시 스크립트(계정 연결 뒤)
   - 하지 않는 것: 네이버 자동 로그인·게시(약관 위반), X·링크드인·메타의 브라우저 자동화, GeekNews 자동 등록과 자동 읽기, 같은 전문을 여러 곳에 복사
   - 쓰레드·인스타그램 첫 글은 로그아웃한 브라우저에서 보이는지 확인한다. 앱을 공개해야 하면 개인정보처리방침과 데이터 삭제 안내 쪽이 필요하다
+- **글: 같은 대본으로 Cinetic과 HyperFrames에 쇼츠를 맡긴 기록**(`feat/post-cinetic`): 쓰는 중. 도구 소개 쇼츠가 이 글을 가리킨다
 
 ## 다음 후보
 
@@ -39,7 +40,6 @@
 | 11 | AI 도구 지도 매일 갱신 | 회전마다 분야 한둘을 다시 확인하고 새 도구를 더한다. 확인일을 화면에 보인다 |
 | 9 | 해설 도판 코드를 필요한 글에서만 받기 | 글 페이지 JS가 191.3KB에서 196.0KB로 늘었다(원인 추정, 미확정) |
 | 9 | 공개 글 전체에 요약(`tldr`)과 읽을 사람·읽고 나면 할 수 있는 일 | 요약이 있는 글이 거의 없다. `feat/post-connections` 머지 뒤 |
-| 10 | 글: Cinetic을 직접 돌려 본 기록 | 도구 소개 쇼츠가 이 글을 가리킨다. 렌더 결과와 명령은 `cinetic-test/`, `video-bakeoff/`에 있다. 경석님이 써 본 것처럼 쓰지 않는다 |
 | 9 | 해설 글: 5달러 칩으로 4G 접속(NoModem) | 자료 `research/nomodem-facts.md`. 송신 방법은 쓰지 않는다 |
 | 8 | 읽는 순서가 있는 묶음 페이지(`/series/[id]`) | 시리즈 2개가 이미 정의돼 있다 |
 | 8 | "먼저 예측하고 확인하기" 도판 1종 | 요소당 gzip 10KB 이하 |
@@ -47,6 +47,7 @@
 
 ## 경석님 결정 대기
 
+- 인스타그램 시안 가안(3D 장면)과 나안(화면 따라가기) 가운데 하나, 쓰레드에 먼저 올릴 것
 - 도메인 구매: 비어 있는 `gotechy.dev`를 Cloudflare에서 사는 것을 추천(첫해 $8.20, 갱신 $12.20, 세금 제외). `gotechy.app`은 2026-06-05에 누군가 등록했으니 경석님 것인지 확인
 - openBot이 어느 제품을 말하는지(같은 이름이 여럿)
 - SafeShare 주소(`pdfweblink.pages.dev`)가 없는 주소로 나온다. 프로젝트와 쇼케이스가 이 주소로 연결하고 "서비스 운영 중"이라고 적혀 있다. 새 주소를 받거나 "운영 종료"로 바꿔야 한다.
