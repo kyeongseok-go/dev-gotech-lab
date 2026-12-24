@@ -3,6 +3,10 @@ title: "YouTube Shorts 자동 제작 파이프라인 — 9단계 영상 자동�
 slug: youtube-shorts-automation-pipeline
 date: 2026-04-11
 description: "YouTube 영상 URL 하나로 3분짜리 오리지널 쇼츠를 자동 생성하는 9단계 파이프라인. FastAPI + Celery + Claude + Gemini + FFmpeg 풀스택 자동화."
+tldr:
+  - "대본부터 나레이션, 자막, 합성, 업로드까지 거의 다 자동화했어요. 글을 쓸 때 수동 단계는 영상 클립 생성 하나였어요."
+  - "단계마다 결과를 저장해 둬요. 5단계에서 멈춰도 1~4단계 결과는 살아 있어서 5단계부터 다시 시작할 수 있어요."
+  - "무료 API에는 대신 쓸 것을 정해 두세요. 이미지 한도가 차면 스톡 이미지로, 음성 한도가 차면 Edge-TTS로 바꿔요."
 cover:
   src: /images/covers/youtube-shorts-automation-pipeline.webp
   alt: "펠트로 만든 공장에 필름이 들어가 원고, 마이크, 가위, 물감을 거쳐 세로 화면 영상으로 나오는 모습"

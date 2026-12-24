@@ -3,6 +3,10 @@ title: "SafeShare 개발기 — Cloudflare 풀스택으로 서버비 0원 문서
 slug: safeshare-dev-story
 date: 2026-04-11
 description: "가입 없이 PDF를 공유하는 SafeShare를 Cloudflare Pages + R2 + D1 + Workers로 만들었어요. 서버비 0원으로 운영하는 방법."
+tldr:
+  - "PDF를 끌어다 놓으면 만료되는 공유 링크가 바로 생겨요. 받는 사람도 가입 없이 열어 볼 수 있어요."
+  - "Cloudflare를 고른 핵심은 파일 저장소 R2예요. 파일을 아무리 내려받아도 전송 비용이 0원이에요."
+  - "개인정보가 담길 수 있는 문서라면 저장소를 비공개로 두고, 만료를 확인한 뒤 보여 주고, 기한이 지나면 지우세요."
 cover:
   src: /images/covers/safeshare-dev-story.webp
   alt: "모래시계가 달린 빨간 고리에 꿰인 문서 한 장이 학교에서 휴대전화로 건너가는 모습"
