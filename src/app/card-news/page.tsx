@@ -14,6 +14,19 @@ export const metadata: Metadata = {
 export const CARD_NEWS_DATA: CardNewsItem[] = [
 /* TECH-NEWS-PIPELINE-DATA:START */
   {
+    id: 257,
+    slug: "claude-56-kills-guaranteed-json-outputs-and-bills-you-when-i",
+    title: "Claude 5.6, JSON 출력 보장 사라졌다",
+    summary: "Anthropic이 문서를 고쳐, Claude 5.5 이후 모델은 출력이 스키마와 다를 수 있다고 알렸다. 스키마를 어겨도 API는 성공으로 응답하고, 응답 속 실패 플래그로만 알려준다. 실패한 스키마 응답도 과금되며, Anthropic은 max_tokens를 두 배 가량 늘리라고 권한다.",
+    content: "",
+    category: "ai",
+    image_url: "/card-news/claude-56-kills-guaranteed-json-outputs-and-bills-you-when-i.png",
+    external_link: "https://www.notebookcheck.net/Anthropic-announces-Claude-5-6-kills-guaranteed-JSON-outputs-and-bills-you-when-it-fails.1485918.0.html",
+    tags: ["Claude 5.6", "JSON 스키마", "Anthropic API"],
+    created_at: "2026-12-24",
+    span: "",
+  },
+  {
     id: 256,
     slug: "quoting-artificial-analysis",
     title: "Claude Opus 5.6, 지능 지수 1위 올라",

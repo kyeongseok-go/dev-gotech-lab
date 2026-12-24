@@ -1,7 +1,7 @@
 import { CARD_NEWS_DATA } from "@/app/card-news/page";
 import { SHOWCASE_PROJECT_LINKS } from "@/lib/case-studies";
 import { toCardView } from "@/lib/card-news";
-import { getPublishedBlogs, getPublishedProjects, getPublishedShowcase } from "@/lib/content";
+import { getBodyLinks, getPublishedBlogs, getPublishedProjects, getPublishedShowcase } from "@/lib/content";
 import { POST_PROJECT_LINKS, SERIES } from "@/lib/series";
 import { buildGraph, type DocLink, type GraphData, type SourceDoc } from "./build-graph";
 
@@ -46,7 +46,7 @@ export function collectDocLinks(): DocLink[] {
     const slugs = getPublishedBlogs().map((p) => p.slug).filter((s) => def.pattern.test(s)).sort((a, b) => order(a) - order(b));
     return slugs.slice(1).map((slug, i): DocLink => [`post:${slugs[i]}`, `post:${slug}`]);
   });
-  return [...toProjects, ...inSeries];
+  return [...toProjects, ...inSeries, ...getBodyLinks()];
 }
 
 export function getSiteGraph(): GraphData {
