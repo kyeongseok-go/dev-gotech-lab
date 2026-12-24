@@ -149,10 +149,11 @@ test.describe("푸터", () => {
     const footer = page.locator("footer");
     const index = footer.getByRole("navigation", { name: "사이트 목차" }).getByRole("link");
     const hrefs = await index.evaluateAll((els) => els.map((e) => e.getAttribute("href")));
-    expect(hrefs).toEqual(["/blog", "/projects", "/showcase", "/card-news", "/about", "/subscribe"]);
+    expect(hrefs).toEqual(["/blog", "/projects", "/showcase", "/card-news", "/graph", "/ai-map", "/about", "/subscribe"]);
+    const names: Record<string, string> = { "/card-news": "Card News", "/graph": "지식 그래프", "/ai-map": "AI 도구 지도" };
     for (const href of hrefs) {
       await gotoReady(page, "/");
-      await page.locator("footer").getByRole("link", { name: new RegExp(`^${href === "/card-news" ? "Card News" : href!.slice(1)}`, "i") }).first().click();
+      await page.locator("footer").getByRole("link", { name: new RegExp(`^${names[href!] ?? href!.slice(1)}`, "i") }).first().click();
       await expect(page).toHaveURL(new RegExp(`${href}$`));
     }
     await gotoReady(page, "/");

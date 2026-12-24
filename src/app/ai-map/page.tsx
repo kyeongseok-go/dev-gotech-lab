@@ -46,7 +46,9 @@ export default function AiMapPage() {
         <div className="mb-5 flex items-baseline justify-between gap-6 border-t border-on-surface pt-3">
           <span className="section-label">{TITLE}</span>
           <span className="font-code text-xs tabular text-on-surface-muted">
-            도구 <span className="text-on-surface">{map.toolCount}</span>개, {checkedRange(map.checkedFrom, map.checkedOn)}
+            도구 <span className="text-on-surface">{map.toolCount}</span>개
+            {/* 좁은 화면은 아래 안내에서 날짜를 보여 준다 */}
+            <span className="hidden sm:inline">, {checkedRange(map.checkedFrom, map.checkedOn)}</span>
           </span>
         </div>
         <div className="grid grid-cols-12 items-end gap-x-6 gap-y-4">
