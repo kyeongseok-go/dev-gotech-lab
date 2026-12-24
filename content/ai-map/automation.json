@@ -77,8 +77,8 @@
       },
       "released": null,
       "latest": {
-        "label": "안정판 3.7.5. 큰 판올림인 3.0은 2026-10-27에 나왔다",
-        "date": "2026-12-23"
+        "label": "안정판 3.7.6. 큰 판올림인 3.0은 2026-10-27에 나왔다",
+        "date": "2026-12-24"
       },
       "korea": null,
       "also": [
@@ -104,7 +104,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-24"
     },
     {
       "id": "zapier",
@@ -116,16 +116,16 @@
       "kind": "app",
       "oneLine": "업무 앱을 설치 없이 이어 주는 구독형 자동화 서비스",
       "useWhen": "서버를 두지 않고 많이 쓰는 업무 앱끼리 빨리 이어야 할 때",
-      "avoidWhen": "실행량이 많거나 AI 단계를 자주 쓸 때. AI 단계는 작업 여러 개로 계산될 수 있다",
+      "avoidWhen": "실행량이 많거나 AI 단계를 자주 쓸 때. AI 단계는 모델 등급에 따라 한 번에 1~5작업으로 계산된다",
       "price": {
         "tier": "freemium",
-        "note": "무료 월 100작업, Professional $29.99(연 결제 $19.99), Team $103.50(연 결제 $69)(월)"
+        "note": "무료 월 100작업, Professional $29.99(연 결제 $19.99), Team $103.50(연 결제 $69)(월). MCP 호출은 2027-01-05까지 무료이고 그 뒤 1작업씩 센다"
       },
       "license": null,
       "released": null,
       "latest": {
-        "label": "공유 MCP 서버 추가. MCP 호출은 2027-01-05까지 무료",
-        "date": "2026-10-19"
+        "label": "Claude, ChatGPT 같은 에이전트가 만든 자동화를 Zapier에서 돌리는 Next Gen Zaps를 모든 요금제에 공개(베타)",
+        "date": "2026-12-01"
       },
       "korea": null,
       "also": [],
@@ -142,10 +142,18 @@
         {
           "title": "Zapier 변경 기록",
           "url": "https://zapier.com/changelog"
+        },
+        {
+          "title": "Zapier 작업 계산표",
+          "url": "https://zapier.com/pricing/rates"
+        },
+        {
+          "title": "Next Gen Zaps 공개 안내",
+          "url": "https://community.zapier.com/next-gen-zaps-144/now-in-open-beta-next-gen-zaps-54150"
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-24"
     },
     {
       "id": "make",
@@ -190,7 +198,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-24"
     },
     {
       "id": "dify",
@@ -240,7 +248,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-24"
     },
     {
       "id": "activepieces",
@@ -279,7 +287,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-24"
     },
     {
       "id": "windmill",
@@ -327,7 +335,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-24"
     },
     {
       "id": "sim",
@@ -345,7 +353,7 @@
       "terms": null,
       "released": null,
       "latest": {
-        "label": "v0.9.90",
+        "label": "v0.9.91",
         "date": "2026-12-23"
       },
       "korea": null,
@@ -368,7 +376,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-24"
     },
     {
       "id": "node-red",
@@ -402,7 +410,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-24"
     },
     {
       "id": "trigger-dev",
@@ -442,7 +450,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-24"
     },
     {
       "id": "power-automate",
@@ -459,7 +467,7 @@
       "license": null,
       "released": null,
       "latest": {
-        "label": "최근 변경 기록은 확인 못 함",
+        "label": "데스크톱판 2612가 12월 중순에 한국까지 배포됐다",
         "date": null
       },
       "korea": "한국어 페이지에 원화 요금이 있다",
@@ -475,10 +483,14 @@
         {
           "title": "Power Automate 한국 요금",
           "url": "https://www.microsoft.com/ko-kr/power-platform/products/power-automate/pricing"
+        },
+        {
+          "title": "Power Automate 데스크톱판 배포 기록",
+          "url": "https://learn.microsoft.com/en-us/power-platform/released-versions/power-automate-desktop"
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-24"
     },
     {
       "id": "chatgpt-workspace-agents",
@@ -490,13 +502,13 @@
       "avoidWhen": "개인 요금제로 쓸 때. Business, Enterprise, Edu, Teachers에서만 된다",
       "price": {
         "tier": "usage",
-        "note": "해당 ChatGPT 요금제에 더해 크레딧으로 과금(2026-05-06부터)"
+        "note": "해당 ChatGPT 요금제에 더해 쓴 토큰만큼 크레딧으로 과금(2026-07-06부터). Business는 기본 사용량이 들어 있다. Enterprise·Edu 요금표는 GPT-5.6 실행 한 번을 보통 5~25크레딧으로 적는다"
       },
       "license": null,
       "released": "2026-04-22",
       "latest": {
-        "label": "출시 뒤 크레딧 과금 시작. Agent Builder는 2026-11-30에 끝났다",
-        "date": "2026-05-06"
+        "label": "무료 기간이 끝나고 토큰 사용량 기준 과금으로 바뀌었다. Agent Builder는 2026-11-30에 끝났다",
+        "date": "2026-07-06"
       },
       "korea": null,
       "also": [
@@ -515,10 +527,18 @@
         {
           "title": "OpenAI 종료 목록",
           "url": "https://developers.openai.com/api/docs/deprecations"
+        },
+        {
+          "title": "ChatGPT Business 변경 기록",
+          "url": "https://help.openai.com/en/articles/11391654-chatgpt-business-release-notes"
+        },
+        {
+          "title": "ChatGPT 크레딧 요금표",
+          "url": "https://help.openai.com/en/articles/11481834-chatgpt-rate-card-business-enterpriseedu-credit-based-pricing"
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-24"
     }
   ]
 }

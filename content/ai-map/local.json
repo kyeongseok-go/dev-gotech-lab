@@ -84,7 +84,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-24"
   },
   {
    "id": "llama-cpp",
@@ -125,7 +125,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-24"
   },
   {
    "id": "lm-studio",
@@ -146,7 +146,7 @@
    "license": null,
    "released": null,
    "latest": {
-    "label": "앱 0.4.32, Bionic 1.2.8(12-22)",
+    "label": "앱 0.4.32, Bionic 1.2.9(12-24)",
     "date": "2026-12-19"
    },
    "korea": null,
@@ -158,8 +158,12 @@
    },
    "sources": [
     {
-     "title": "LM Studio 변경 기록",
+     "title": "LM Studio Bionic 변경 기록",
      "url": "https://lmstudio.ai/changelog"
+    },
+    {
+     "title": "LM Studio 앱 변경 기록",
+     "url": "https://lmstudio.ai/changelog/lmstudio"
     },
     {
      "title": "LM Studio 요금",
@@ -171,7 +175,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-24"
   },
   {
    "id": "mlx-lm",
@@ -209,7 +213,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-24"
   },
   {
    "id": "vllm",
@@ -247,7 +251,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-24"
   },
   {
    "id": "sglang",
@@ -285,7 +289,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-24"
   },
   {
    "id": "open-webui",
@@ -324,7 +328,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-24"
   },
   {
    "id": "qwen4-35b-a3b",
@@ -362,7 +366,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-24"
   },
   {
    "id": "muse-glimmer",
@@ -371,7 +375,7 @@
    "kind": "model",
    "oneLine": "도구 사용과 긴 작업에 맞춘 Meta의 300억 매개변수 공개 모델",
    "useWhen": "GPU 한 장이나 메모리가 넉넉한 맥에서 로컬 에이전트용 모델을 찾을 때",
-   "avoidWhen": "Ollama 기본 태그로 1.5를 기대할 때. 12월 23일 기준 그 태그는 넉 달 전 파일(18GB)이다",
+   "avoidWhen": "Ollama 기본 태그로 1.5를 기대할 때. 12월 24일 기준 그 태그는 넉 달 전 파일(18GB)이다. 1.5는 Meta의 GGUF(15.7GB)를 따로 받고 안내 문서대로 준비해야 한다",
    "price": {
     "tier": "open",
     "note": "가중치 무료"
@@ -397,10 +401,14 @@
     {
      "title": "Ollama 파일 목록",
      "url": "https://ollama.com/library/muse-glimmer/tags"
+    },
+    {
+     "title": "Muse Glimmer 1.5 GGUF",
+     "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF"
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-24"
   },
   {
    "id": "gemma-4",
@@ -445,7 +453,46 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-24"
+  },
+  {
+   "id": "loyal-6gb",
+   "name": "Loyal 6GB",
+   "aliases": [
+    "로열 6GB"
+   ],
+   "maker": "Loyal AI",
+   "kind": "model",
+   "oneLine": "270억 매개변수를 6.16GB 파일 하나로 줄인 개인 비서용 공개 모델",
+   "useWhen": "메모리가 빠듯한 컴퓨터에서 도구를 부르는 개인 비서를 시험해 보고 싶을 때",
+   "avoidWhen": "받아서 바로 켜고 싶을 때. 모델 카드가 정한 llama.cpp 판에 패치를 적용해 직접 빌드해야 한다. 아직 학습 중인 첫 판이다",
+   "price": {
+    "tier": "open",
+    "note": "가중치 무료"
+   },
+   "license": "Apache-2.0",
+   "released": "2026-12-16",
+   "latest": {
+    "label": "첫 공개 판",
+    "date": "2026-12-16"
+   },
+   "korea": null,
+   "also": [
+    "assistant"
+   ],
+   "links": {
+    "site": "https://huggingface.co/LoyalAI/loyal-6gb",
+    "docs": null,
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "Loyal 6GB 모델 카드",
+     "url": "https://huggingface.co/LoyalAI/loyal-6gb"
+    }
+   ],
+   "claim": "회사 주장: 도구 호출 시험 BFCL v3에서 76.2점으로, 바탕이 된 Qwen3.8 27B 원본(71.2점)보다 높다",
+   "verifiedAt": "2026-12-24"
   },
   {
    "id": "mistral-5-nano",
@@ -490,10 +537,14 @@
     {
      "title": "Ollama 파일 크기",
      "url": "https://ollama.com/library/mistral-5-nano/tags"
+    },
+    {
+     "title": "Mistral 5 Nano 라이선스",
+     "url": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/main/LICENSE.md"
     }
    ],
    "claim": "회사 주장: 비용 대비 지능이 공개 모델 가운데 가장 높다",
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-24"
   },
   {
    "id": "kanana-2",
@@ -536,7 +587,56 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-24"
+  },
+  {
+   "id": "kanana-2-o",
+   "name": "Kanana-2-o 1.3B",
+   "aliases": [
+    "카나나 오"
+   ],
+   "maker": "카카오",
+   "kind": "model",
+   "oneLine": "글, 이미지, 소리를 함께 알아듣고 글로 답하는 카카오의 소형 모델",
+   "useWhen": "한국어 받아쓰기, 문서 사진 읽기, 음성 명령을 작은 모델 하나로 내 서버에서 처리해 보고 싶을 때",
+   "avoidWhen": "답을 목소리로 들어야 하거나 모델 자체를 되팔 때. 답은 글로만 나오고, 재판매는 카카오의 상업 허가가 필요하다",
+   "price": {
+    "tier": "open",
+    "note": "가중치 무료. 모델 재판매는 별도 상업 허가"
+   },
+   "license": null,
+   "terms": {
+    "limits": [
+     "commercial"
+    ],
+    "note": "모델 자체를 되팔려면 카카오의 상업 허가를 따로 받아야 한다"
+   },
+   "released": "2026-12-11",
+   "latest": {
+    "label": "kanana-2-o-1.3b",
+    "date": "2026-12-11"
+   },
+   "korea": "한국 회사가 만든 모델이고 한국어와 영어를 지원한다. 자체 서비스에 쓰는 것은 추가 허가 없이 된다",
+   "also": [
+    "audio"
+   ],
+   "links": {
+    "site": "https://huggingface.co/kakaocorp/kanana-2-o-1.3b",
+    "docs": null,
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "Kanana-2-o 1.3B 모델 카드",
+     "url": "https://huggingface.co/kakaocorp/kanana-2-o-1.3b"
+    },
+    {
+     "title": "Kanana-2-o 라이선스",
+     "url": "https://huggingface.co/kakaocorp/kanana-2-o-1.3b/blob/main/LICENSE"
+    }
+   ],
+   "claim": "회사 주장: 최대 7명이 20분까지 나눈 대화를 말한 사람별로 받아쓴다",
+   "verifiedAt": "2026-12-24"
   },
   {
    "id": "k-exaone",
@@ -579,7 +679,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-24"
   }
  ]
 }
