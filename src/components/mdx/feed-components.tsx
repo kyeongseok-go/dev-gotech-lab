@@ -59,5 +59,11 @@ export function feedComponents(postUrl: string) {
     PickleStage: interactive("피클에게 맡긴 일이 흘러가는 길"),
     SeesLab: interactive("내 정보가 누구에게 보이는지 확인하기"),
     ConsentLab: interactive("결제 금액이 바뀌면 다시 묻는지 확인하기"),
+    CompareErrands: interactive("맡길 일에 따라 먼저 시도해 볼 서비스 찾기"),
+    CompareGround: interactive("세 서비스가 어디까지 닿는지 그린 지도"),
+    CompareStops: interactive("세 서비스가 멈추고 묻는 자리"),
+    CoverageLab: interactive("테스트가 확인한 칸과 확인하지 않은 칸"),
+    ContractLab: interactive("계약을 바꾸면 어떤 구현이 통과하는지 확인하기"),
+    TrustLayers: interactive("Rattle의 증명이 닿는 층과 믿어야 하는 층"),
   };
 }
