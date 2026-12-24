@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ALL_CATEGORIES, BlogCount, BlogFilter, BlogFilterView, type BlogEntry } from "@/components/blog/blog-filter";
 import { LeadPost } from "@/components/blog/lead-post";
-import { PostRow } from "@/components/blog/post-row";
+import { ListRow } from "@/components/blog/list-row";
 import {
   getPublishedBlogs,
   getAllCategories,
@@ -43,8 +43,8 @@ export default function BlogPage() {
       slug: post.slug,
       category: post.category,
       tags: post.tags,
-      row: <PostRow {...rowProps} />,
-      leadRow: i === 0 ? <LeadPost {...rowProps} /> : undefined,
+      row: <ListRow {...rowProps} />,
+      leadRow: i === 0 && post.cover ? <LeadPost {...rowProps} cover={post.cover} /> : undefined,
     };
   });
 
@@ -77,6 +77,7 @@ export default function BlogPage() {
       <Suspense fallback={<BlogFilterView {...filterProps} activeCategory={ALL_CATEGORIES} activeTag="" />}>
         <BlogFilter {...filterProps} />
       </Suspense>
+      <p className="mt-4 type-small text-on-surface-muted">그림은 AI로 새로 그렸거나 만든 곳이 공개한 것입니다. 출처는 글마다 그림 아래에 적었습니다.</p>
     </main>
   );
 }

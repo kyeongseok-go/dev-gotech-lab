@@ -14,6 +14,8 @@ const PRODUCTION = "https://dev-gotech-lab.kugll9606.workers.dev";
 const scripts = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).scripts as Record<string, string>;
 const VELITE_COMMAND = scripts.content.split("&&")[0].trim();
 
+const COVER_SUFFIXES = ["", "-1080", "-480"];
+
 let dir: string;
 test.beforeEach(() => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), "content-build-"));
@@ -21,10 +23,17 @@ test.beforeEach(() => {
   fs.copyFileSync(path.join(ROOT, "velite.config.ts"), path.join(dir, "velite.config.ts"));
   for (const name of ["projects", "showcase"]) fs.cpSync(path.join(ROOT, "content", name), path.join(dir, "content", name), { recursive: true });
   fs.mkdirSync(path.join(dir, "content/blog"));
+  fs.mkdirSync(path.join(dir, "public/images/covers"), { recursive: true });
+  for (const size of COVER_SUFFIXES) copyCover("sample", size);
   write("target", { body: "본문" });
   write("draft-post", { draft: true, body: "[아직 없는 글](/blog/later)" });
 });
 test.afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+/** 저장소에 있는 진짜 대표 그림을 이름만 바꿔 임시 폴더에 둔다 */
+function copyCover(name: string, suffix: string) {
+  fs.copyFileSync(path.join(ROOT, `public/images/covers/skydive-computer-use-explained${suffix}.webp`), path.join(dir, `public/images/covers/${name}${suffix}.webp`));
+}
 
 function write(slug: string, { body = "본문", front = "", draft = false, date = "2026-04-11" }) {
   const head = [`title: ${slug}`, `slug: ${slug}`, `date: ${date}`, `draft: ${draft}`, ...(front ? [front] : [])];
@@ -37,8 +46,8 @@ function build() {
   return { code: run.status, output: run.stdout + run.stderr };
 }
 
-const linksOf = (slug: string) =>
-  (JSON.parse(fs.readFileSync(path.join(dir, ".velite/blogs.json"), "utf8")) as BlogDoc[]).find((b) => b.slug === slug)!.links;
+const docOf = (slug: string) => (JSON.parse(fs.readFileSync(path.join(dir, ".velite/blogs.json"), "utf8")) as BlogDoc[]).find((b) => b.slug === slug)!;
+const linksOf = (slug: string) => docOf(slug).links;
 
 test("여러 표기의 글 링크를 모으고, 링크가 아닌 것은 세지 않는다", () => {
   const good = ["inline", "ref", "single", "expr", "absolute", "nested", "after-fence"];
@@ -71,6 +80,46 @@ test("올바른 수정 기록은 통과한다", () => {
   expect(code, output).toBe(0);
 });
 
+const cover = ({ src = "/images/covers/sample.webp", alt = "빈 의자 앞에서 혼자 움직이는 커서", kind = "generated", rest = "" } = {}) =>
+  `cover:\n  src: ${src}\n  alt: "${alt}"\n  kind: ${kind}${rest}`;
+const SOURCE = "\n  source:\n    name: ParkMate\n    url: https://example.com/press\n    license: 직접 만든 서비스";
+
+test("대표 그림을 적으면 크기를 함께 내보낸다(공식 그림은 출처까지)", () => {
+  write("drawn", { front: cover() });
+  for (const suffix of COVER_SUFFIXES) copyCover("official", suffix);
+  write("official", { front: cover({ src: "/images/covers/official.webp", kind: "official", rest: SOURCE }) });
+  const { code, output } = build();
+  expect(code, output).toBe(0);
+  expect(docOf("drawn").cover).toMatchObject({ kind: "generated", width: 1600, height: 900 });
+  expect(docOf("official").cover?.source).toEqual({ name: "ParkMate", url: "https://example.com/press", license: "직접 만든 서비스" });
+});
+
+test("한 그림을 두 글에 쓰면 빌드가 멈춘다", () => {
+  write("first", { front: cover() });
+  write("bad", { front: cover() });
+  const { code, output } = build();
+  expect(code, output).not.toBe(0);
+  expect(output).toMatch(/같은 대표 그림/);
+});
+
+test("작은 크기 파일이 빠지면 빌드가 멈춘다", () => {
+  copyCover("half", "");
+  write("bad", { front: cover({ src: "/images/covers/half.webp" }) });
+  const { code, output } = build();
+  expect(code, output).not.toBe(0);
+  expect(output).toMatch(/half-1080\.webp/);
+});
+
+test("큰 그림만 바꾸고 작은 파일을 그대로 두면 빌드가 멈춘다", () => {
+  for (const suffix of COVER_SUFFIXES) copyCover("stale", suffix);
+  // 비율이 다른 그림(1600×840)의 큰 파일로 바꿔치기
+  fs.copyFileSync(path.join(ROOT, "public/images/covers/claude-day1-recap.webp"), path.join(dir, "public/images/covers/stale.webp"));
+  write("bad", { front: cover({ src: "/images/covers/stale.webp" }) });
+  const { code, output } = build();
+  expect(code, output).not.toBe(0);
+  expect(output).toMatch(/비율이 큰 파일과/);
+});
+
 const BROKEN: [name: string, post: Parameters<typeof write>[1], message: RegExp][] = [
   ["없는 글로 가는 링크", { body: "[가](/blog/nowhere)" }, /content\/blog\/bad\.mdx: \/blog\/nowhere — 없는 글/],
   ["밑줄이 든 잘못된 주소", { body: "[가](/blog/target_x)" }, /\/blog\/target_x — 없는 글/],
@@ -82,6 +131,12 @@ const BROKEN: [name: string, post: Parameters<typeof write>[1], message: RegExp]
   ["달력에 없는 날", { front: REAL_CHANGE.replaceAll("2026-05-01", "2026-04-31") }, /YYYY-MM-DD/],
   ["오지 않은 수정일", { front: REAL_CHANGE.replaceAll("2026-05-01", "2999-01-01") }, /오늘\(\d{4}-\d{2}-\d{2}\)보다 뒤/],
   ["오지 않은 발행일", { date: "2999-01-01" }, /date\(2999-01-01\)가 오늘/],
+  ["없는 대표 그림 파일", { front: cover({ src: "/images/covers/nowhere.webp" }) }, /nowhere\.webp.*없습니다/],
+  ["바깥 주소를 건 대표 그림", { front: cover({ src: "https://example.com/a.webp" }) }, /\/images\/covers\//],
+  ["대체 글이 빈 대표 그림", { front: cover({ alt: " " }) }, /대체 글/],
+  ["종류를 모르는 대표 그림", { front: cover({ kind: "stock" }) }, /kind/],
+  ["출처가 없는 공식 그림", { front: cover({ kind: "official" }) }, /출처/],
+  ["https 가 아닌 출처", { front: cover({ kind: "official", rest: SOURCE.replace("https://example.com/press", "javascript:alert(1)") }) }, /https/],
   ["이름을 잘못 적은 필드", { front: "update: 2026-05-01" }, /update/],
 ];
 for (const [name, post, message] of BROKEN) {

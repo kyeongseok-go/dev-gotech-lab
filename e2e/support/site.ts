@@ -26,6 +26,15 @@ export interface BlogDoc {
   links: string[];
   updated?: string;
   changes: { date: string; note: string }[];
+  cover?: {
+    src: string;
+    alt: string;
+    kind: "official" | "generated";
+    source?: { name: string; url: string; license: string };
+    note?: string;
+    width: number;
+    height: number;
+  };
 }
 
 export interface ProjectDoc {

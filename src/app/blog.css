@@ -103,36 +103,89 @@
 	}
 }
 
+/* ── 대표 그림 ─────────────────────────────────────── */
+/* 공식 그림은 자르지 않는다. 비율이 조금 달라 남는 자리는 종이 톤으로 채운다 */
+.cover-frame {
+	display: block;
+	overflow: hidden;
+	aspect-ratio: 16 / 9;
+	background: var(--do-surface-container);
+	box-shadow: 0 0 0 1px var(--do-hairline);
+}
+.cover-frame picture { display: contents; }
+.cover-frame img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	transition: transform var(--dur-slow) var(--ease-out-expo);
+}
+.post-cover { margin-bottom: 3rem; }
+.post-cover img {
+	width: 100%;
+	height: auto;
+	box-shadow: 0 0 0 1px var(--do-hairline);
+}
+.post-cover figcaption {
+	margin-top: 0.625rem;
+	font-size: 0.8125rem;
+	line-height: 1.5;
+	color: var(--do-on-surface-muted);
+}
+
+/* ── 블로그 목록의 한 줄 ───────────────────────────── */
+.list-row {
+	display: grid;
+	grid-template: "meta meta" auto "head thumb" auto "desc desc" auto / minmax(0, 1fr) clamp(5.5rem, 28vw, 11rem);
+	gap: 0.75rem 1rem;
+	padding: 1.25rem 0;
+	border-top: 1px solid var(--do-hairline);
+	transition: background-color var(--dur-normal) ease-out;
+}
+.list-row:hover,
+.list-row:focus-visible { background: var(--do-surface-container-low); }
+.list-row-meta {
+	grid-area: meta;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.125rem 0.75rem;
+	font-family: var(--font-code);
+	font-size: 0.75rem;
+	line-height: 1.5;
+	font-variant-numeric: tabular-nums;
+	color: var(--do-on-surface-muted);
+}
+.list-row-head { grid-area: head; }
+.list-row-title {
+	color: var(--do-on-surface);
+	transition: color var(--dur-normal) ease-out;
+}
+.list-row:hover .list-row-title,
+.list-row:focus-visible .list-row-title { color: var(--do-primary); }
+.list-row-desc { grid-area: desc; max-width: 62ch; }
+.list-row-thumb { grid-area: thumb; align-self: start; }
+@media (min-width: 768px) {
+	.list-row {
+		grid-template: "meta head thumb" auto "meta desc thumb" 1fr / 8.5rem minmax(0, 1fr) 11rem;
+		column-gap: 1.5rem;
+	}
+	.list-row-meta { flex-flow: column nowrap; padding-left: 0.75rem; }
+}
+@media (min-width: 1024px) {
+	.list-row { grid-template-columns: 11rem minmax(0, 1fr) 14rem; column-gap: 2.5rem; }
+}
+
 /* ── 블로그 목록의 맨 위 글 ─────────────────────────── */
 .lead-post {
 	display: grid;
 	gap: 1.5rem;
 	padding: 0.5rem 0 2.5rem;
 }
-.lead-post-art {
-	position: relative;
-	display: block;
-	overflow: hidden;
-	aspect-ratio: 3 / 2;
-	box-shadow: 0 0 0 1px var(--do-hairline);
-}
-/* 대표 이미지(1200×675)의 오른쪽 460px 이 그림판이다(scripts/og-template.mjs). 1200 ÷ 460 ≒ 261% 로 키워 그 부분만 보인다 */
-.lead-post-art img {
-	position: absolute;
-	right: 0;
-	top: 50%;
-	width: 262%;
-	max-width: none;
-	height: auto;
-	transform: translateY(-50%);
-	transform-origin: 81% 50%;
-	transition: transform var(--dur-slow) var(--ease-out-expo);
-}
+.lead-post-art { order: -1; }
 .lead-post-title {
 	margin-top: 1rem;
-	font-size: clamp(1.875rem, 1.1rem + 2.9vw, 3.375rem);
+	font-size: clamp(1.875rem, 1.1rem + 2.4vw, 2.875rem);
 	font-weight: 700;
-	line-height: 1.12;
+	line-height: 1.15;
 	letter-spacing: -0.035em;
 	text-wrap: balance;
 	color: var(--do-on-surface);
@@ -141,9 +194,10 @@
 .lead-post:hover .lead-post-title,
 .lead-post:focus-visible .lead-post-title { color: var(--do-primary); }
 @media (min-width: 768px) {
-	.lead-post { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 2.5rem; padding-bottom: 3.5rem; }
-	.lead-post-art { aspect-ratio: 460 / 480; }
+	.lead-post { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2.5rem; padding-bottom: 3rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
-	.lead-post:hover .lead-post-art img { transform: translateY(-50%) scale(1.03); }
+	/* 공식 그림은 가장자리도 잘리지 않게 키우지 않는다 */
+	.lead-post:hover .cover-frame[data-kind="generated"] img,
+	.list-row:hover .cover-frame[data-kind="generated"] img { transform: scale(1.03); }
 }
