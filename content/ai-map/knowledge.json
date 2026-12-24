@@ -42,6 +42,9 @@
   {
    "id": "rag",
    "name": "RAG (검색 증강 생성)",
+   "aliases": [
+    "래그"
+   ],
    "maker": "Lewis 외 (2020년 논문)",
    "kind": "concept",
    "oneLine": "질문과 관련된 자료를 찾아 모델에게 함께 건네는 방식",
@@ -78,6 +81,10 @@
   {
    "id": "llm-wiki",
    "name": "LLM Wiki",
+   "aliases": [
+    "카파시 위키",
+    "LLM 위키"
+   ],
    "maker": "안드레이 카파시의 제안",
    "kind": "concept",
    "oneLine": "AI가 원자료를 읽고 서로 연결된 위키 문서를 계속 고쳐 가는 방식",
@@ -424,6 +431,9 @@
   {
    "id": "mem0",
    "name": "Mem0",
+   "aliases": [
+    "멤제로"
+   ],
    "maker": "Mem0",
    "kind": "opensource",
    "oneLine": "대화에서 기억할 사실을 뽑아 다음 대화에 꺼내 주는 기억 층",
@@ -581,6 +591,48 @@
    ],
    "claim": null,
    "verifiedAt": "2026-12-23"
+  },
+  {
+   "id": "graphify",
+   "name": "Graphify",
+   "aliases": [
+    "그래피파이",
+    "그래파이",
+    "safishamsi"
+   ],
+   "maker": "Graphify Labs",
+   "kind": "skill",
+   "oneLine": "코드와 문서를 서로 이어진 지식 그래프로 바꿔 주는 스킬",
+   "useWhen": "낯선 저장소에서 무엇이 무엇을 부르는지 에이전트가 묻고 찾게 하고 싶을 때",
+   "avoidWhen": "파일 몇 개뿐인 작은 프로젝트일 때. 문서와 이미지 처리에는 모델 사용료가 든다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료. 늘 켜 두는 호스팅판은 따로 있다"
+   },
+   "license": "Apache-2.0",
+   "released": "2026-04-03",
+   "latest": {
+    "label": "v0.9.133",
+    "date": "2026-12-23"
+   },
+   "korea": "한국어 README가 있다",
+   "also": [
+    "skills",
+    "coding"
+   ],
+   "links": {
+    "site": "https://graphify.com",
+    "docs": "https://docs.graphify.com",
+    "repo": "https://github.com/Graphify-Labs/graphify"
+   },
+   "sources": [
+    {
+     "title": "Graphify 저장소",
+     "url": "https://github.com/Graphify-Labs/graphify"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-24"
   }
  ]
 }

@@ -1,0 +1,56 @@
+/* ──────────────────────────────────────────────────────
+   요즘 뜨는 오픈소스 — 같은 달 축 위에 나란히 놓은 별의 흐름
+────────────────────────────────────────────────────── */
+.trend-section { scroll-margin-top: 5.5rem; }
+.trend-key { font-weight: 650; color: var(--do-primary); box-shadow: inset 0 -2px 0 currentColor; }
+.trend-groups { display: grid; gap: 2.5rem 3rem; margin-top: 1.75rem; }
+.trend-group { padding-top: 0.75rem; border-top: 1px solid var(--do-on-surface); font-size: var(--ts-title); font-weight: 650; letter-spacing: -0.015em; color: var(--do-on-surface); }
+
+.trend { display: grid; gap: 0.375rem; padding: 0.75rem 0 0.8125rem; border-top: 1px solid var(--do-hairline); scroll-margin-top: 8rem; }
+.trend-axis { position: sticky; top: 4rem; z-index: 2; margin-top: 0.5rem; padding: 0.25rem 0; border-top: 0; background: var(--do-page); }
+.trend-ticks { position: relative; height: 1.125rem; font-family: var(--font-code); font-size: 0.6875rem; line-height: 1.125rem; color: var(--do-on-surface-muted); }
+.trend-ticks span { position: absolute; padding-left: 0.25rem; border-left: 1px solid var(--do-outline); white-space: nowrap; }
+
+.trend-name { min-width: 0; font-size: 0.8125rem; line-height: 1.55; color: var(--do-on-surface-variant); }
+.trend-name .aimap-limit { margin-left: 0.5rem; }
+.trend-link { font-size: 1rem; font-weight: 650; overflow-wrap: anywhere; color: var(--do-on-surface); transition: color var(--dur-fast) ease-out; }
+.trend-link:hover { color: var(--do-primary); }
+.trend-when { min-width: 0; font-size: 0.8125rem; line-height: 1.55; color: var(--do-on-surface-muted); }
+.trend-when b { font-weight: 600; color: var(--do-on-surface); }
+.trend-when svg { display: block; width: 100%; height: 1.8125rem; margin-bottom: 0.25rem; }
+.t-life { fill: none; stroke: var(--do-outline); vector-effect: non-scaling-stroke; }
+.t-bar { fill: color-mix(in oklab, var(--do-on-surface) 34%, var(--do-page)); }
+.t-hot { fill: var(--do-primary); }
+.trend:target { background: var(--do-surface-container-high); box-shadow: -0.75rem 0 0 var(--do-surface-container-high), 0.75rem 0 0 var(--do-surface-container-high); }
+
+.trend-more {
+	width: 100%;
+	min-height: 2.75rem;
+	border-block: 1px solid var(--do-on-surface);
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: var(--do-on-surface);
+	cursor: pointer;
+	transition: background-color var(--dur-fast) ease-out;
+}
+.trend-more:hover { background: var(--do-surface-container-high); }
+.trend-rule { max-width: 60rem; margin-top: 1.5rem; font-size: 0.8125rem; line-height: 1.7; color: var(--do-on-surface-muted); }
+
+@media (min-width: 640px) {
+	.trend { grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: 1.25rem; }
+	.trend-ticks { grid-column: 2; }
+}
+@media (min-width: 1024px) {
+	.trend-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.trend-more { display: none; }
+}
+/* 좁으면 묶음마다 여섯 개만. 주소로 바로 온 항목은 접지 않는다 */
+@media (max-width: 1023.98px) and (scripting: enabled) {
+	.trend-list:not([data-open]) > .trend:nth-child(n + 7):not(:target) { display: none; }
+}
+@media (scripting: none) { .trend-more { display: none; } }
+@media (forced-colors: active) {
+	.t-life { stroke: CanvasText; }
+	.t-bar { fill: GrayText; }
+	.t-hot { fill: Highlight; }
+}

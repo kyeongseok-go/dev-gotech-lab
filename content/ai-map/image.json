@@ -49,6 +49,10 @@
     {
       "id": "gpt-image",
       "name": "ChatGPT 이미지(GPT Image 2.6)",
+      "aliases": [
+        "챗GPT 이미지",
+        "지피티 이미지"
+      ],
       "maker": "OpenAI",
       "kind": "model",
       "oneLine": "ChatGPT와 API에서 그림을 만들고 말로 고치는 이미지 모델",
@@ -97,6 +101,10 @@
     {
       "id": "nano-banana",
       "name": "Nano Banana 3",
+      "aliases": [
+        "나노 바나나",
+        "나노바나나"
+      ],
       "maker": "Google",
       "kind": "model",
       "oneLine": "Gemini 앱과 API에서 쓰는 이미지 생성·편집 모델",
@@ -141,6 +149,9 @@
     {
       "id": "flux",
       "name": "FLUX 3.1 · FLUX 3 Image Klein",
+      "aliases": [
+        "플럭스"
+      ],
       "maker": "Black Forest Labs",
       "kind": "model",
       "oneLine": "API용 3.1(이미지·영상)과 내려받는 이미지 모델 Klein",
@@ -151,7 +162,12 @@
         "note": "3.1 이미지 장당 1K $0.015~0.03, 4K $0.11~0.28(12-31까지 25% 할인). 3.1 Video 초당 $0.10부터(1-6까지 25% 할인). Klein 상업 라이선스 금액은 확인 못 함"
       },
       "license": null,
-      "terms": { "limits": ["commercial"], "note": "Klein을 돈 받는 제품에 쓰려면 상업용 라이선스를 따로 확인해야 한다" },
+      "terms": {
+        "limits": [
+          "commercial"
+        ],
+        "note": "Klein을 돈 받는 제품에 쓰려면 상업용 라이선스를 따로 확인해야 한다"
+      },
       "released": null,
       "latest": {
         "label": "FLUX 3.1 Video 정식 출시. 소리까지 함께 만든다",
@@ -195,6 +211,9 @@
     {
       "id": "ideogram",
       "name": "Ideogram 4.6",
+      "aliases": [
+        "아이디오그램"
+      ],
       "maker": "Ideogram",
       "kind": "model",
       "oneLine": "웹 앱, API, 공개 가중치로 모두 쓰는 이미지 모델",
@@ -205,7 +224,12 @@
         "note": "Plus $20, Pro $60, Max $125, Team 1인 $30(월). API는 4.6 기준 장당 $0.008부터"
       },
       "license": null,
-      "terms": { "limits": ["commercial"], "note": "4.6 Dev 가중치는 계열사를 더한 연매출 $100만 미만만 상업 이용 가능" },
+      "terms": {
+        "limits": [
+          "commercial"
+        ],
+        "note": "4.6 Dev 가중치는 계열사를 더한 연매출 $100만 미만만 상업 이용 가능"
+      },
       "released": null,
       "latest": {
         "label": "4.6 Dev 공개 가중치. 계열사 포함 연매출 $100만 미만이면 상업 이용 가능",
@@ -284,7 +308,12 @@
         "note": "가중치는 무료로 받는다(비상업 연구·평가만). API 요금은 확인 못 함"
       },
       "license": null,
-      "terms": { "limits": ["noncommercial"], "note": "2.1 가중치는 비상업 연구·평가용. 상업 이용은 따로 계약해야 한다" },
+      "terms": {
+        "limits": [
+          "noncommercial"
+        ],
+        "note": "2.1 가중치는 비상업 연구·평가용. 상업 이용은 따로 계약해야 한다"
+      },
       "released": "2026-09-20",
       "latest": {
         "label": "2.1의 Turbo·Pro API 추가. 라이선스가 Apache-2.0에서 Qwen Research License로 바뀜",
@@ -315,6 +344,9 @@
     {
       "id": "recraft",
       "name": "Recraft",
+      "aliases": [
+        "리크래프트"
+      ],
       "maker": "Recraft",
       "kind": "app",
       "oneLine": "로고와 일러스트를 고칠 수 있는 SVG로 뽑는 디자인용 이미지 도구",
@@ -325,7 +357,12 @@
         "note": "API 장당 V4.1 $0.035, V4.1 Vector $0.08, V4.1 Flash V2 $0.007. 웹은 Basic $10, Pro $16, Teams 1인 $18(월, 연 결제)"
       },
       "license": null,
-      "terms": { "limits": ["commercial"], "note": "무료 이미지는 공개되고 소유권이 Recraft에 있다" },
+      "terms": {
+        "limits": [
+          "commercial"
+        ],
+        "note": "무료 이미지는 공개되고 소유권이 Recraft에 있다"
+      },
       "released": null,
       "latest": {
         "label": "V4.1 계열. 가장 싼 V4.1 Flash V2까지 API 요금표에 있다",
@@ -360,6 +397,9 @@
     {
       "id": "adobe-firefly",
       "name": "Adobe Firefly",
+      "aliases": [
+        "어도비 파이어플라이"
+      ],
       "maker": "Adobe",
       "kind": "app",
       "oneLine": "Adobe 자체 모델과 다른 회사 모델을 함께 쓰는 창작 앱",
@@ -411,7 +451,12 @@
         "note": "무료 하루 100유닛, Basic $9, Pro $35, Max $70부터(월). Krea 3는 1K $0.03, 2K $0.06"
       },
       "license": null,
-      "terms": { "limits": ["commercial"], "note": "상업 라이선스는 Basic부터 붙는다" },
+      "terms": {
+        "limits": [
+          "commercial"
+        ],
+        "note": "상업 라이선스는 Basic부터 붙는다"
+      },
       "released": null,
       "latest": {
         "label": "Krea 3 공개",
@@ -442,6 +487,10 @@
     {
       "id": "comfyui",
       "name": "ComfyUI",
+      "aliases": [
+        "컴피유아이",
+        "컴피UI"
+      ],
       "maker": "Comfy Org",
       "kind": "opensource",
       "oneLine": "이미지·영상·음성 모델을 노드로 이어 쓰는 로컬 작업 도구",
@@ -495,7 +544,12 @@
         "note": "무료 매달 30크레딧(영상 생성 불가), Basic ₩9,900, Plus ₩33,000, Pro ₩82,500(월). 연 결제 할인은 12-31까지"
       },
       "license": null,
-      "terms": { "limits": ["commercial"], "note": "상업 이용은 유료 요금제부터 된다" },
+      "terms": {
+        "limits": [
+          "commercial"
+        ],
+        "note": "상업 이용은 유료 요금제부터 된다"
+      },
       "released": "2026-11",
       "latest": {
         "label": "베타 서비스 공개(보도 기준)",

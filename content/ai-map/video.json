@@ -56,6 +56,10 @@
     {
       "id": "seedance",
       "name": "Seedance 2.6",
+      "aliases": [
+        "시댄스",
+        "씨댄스"
+      ],
       "maker": "ByteDance",
       "kind": "model",
       "oneLine": "글, 이미지, 영상, 소리를 참고해 최대 30초를 만드는 영상 모델",
@@ -102,6 +106,9 @@
     {
       "id": "kling",
       "name": "Kling 4.5 Preview",
+      "aliases": [
+        "클링"
+      ],
       "maker": "Kuaishou",
       "kind": "model",
       "oneLine": "최대 45초를 한 번에 만드는 영상 모델이자 자체 앱",
@@ -112,7 +119,12 @@
         "note": "초당 480p 초안 $0.014, 1080p $0.072부터. 12-21에 끝난 출시 할인 때의 가격이라 지금 가격과 회원 요금은 확인 못 함"
       },
       "license": null,
-      "terms": { "limits": ["commercial"], "note": "무료 결과물을 상업용으로 쓰려면 서면 허락이나 유료 회원이어야 한다" },
+      "terms": {
+        "limits": [
+          "commercial"
+        ],
+        "note": "무료 결과물을 상업용으로 쓰려면 서면 허락이나 유료 회원이어야 한다"
+      },
       "released": null,
       "latest": {
         "label": "Kling 4.5 Preview. 3~45초를 한 번에 생성(날짜는 보도 기준)",
@@ -191,6 +203,9 @@
     {
       "id": "runway",
       "name": "Runway",
+      "aliases": [
+        "런웨이"
+      ],
       "maker": "Runway",
       "kind": "app",
       "oneLine": "자체 영상 모델과 다른 회사 모델을 함께 쓰는 제작 앱",
@@ -236,6 +251,9 @@
     {
       "id": "higgsfield",
       "name": "Higgsfield",
+      "aliases": [
+        "힉스필드"
+      ],
       "maker": "Higgsfield",
       "kind": "app",
       "oneLine": "여러 회사의 영상·이미지 모델을 묶어 파는 제작 앱",
@@ -280,6 +298,11 @@
     {
       "id": "hyperframes",
       "name": "HyperFrames",
+      "aliases": [
+        "하이퍼프레임",
+        "하이퍼프레임즈",
+        "하이퍼프레임스"
+      ],
       "maker": "HeyGen",
       "kind": "opensource",
       "oneLine": "HTML로 쓴 장면을 MP4로 뽑는 오픈소스 영상 도구",
@@ -351,6 +374,9 @@
     {
       "id": "vcat",
       "name": "브이캣",
+      "aliases": [
+        "vcat"
+      ],
       "maker": "파이온코퍼레이션",
       "kind": "app",
       "oneLine": "상품 주소로 배너와 광고 소재를 많이 만드는 한국 서비스",
@@ -395,6 +421,9 @@
     {
       "id": "vrew",
       "name": "브루",
+      "aliases": [
+        "vrew"
+      ],
       "maker": "보이저엑스",
       "kind": "app",
       "oneLine": "말을 자막으로 바꿔 글처럼 편집하는 한국 영상 편집기",
@@ -435,6 +464,9 @@
     {
       "id": "heygen",
       "name": "HeyGen",
+      "aliases": [
+        "헤이젠"
+      ],
       "maker": "HeyGen",
       "kind": "app",
       "oneLine": "대본을 읽는 아바타 영상을 만드는 앱",
@@ -521,7 +553,13 @@
         "note": "가중치는 내려받을 수 있으나 지역 제한이 있다. 연매출 $2,000만 초과는 사전 허락. API 요금은 확인 못 함"
       },
       "license": null,
-      "terms": { "limits": ["korea", "commercial"], "note": "가중치 라이선스가 한국을 제외한다. 연매출 $2,000만을 넘으면 사전 허락도 받아야 한다" },
+      "terms": {
+        "limits": [
+          "korea",
+          "commercial"
+        ],
+        "note": "가중치 라이선스가 한국을 제외한다. 연매출 $2,000만을 넘으면 사전 허락도 받아야 한다"
+      },
       "released": "2026-07-28",
       "latest": {
         "label": "MiniMax H3 가중치 공개",
@@ -562,7 +600,12 @@
         "note": "코드는 Apache-2.0. 가중치는 별도 라이선스로, 연매출 $1,000만 이상이면 유료 계약"
       },
       "license": null,
-      "terms": { "limits": ["commercial"], "note": "가중치는 연매출 $1,000만 이상이면 유료 계약" },
+      "terms": {
+        "limits": [
+          "commercial"
+        ],
+        "note": "가중치는 연매출 $1,000만 이상이면 유료 계약"
+      },
       "released": "2026-07",
       "latest": {
         "label": "추론 패키지 v1.6.3",
@@ -593,6 +636,9 @@
     {
       "id": "cinetic",
       "name": "Cinetic",
+      "aliases": [
+        "시네틱"
+      ],
       "maker": "Leonxlnx",
       "kind": "skill",
       "oneLine": "코딩 에이전트에게 모션그래픽 연출과 편집을 가르치는 영상 스킬",

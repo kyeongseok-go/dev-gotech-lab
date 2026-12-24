@@ -17,7 +17,7 @@
       "htmlKB": 130,
       "rscKB": 45
     },
-    "$comment-ai-map": "홈은 분야마다 대표 도구만, /ai-map 은 도구마다 짧은 정보만 싣는다. 자세한 설명은 분야 페이지와 data.json 에만 있다(실측 / html 225KB·rsc 103KB, /ai-map html 339KB·rsc 158KB, 가장 긴 분야 html 177KB, 도구 176개, 2026-12-23).",
+    "$comment-ai-map": "홈은 분야마다 대표 도구만, /ai-map 은 도구마다 짧은 정보만 싣는다. 자세한 설명은 분야 페이지와 data.json 에만 있다(실측 / html 227KB·rsc 104KB, /ai-map html 412KB·rsc 184KB, 가장 긴 분야 html 178KB, 도구 197개와 뜨는 오픈소스 29개, 2026-12-24).",
     "/": {
       "htmlKB": 260,
       "rscKB": 125

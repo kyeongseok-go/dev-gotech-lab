@@ -55,6 +55,7 @@ test.describe("AI 도구 지도 자료", () => {
     ["조건 문장이 있는데 비어 있는 사용 조건 칸", { "coding.json": field("coding", [tool("a", { avoidWhen: "연매출이 큰 회사가 쓸 때" })]) }, /a.*terms/],
     ["모르는 사용 조건", { "coding.json": field("coding", [tool("a", { terms: { limits: ["maybe"], note: "x" } })]) }, /a.*maybe/],
     ["종류가 없는 사용 조건", { "coding.json": field("coding", [tool("a", { terms: { limits: [], note: "x" } })]) }, /a.*limits/],
+    ["글자가 아닌 별명", { "coding.json": field("coding", [tool("a", { aliases: ["가", 1] })]) }, /a.*aliases/],
     ["재는 것이 빠진 벤치마크", { "benchmark.json": field("benchmark", [tool("a", { kind: "benchmark" })]) }, /measures/],
   ];
   for (const [name, files, message] of broken) {
@@ -121,6 +122,16 @@ test.describe("AI 도구 지도 거르기", () => {
     expect(found({ q: "OLDTOOL" })).toEqual(["old"]);
     expect(found({ q: "코딩에이전트" })).toHaveLength(3);
     expect(found({ q: "없는말" })).toEqual([]);
+  });
+
+  test("사람들이 부르는 이름과 하려는 일로도 찾는다", () => {
+    const all = loadMap().fields.flatMap(briefsOf);
+    const ids = (q: string) => all.filter((t) => matchTool(t, { ...EMPTY_QUERY, q }, map.checkedOn)).map((t) => t.id);
+    for (const [q, id] of [["매포콕", "mattpocock-skills"], ["매트 포콕", "mattpocock-skills"], ["보이스 스튜디오", "voicestudio"], ["voice-studio", "voicestudio"], ["지스택", "gstack"], ["피스택", "pstack"], ["poteto", "pstack"]]) {
+      expect(ids(q), q).toEqual([id]);
+    }
+    const skills = all.filter((t) => t.field === "skills").map((t) => t.id);
+    expect(ids("깃허브 스킬")).toEqual(expect.arrayContaining(skills));
   });
 
   test("고른 상태가 주소로 갔다가 그대로 돌아온다", () => {

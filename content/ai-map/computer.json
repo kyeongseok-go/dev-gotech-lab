@@ -56,6 +56,9 @@
     {
       "id": "openai-skydive",
       "name": "Skydive",
+      "aliases": [
+        "스카이다이브"
+      ],
       "maker": "OpenAI",
       "kind": "agent",
       "oneLine": "화면을 실시간으로 보며 Mac과 Windows를 조작하는 ChatGPT 기능",
@@ -101,6 +104,9 @@
     {
       "id": "freefall",
       "name": "Freefall",
+      "aliases": [
+        "프리폴"
+      ],
       "maker": "walidboulanouar",
       "kind": "opensource",
       "oneLine": "Skydive 공개 다음 날 나온 오픈소스 컴퓨터 조작 도구",
@@ -211,6 +217,9 @@
     {
       "id": "aside",
       "name": "Aside",
+      "aliases": [
+        "어사이드"
+      ],
       "maker": "Aside Computer",
       "kind": "app",
       "oneLine": "로그인된 내 브라우저에서 일하는 AI 브라우저",
@@ -255,6 +264,9 @@
     {
       "id": "comet",
       "name": "Comet",
+      "aliases": [
+        "코멧"
+      ],
       "maker": "Perplexity",
       "kind": "app",
       "oneLine": "검색과 웹 작업을 함께 하는 Perplexity의 브라우저",
@@ -367,6 +379,9 @@
     {
       "id": "browser-use",
       "name": "Browser Use",
+      "aliases": [
+        "브라우저 유즈"
+      ],
       "maker": "Browser Use",
       "kind": "opensource",
       "oneLine": "AI가 웹 브라우저를 조작하게 하는 파이썬 라이브러리",
@@ -447,6 +462,9 @@
     {
       "id": "playwright-cli",
       "name": "Playwright CLI·MCP",
+      "aliases": [
+        "플레이라이트"
+      ],
       "maker": "Microsoft",
       "kind": "opensource",
       "oneLine": "코딩 에이전트가 브라우저를 열고 확인하게 하는 도구",
@@ -487,6 +505,9 @@
     {
       "id": "agent-browser",
       "name": "agent-browser",
+      "aliases": [
+        "에이전트 브라우저"
+      ],
       "maker": "Vercel Labs",
       "kind": "opensource",
       "oneLine": "에이전트가 명령줄로 부르는 브라우저 조작 도구",
@@ -573,7 +594,12 @@
         "note": "Cua Driver는 무료. 클라우드 macOS는 유료이고 금액은 확인 못 함"
       },
       "license": "Driver는 MIT, Spaces는 FSL-1.1-MIT",
-      "terms": { "limits": ["commercial"], "note": "Cua Spaces를 남에게 호스팅 서비스로 제공하려면 상업 라이선스가 필요하다" },
+      "terms": {
+        "limits": [
+          "commercial"
+        ],
+        "note": "Cua Spaces를 남에게 호스팅 서비스로 제공하려면 상업 라이선스가 필요하다"
+      },
       "released": "2025-01-31",
       "latest": {
         "label": "Cua Driver가 중심이 되고 Cua Spaces는 유지보수만 한다",

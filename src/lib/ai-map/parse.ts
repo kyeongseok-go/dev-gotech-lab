@@ -104,9 +104,11 @@ function parseTool(file: string, data: Json, field: string, problems: string[]):
   });
   if (sources.length === 0) r.fail("sources 가 하나는 있어야 합니다");
   const also = Array.isArray(data.also) ? data.also.filter((v): v is string => typeof v === "string" && v !== field) : [];
+  const aliases = data.aliases ?? [];
+  if (!Array.isArray(aliases) || !aliases.every((v) => typeof v === "string" && v.trim())) r.fail("aliases 는 글자 목록이어야 합니다");
   const isBenchmark = field === "benchmark";
   const tool: Tool = {
-    id, name: r.text("name"), maker: r.text("maker"), kind: r.oneOf("kind", KINDS),
+    id, name: r.text("name"), aliases: aliases as string[], maker: r.text("maker"), kind: r.oneOf("kind", KINDS),
     oneLine: r.text("oneLine"), useWhen: r.text("useWhen"), avoidWhen: r.text("avoidWhen"),
     price: { tier: price.oneOf("tier", TIERS, "price.tier"), note: price.text("note") },
     license: r.orNull("license"), terms: parseTerms(where, data, problems), released: r.orNull("released"),

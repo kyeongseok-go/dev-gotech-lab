@@ -1,15 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import type { FieldView } from "@/lib/ai-map/explorer";
 import { EMPTY_QUERY, FLAGS, isFiltered, matchTool, type MapQuery } from "@/lib/ai-map/query";
 import { fieldHref, KIND_NAME, TIER_NAME, toolHref, type ToolBrief } from "@/lib/ai-map/view";
 import { formatDateDot } from "@/lib/format";
 import { LimitBadges } from "./tool-facts";
+import { useTypedText } from "./use-typed-text";
 
-/** 글자를 치는 동안 목록과 주소를 매번 고치지 않는다 */
-const TYPING_MS = 200;
 const { q: NO_TEXT, free, open, korea, recent } = EMPTY_QUERY;
 const NO_FILTER = { q: NO_TEXT, free, open, korea, recent };
 
@@ -18,11 +16,13 @@ interface Props {
   tools: readonly ToolBrief[];
   checkedOn: string;
   query: MapQuery;
+  /** 지도 밖의 뜨는 오픈소스 가운데 검색어에 맞는 것 */
+  outside: readonly { id: string; name: string }[];
   onQuery: (patch: Partial<MapQuery>) => void;
 }
 
 /** 전체 목록. 찾기와 거르기는 이 목록에만 걸린다. 자바스크립트가 없으면 거르기 없이 모두 보인다 */
-export function ToolList({ fields, tools, checkedOn, query, onQuery }: Props) {
+export function ToolList({ fields, tools, checkedOn, query, outside, onQuery }: Props) {
   const found = tools.filter((t) => matchTool(t, query, checkedOn));
   return (
     <section aria-labelledby="all-tools" className="mt-20 md:mt-28">
@@ -36,25 +36,19 @@ export function ToolList({ fields, tools, checkedOn, query, onQuery }: Props) {
         {query.recent && <span className="text-on-surface-muted"> 최근 90일은 자료를 확인한 {formatDateDot(checkedOn)}부터 세었어요.</span>}
         {query.free && <span className="text-on-surface-muted"> 가격을 확인하지 못한 도구는 뺐어요.</span>}
       </p>
-      {found.length === 0 && <p className="py-12 type-body text-on-surface-variant">맞는 도구가 없어요. 검색어를 바꾸거나 거르기를 풀어 보세요.</p>}
+      {outside.length > 0 && (
+        <p className="mt-3 type-small text-on-surface">
+          뜨는 오픈소스에도 있어요: {outside.map((t) => <a key={t.id} href={`#trend-${t.id}`} className="text-link mr-3">{t.name}</a>)}
+        </p>
+      )}
+      {found.length === 0 && outside.length === 0 && <p className="py-12 type-body text-on-surface-variant">맞는 도구가 없어요. 검색어를 바꾸거나 거르기를 풀어 보세요.</p>}
       {fields.map(({ id, name }) => <Group key={id} id={id} name={name} tools={found.filter((t) => t.field === id)} />)}
     </section>
   );
 }
 
 function Filters({ query, onQuery }: Pick<Props, "query" | "onQuery">) {
-  const [text, setText] = useState(query.q);
-  const [shown, setShown] = useState(query.q);
-  // 주소가 밖에서 바뀌면(뒤로 가기, 모두 지우기) 칸도 따라간다
-  if (shown !== query.q) {
-    setShown(query.q);
-    setText(query.q);
-  }
-  useEffect(() => {
-    if (text === query.q) return;
-    const timer = setTimeout(() => onQuery({ q: text }), TYPING_MS);
-    return () => clearTimeout(timer);
-  }, [text, query.q, onQuery]);
+  const [text, setText] = useTypedText(query.q, onQuery);
   return (
     <search className="aimap-filters">
       <input

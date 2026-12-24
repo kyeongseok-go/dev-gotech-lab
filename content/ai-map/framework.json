@@ -56,6 +56,9 @@
     {
       "id": "mcp",
       "name": "MCP (Model Context Protocol)",
+      "aliases": [
+        "엠씨피"
+      ],
       "maker": "MCP 프로젝트",
       "kind": "concept",
       "oneLine": "AI 앱과 외부 도구·데이터를 잇는 공개 규격",
@@ -174,6 +177,10 @@
     {
       "id": "langgraph",
       "name": "LangGraph",
+      "aliases": [
+        "랭그래프",
+        "랭체인"
+      ],
       "maker": "LangChain",
       "kind": "framework",
       "oneLine": "에이전트의 단계와 상태를 그래프로 짜는 프레임워크",
@@ -528,6 +535,9 @@
     {
       "id": "crewai",
       "name": "CrewAI",
+      "aliases": [
+        "크루AI"
+      ],
       "maker": "CrewAI",
       "kind": "framework",
       "oneLine": "역할을 맡은 에이전트 팀을 짜는 파이썬 프레임워크",

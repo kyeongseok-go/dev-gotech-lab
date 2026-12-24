@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { FINDER_INPUT, FinderFrame, HotLinks } from "@/components/ai-map/map-finder";
 import { getAiMap } from "@/lib/ai-map/load";
+import { getTrends } from "@/lib/ai-map/load-trends";
 import { homeCount, homeModel } from "@/lib/ai-map/model";
 import { MARK_NAMES } from "@/lib/ai-map/view";
 import { STAGE } from "@/lib/graph/home-camera";
@@ -32,6 +34,15 @@ export function KnowledgeFigure() {
           </Link>
         </p>
       </div>
+      <FinderFrame
+        hot={<HotLinks trends={getTrends()} page="/ai-map" />}
+        search={(
+          <form action="/ai-map">
+            <input {...FINDER_INPUT} />
+            <button type="submit">찾기</button>
+          </form>
+        )}
+      />
       <figure>
         <KnowledgeMap model={model} labels={labels} firstPillar={0} noun={NOUN} more={{ label: "이 분야에서 고르는 법 보기", hrefBase: "/ai-map?field=" }}>
           {/* 빌드 때 우리 좌표로 만든 문자열이라 외부 입력이 섞이지 않는다 */}

@@ -22,11 +22,10 @@ const isOpenLicense = (license: string | null) => license !== null && /^[\w.+ -]
 export interface ToolBrief {
   id: string;
   name: string;
+  aliases: string[];
   maker: string;
   kind: Kind;
   field: string;
-  /** 분야 이름. 검색에 쓴다 */
-  fieldName: string;
   also: string[];
   line: string;
   tier: Tier;
@@ -42,7 +41,7 @@ export interface ToolBrief {
 
 export const briefsOf = (field: MapField): ToolBrief[] =>
   field.tools.map((t) => ({
-    id: t.id, name: t.name, maker: t.maker, kind: t.kind, field: field.id, fieldName: field.name, also: t.also,
+    id: t.id, name: t.name, aliases: t.aliases, maker: t.maker, kind: t.kind, field: field.id, also: t.also,
     line: t.oneLine, tier: t.price.tier, date: t.latest?.date ?? null, isOpen: isOpenLicense(t.license), hasKorea: t.korea !== null,
     limits: t.terms?.limits ?? [], limitNote: t.terms?.note ?? null,
   }));

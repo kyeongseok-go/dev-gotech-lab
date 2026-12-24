@@ -63,6 +63,9 @@
     {
       "id": "v0",
       "name": "v0",
+      "aliases": [
+        "브이제로"
+      ],
       "maker": "Vercel",
       "kind": "app",
       "oneLine": "말로 웹 화면과 앱을 만들고 Vercel에 올리는 도구",
@@ -103,6 +106,9 @@
     {
       "id": "lovable",
       "name": "Lovable",
+      "aliases": [
+        "러버블"
+      ],
       "maker": "Lovable",
       "kind": "app",
       "oneLine": "대화로 웹앱과 모바일 앱을 만드는 도구",
@@ -143,6 +149,9 @@
     {
       "id": "bolt",
       "name": "Bolt",
+      "aliases": [
+        "볼트"
+      ],
       "maker": "StackBlitz",
       "kind": "app",
       "oneLine": "브라우저 안에서 앱을 만들고 실행까지 하는 도구",
@@ -183,6 +192,9 @@
     {
       "id": "figma",
       "name": "Figma · Figma Make",
+      "aliases": [
+        "피그마"
+      ],
       "maker": "Figma",
       "kind": "app",
       "oneLine": "화면 디자인 도구. 말로 시제품을 만드는 Make와 에이전트가 들어 있다",
@@ -225,6 +237,9 @@
     {
       "id": "claude-design",
       "name": "Claude Design",
+      "aliases": [
+        "클로드 디자인"
+      ],
       "maker": "Anthropic",
       "kind": "app",
       "oneLine": "Claude 안에서 화면 시안과 문서 디자인을 만드는 기능",
@@ -265,6 +280,9 @@
     {
       "id": "canva",
       "name": "캔바",
+      "aliases": [
+        "canva"
+      ],
       "maker": "Canva",
       "kind": "app",
       "oneLine": "템플릿으로 카드뉴스, 발표 자료, 영상을 만드는 디자인 앱",
@@ -316,7 +334,12 @@
         "note": "무료 요금제 있음(템플릿 5만 개 이상, 1GB). Pro 금액은 공식 페이지에서 확인 못 함"
       },
       "license": null,
-      "terms": { "limits": ["commercial"], "note": "상업 이용 범위는 라이선스 정책 문서를 따로 읽어야 한다" },
+      "terms": {
+        "limits": [
+          "commercial"
+        ],
+        "note": "상업 이용 범위는 라이선스 정책 문서를 따로 읽어야 한다"
+      },
       "released": null,
       "latest": {
         "label": "최근 변경 기록은 확인 못 함",
@@ -347,6 +370,9 @@
     {
       "id": "framer",
       "name": "Framer",
+      "aliases": [
+        "프레이머"
+      ],
       "maker": "Framer",
       "kind": "app",
       "oneLine": "디자인 화면에서 웹사이트를 만들고 바로 게시하는 도구",
@@ -385,6 +411,9 @@
     {
       "id": "replit",
       "name": "Replit",
+      "aliases": [
+        "리플릿"
+      ],
       "maker": "Replit",
       "kind": "app",
       "oneLine": "브라우저에서 앱을 만들고 실행하고 배포하는 개발 서비스",
@@ -532,6 +561,88 @@
         {
           "title": "변경 기록",
           "url": "https://github.com/openartifactsai/open-artifacts/releases"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "open-design",
+      "name": "OpenDesign",
+      "aliases": [
+        "오픈 디자인",
+        "오픈디자인",
+        "open design"
+      ],
+      "maker": "nexu-io",
+      "kind": "opensource",
+      "oneLine": "시안, 발표 자료, 영상을 에이전트와 만드는 오픈소스 디자인 작업실",
+      "useWhen": "쓰던 코딩 에이전트로 시안과 슬라이드를 내 컴퓨터에서 만들고 싶을 때",
+      "avoidWhen": "설치 없이 정해진 틀만 고르면 되는 일일 때. 리눅스는 직접 빌드해야 한다",
+      "price": {
+        "tier": "open",
+        "note": "앱은 무료. 브라우저에서 쓰는 Cloud는 유료 요금제가 따로 있다"
+      },
+      "license": "Apache-2.0",
+      "released": "2026-04-28",
+      "latest": {
+        "label": "v0.27.4",
+        "date": "2026-12-09"
+      },
+      "korea": "한국어 README가 있다",
+      "also": [
+        "video"
+      ],
+      "links": {
+        "site": "https://open-design.ai",
+        "docs": null,
+        "repo": "https://github.com/nexu-io/open-design"
+      },
+      "sources": [
+        {
+          "title": "OpenDesign 저장소",
+          "url": "https://github.com/nexu-io/open-design"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "awesome-design-md",
+      "name": "awesome-design-md",
+      "aliases": [
+        "디자인 md",
+        "design.md",
+        "디자인엠디"
+      ],
+      "maker": "VoltAgent",
+      "kind": "opensource",
+      "oneLine": "이름난 웹사이트의 디자인 특징을 정리한 DESIGN.md 모음",
+      "useWhen": "에이전트에게 색, 글꼴, 여백의 기준이 될 문서를 하나 쥐여 주고 싶을 때",
+      "avoidWhen": "남의 브랜드를 그대로 따라 하려 할 때. 각 회사의 공식 문서가 아니다",
+      "price": {
+        "tier": "open",
+        "note": "오픈소스, 무료(모델 사용료 별도)"
+      },
+      "license": "MIT",
+      "released": "2026-03-31",
+      "latest": {
+        "label": "최근 커밋",
+        "date": "2026-12-21"
+      },
+      "korea": null,
+      "also": [
+        "skills"
+      ],
+      "links": {
+        "site": "https://getdesign.md",
+        "docs": null,
+        "repo": "https://github.com/VoltAgent/awesome-design-md"
+      },
+      "sources": [
+        {
+          "title": "awesome-design-md 저장소",
+          "url": "https://github.com/VoltAgent/awesome-design-md"
         }
       ],
       "claim": null,

@@ -8,10 +8,12 @@ import { loadDetail } from "@/lib/ai-map/detail";
 import type { ExplorerData, FieldView } from "@/lib/ai-map/explorer";
 import { fullModel } from "@/lib/ai-map/model";
 import { parseQuery, toSearch, type MapQuery } from "@/lib/ai-map/query";
+import { matchTrend } from "@/lib/ai-map/trends";
 import { fieldHref } from "@/lib/ai-map/view";
 import { padNumber } from "@/lib/format";
 import type { StaticModel } from "@/lib/graph/home-svg";
 import { isPlainClick, PickList } from "./pick-list";
+import { QuickFind, type OutsideBrief } from "./quick-find";
 import { ToolDetail } from "./tool-detail";
 import { ToolList } from "./tool-list";
 
@@ -21,6 +23,10 @@ const STACKED = "(max-width: 1023.98px)";
 
 interface Props extends ExplorerData {
   labels: StaticModel["labels"];
+  /** 지도에 자리가 없는 뜨는 오픈소스 */
+  outside: readonly OutsideBrief[];
+  /** 찾기 옆에 놓는 뜨는 오픈소스 링크 */
+  hot: ReactNode;
   /** 지도 아래 범례 */
   caption: ReactNode;
   /** 지도와 목록 사이에 놓는 서버가 그린 구역 */
@@ -48,10 +54,11 @@ function useMapQuery() {
   return { query, go, setSearch };
 }
 
-export function MapExplorer({ fields, tools, checkedOn, labels, caption, between, children }: Props) {
+export function MapExplorer({ fields, tools, checkedOn, labels, outside, hot, caption, between, children }: Props) {
   const { query, go, setSearch } = useMapQuery();
   const model = useMemo(() => fullModel(fields, tools), [fields, tools]);
   const [hover, setHover] = useState(-1);
+  const [isTopFind, setTopFind] = useState(true);
   const answerRef = useRef<HTMLElement>(null);
   const answerTitle = useRef<HTMLHeadingElement>(null);
   const toolTitle = useRef<HTMLHeadingElement>(null);
@@ -72,6 +79,11 @@ export function MapExplorer({ fields, tools, checkedOn, labels, caption, between
     // 지금 분야와 이어진 도구면 분야를 그대로 두고, 아니면 도구의 분야로 옮긴다
     const isHere = next.field === field.id || next.also.includes(field.id);
     go({ field: isHere ? field.id : next.field, tool: id }, "pushState");
+  };
+  /** 맨 위 찾기의 답에서 열면 찾기를 닫는다 */
+  const openHit = (id: string) => {
+    go({ q: "" }, "replaceState");
+    openTool(id);
   };
   const chooseField = (id: string) => {
     go({ field: id, tool: "" }, "pushState");
@@ -94,11 +106,19 @@ export function MapExplorer({ fields, tools, checkedOn, labels, caption, between
     moving.current = null;
     wasOpen.current = query.tool !== "";
   }, [query.tool]);
-  const onFilter = useCallback((patch: Partial<MapQuery>) => go(patch, "replaceState"), [go]);
+  const onTopFind = useCallback((patch: Partial<MapQuery>) => {
+    setTopFind(true);
+    go(patch, "replaceState");
+  }, [go]);
+  const onFilter = useCallback((patch: Partial<MapQuery>) => {
+    setTopFind(false);
+    go(patch, "replaceState");
+  }, [go]);
 
   return (
     <>
       <Suspense fallback={null}><SearchReader onSearch={setSearch} /></Suspense>
+      <QuickFind tools={tools} outside={outside} checkedOn={checkedOn} q={query.q} isOpen={isTopFind} onQuery={onTopFind} onTool={openHit} hot={hot} />
       <Chooser fields={fields} chosen={field.id} onChoose={chooseField} />
       <figure>
         <div className="kmap aimap" data-tool={tool ? "" : undefined}>
@@ -131,7 +151,7 @@ export function MapExplorer({ fields, tools, checkedOn, labels, caption, between
         {caption}
       </figure>
       {between}
-      <ToolList fields={fields} tools={tools} checkedOn={checkedOn} query={query} onQuery={onFilter} />
+      <ToolList fields={fields} tools={tools} checkedOn={checkedOn} query={query} outside={outside.filter((t) => matchTrend(t, query.q))} onQuery={onFilter} />
     </>
   );
 }

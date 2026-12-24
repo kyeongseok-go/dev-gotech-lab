@@ -8,6 +8,7 @@ export interface FieldName {
 
 export const FIELDS: readonly FieldName[] = [
   { id: "coding", name: "코딩 에이전트", intent: "코드 짜고 고치기" },
+  { id: "skills", name: "깃허브 스킬", intent: "에이전트에 스킬 붙이기" },
   { id: "assistant", name: "개인 비서 에이전트", intent: "잔일 맡기기" },
   { id: "computer", name: "컴퓨터·브라우저 조작", intent: "화면 대신 누르기" },
   { id: "automation", name: "업무 자동화", intent: "반복 업무 줄이기" },
@@ -19,6 +20,5 @@ export const FIELDS: readonly FieldName[] = [
   { id: "local", name: "로컬 실행·오픈 웨이트", intent: "내 컴퓨터에서 돌리기" },
   { id: "knowledge", name: "검색·RAG·기억", intent: "내 자료로 답하게 하기" },
   { id: "framework", name: "에이전트 제작·연결", intent: "에이전트 직접 만들기" },
-  { id: "skills", name: "스킬·작업 방식", intent: "일하는 법 가르치기" },
   { id: "benchmark", name: "벤치마크·평가", intent: "성능 견주어 보기" },
 ];

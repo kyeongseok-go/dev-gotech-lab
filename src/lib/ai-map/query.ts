@@ -1,3 +1,4 @@
+import { FIELDS } from "./fields";
 import type { ToolBrief } from "./view";
 
 /** 주소에 남는 고른 상태. ?field=&tool= 은 지도, 나머지는 목록 거르기 */
@@ -43,7 +44,14 @@ export const isFiltered = (query: MapQuery) => query.q.trim() !== "" || FLAGS.so
 
 /** 돈을 내지 않고 시작할 수 있는 등급. 가격을 확인하지 못한 도구는 넣지 않는다 */
 const FREE_TIERS: readonly string[] = ["free", "freemium", "open"];
-const squash = (s: string) => s.toLowerCase().replace(/\s+/g, "");
+/** 띄어쓰기, 붙임표, 점은 사람마다 다르게 적는다 */
+export const squash = (s: string) => s.toLowerCase().replace(/[\s\-_./·]+/g, "");
+
+/** 부르는 이름에 바로 맞는가. 설명에만 맞는 것보다 먼저 보여 준다 */
+export const isNamed = (tool: Pick<ToolBrief, "name" | "aliases">, q: string) => [tool.name, ...tool.aliases].some((name) => squash(name).includes(squash(q)));
+
+/** 분야 이름과 하려는 일로도 찾는다 */
+const FIELD_WORDS = new Map(FIELDS.map(({ id, name, intent }) => [id, `${name} ${intent}`]));
 
 /** checkedOn 은 자료를 확인한 날짜. "최근"을 보는 사람의 시계가 아니라 자료 기준으로 센다 */
 export function matchTool(tool: ToolBrief, query: MapQuery, checkedOn: string): boolean {
@@ -51,5 +59,5 @@ export function matchTool(tool: ToolBrief, query: MapQuery, checkedOn: string): 
   if (query.open && !tool.isOpen) return false;
   if (query.korea && !tool.hasKorea) return false;
   if (query.recent && !(tool.date && Date.parse(checkedOn) - Date.parse(tool.date) <= RECENT_DAYS * DAY_MS)) return false;
-  return squash(`${tool.name} ${tool.id} ${tool.maker} ${tool.line} ${tool.fieldName}`).includes(squash(query.q));
+  return isNamed(tool, query.q) || squash(`${tool.id} ${tool.maker} ${tool.line} ${FIELD_WORDS.get(tool.field) ?? ""}`).includes(squash(query.q));
 }

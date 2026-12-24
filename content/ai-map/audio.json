@@ -63,6 +63,9 @@
     {
       "id": "elevenlabs",
       "name": "ElevenLabs",
+      "aliases": [
+        "일레븐랩스"
+      ],
       "maker": "ElevenLabs",
       "kind": "app",
       "oneLine": "음성 합성을 중심으로 더빙, 받아쓰기, 음악까지 묶은 서비스",
@@ -73,7 +76,12 @@
         "note": "무료 월 1만 크레딧, Starter $6, Creator $22, Pro $99(월)"
       },
       "license": null,
-      "terms": { "limits": ["commercial"], "note": "무료로 만든 목소리는 일에 쓸 수 없다. 상업 라이선스는 Starter부터 붙는다" },
+      "terms": {
+        "limits": [
+          "commercial"
+        ],
+        "note": "무료로 만든 목소리는 일에 쓸 수 없다. 상업 라이선스는 Starter부터 붙는다"
+      },
       "released": null,
       "latest": {
         "label": "Lipsync와 Dubbing v2.5 공개. 음성 모델은 9월 28일에 나온 Eleven v4",
@@ -108,6 +116,9 @@
     {
       "id": "typecast",
       "name": "타입캐스트",
+      "aliases": [
+        "typecast"
+      ],
       "maker": "네오사피엔스",
       "kind": "app",
       "oneLine": "한국어 목소리를 골라 내레이션을 만드는 한국 음성 합성 앱",
@@ -118,7 +129,12 @@
         "note": "무료(처음 3,000크레딧, 약 5분), 베이직 ₩9,900(약 60분), 플러스 ₩29,000, 프로 ₩39,000(월)"
       },
       "license": null,
-      "terms": { "limits": ["commercial"], "note": "무료 음성은 상업 이용이 안 되고 출처를 적어야 한다" },
+      "terms": {
+        "limits": [
+          "commercial"
+        ],
+        "note": "무료 음성은 상업 이용이 안 되고 출처를 적어야 한다"
+      },
       "released": null,
       "latest": {
         "label": "최신 음성 모델과 날짜는 공식 문서에서 확인 못 함",
@@ -187,6 +203,13 @@
     {
       "id": "voicestudio",
       "name": "VoiceStudio",
+      "aliases": [
+        "보이스 스튜디오",
+        "보이스스튜디오",
+        "OmniVoice",
+        "옴니보이스",
+        "내 목소리"
+      ],
       "maker": "debpalash(오픈소스)",
       "kind": "opensource",
       "oneLine": "목소리 합성, 더빙, 받아쓰기를 내 컴퓨터에서 하는 음성 작업 앱",
@@ -197,7 +220,12 @@
         "note": "데스크톱 앱은 무료이고 계정이 필요 없다. Pro는 출시가 1인 연 $99(정가 $199), 평생 이용권 $199(정가 $499). Cloud는 아직 열리지 않았다"
       },
       "license": "AGPL-3.0",
-      "terms": { "limits": ["noncommercial"], "note": "기본 모델 OmniVoice의 가중치가 비상업(CC-BY-NC)이다" },
+      "terms": {
+        "limits": [
+          "noncommercial"
+        ],
+        "note": "기본 모델 OmniVoice의 가중치가 비상업(CC-BY-NC)이다"
+      },
       "released": null,
       "latest": {
         "label": "v0.6.2",
@@ -238,7 +266,12 @@
         "note": "가중치는 무료로 받는다. 연매출 $50만 미만만 상업 이용 가능"
       },
       "license": null,
-      "terms": { "limits": ["commercial"], "note": "연매출 $50만 미만만 상업 이용 가능" },
+      "terms": {
+        "limits": [
+          "commercial"
+        ],
+        "note": "연매출 $50만 미만만 상업 이용 가능"
+      },
       "released": "2026-10",
       "latest": {
         "label": "Drama 3 가중치 공개. 한 번에 화자 16명까지",
@@ -463,6 +496,9 @@
     {
       "id": "suno",
       "name": "Suno",
+      "aliases": [
+        "수노"
+      ],
       "maker": "Suno",
       "kind": "app",
       "oneLine": "설명이나 가사를 넣으면 노래를 만드는 앱",
@@ -473,7 +509,12 @@
         "note": "무료 하루 50크레딧(상업 이용 불가), Pro $8, Premier $24, Platinum $100(월, 연 결제 기준)"
       },
       "license": null,
-      "terms": { "limits": ["commercial"], "note": "무료는 상업 이용 불가. 유료도 내려받은 곡만 상업 이용 가능" },
+      "terms": {
+        "limits": [
+          "commercial"
+        ],
+        "note": "무료는 상업 이용 불가. 유료도 내려받은 곡만 상업 이용 가능"
+      },
       "released": null,
       "latest": {
         "label": "v6.1 공개(유료). 9월 3일부터 유료도 내려받은 곡만 상업 이용 가능",
@@ -506,6 +547,9 @@
     {
       "id": "lyria",
       "name": "Lyria 4",
+      "aliases": [
+        "리리아"
+      ],
       "maker": "Google",
       "kind": "model",
       "oneLine": "45초에서 5분짜리 곡을 만드는 음악 생성 API",
@@ -558,7 +602,12 @@
         "note": "무료로 받는다. 코드는 Apache-2.0, 가중치는 연매출 $50만 초과면 별도 라이선스"
       },
       "license": null,
-      "terms": { "limits": ["commercial"], "note": "연매출 $50만을 넘으면 가중치 라이선스를 따로 받아야 한다" },
+      "terms": {
+        "limits": [
+          "commercial"
+        ],
+        "note": "연매출 $50만을 넘으면 가중치 라이선스를 따로 받아야 한다"
+      },
       "released": "2026-12-11",
       "latest": {
         "label": "v0.4.0",

@@ -42,6 +42,9 @@
   {
    "id": "ollama",
    "name": "Ollama",
+   "aliases": [
+    "올라마"
+   ],
    "maker": "Ollama",
    "kind": "app",
    "oneLine": "명령 한 줄로 모델을 내려받아 실행하고 API로 여는 도구",
@@ -86,6 +89,9 @@
   {
    "id": "llama-cpp",
    "name": "llama.cpp",
+   "aliases": [
+    "라마 cpp"
+   ],
    "maker": "ggml-org",
    "kind": "opensource",
    "oneLine": "CPU부터 GPU까지 폭넓게 지원하는 C/C++ 추론 엔진",
@@ -124,6 +130,10 @@
   {
    "id": "lm-studio",
    "name": "LM Studio",
+   "aliases": [
+    "엘엠 스튜디오",
+    "LM스튜디오"
+   ],
    "maker": "Element Labs",
    "kind": "app",
    "oneLine": "모델 검색, 다운로드, 대화를 한 화면에서 하는 데스크톱 앱",
@@ -395,6 +405,9 @@
   {
    "id": "gemma-4",
    "name": "Gemma 4",
+   "aliases": [
+    "젬마"
+   ],
    "maker": "Google DeepMind",
    "kind": "model",
    "oneLine": "휴대폰용부터 310억 매개변수까지 다섯 크기로 나온 공개 모델",
@@ -447,7 +460,12 @@
     "note": "가중치 무료(연매출 10억 달러 초과나 모델 서비스 사업은 별도 계약). API는 1M 토큰당 $0.105/$0.30"
    },
    "license": null,
-   "terms": { "limits": ["commercial"], "note": "연매출 10억 달러를 넘거나 모델 서비스로 팔면 별도 계약" },
+   "terms": {
+    "limits": [
+     "commercial"
+    ],
+    "note": "연매출 10억 달러를 넘거나 모델 서비스로 팔면 별도 계약"
+   },
    "released": "2026-12-17",
    "latest": {
     "label": "Mistral 5 Nano 미리보기",
@@ -480,6 +498,9 @@
   {
    "id": "kanana-2",
    "name": "Kanana-2 3B",
+   "aliases": [
+    "카나나"
+   ],
    "maker": "카카오",
    "kind": "model",
    "oneLine": "카카오가 공개한 30억 매개변수 소형 모델",
@@ -490,7 +511,12 @@
     "note": "가중치 무료. 모델 재판매는 별도 상업 허가"
    },
    "license": null,
-   "terms": { "limits": ["commercial"], "note": "모델 자체를 되팔려면 카카오의 상업 허가를 따로 받아야 한다" },
+   "terms": {
+    "limits": [
+     "commercial"
+    ],
+    "note": "모델 자체를 되팔려면 카카오의 상업 허가를 따로 받아야 한다"
+   },
    "released": "2026-07-27",
    "latest": {
     "label": "kanana-2-3b-instruct",
@@ -515,6 +541,9 @@
   {
    "id": "k-exaone",
    "name": "K-EXAONE 2.0",
+   "aliases": [
+    "엑사원"
+   ],
    "maker": "LG AI연구원",
    "kind": "model",
    "oneLine": "Apache-2.0으로 공개된 7,500억 매개변수 국산 모델",

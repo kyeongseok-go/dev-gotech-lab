@@ -56,6 +56,10 @@
     {
       "id": "claude-code",
       "name": "Claude Code",
+      "aliases": [
+        "클로드 코드",
+        "클로드코드"
+      ],
       "maker": "Anthropic",
       "kind": "agent",
       "oneLine": "저장소를 읽고 고치고 명령까지 실행하는 코딩 에이전트",
@@ -100,6 +104,9 @@
     {
       "id": "codex",
       "name": "Codex",
+      "aliases": [
+        "코덱스"
+      ],
       "maker": "OpenAI",
       "kind": "agent",
       "oneLine": "ChatGPT 계정으로 쓰는 코딩 에이전트. CLI는 오픈소스",
@@ -142,6 +149,11 @@
     {
       "id": "grok-build",
       "name": "Grok Build (옛 Cursor)",
+      "aliases": [
+        "커서",
+        "그록 빌드",
+        "cursor"
+      ],
       "maker": "SpaceXSI",
       "kind": "app",
       "oneLine": "Cursor가 2026년 11월 30일 이름을 바꾼 AI 코드 편집기·에이전트",
@@ -184,6 +196,10 @@
     {
       "id": "github-copilot",
       "name": "GitHub Copilot",
+      "aliases": [
+        "코파일럿",
+        "깃허브 코파일럿"
+      ],
       "maker": "GitHub",
       "kind": "agent",
       "oneLine": "GitHub와 여러 편집기에 붙는 코드 완성·에이전트·코드 리뷰",
@@ -226,6 +242,10 @@
     {
       "id": "antigravity",
       "name": "Google Antigravity",
+      "aliases": [
+        "안티그래비티",
+        "제미나이 CLI"
+      ],
       "maker": "Google",
       "kind": "app",
       "oneLine": "구글의 코딩 에이전트 앱과 CLI. 개인용 Gemini CLI의 후속",
@@ -269,6 +289,9 @@
     {
       "id": "opencode",
       "name": "OpenCode",
+      "aliases": [
+        "오픈코드"
+      ],
       "maker": "Anomaly",
       "kind": "opensource",
       "oneLine": "모델 회사를 가리지 않는 오픈소스 코딩 에이전트",
@@ -353,6 +376,9 @@
     {
       "id": "kiro",
       "name": "Kiro",
+      "aliases": [
+        "키로"
+      ],
       "maker": "AWS",
       "kind": "app",
       "oneLine": "요구사항 문서부터 쓰고 코드를 만드는 AWS의 에이전트 도구",
@@ -399,6 +425,9 @@
     {
       "id": "devin",
       "name": "Devin",
+      "aliases": [
+        "데빈"
+      ],
       "maker": "Cognition",
       "kind": "agent",
       "oneLine": "자기 클라우드 컴퓨터에서 개발 작업을 이어 가는 에이전트",
@@ -511,6 +540,9 @@
     {
       "id": "kimi-code",
       "name": "Kimi Code",
+      "aliases": [
+        "키미 코드"
+      ],
       "maker": "Moonshot AI",
       "kind": "opensource",
       "oneLine": "Kimi 모델을 만든 회사의 오픈소스 코딩 에이전트",
@@ -591,6 +623,9 @@
     {
       "id": "goose",
       "name": "goose",
+      "aliases": [
+        "구스"
+      ],
       "maker": "Agentic AI Foundation",
       "kind": "opensource",
       "oneLine": "리눅스 재단 산하로 옮긴 오픈소스 에이전트. 코딩 밖의 일도 한다",
@@ -623,6 +658,170 @@
       ],
       "claim": null,
       "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "orca",
+      "name": "Orca",
+      "aliases": [
+        "오르카"
+      ],
+      "maker": "Stably AI",
+      "kind": "opensource",
+      "oneLine": "여러 코딩 에이전트를 나란히 돌리고 결과를 살피는 작업 앱",
+      "useWhen": "Claude Code나 Codex를 여러 개 동시에 돌리며 휴대폰으로도 확인하고 싶을 때",
+      "avoidWhen": "에이전트 하나만 터미널에서 쓰면 충분할 때. 익명 사용 정보 수집은 끌 수 있다",
+      "price": {
+        "tier": "open",
+        "note": "앱은 오픈소스, 무료. 에이전트 구독이나 사용료는 따로 든다"
+      },
+      "license": "MIT",
+      "released": "2026-03",
+      "latest": {
+        "label": "v1.4.321",
+        "date": "2026-12-23"
+      },
+      "korea": "한국어 README가 있다",
+      "also": [
+        "automation"
+      ],
+      "links": {
+        "site": "https://orca.dev",
+        "docs": "https://orca.dev/docs",
+        "repo": "https://github.com/stablyai/orca"
+      },
+      "sources": [
+        {
+          "title": "Orca 저장소",
+          "url": "https://github.com/stablyai/orca"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "t3code",
+      "name": "T3 Code",
+      "aliases": [
+        "티쓰리 코드",
+        "티쓰리코드",
+        "t3 code"
+      ],
+      "maker": "T3 Tools",
+      "kind": "opensource",
+      "oneLine": "컴퓨터에서 도는 코딩 에이전트를 웹과 휴대폰으로 다루는 화면",
+      "useWhen": "쓰던 구독 그대로 에이전트를 바꿔 가며, 밖에서도 다음 단계를 승인하고 싶을 때",
+      "avoidWhen": "에이전트 없이 바로 코딩을 맡기고 싶을 때. 모델이나 사용량을 팔지 않는다",
+      "price": {
+        "tier": "open",
+        "note": "오픈소스, 무료. 연결할 에이전트의 구독이 필요하다"
+      },
+      "license": "MIT",
+      "released": "2026-03",
+      "latest": {
+        "label": "v0.1.17",
+        "date": "2026-12-19"
+      },
+      "korea": null,
+      "also": [],
+      "links": {
+        "site": "https://t3.codes",
+        "docs": null,
+        "repo": "https://github.com/pingdotgg/t3code"
+      },
+      "sources": [
+        {
+          "title": "T3 Code 저장소",
+          "url": "https://github.com/pingdotgg/t3code"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "deepseek-harness",
+      "name": "DeepSeek Harness",
+      "aliases": [
+        "딥시크 하네스",
+        "dsh"
+      ],
+      "maker": "DeepSeek",
+      "kind": "opensource",
+      "oneLine": "모든 기능을 플러그인으로 끼우는 DeepSeek의 에이전트 실행 틀",
+      "useWhen": "에이전트의 부품을 바꿔 끼우며 나만의 작업 환경을 만들어 보고 싶을 때",
+      "avoidWhen": "업무용 컴퓨터에 바로 쓸 때. 보안 점검을 받지 않은 개발자용 미리보기라고 밝힌다",
+      "price": {
+        "tier": "open",
+        "note": "오픈소스, 무료(모델 사용료 별도)"
+      },
+      "license": "MIT",
+      "released": "2026-08-13",
+      "latest": {
+        "label": "v0.4.0-alpha.1",
+        "date": "2026-12-23"
+      },
+      "korea": null,
+      "also": [
+        "framework"
+      ],
+      "links": {
+        "site": "https://deepseek.com/harness",
+        "docs": "https://deepseek-harness.github.io/deepseek-harness/",
+        "repo": "https://github.com/deepseek-ai/deepseek-harness"
+      },
+      "sources": [
+        {
+          "title": "DeepSeek Harness 저장소",
+          "url": "https://github.com/deepseek-ai/deepseek-harness"
+        },
+        {
+          "title": "DeepSeek Harness 안전 안내",
+          "url": "https://github.com/deepseek-ai/deepseek-harness/blob/master/SAFETY.md"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "rea",
+      "name": "REA",
+      "aliases": [
+        "리아",
+        "reverse engineer anything",
+        "리버스 엔지니어링",
+        "역공학"
+      ],
+      "maker": "morluto",
+      "kind": "opensource",
+      "oneLine": "앱, 게임, 웹사이트가 어떻게 움직이는지 에이전트가 뜯어보게 하는 도구",
+      "useWhen": "직접 만들었거나 분석 허락을 받은 프로그램의 동작을 근거와 함께 알고 싶을 때",
+      "avoidWhen": "남의 프로그램을 허락 없이 분석하려 할 때. 분석기는 정식으로 얻은 것만 쓰라고 한다",
+      "price": {
+        "tier": "open",
+        "note": "오픈소스, 무료. Hopper, IDA 같은 분석기는 따로 구한다"
+      },
+      "license": "MIT",
+      "released": "2026-07-12",
+      "latest": {
+        "label": "v7.2.0",
+        "date": "2026-12-17"
+      },
+      "korea": "한국어 README가 있다",
+      "also": [
+        "computer"
+      ],
+      "links": {
+        "site": "https://rea.tools",
+        "docs": null,
+        "repo": "https://github.com/morluto/rea"
+      },
+      "sources": [
+        {
+          "title": "REA 저장소",
+          "url": "https://github.com/morluto/rea"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-24"
     }
   ]
 }

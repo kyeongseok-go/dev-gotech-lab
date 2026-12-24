@@ -18,6 +18,8 @@ export interface Source {
 export interface Tool {
   id: string;
   name: string;
+  /** 사람들이 부르는 다른 이름. 찾기에만 쓴다 */
+  aliases: string[];
   maker: string;
   kind: Kind;
   oneLine: string;

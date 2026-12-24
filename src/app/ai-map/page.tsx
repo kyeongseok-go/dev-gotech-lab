@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MapExplorer } from "@/components/ai-map/map-explorer";
+import { HotLinks } from "@/components/ai-map/map-finder";
 import { MapNote } from "@/components/ai-map/map-note";
+import { TrendSection } from "@/components/ai-map/trend-section";
 import { MapLegend } from "@/components/home/knowledge-figure";
 import { JsonLd } from "@/components/seo/json-ld";
 import { explorerData } from "@/lib/ai-map/explorer";
 import { getAiMap } from "@/lib/ai-map/load";
+import { getTrends } from "@/lib/ai-map/load-trends";
 import { fullModel } from "@/lib/ai-map/model";
 import { recentTools } from "@/lib/ai-map/select";
 import type { AiMap } from "@/lib/ai-map/types";
@@ -26,6 +29,8 @@ export function generateMetadata(): Metadata {
 
 export default function AiMapPage() {
   const map = getAiMap();
+  const trends = getTrends();
+  const outside = trends.groups.flatMap((g) => g.items).filter((t) => t.isOutside).map(({ id, name, what, aliases }) => ({ id, name, what, aliases }));
   const data = explorerData(map);
   const model = fullModel(data.fields, data.tools);
   const { svg, labels } = renderStaticModel(model, model.pillars.findIndex((p) => p.id === map.fields[0].id));
@@ -64,13 +69,15 @@ export default function AiMapPage() {
       <MapExplorer
         {...data}
         labels={labels}
+        outside={outside}
+        hot={<HotLinks key="hot" trends={trends} />}
         caption={(
           <figcaption key="caption" className="kmap-caption">
             <MapLegend />
             <span className="text-on-surface-muted">기둥이 높을수록 실린 도구가 많아요.</span>
           </figcaption>
         )}
-        between={<RecentChanges key="recent" map={map} />}
+        between={[<TrendSection key="trends" trends={trends} />, <RecentChanges key="recent" map={map} />]}
       >
         {/* 빌드 때 우리 좌표로 만든 문자열이라 외부 입력이 섞이지 않는다 */}
         <svg aria-hidden className="kmap-svg" viewBox={`0 0 ${STAGE.width} ${STAGE.height}`} dangerouslySetInnerHTML={{ __html: svg }} />

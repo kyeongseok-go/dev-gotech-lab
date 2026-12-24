@@ -49,6 +49,9 @@
   {
    "id": "claude",
    "name": "Claude",
+   "aliases": [
+    "클로드"
+   ],
    "maker": "Anthropic",
    "kind": "model",
    "oneLine": "Opus 5.6을 중심으로 네 등급으로 나뉜 Claude 모델군",
@@ -97,6 +100,11 @@
   {
    "id": "gpt",
    "name": "GPT",
+   "aliases": [
+    "지피티",
+    "챗GPT",
+    "chatgpt"
+   ],
    "maker": "OpenAI",
    "kind": "model",
    "oneLine": "Astra, Sol, Terra, Luna 네 등급으로 나뉜 GPT-6 모델군",
@@ -145,6 +153,9 @@
   {
    "id": "gemini",
    "name": "Gemini",
+   "aliases": [
+    "제미나이"
+   ],
    "maker": "Google",
    "kind": "model",
    "oneLine": "Carbon, Neon, Helium, Hydrogen으로 나뉜 Gemini 4 모델군",
@@ -191,6 +202,9 @@
   {
    "id": "grok",
    "name": "Grok",
+   "aliases": [
+    "그록"
+   ],
    "maker": "SpaceXSI (옛 xAI)",
    "kind": "model",
    "oneLine": "출력 단가가 낮은 편인 SpaceXSI의 추론 모델",
@@ -275,6 +289,9 @@
   {
    "id": "deepseek",
    "name": "DeepSeek",
+   "aliases": [
+    "딥시크"
+   ],
    "maker": "DeepSeek",
    "kind": "model",
    "oneLine": "MIT로 가중치를 푸는 저가 API 모델",
@@ -319,6 +336,10 @@
   {
    "id": "qwen",
    "name": "Qwen4-Max",
+   "aliases": [
+    "큐원",
+    "퀜"
+   ],
    "maker": "Alibaba",
    "kind": "model",
    "oneLine": "1M 토큰까지 단가가 하나인 Alibaba의 대표 모델",
@@ -361,6 +382,9 @@
   {
    "id": "kimi",
    "name": "Kimi K3.1 Pro",
+   "aliases": [
+    "키미"
+   ],
    "maker": "Moonshot AI",
    "kind": "model",
    "oneLine": "가중치를 공개한 1M 문맥의 대형 에이전트 모델",
@@ -371,7 +395,12 @@
     "note": "1M 토큰당 $2/$10, 고속판 $4/$20"
    },
    "license": null,
-   "terms": { "limits": ["commercial"], "note": "모델 서비스 사업을 하면서 계열사를 더한 연매출이 2,000만 달러를 넘으면 별도 계약이 필요하다" },
+   "terms": {
+    "limits": [
+     "commercial"
+    ],
+    "note": "모델 서비스 사업을 하면서 계열사를 더한 연매출이 2,000만 달러를 넘으면 별도 계약이 필요하다"
+   },
    "released": null,
    "latest": {
     "label": "Kimi K3.1 Pro 발표",
@@ -448,6 +477,9 @@
   {
    "id": "mistral",
    "name": "Mistral",
+   "aliases": [
+    "미스트랄"
+   ],
    "maker": "Mistral AI",
    "kind": "model",
    "oneLine": "공개 가중치와 저가 API를 함께 내는 프랑스 회사의 모델군",
@@ -458,7 +490,12 @@
     "note": "1M 토큰당 Mistral 5 Nano $0.105/$0.30, Flash $0.21/$0.60, Large 4 $0.70/$2.10"
    },
    "license": null,
-   "terms": { "limits": ["commercial"], "note": "공개 가중치로 모델 서비스 사업을 하려면 별도 계약이 필요하다. Mistral 5는 계열사를 더한 연매출이 10억 달러를 넘는 회사도 그렇다" },
+   "terms": {
+    "limits": [
+     "commercial"
+    ],
+    "note": "공개 가중치로 모델 서비스 사업을 하려면 별도 계약이 필요하다. Mistral 5는 계열사를 더한 연매출이 10억 달러를 넘는 회사도 그렇다"
+   },
    "released": null,
    "latest": {
     "label": "Mistral 5 Nano·Flash 미리보기",
@@ -486,10 +523,10 @@
      "title": "Mistral Large 4 발표",
      "url": "https://mistral.ai/news/mistral-large-4"
     },
-     {
-       "title": "Mistral 5 Flash 라이선스 원문",
-       "url": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview/blob/main/LICENSE.md"
-     }
+    {
+     "title": "Mistral 5 Flash 라이선스 원문",
+     "url": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview/blob/main/LICENSE.md"
+    }
    ],
    "claim": "회사 주장: 매개변수 크기에 견준 성능이 공개 모델 가운데 가장 좋다",
    "verifiedAt": "2026-12-23"
@@ -497,6 +534,9 @@
   {
    "id": "solar",
    "name": "Solar",
+   "aliases": [
+    "솔라"
+   ],
    "maker": "업스테이지",
    "kind": "model",
    "oneLine": "한국 회사가 만들고 한국어 문서로 안내하는 업무용 모델",
@@ -539,6 +579,9 @@
   {
    "id": "hyperclova-x",
    "name": "HyperCLOVA X",
+   "aliases": [
+    "하이퍼클로바"
+   ],
    "maker": "네이버클라우드",
    "kind": "model",
    "oneLine": "CLOVA Studio에서 쓰는 네이버의 한국어 중심 모델",

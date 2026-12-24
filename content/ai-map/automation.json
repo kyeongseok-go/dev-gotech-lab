@@ -56,6 +56,9 @@
     {
       "id": "n8n",
       "name": "n8n",
+      "aliases": [
+        "엔에잇엔"
+      ],
       "maker": "n8n",
       "kind": "app",
       "oneLine": "직접 설치와 구독을 모두 지원하는 노드형 자동화 도구",
@@ -66,7 +69,12 @@
         "note": "직접 설치 Community는 무료. 클라우드 Starter €20(2,500회), Pro €50(1만 회)(월, 연 결제)"
       },
       "license": null,
-      "terms": { "limits": ["commercial"], "note": "고객에게 n8n 자체를 서비스로 파는 것은 라이선스가 제한한다" },
+      "terms": {
+        "limits": [
+          "commercial"
+        ],
+        "note": "고객에게 n8n 자체를 서비스로 파는 것은 라이선스가 제한한다"
+      },
       "released": null,
       "latest": {
         "label": "안정판 3.7.5. 큰 판올림인 3.0은 2026-10-27에 나왔다",
@@ -101,6 +109,9 @@
     {
       "id": "zapier",
       "name": "Zapier",
+      "aliases": [
+        "재피어"
+      ],
       "maker": "Zapier",
       "kind": "app",
       "oneLine": "업무 앱을 설치 없이 이어 주는 구독형 자동화 서비스",
@@ -139,6 +150,9 @@
     {
       "id": "make",
       "name": "Make",
+      "aliases": [
+        "메이크"
+      ],
       "maker": "Make",
       "kind": "app",
       "oneLine": "흐름을 그림으로 이어 만드는 구독형 자동화 서비스",
@@ -181,6 +195,9 @@
     {
       "id": "dify",
       "name": "Dify",
+      "aliases": [
+        "디파이"
+      ],
       "maker": "LangGenius",
       "kind": "app",
       "oneLine": "챗봇과 AI 작업 흐름을 화면에서 만드는 도구. 직접 설치도 된다",
@@ -191,7 +208,12 @@
         "note": "직접 설치 Community 무료. 클라우드 Sandbox 무료, Professional 연 $590, Team 연 $1,590"
       },
       "license": null,
-      "terms": { "limits": ["commercial"], "note": "여러 고객사가 나눠 쓰는 서비스로 파는 것은 라이선스가 막는다" },
+      "terms": {
+        "limits": [
+          "commercial"
+        ],
+        "note": "여러 고객사가 나눠 쓰는 서비스로 파는 것은 라이선스가 막는다"
+      },
       "released": null,
       "latest": {
         "label": "1.21.0",
@@ -272,7 +294,12 @@
         "note": "직접 설치 무료(실행 무제한, 작업공간 3개·사용자 50명까지). Enterprise 월 $120부터"
       },
       "license": "AGPL-3.0",
-      "terms": { "limits": ["commercial"], "note": "사내에서 쓰는 것은 된다. 되팔거나 관리형 서비스로 제공하거나 제품에 넣으려면 별도 계약이 필요하다" },
+      "terms": {
+        "limits": [
+          "commercial"
+        ],
+        "note": "사내에서 쓰는 것은 된다. 되팔거나 관리형 서비스로 제공하거나 제품에 넣으려면 별도 계약이 필요하다"
+      },
       "released": null,
       "latest": {
         "label": "v1.918.0",
