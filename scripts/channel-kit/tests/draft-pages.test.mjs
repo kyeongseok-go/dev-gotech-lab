@@ -20,7 +20,7 @@ const material = readArticle(readFileSync(path.join(import.meta.dirname, "../../
 /** 진짜 글에 맞춘 초안. 모든 줄을 글에 있는 짧은 말로 바꾸고 가장 긴 글도 넣어 본다 */
 function story() {
   const long = "AI 페어 프로그래밍은 사람이 옳은 방향을 짚어 줄 때 빨라져요";
-  const at = [material.lines.findIndex((l) => l.includes("짚어줄 때 빨라지는")) + 1];
+  const at = [material.lines.findIndex((l) => l.includes("짚어줄 때 빨라져요")) + 1];
   const swap = (v) => (Array.isArray(v) ? v.map(swap) : v && typeof v === "object" ? (Array.isArray(v.from) ? { text: long.slice(0, 24), from: ["f"] } : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, swap(x)]))) : v);
   const { facts, tags, ...rest } = goodDraft();
   const draft = { ...swap(rest), facts: facts.slice(0, 1).map(() => ({ id: "f", text: `${long}.`, at })), tags: tags.slice(0, 2) };

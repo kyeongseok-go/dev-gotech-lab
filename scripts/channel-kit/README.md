@@ -1,6 +1,6 @@
 # 채널 묶음
 
-공개된 블로그 글 한 편으로 인스타그램, 쓰레드, 네이버 블로그, 유튜브에 올릴 것을 채널마다 다르게 만듭니다. **게시는 하지 않습니다.**
+공개된 블로그 글 한 편으로 인스타그램, 쓰레드, 네이버 블로그, 유튜브에 올릴 것을 채널마다 다르게 만듭니다. 원본에 없는 채널은 건너뛰고 무엇을 건너뛰었는지 알려 주며, 하나도 없으면 멈춥니다. **게시는 하지 않습니다.**
 
 ```bash
 node scripts/channel-kit/build.mjs <글 slug> --home <작업 폴더>   # 그림과 글을 만들고 검사
@@ -45,11 +45,37 @@ node scripts/channel-kit/build.mjs <글 slug> --home <작업 폴더> --draft   #
 |---|---|
 | `schema`, `id`, `source` | 형식 번호, 결과 폴더 이름, 글의 `slug`와 제목 |
 | `headline`, `facts[]` | 채널에 묶이지 않는 사실. `text`는 쉬운 한 문장, `quote`는 원문에서 그대로 옮긴 근거, 떨어진 문장 여럿에 기대면 목록으로 적습니다. `about`은 근거에 이름이 없을 때 그 이름이 나오는 원문. `id`로 가리킵니다 |
-| `instagram`, `threads`, `naver`, `youtube` | 그 채널에만 쓰는 문장과 그림 값 |
+| `instagram`, `threads`, `naver`, `youtube` | 그 채널에만 쓰는 문장과 그림 값. 없는 채널은 만들지 않습니다 |
+| `outputs` | 증거 카드에 보일 실제 출력. 아래 "증거 카드"를 봅니다 |
 
 `schema`, `headline`, `facts`, `text`, `quote`, `about`과 "채널에만 쓰는 값은 채널 이름 아래에 둔다"는 규칙은 쇼츠 대본 JSON과 같습니다.
 
 채널에 나가는 문장은 `{ "text": "…", "from": ["사실 id"] }`로 적습니다. 프로필 안내처럼 사실이 아닌 문장만 `{ "text": "…", "guide": true }`로 적고, 여기에는 숫자를 쓸 수 없습니다.
+
+## 증거 카드
+
+직접 돌린 결과가 있는 글을 위한 6~8장 묶음입니다. 인스타그램과 유튜브 게시물에 같은 그림을 씁니다. `instagram`에 `id`가 `evidence`인 묶음을 두면 `draw/evidence.mjs`가 그립니다. 보여 줄 화면이 없는 글에는 쓰지 않습니다. 보기: `stories/uv-content-addressed-cache-explained.json`, `stories/apple-first-certificate-explained.json`
+
+| 자리 | 내용 |
+|---|---|
+| `outputs.<이름>` | `lines`는 저장된 출력을 고치지 않고 통째로 옮긴 줄 목록, `labels`는 그 가운데 명령이 아니라 스크립트가 찍은 구분 줄 |
+| `colors` | `base`(바탕)와 `alert`(조심할 장) 두 색. 흰 글씨가 읽히는 색을 고릅니다 |
+| 첫 카드 | `image`(`<작업 폴더>/assets/<id>/`의 PNG, 위쪽을 비운 세로 그림) 또는 `post_cover: true`(글의 대표 그림을 아래에 놓음) |
+| 안쪽 카드 | `title`, `body`, `evidence`와 선택인 `note`. `alert: true`면 바탕이 조심하는 색으로 바뀝니다 |
+| `evidence` | `kind`는 `terminal`, `config`(`file`도 적음), `bars`(`rows`의 `label`과 `value`, 선택인 `foot`). 모두 `env`(어디서 돌린 무엇인지)와 `hot`(색으로 표시할 줄 하나)이 있어야 합니다. `terminal`과 `config`는 `output`과 `show`(보일 줄)도 적습니다 |
+| 마지막 카드 | `end`(글에만 있는 것)를 꼭 적습니다. 증거 대신 `kind: "steps"`로 순서를 둘 수 있습니다 |
+
+출력을 다른 파일로 두지 않고 원본 JSON 에 넣은 까닭은, 카드와 근거가 한 파일로 함께 움직여 따로 놀지 않고 `stories/`를 읽는 다른 코드를 바꾸지 않아도 되기 때문입니다.
+
+이럴 때 멈춥니다.
+
+- 보이는 줄이 저장된 출력에 글자 그대로 없을 때. 어느 줄인지 알려 줍니다. 글의 코드 블록은 증거로 치지 않습니다.
+- 건너뛴 줄, 앞뒤로 잘린 결과를 `…`로 표시하지 않았거나, `…` 때문에 다른 명령의 결과가 앞 명령의 것처럼 보일 때
+- `env`가 없거나, 출력에 기록이 없는 버전을 적었을 때
+- 출력에 개인 경로나 내부 주소가 들어 있을 때
+- 어느 장이든 위아래 135px 안에 글이 들어갔을 때. 유튜브 목록은 가운데 정사각으로 자릅니다.
+
+막대의 길이는 적힌 값에서 계산합니다. 막대의 값은 저장된 출력이 아니라 글의 근거 문장과 견줍니다.
 
 ## 검사하는 것
 
@@ -63,5 +89,6 @@ node scripts/channel-kit/build.mjs <글 slug> --home <작업 폴더> --draft   #
 ## 그림
 
 - `draw/scene.mjs`(인스타그램 가안)는 카드마다 새로 만든 그림을 씁니다. 그림에는 글자를 넣지 않고 HTML로 얹습니다.
+- `draw/evidence.mjs`(증거 카드)는 표지만 그림을 쓰고 안쪽은 코드로 그립니다.
 - `draw/screen.mjs`(인스타그램 나안), `draw/threads.mjs`, `draw/naver.mjs`는 코드로 그립니다. 나안과 네이버 그림의 장면은 이 글에 맞춘 것이라 다른 글에는 새로 그려야 합니다.
 - 로고는 `public/images/blog/` 아래에 출처와 함께 있는 것만 씁니다.

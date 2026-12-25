@@ -1,8 +1,9 @@
 /** 고르기 위한 확인 화면 한 장. 채널에서 보이는 모습, 글자 수, 내려받기, 그림 출처를 모은다. */
 import { esc } from "./draw/base.mjs";
+import { EVIDENCE } from "./evidence.mjs";
 import { naverParts, partHtml } from "./naver-post.mjs";
 import { countChars, countThreads, countYoutubeTags, LIMITS } from "./rules.mjs";
-import { sourcesOf } from "./story.mjs";
+import { CHANNEL_NAMES, channelsOf, sourcesOf } from "./story.mjs";
 
 const CSS = `
   :root { --ink: #15171f; --soft: #5a6072; --line: #dde1ea; --blue: #1746ff; }
@@ -110,7 +111,12 @@ function checked({ checks, instagram: sets }) {
 }
 
 const INTRO = "가안은 내 화면이 어디로 가는지를 3D 장면으로, 나안은 클릭 한 번이 지나가는 아홉 단계를 메일 화면으로 보여 줘요.";
+const EVIDENCE_INTRO = "한 장에 한 가지 말과 저장된 실제 출력 하나를 보여 줘요. 같은 그림을 유튜브 게시물에도 써요.";
 const PLAIN_INTRO = "아직 그림을 그리지 않은 글자 카드예요. 가안은 핵심을 하나씩, 나안은 차례를 따라가며 보여 줘요.";
+
+const hasEvidence = (sets = []) => sets.some((set) => set.id === EVIDENCE);
+/** 증거 카드에 쓴 그림의 출처. 표지가 글의 대표 그림인지, 새로 만든 그림인지 적는다 */
+const evidenceArt = (sets, row) => sets.filter((set) => set.id === EVIDENCE).map(({ cards: [cover], has_ai_image }) => row("표지 그림", `${cover.post_cover ? "글의 대표 그림을 자리만 맞춰 썼어요." : "이 카드에 쓰려고 만든 그림이에요."}${has_ai_image ? " AI로 만들었어요." : ""}`) + row("안쪽 카드", "코드로 그렸어요. 터미널과 설정에 보이는 줄은 저장된 출력에서 그대로 옮겼고, 줄인 곳은 …로 표시했어요.")).join("");
 
 function instagram(sets, root, isAuto) {
   const one = (set) => {
@@ -120,7 +126,7 @@ function instagram(sets, root, isAuto) {
       <div class="acts">${copy(`ig-${set.id}`, "캡션 복사")}</div>${downloads(folder, set.alt_text.length)}
       <div class="cut"><figure><img src="${folder}/01.jpg" alt="" style="aspect-ratio:3/4"><figcaption>목록에서 3:4로 잘린 모습</figcaption></figure><figure><img src="${folder}/01.jpg" alt="" style="aspect-ratio:1"><figcaption>정사각으로 잘린 모습</figcaption></figure></div></article>`;
   };
-  return `<section id="instagram"><h2>인스타그램, 둘 중 하나를 골라요</h2><p>${isAuto ? PLAIN_INTRO : INTRO}</p><div class="pair">${sets.map(one).join("")}</div></section>`;
+  return `<section id="instagram"><h2>인스타그램${sets.length > 1 ? ", 둘 중 하나를 골라요" : ""}</h2><p>${isAuto ? PLAIN_INTRO : hasEvidence(sets) ? EVIDENCE_INTRO : INTRO}</p><div class="pair">${sets.map(one).join("")}</div></section>`;
 }
 
 function threads([link, images], { root, story, og }) {
@@ -149,26 +155,35 @@ const youtube = ({ title, description, tags }, root) => `<section id="youtube"><
 function sources({ story, url }, root) {
   const { lines } = sourcesOf(story, url);
   const row = (name, where) => `<tr><td>${name}</td><td>${where}</td></tr>`;
-  const drawn = story.made_by === "auto" ? row("모든 그림", "코드로 만든 글자 카드예요. 사진, 로고, AI 그림은 쓰지 않았어요.") : [
+  const drawn = story.made_by === "auto" ? row("모든 그림", "코드로 만든 글자 카드예요. 사진, 로고, AI 그림은 쓰지 않았어요.") : hasEvidence(story.instagram) ? evidenceArt(story.instagram, row) : [
     row("인스타그램 가안의 3D 그림 7장", "ChatGPT로 새로 만들었어요. 글자는 그림 위에 따로 얹었어요."),
     row("나안, 쓰레드, 네이버 그림", "코드로 그렸어요. 메일과 로그인, 승인 화면은 설명용 예시이고 실제 제품 화면이 아니에요."),
     row("OpenAI 로고", '<a href="https://openai.com/brand/">OpenAI 브랜드 페이지</a>'),
     row("Freefall, Opensky, DeskDive 로고", '각 저장소: <a href="https://github.com/walidboulanouar/freefall">Freefall</a>, <a href="https://github.com/saadkamal/opensky">Opensky</a>, <a href="https://github.com/lymvista/DeskDive">DeskDive</a>'),
   ].join("");
   return `<section id="sources"><h2>그림 출처와 문장 근거</h2><table><tbody>${drawn}
-    ${row("쓰레드 링크 카드 그림", "블로그의 대표 이미지예요. 실제 카드는 쓰레드가 주소를 읽어 만들어요.")}</tbody></table>
+    ${story.threads ? row("쓰레드 링크 카드 그림", "블로그의 대표 이미지예요. 실제 카드는 쓰레드가 주소를 읽어 만들어요.") : ""}</tbody></table>
     <details><summary>문장 ${lines.length}개의 원문 근거 보기</summary><div class="wide"><table><thead><tr><th>나가는 문장</th><th>원문</th></tr></thead><tbody>${lines.map((l) => `<tr><td>${esc(l.text)}</td><td>${l.guide ? "안내 문장" : l.quotes.map((q) => esc(q.quote)).join("<br><br>")}</td></tr>`).join("")}</tbody></table></div></details>
     <div class="acts"><a download href="${root}/sources.json">근거 파일 받기</a></div></section>`;
 }
 
+const COUNTS = ["", "한", "두", "세", "네"];
+
 export function previewHtml({ story, url, texts, posts, refused }) {
   const root = `../${story.id}`;
+  const channels = channelsOf(story);
+  const sections = {
+    instagram: () => instagram(texts.instagram, root, story.made_by === "auto"),
+    threads: () => threads(texts.threads, place),
+    naver: () => naver(texts.naver, place),
+    youtube: () => youtube(texts.youtube, root),
+  };
   const place = { root, story, og: `${story.id}-og.jpg` };
   return `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>채널별 시안: ${esc(story.source.title)}</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style>${CSS}</style></head><body>
-<header><h1>글 한 편, 채널 네 곳</h1><p>${esc(story.source.title)}. 아직 아무 데도 올리지 않았어요. 주소는 <span style="word-break:break-all">${esc(new URL(url).host)}</span> 기준이라, 도메인을 바꾸면 다시 만들어요.</p>${postList(posts, refused, story.id)}</header>
-<nav aria-label="채널"><div><a href="#instagram">인스타그램</a><a href="#threads">쓰레드</a><a href="#naver">네이버</a><a href="#youtube">유튜브</a><a href="#sources">출처와 근거</a></div></nav>
-<main>${instagram(texts.instagram, root, story.made_by === "auto")}${threads(texts.threads, place)}${naver(texts.naver, place)}${youtube(texts.youtube, root)}${checked(story)}${sources({ story, url }, root)}</main><footer></footer><script>${JS}</script></body></html>
+<header><h1>글 한 편, 채널 ${COUNTS[channels.length]} 곳</h1><p>${esc(story.source.title)}. 아직 아무 데도 올리지 않았어요. 주소는 <span style="word-break:break-all">${esc(new URL(url).host)}</span> 기준이라, 도메인을 바꾸면 다시 만들어요.</p>${postList(posts, refused, story.id)}</header>
+<nav aria-label="채널"><div>${channels.map((name) => `<a href="#${name}">${CHANNEL_NAMES[name]}</a>`).join("")}<a href="#sources">출처와 근거</a></div></nav>
+<main>${channels.map((name) => sections[name]()).join("")}${checked(story)}${sources({ story, url }, root)}</main><footer></footer><script>${JS}</script></body></html>
 `;
 }

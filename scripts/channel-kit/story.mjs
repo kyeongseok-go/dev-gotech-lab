@@ -1,6 +1,7 @@
 /** 채널에 묶이지 않는 원본 JSON 을 읽고, 모든 문장에 원문 근거가 있는지 확인한다. 꼴은 README.md 에 적어 두었다. */
 
 import { amountsIn } from "./draft/amounts.mjs";
+import { evidenceProblems } from "./evidence.mjs";
 
 export class KitError extends Error {
   constructor(problems) {
@@ -72,7 +73,10 @@ export function lineProblems(line, facts, known) {
   ];
 }
 
-const CHANNELS = ["instagram", "threads", "naver", "youtube"];
+export const CHANNEL_NAMES = { instagram: "인스타그램", threads: "쓰레드", naver: "네이버", youtube: "유튜브" };
+const CHANNELS = Object.keys(CHANNEL_NAMES);
+/** 원본에 값이 있는 채널. 없는 채널은 만들지 않는다 */
+export const channelsOf = (story) => CHANNELS.filter((name) => (Array.isArray(story[name]) ? story[name].length : story[name]));
 export const factMap = (story) => new Map(story.facts.map((f) => [f.id, f]));
 
 export function storyProblems(story, article) {
@@ -85,14 +89,16 @@ export function storyProblems(story, article) {
     ...factProblems(story, article),
     ...story.facts.flatMap((f) => lineProblems({ text: f.text, from: [f.id], where: `facts.${f.id}` }, facts, known)),
     ...channels.flatMap((line) => lineProblems(line, facts, known)),
+    ...evidenceProblems(story),
   ];
 }
 
-/** 채널에 나가는 문장마다 원문 근거를 붙인 표. 안내 문장은 근거 대신 안내라고 적는다 */
+/** 채널에 나가는 문장마다 원문 근거를 붙인 표. 안내 문장은 근거 대신 안내라고 적고, 증거 카드의 저장된 출력은 통째로 붙인다 */
 export function sourcesOf(story, url) {
   const facts = factMap(story);
   return {
     source: { ...story.source, url },
+    ...(story.outputs ? { outputs: story.outputs } : {}),
     lines: CHANNELS.flatMap((name) => linesOf(story[name], name)).map(({ where, text, from, guide }) => ({
       where,
       text: text.replace(/\n/g, " "),

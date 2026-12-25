@@ -13,30 +13,34 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { SITE_URL } from "../../src/lib/constants.ts";
 import { readArticle } from "./draft/material.mjs";
+import { evidenceCard } from "./draw/evidence.mjs";
 import { naverFigure, NAVER_SIZE } from "./draw/naver.mjs";
 import { plainFigure, plainScene, plainScreen, plainSheet } from "./draw/plain.mjs";
 import { sceneCard } from "./draw/scene.mjs";
 import { screenCard } from "./draw/screen.mjs";
 import { compareSheet, mythSheet } from "./draw/threads.mjs";
+import { EVIDENCE } from "./evidence.mjs";
 import { naverHtml, naverText } from "./naver-post.mjs";
 import { writePages } from "./pages.mjs";
 import { instagramProblems, naverProblems, threadsProblems, youtubeProblems } from "./rules.mjs";
-import { KitError, linesOf, prose, sourcesOf, storyProblems } from "./story.mjs";
+import { CHANNEL_NAMES, channelsOf, KitError, linesOf, prose, sourcesOf, storyProblems } from "./story.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const TALL = { width: 1080, height: 1350 };
-/** 프로필 목록이 정사각으로 잘려도 첫 장의 글은 남아야 한다 */
+/** 목록이 정사각으로 잘려도 첫 장의 글은 남아야 한다. 증거 카드는 모든 장이 그래야 한다 */
 const SQUARE_CUT = (TALL.height - TALL.width) / 2;
 /** 그림이나 장면이 정해지지 않은 카드는 글자만으로 그린다 */
 const DRAW = {
   scene: (card, place) => (card.image ? sceneCard : plainScene)(card, place),
   screen: (card, place) => (card.scene ? screenCard : plainScreen)(card, place),
+  [EVIDENCE]: evidenceCard,
 };
 const sheetsOf = ({ sheets, compare, myths }) => (sheets ? sheets.map((s) => [s, plainSheet]) : [[compare, compareSheet], [myths, mythSheet]]);
 
 const hashtags = (tags) => tags.map((t) => `#${t}`).join(" ");
 const number = (i) => `${String(i + 1).padStart(2, "0")}.jpg`;
-const altOf = (card) => linesOf(card).map((l) => l.text.replace(/\n/g, " ")).join(" ");
+const altOf = (card) => [...linesOf(card).map((l) => l.text.replace(/\n/g, " ")), ...(card.evidence?.show ?? []).filter(Boolean)].join(" ");
+const FOLDERS = { instagram: (sets) => sets.map((s) => `instagram/${s.id}`), threads: () => ["threads/link", "threads/images"], naver: () => ["naver"], youtube: () => ["youtube"] };
 
 function load(slug, drafts = "") {
   const file = path.join(drafts || path.join(import.meta.dirname, "stories"), `${slug}.json`);
@@ -44,31 +48,31 @@ function load(slug, drafts = "") {
   if (!/^[a-z0-9-]+$/.test(slug ?? "") || !existsSync(file) || !existsSync(post)) throw new KitError([`글이나 원본 JSON 을 찾지 못했습니다: ${slug}`]);
   const story = JSON.parse(readFileSync(file, "utf8"));
   const article = readFileSync(post, "utf8");
-  const problems = [...storyProblems(story, article), ...(/^draft: true$/m.test(article) ? ["아직 공개하지 않은 글입니다"] : []), ...(story.source.slug === slug ? [] : ["source.slug 가 글 주소와 다릅니다"]), ...(drafts && story.source.key !== readArticle(article).key ? ["초안을 만든 뒤 글이 바뀌었습니다. draft.mjs 로 초안을 다시 만드세요"] : [])];
+  const problems = [...storyProblems(story, article), ...(channelsOf(story).length ? [] : ["채널이 하나도 없습니다"]), ...(/^draft: true$/m.test(article) ? ["아직 공개하지 않은 글입니다"] : []), ...(story.source.slug === slug ? [] : ["source.slug 가 글 주소와 다릅니다"]), ...(drafts && story.source.key !== readArticle(article).key ? ["초안을 만든 뒤 글이 바뀌었습니다. draft.mjs 로 초안을 다시 만드세요"] : [])];
   if (problems.length) throw new KitError(problems);
-  return { story, article, url: `${SITE_URL}/blog/${slug}` };
+  return { story, article, postCover: path.join(ROOT, "public/images/covers", `${slug}.webp`), url: `${SITE_URL}/blog/${slug}` };
 }
 
-/** 채널마다 나갈 글. 그림 없이도 만들 수 있어 --check 에서도 쓴다 */
+/** 채널마다 나갈 글. 원본에 없는 채널은 빈 채로 둔다 */
 function textsOf({ story, url }) {
-  const { instagram, threads, naver, youtube } = story;
+  const { instagram = [], threads, naver, youtube } = story;
   return {
     instagram: instagram.map((set) => ({ id: set.id, name: set.name, caption: `${prose(set.caption)}\n\n${hashtags(set.tags)}`, is_ai_generated: set.has_ai_image, alt_text: set.cards.map(altOf) })),
-    threads: [
+    threads: threads ? [
       { id: "link", text: prose(threads.link.text), link_attachment: url },
       { id: "images", text: `${prose(threads.images.text)}\n\n${url}`, alt_text: sheetsOf(threads.images).map(([sheet]) => altOf(sheet)) },
-    ],
-    naver: { title: naver.title.text, tags: naver.tags, text: naverText(naver, url), url },
-    youtube: { title: youtube.title.text, description: prose(youtube.description), tags: youtube.tags, privacy: "private" },
+    ] : [],
+    naver: naver && { title: naver.title.text, tags: naver.tags, text: naverText(naver, url), url },
+    youtube: youtube && { title: youtube.title.text, description: prose(youtube.description), tags: youtube.tags, privacy: "private" },
   };
 }
 
-function jobsOf({ story }, out, assets) {
-  const { instagram, threads, naver } = story;
+function jobsOf({ story, postCover }, out, assets) {
+  const { instagram = [], threads, naver } = story;
   return [
-    ...instagram.flatMap((set) => set.cards.map((card, index) => ({ ...TALL, name: `인스타그램 ${set.id} ${index + 1}`, file: path.join(out, "instagram", set.id, number(index)), html: DRAW[set.id](card, { index, assets, count: set.cards.length }), safe: index === 0 ? SQUARE_CUT : undefined }))),
-    ...sheetsOf(threads.images).map(([sheet, draw]) => draw(sheet)).map((html, i) => ({ ...TALL, name: `쓰레드 ${i + 1}`, file: path.join(out, "threads/images", number(i)), html })),
-    ...naver.sections.map(({ figure: id }, i) => ({ ...NAVER_SIZE, name: `네이버 ${i + 1}`, file: path.join(out, "naver", number(i)), html: naver.figures[id].points ? plainFigure(naver.figures[id]) : naverFigure(id, naver.figures[id]) })),
+    ...instagram.flatMap((set) => set.cards.map((card, index) => ({ ...TALL, name: `인스타그램 ${set.id} ${index + 1}`, file: path.join(out, "instagram", set.id, number(index)), html: DRAW[set.id](card, { index, assets, count: set.cards.length, colors: set.colors, postCover }), safe: index === 0 || set.id === EVIDENCE ? SQUARE_CUT : undefined }))),
+    ...(threads ? sheetsOf(threads.images) : []).map(([sheet, draw]) => draw(sheet)).map((html, i) => ({ ...TALL, name: `쓰레드 ${i + 1}`, file: path.join(out, "threads/images", number(i)), html })),
+    ...(naver?.sections ?? []).map(({ figure: id }, i) => ({ ...NAVER_SIZE, name: `네이버 ${i + 1}`, file: path.join(out, "naver", number(i)), html: naver.figures[id].points ? plainFigure(naver.figures[id]) : naverFigure(id, naver.figures[id]) })),
   ];
 }
 
@@ -78,8 +82,8 @@ function ruleProblems(texts, jobs, article) {
   return [
     ...texts.instagram.flatMap((t) => instagramProblems({ ...t, images: inFolder(jobs, `instagram/${t.id}`) })),
     ...texts.threads.flatMap((t) => threadsProblems({ ...t, link: t.link_attachment, images: inFolder(jobs, `threads/${t.id}`) })),
-    ...naverProblems({ ...texts.naver, images: inFolder(jobs, "/naver") }, article),
-    ...youtubeProblems(texts.youtube),
+    ...(texts.naver ? naverProblems({ ...texts.naver, images: inFolder(jobs, "/naver") }, article) : []),
+    ...(texts.youtube ? youtubeProblems(texts.youtube) : []),
   ];
 }
 
@@ -93,8 +97,8 @@ function writeTexts(out, { story, url }, texts) {
     writeFileSync(path.join(out, "threads", id, "text.txt"), `${text}\n`);
     json(`threads/${id}/post.json`, link_attachment ? { media_type: "TEXT", text, link_attachment } : { media_type: "CAROUSEL", text, children: alt_text.map((alt, i) => ({ file: number(i), alt_text: alt })) });
   }
-  writeFileSync(path.join(out, "naver/post.html"), naverHtml(story.naver, url));
-  json("youtube/video.json", texts.youtube);
+  if (texts.naver) writeFileSync(path.join(out, "naver/post.html"), naverHtml(story.naver, url));
+  if (texts.youtube) json("youtube/video.json", texts.youtube);
   json("sources.json", sourcesOf(story, url));
 }
 
@@ -107,11 +111,13 @@ async function build(slug, home, isDraft) {
   const kit = path.join(home, "kit");
   const draft = path.join(kit, `.${id}-만드는중`);
   const assets = path.join(home, "assets", id);
-  const missing = loaded.story.instagram.flatMap((s) => s.cards).filter((c) => c.image && !existsSync(path.join(assets, `${c.image}.png`)));
-  if (missing.length) throw new KitError(missing.map((c) => `그림이 없습니다: ${path.join(assets, `${c.image}.png`)}`));
+  const cards = (loaded.story.instagram ?? []).flatMap((s) => s.cards);
+  const missing = [...cards.filter((c) => c.image).map((c) => path.join(assets, `${c.image}.png`)), ...(cards.some((c) => c.post_cover) ? [loaded.postCover] : [])].filter((file) => !existsSync(file));
+  if (missing.length) throw new KitError(missing.map((file) => `그림이 없습니다: ${file}`));
+  const channels = channelsOf(loaded.story);
   rmSync(draft, { recursive: true, force: true });
   try {
-    for (const folder of [...loaded.story.instagram.map((s) => `instagram/${s.id}`), "threads/link", "threads/images", "naver", "youtube"]) mkdirSync(path.join(draft, folder), { recursive: true });
+    for (const folder of channels.flatMap((name) => FOLDERS[name](loaded.story[name]))) mkdirSync(path.join(draft, folder), { recursive: true });
     const jobs = jobsOf(loaded, draft, assets);
     const texts = textsOf(loaded);
     const problems = [...(await shoot(jobs)), ...ruleProblems(texts, jobs, loaded.article)];
@@ -127,7 +133,8 @@ async function build(slug, home, isDraft) {
     mkdirSync(path.join(kit, "preview"), { recursive: true });
     copyFileSync(path.join(ROOT, "public/images/og", `${slug}.jpg`), path.join(kit, "preview", `${id}-og.jpg`));
     writePages(home, id);
-    return `${jobs.length}장과 글 ${texts.instagram.length + texts.threads.length + 2}벌을 만들었습니다: ${out}`;
+    const skipped = Object.keys(CHANNEL_NAMES).filter((name) => !channels.includes(name)).map((name) => CHANNEL_NAMES[name]);
+    return `${jobs.length}장과 글 ${[...texts.instagram, ...texts.threads, texts.naver, texts.youtube].filter(Boolean).length}벌을 만들었습니다: ${out}${skipped.length ? `\n건너뛴 채널: ${skipped.join(", ")}` : ""}`;
   } finally {
     rmSync(draft, { recursive: true, force: true });
   }

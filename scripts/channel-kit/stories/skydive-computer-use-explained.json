@@ -113,7 +113,7 @@
       "text": "별은 관심의 크기지 검사 결과가 아니에요.",
       "quote": "\"별이 많으니 안전하다.\" Freefall은 공개 8일 만에 별이 3만 9천 개를 넘었어요. 같은 시점에 Mac 앱에는 아직 Apple 개발자 서명이 없었고요. 별은 관심의 크기지 검사 결과가 아니에요."
     },
-    {"id": "my_view", "text": "시작하는 방법은 글쓴이의 판단이에요.", "quote": "저라면 이렇게 시작할래요 여기부터는 제 판단이에요."},
+    {"id": "my_view", "text": "시작하는 방법은 글쓴이의 판단이에요.", "quote": "저라면 이렇게 시작할래요"},
     {
       "id": "start_account",
       "text": "평소 쓰는 계정에서 바로 켜지 말고 새 사용자 계정에서 시작해요.",
@@ -126,7 +126,6 @@
     },
     {"id": "start_ask", "text": "Opensky와 DeskDive에는 매번 확인하는 설정이 있어요.", "quote": "모든 클릭을 물어보게 해요. Opensky와 DeskDive에는 매번 확인하는 설정이 있어요."},
     {"id": "changes", "text": "버전이 오르면 내용이 달라질 수 있어요.", "quote": "나온 지 열흘도 안 된 것들이라 버전이 오르면 내용이 달라질 수 있어요."},
-    {"id": "coauthor", "text": "자료 조사와 초안은 Claude Code와 함께 했어요.", "quote": "자료 조사와 초안은 Claude Code와 함께 했어요."},
     {"id": "question", "text": "어떤 일을 맡겨 보고 싶은지도 궁금해요.", "quote": "어떤 일을 맡겨 보고 싶은지도 궁금해요!"}
   ],
   "instagram": [
@@ -428,8 +427,7 @@
     "link_top": {"text": "아홉 단계와 전체 비교표는 원문에 있어요:", "guide": true},
     "link_end": {"text": "원문에서 단계를 하나씩 눌러 볼 수 있어요:", "guide": true},
     "end": [
-      {"text": "2026년 12월 23일에 확인한 내용이라 버전이 오르면 달라질 수 있어요.", "from": ["checked_on", "changes"]},
-      {"text": "자료 조사와 초안은 Claude Code와 함께 했어요.", "from": ["coauthor"]}
+      {"text": "2026년 12월 23일에 확인한 내용이라 버전이 오르면 달라질 수 있어요.", "from": ["checked_on", "changes"]}
     ],
     "figures": {
       "n1": {
