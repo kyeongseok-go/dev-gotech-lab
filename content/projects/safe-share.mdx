@@ -1,12 +1,12 @@
 ---
-title: "SafeShare — 서버리스 PDF 공유 서비스"
+title: "PDF 링크공유기 — 서버리스 PDF 공유 서비스"
 slug: safe-share
-summary: "가입 없이 PDF를 올리면 만료되는 공유 링크를 즉시 생성. Cloudflare R2 + D1 + Edge Runtime 기반 서버비 $0/월 SaaS."
+summary: "PDF 링크공유기(옛 이름 SafeShare)는 가입 없이 PDF를 올리면 만료되는 공유 링크와 QR 코드를 바로 만들어 줍니다. Cloudflare R2 + D1 + Edge Runtime 기반 서버비 $0/월 SaaS."
 period: "2026.02 ~ 2026.03"
 role: "기획 · 설계 · 개발 (1인)"
 techStack: ["Next.js 15", "TypeScript", "Cloudflare Pages", "Cloudflare R2", "Cloudflare D1", "Edge Runtime", "pdfjs-dist"]
 repoUrl: "https://github.com/kyeongseok-go/pdf-link-share"
-demoUrl: "https://pdfweblink.pages.dev"
+demoUrl: "https://pdf-link-share.pages.dev/"
 featured: false
 draft: false
 ---
@@ -21,12 +21,12 @@ draft: false
 ## 핵심 플로우
 
 ```
-PDF 드래그 앤 드롭
+PDF 드래그 앤 드롭 (최대 50MB)
   → 매직 바이트 이중 검증 (클라이언트 + 서버)
   → IP rate-limit 체크 (D1, 10/시 · 50/일)
   → Cloudflare R2 저장 (버킷 비공개)
   → D1 메타데이터 insert
-  → nanoid(8) 공유 URL 생성
+  → nanoid(8) 공유 URL + QR 코드 생성
   → 카카오톡 공유
 수신자: /v/{shareId} → R2 proxy → PDF 뷰어
 만료: CRON → R2 삭제 + soft-delete → 30일 후 hard-delete
@@ -52,4 +52,6 @@ PDF 드래그 앤 드롭
 
 ## 현재 상태
 
-서비스 운영 중 (`pdfweblink.pages.dev`). QR 코드 생성, 문서함, 신고 기능은 Phase 2 예정.
+[pdf-link-share.pages.dev](https://pdf-link-share.pages.dev/)에서 운영 중입니다. 공유 기간은 1일·7일·30일·90일 중에서 고르고, 받는 사람에게 다운로드 버튼을 보여 줄지도 정할 수 있습니다. QR 코드는 이미지로 저장해 종이 통신문에 넣을 수 있습니다.
+
+비밀번호 잠금, 문서함, 신고 기능은 아직 없습니다. (2026년 12월 25일 화면과 공개 코드 기준)
