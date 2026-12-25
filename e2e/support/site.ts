@@ -89,7 +89,7 @@ export const projects = readJson<ProjectDoc[]>(".velite/projects.json").filter((
 export const showcase = readJson<ShowcaseDoc[]>(".velite/showcase.json").filter((s) => !s.draft).sort(featuredFirst);
 export const notes = readJson<NoteDoc[]>(".velite/notes.json");
 
-/** 카드뉴스 원본 —publish.py 가 관리하는 마커 구간을 merge_and_publish.py 와 같은 방식으로 파싱 */
+/** 카드뉴스 원본 — publish.py 가 관리하는 마커 구간을 merge_and_publish.py 와 같은 방식으로 파싱 */
 function readCards(): CardNewsItem[] {
   const src = fs.readFileSync(path.join(ROOT, "src/app/card-news/page.tsx"), "utf8");
   const m = src.match(/\/\* TECH-NEWS-PIPELINE-DATA:START \*\/([\s\S]*?)\/\* TECH-NEWS-PIPELINE-DATA:END \*\//);
