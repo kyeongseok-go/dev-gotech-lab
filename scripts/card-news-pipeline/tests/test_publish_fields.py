@@ -30,7 +30,7 @@ def test_existing_cards_round_trip_byte_for_byte(tmp_path):
     target = tmp_path / "page.tsx"
     target.write_text(original, encoding="utf-8")
     entries = merge_and_publish.extract_existing(original)
-    assert len(entries) >= 255
+    assert len(entries) >= 230  # 제목이 원문에 없던 초기 카드 28장을 뺀 뒤의 수
     publish.write_to_page_tsx(entries, target)
     assert target.read_text(encoding="utf-8") == original
 
