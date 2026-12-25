@@ -10,6 +10,7 @@ import { CompareGround } from "./compare-ground";
 import { CompareStops } from "./compare-stops";
 import { ConsentLab } from "./consent-lab";
 import { FlowSteps } from "./flow-steps";
+import { FontEditor, GlyphStage } from "./font-labs";
 import { GlanceLab } from "./glance-lab";
 import { MakingTime } from "./making-time";
 import { PickleStage } from "./pickle-stage";
@@ -159,6 +160,8 @@ const defaultComponents = {
   SignInStage,
   FirstCard,
   MiddleFrame,
+  FontEditor,
+  GlyphStage,
 };
 
 interface MDXContentProps {

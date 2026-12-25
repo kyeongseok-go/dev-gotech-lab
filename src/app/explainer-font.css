@@ -1,0 +1,73 @@
+/* 글꼴 해설 글 도판: 직접 써 보기(FontEditor) · 규칙 표를 지나는 글자(GlyphStage)
+   글꼴은 이 이름을 쓰는 글자가 화면에 있을 때만 내려받는다. 다른 글에서는 받지 않는다. */
+@font-face {
+	font-family: "Sangtu Mark";
+	src: url("/fonts/sangtu-mark/SangtuMark.woff2") format("woff2");
+	font-display: swap;
+}
+/* 표시를 감추는 색: 글자는 본문색, 밑줄은 투명. WebKit 은 rclt 규칙을 CSS 로 끄지 못해서 물감을 바꾼다.
+   여기에는 var() 를 쓸 수 없어서 --do-on-surface 의 값을 그대로 적는다 */
+@font-palette-values --sangtu-plain-light { font-family: "Sangtu Mark"; override-colors: 0 #16150F, 1 transparent; }
+@font-palette-values --sangtu-plain-dark { font-family: "Sangtu Mark"; override-colors: 0 #EEECE4, 1 transparent; }
+
+.sangtu-desk { padding: 1rem; background: var(--do-surface-container-low); }
+.sangtu-type {
+	display: block;
+	width: 100%;
+	padding: 0.875rem 1rem;
+	resize: vertical;
+	color: var(--do-on-surface);
+	background: var(--do-surface-container-lowest);
+	box-shadow: inset 0 0 0 1px var(--do-outline);
+	font-family: var(--font-body);
+	font-size: clamp(1.125rem, 1rem + 0.7vw, 1.375rem);
+	line-height: 1.85;
+	letter-spacing: normal;
+	word-break: keep-all;
+	font-palette: dark;
+}
+.light .sangtu-type { font-palette: light; }
+.sangtu-type:focus-visible { outline: 2px solid var(--do-primary); outline-offset: 2px; }
+.sangtu-lab:is([data-font="loading"], [data-font="ready"]) .sangtu-type { font-family: "Sangtu Mark", var(--font-body); }
+@media (scripting: none) { .sangtu-type { font-family: "Sangtu Mark", var(--font-body); } }
+.sangtu-lab:has([name="mark"]:not(:checked)) .sangtu-type { font-palette: --sangtu-plain-dark; }
+.light .sangtu-lab:has([name="mark"]:not(:checked)) .sangtu-type { font-palette: --sangtu-plain-light; }
+/* "사용자 또한"(약 4.9em)이 한 줄에 들어가지 못하는 폭 */
+.sangtu-lab:has([name="narrow"]:checked) .sangtu-type { width: calc(4.5em + 2rem); }
+.sangtu-switch { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; cursor: pointer; }
+.sangtu-switch input { width: 1.125rem; height: 1.125rem; accent-color: var(--do-primary); }
+.sangtu-pick[aria-pressed="true"], .sangtu-pick[aria-pressed="true"]:hover { background: var(--do-on-surface); color: var(--do-page); }
+
+/* 규칙 표를 지나는 글자 — 활자 견본처럼 폭과 기준선을 함께 보여 준다.
+   아래 두 색은 사이트 색이 아니라 글꼴의 물감 통(CPAL)에 든 값이다 */
+.glyph-scene { --letter: #FFB4A8; --underline: #FF6B5E; padding: 1.25rem 1rem 0.75rem; }
+.light .glyph-scene { --letter: #B42318; --underline: #E5484D; }
+.glyph-line { display: flex; margin-inline: auto; }
+.glyph-tile { position: relative; flex: 1 1 0; min-width: 0; border-left: 1px solid var(--do-outline); }
+.glyph-tile:last-child { border-right: 1px solid var(--do-outline); }
+.glyph-tile > svg { overflow: visible; }
+.glyph-edge { display: flex; align-items: flex-end; justify-content: center; border-left-style: dashed; }
+.glyph-name { display: block; height: 1.75rem; padding-top: 0.25rem; text-align: center; font-size: 0.8125rem; line-height: 1.5rem; white-space: nowrap; color: var(--do-on-surface-variant); }
+.glyph-suffix { font-family: var(--font-code); color: var(--do-primary); }
+.glyph-guide { stroke: var(--do-outline); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.glyph-code { font-family: var(--font-code); font-size: 290px; fill: var(--do-on-surface); }
+.glyph-shape { fill: var(--do-on-surface); stroke: var(--do-on-surface); stroke-width: 0; vector-effect: non-scaling-stroke; }
+.glyph-nodes { fill: var(--do-primary); }
+.glyph-bar { fill: var(--do-on-surface); transform-box: fill-box; transform-origin: left; transition: transform var(--dur-slow) calc(var(--order) * 90ms) var(--ease-out-expo); }
+.glyph-shape, .glyph-code { transition: opacity var(--dur-normal); }
+
+/* 단계마다 보일 것 */
+.glyph-line:not([data-view="code"]) .glyph-code,
+.glyph-line[data-view="code"] :is(.glyph-shape, .glyph-name) { opacity: 0; }
+.glyph-line:not([data-view="swap"], [data-view="color"]) .glyph-suffix { display: none; }
+.glyph-line[data-view="outline"] .glyph-shape { fill: var(--do-surface-container); stroke-width: 1; }
+.glyph-line:not([data-view="swap"], [data-view="color"]) .glyph-bar { transform: scaleX(0); }
+.glyph-line[data-view="color"] .glyph-tile[data-target] .glyph-shape { fill: var(--letter); }
+.glyph-line[data-view="color"] .glyph-bar { fill: var(--underline); }
+/* 앞뒤를 볼 때는 보고 있는 칸만 또렷하다 */
+.glyph-line:is([data-view="before"], [data-view="after"]) .glyph-tile:not([data-target], [data-looked]) { opacity: 0.35; }
+.glyph-tile[data-looked]::after { content: ""; position: absolute; inset: 0 0 1.75rem; min-width: 4px; background: color-mix(in oklch, var(--do-primary) 16%, transparent); box-shadow: inset 0 0 0 2px var(--do-primary); }
+
+@media (prefers-reduced-motion: reduce) {
+	.glyph-bar, .glyph-shape, .glyph-code { transition: none; }
+}
