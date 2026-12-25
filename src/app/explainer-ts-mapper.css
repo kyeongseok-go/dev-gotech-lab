@@ -1,0 +1,84 @@
+/* TypeScript 콘텐츠 매퍼 해설 글 도판: 오류가 돌아가는 길(ErrorPath) · 열두 가지 결과판(UnitBoard)
+   주홍은 tsc 가 짚은 자리, 점선 테두리는 진짜 자리다. 움직임은 opacity 만 쓴다. */
+
+/* 두 장의 코드와 그 사이의 실. 줄 높이가 같아서 실의 끝이 줄 가운데에 닿는다 */
+.tsm-desk { --row: 1.75rem; --head: 2.75rem; display: grid; gap: 1rem; padding: 1.25rem 1rem 0; animation: tsm-in 0.3s ease-out; }
+.tsm-sheet { min-width: 0; border: 1.5px solid var(--do-on-surface); background: var(--do-surface-container-low); }
+.tsm-title { display: flex; align-items: center; gap: 0.5rem; height: var(--head); padding: 0 0.75rem; font-size: 0.9375rem; font-weight: 600; color: var(--do-on-surface); border-bottom: 1px solid var(--do-hairline); }
+.tsm-scroll { overflow-x: auto; }
+.tsm-scroll:focus-visible, .tsm-output:focus-visible { outline: 2px solid var(--do-primary); outline-offset: -2px; }
+.tsm-lines { counter-reset: tsm; min-width: max-content; }
+.tsm-lines li { counter-increment: tsm; display: flex; align-items: center; height: var(--row); padding-right: 0.5rem; font-family: var(--font-code); font-size: 0.8125rem; line-height: var(--row); color: var(--do-on-surface); }
+.tsm-lines li::before { content: counter(tsm); flex: none; width: 1.75rem; margin-right: 0.5rem; padding-right: 0.375rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--do-on-surface-muted); border-right: 1px solid var(--do-hairline); }
+.tsm-lines code, .tsm-pointed code { white-space: pre; font-family: var(--font-code); }
+.tsm-lines li[data-true] { outline: 1.5px dashed var(--do-on-surface); outline-offset: -2px; }
+.tsm-lines li[data-here]::before { font-weight: 700; color: var(--do-on-primary); background: var(--do-primary); }
+.tsm-desk mark, .tsm-pointed mark { padding: 0.125rem 0; font-weight: 700; color: var(--do-on-primary); background: var(--do-primary); }
+.tsm-threads { display: none; }
+@media (min-width: 720px) {
+	.tsm-desk { grid-template-columns: minmax(0, 1fr) 2.25rem minmax(0, 1.18fr); gap: 0; align-items: start; }
+	.tsm-threads { display: block; width: 100%; height: calc(var(--row) * 11); margin-top: calc(var(--head) + 1.5px); overflow: visible; }
+}
+.tsm-threads path { fill: none; stroke: var(--do-outline); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.tsm-threads path[data-main] { stroke: var(--do-primary); stroke-width: 3; }
+.tsm-threads path[data-cut] { stroke-dasharray: 5 4; }
+
+.tsm-legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; padding: 0.75rem 1rem 0; font-size: 0.875rem; color: var(--do-on-surface-variant); }
+.tsm-legend i { display: inline-block; width: 1.25rem; height: 0.875rem; margin-right: 0.5rem; vertical-align: -0.0625rem; background: var(--do-primary); }
+.tsm-legend i[data-mark="true"] { background: none; border: 1.5px dashed var(--do-on-surface); }
+.tsm-plates { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0.5rem; padding: 0.875rem 1rem 0; }
+.tsm-plate { display: flex; flex-direction: column; justify-content: space-between; gap: 0.25rem; height: 100%; padding: 0.625rem 0.75rem; border: 1.5px solid var(--do-on-surface); word-break: keep-all; color: var(--do-on-surface); }
+.tsm-plate small { font-size: 0.8125rem; line-height: 1.4; color: var(--do-on-surface-variant); }
+.tsm-plate b { font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+.tsm-plate[data-off] { border-color: var(--do-primary); }
+.tsm-plate[data-off] b { color: var(--do-primary); }
+.tsm-arrow { font-size: 1.25rem; color: var(--do-on-surface); }
+.tsm-output { margin: 1rem; padding: 0.75rem 0.875rem; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-code); font-size: 0.8125rem; line-height: 1.65; color: var(--do-on-surface); background: var(--do-surface-container); border-left: 3px solid var(--do-on-surface); }
+.tsm-all { display: grid; gap: 0.5rem; padding: 0 1rem 1rem; font-size: 0.9375rem; line-height: 1.7; color: var(--do-on-surface-variant); }
+
+/* 결과판. 파일마다 네 칸, 칸 하나가 직접 돌린 한 번이다 */
+.tsm-board { margin: 1rem 1rem 0; }
+.tsm-heads, .tsm-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.375rem; }
+.tsm-mix { grid-column: span 2; padding-bottom: 0.25rem; font-size: 0.8125rem; line-height: 1.5; color: var(--do-on-surface-variant); }
+.tsm-mix b { color: var(--do-on-surface); }
+.tsm-kind { font-family: var(--font-code); font-size: 0.8125rem; text-align: center; color: var(--do-on-surface-variant); }
+.tsm-row { margin-top: 0.75rem; }
+.tsm-file { grid-column: 1 / -1; font-size: 0.9375rem; font-weight: 600; color: var(--do-on-surface); }
+.tsm-cell { display: flex; align-items: center; justify-content: center; min-height: 2.75rem; font-size: 0.9375rem; font-weight: 700; cursor: pointer; color: var(--do-on-surface); border: 1.5px solid var(--do-outline); }
+.tsm-cell:hover { border-color: var(--do-on-surface); }
+.tsm-cell[data-outcome="refused"] { background: repeating-linear-gradient(135deg, var(--do-outline) 0 1px, transparent 1px 7px); }
+.tsm-cell[data-outcome="refused"] span { padding: 0 0.25rem; background: var(--do-page); }
+.tsm-cell[data-outcome="wrong"] { color: var(--do-on-primary); background: var(--do-primary); }
+.tsm-cell:has(:checked) { outline: 3px solid var(--do-on-surface); outline-offset: 1px; }
+.tsm-cell:has(:focus-visible) { outline: 3px solid var(--do-primary); outline-offset: 2px; }
+@media (scripting: none) { .tsm-cell { cursor: default; } .tsm-cell input { display: none; } }
+@media (min-width: 640px) {
+	.tsm-heads, .tsm-row { grid-template-columns: 9.5rem repeat(4, minmax(0, 1fr)); }
+	.tsm-mix:first-child { grid-column: 2 / span 2; }
+	.tsm-mix + .tsm-kind { grid-column: 2; }
+	.tsm-row { margin-top: 0.375rem; }
+	.tsm-file { grid-column: 1; align-self: center; }
+}
+
+.tsm-ruler { margin-top: 1.25rem; padding: 1rem 1rem 0; border-top: 1px dashed var(--do-outline); }
+.tsm-ruler-title, .tsm-now { font-size: 0.9375rem; color: var(--do-on-surface-variant); }
+.tsm-chars { display: flex; flex-wrap: wrap; gap: 0.5rem 0.125rem; margin-top: 0.625rem; }
+.tsm-char { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; min-width: 1.125rem; padding-bottom: 0.25rem; }
+.tsm-char[data-wide] { min-width: 2rem; background: var(--do-surface-container); }
+.tsm-char b { height: 1.75rem; font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; color: var(--do-on-surface); }
+.tsm-ticks { display: flex; gap: 2px; }
+.tsm-ticks i, .tsm-key { width: 0.5rem; height: 0.5rem; background: var(--do-primary); }
+.tsm-ticks[data-unit="utf16"] i, .tsm-key[data-unit="utf16"] { background: transparent; border: 1.5px solid var(--do-on-surface); }
+.tsm-totals { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-top: 0.75rem; font-size: 0.9375rem; color: var(--do-on-surface); }
+.tsm-key { display: inline-block; margin-right: 0.375rem; }
+.tsm-now { margin: 1.25rem 1rem 0; }
+.tsm-now span { display: inline-block; white-space: nowrap; }
+.tsm-pointed { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; margin: 0.5rem 1rem 0; padding: 0 0.875rem; font-size: 0.9375rem; color: var(--do-on-surface); border: 1.5px solid var(--do-on-surface); }
+.tsm-pointed[data-refused] { color: var(--do-on-surface-muted); border: 1.5px dashed var(--do-outline); }
+
+/* 이 글의 표: 낱말 가운데가 끊기지 않게 하고 머리글을 대문자로 바꾸지 않는다 */
+.lab-prose:has(.tsm-desk) > div > table :is(td, th) { overflow-wrap: normal; word-break: keep-all; }
+.lab-prose:has(.tsm-desk) > div > table th { text-transform: none; }
+
+@keyframes tsm-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tsm-desk { animation: none; } }

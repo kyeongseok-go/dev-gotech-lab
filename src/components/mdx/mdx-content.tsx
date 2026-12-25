@@ -24,6 +24,7 @@ import { SeesLab } from "./sees-lab";
 import { SkillChain, SkillSpotter } from "./skill-labs";
 import { SkillPath, SkillTrials } from "./skill-effect-labs";
 import { TrustLayers } from "./trust-layers";
+import { ErrorPath, UnitBoard } from "./ts-mapper-labs";
 import { EditRipple, SharedShelf } from "./uv-cache-labs";
 import { getMdxModule } from "@/generated/mdx/registry";
 
@@ -169,6 +170,8 @@ const defaultComponents = {
   AgentSplit,
   SharedShelf,
   EditRipple,
+  ErrorPath,
+  UnitBoard,
 };
 
 interface MDXContentProps {
