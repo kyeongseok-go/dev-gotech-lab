@@ -1,5 +1,5 @@
 ---
-title: "Claude Code로 개인 홈페이지 만들기 — Day 0 & Day 1"
+title: "Claude Code로 개인 홈페이지 만들기, Day 0과 Day 1"
 slug: building-with-claude-day0-day1
 description: "AI와 함께한 1주일 개발 챌린지. 기획부터 공통 레이아웃 완성까지, 어떤 프롬프트로 무엇을 만들었는지 기록합니다."
 date: 2026-03-10
@@ -27,7 +27,7 @@ draft: false
 블로그 + 프로젝트 포트폴리오 + 서비스 플랫폼을 하나로 묶되, **1주일 안에 배포 가능한 MVP**를 만드는 것이 목표였다.
 
 AI 코딩 도구가 많이 나왔지만, 실제로 프로덕션 수준의 프로젝트를 처음부터 끝까지 AI와 함께 짓는 경험을 해보고 싶었다.
-선택한 도구는 **Claude Code** — Anthropic이 만든 CLI 기반 AI 코딩 에이전트다.
+선택한 도구는 Anthropic이 만든 CLI 기반 AI 코딩 에이전트, Claude Code다.
 
 ---
 
@@ -38,12 +38,12 @@ AI 코딩 도구가 많이 나왔지만, 실제로 프로덕션 수준의 프로
 
 | 영역 | 선택 | 이유 |
 |------|------|------|
-| 프레임워크 | **Next.js 15 App Router** | 가장 익숙하고, Cloudflare 어댑터 지원 |
-| 스타일링 | **[Tailwind CSS v4](https://tailwindcss.com)** | v4의 CSS 변수 방식이 shadcn과 잘 맞음 |
-| UI 컴포넌트 | **[shadcn/ui](https://ui.shadcn.com)** | 복사-붙여넣기 방식으로 의존성 최소화 |
-| 콘텐츠 | **Velite + MDX** | Next.js 통합이 자연스럽고 타입 안전 |
-| 배포 | **Cloudflare Pages + [Workers](https://workers.cloudflare.com)** | 무료 티어, 엣지 성능, D1/R2 연동 |
-| 패키지 매니저 | **pnpm** | 빠르고 디스크 효율적 |
+| 프레임워크 | Next.js 15 App Router | 가장 익숙하고, Cloudflare 어댑터 지원 |
+| 스타일링 | [Tailwind CSS v4](https://tailwindcss.com) | v4의 CSS 변수 방식이 shadcn과 잘 맞음 |
+| UI 컴포넌트 | [shadcn/ui](https://ui.shadcn.com) | 복사-붙여넣기 방식으로 의존성 최소화 |
+| 콘텐츠 | Velite + MDX | Next.js 통합이 자연스럽고 타입 안전 |
+| 배포 | Cloudflare Pages + [Workers](https://workers.cloudflare.com) | 무료 티어, 엣지 성능, D1/R2 연동 |
+| 패키지 매니저 | pnpm | 빠르고 디스크 효율적 |
 
 ![Next.js + Cloudflare 기술 스택](https://assets.vercel.com/image/upload/v1662130559/nextjs/Icon_light_background.png)
 
@@ -73,7 +73,7 @@ docs/claude/
 
 ---
 
-## Day 0 — 프로젝트 초기화
+## Day 0: 프로젝트 초기화
 
 ### 사용한 프롬프트 패턴
 
@@ -95,7 +95,7 @@ CLAUDE.md, docs/techspec.md, docs/plan.md를 먼저 읽고
 **Claude가 파악한 현황:**
 - `create-next-app`으로 생성된 기본 뼈대만 있음
 - Next.js + Tailwind + OpenNext는 설치됨
-- shadcn/ui, Velite, 공통 컴포넌트, 페이지 라우트 — 모두 없음
+- shadcn/ui, Velite, 공통 컴포넌트, 페이지 라우트는 모두 없음
 
 ### 실제로 한 일
 
@@ -107,11 +107,11 @@ CLAUDE.md, docs/techspec.md, docs/plan.md를 먼저 읽고
 
 ---
 
-## Day 1 — 기본 구성 완성
+## Day 1: 기본 구성 완성
 
 Day 1은 총 4개의 커밋으로 진행됐다. 결과만 짧게 보고 싶다면 [Day 1 회고](/blog/claude-day1-recap)를 읽으면 된다.
 
-### Step 1 — shadcn/ui 초기화
+### Step 1. shadcn/ui 초기화
 
 ```
 pnpm dlx shadcn@latest init 기준으로 진행한다.
@@ -129,12 +129,12 @@ pnpm dlx shadcn@latest init -y -f --css-variables -b radix -p nova
 
 **결과:**
 - `components.json` 생성
-- `src/lib/utils.ts` — `cn()` 유틸 함수
-- `globals.css` — oklch 기반 CSS 변수 블록 (`:root` / `.dark`)
+- `src/lib/utils.ts`: `cn()` 유틸 함수
+- `globals.css`: oklch 기반 CSS 변수 블록 (`:root` / `.dark`)
 
 ---
 
-### Step 2 — ESLint 마이그레이션 (예상치 못한 이슈)
+### Step 2. ESLint 마이그레이션 (예상치 못한 이슈)
 
 `pnpm lint` 실행 시 에러 발생:
 
@@ -142,7 +142,7 @@ pnpm dlx shadcn@latest init -y -f --css-variables -b radix -p nova
 Invalid project directory provided, no such directory: .../lint
 ```
 
-**원인:** Next.js 16에서 `next lint` 명령이 **완전히 제거**됐다.
+원인: Next.js 16에서 `next lint` 명령이 **완전히 제거**됐다.
 공식 문서를 확인해 공식 codemod를 실행했다.
 
 ```bash
@@ -152,11 +152,11 @@ npx @next/codemod@canary next-lint-to-eslint-cli . --force
 codemod가 자동으로 `package.json`의 `"lint": "next lint"`를 `"lint": "eslint ."`로 바꿔줬다.
 하지만 생성된 `eslint.config.mjs`에 ESM `.js` 확장자 누락, `eslint-config-next` 버전 불일치(15 → 16) 등 추가 이슈가 있었고, 이를 단계적으로 해결했다.
 
-**배운 점:** 메이저 버전 업그레이드 시 공식 마이그레이션 가이드를 먼저 확인하는 게 가장 빠르다.
+배운 점: 메이저 버전 업그레이드 시 공식 마이그레이션 가이드를 먼저 확인하는 게 가장 빠르다.
 
 ---
 
-### Step 3 — 공통 레이아웃 컴포넌트
+### Step 3. 공통 레이아웃 컴포넌트
 
 ```
 과한 디자인 작업은 하지 말고 공통 레이아웃의 최소 골격만 만든다
@@ -172,12 +172,12 @@ src/components/layout/
   page-container.tsx ← max-w-4xl 공통 래퍼
 ```
 
-**설계 결정 하나:** `PageContainer`를 `RootLayout`에서 전체 감싸지 않고, **각 페이지가 직접 사용**하는 방식을 선택했다.
+**설계 결정 하나:** `PageContainer`를 `RootLayout`에서 전체 감싸지 않고, 각 페이지가 직접 사용하는 방식을 선택했다.
 나중에 풀너비 히어로 섹션 같은 예외 케이스를 유연하게 처리하기 위함이다.
 
 ---
 
-### Step 4 — 페이지 라우트 스텁
+### Step 4. 페이지 라우트 스텁
 
 네비게이션 링크가 404로 떨어지지 않도록 최소 스텁 페이지를 만들었다.
 
@@ -269,6 +269,3 @@ Day 2에서는 **Velite + MDX 콘텐츠 파이프라인**을 구성한다.
 
 계속 기록할 예정이니, 관심 있으면 GitHub를 팔로우해 주세요.
 
----
-
-*이 글은 Claude Sonnet 4.6과 함께 작성됐습니다.*

@@ -1,5 +1,5 @@
 ---
-title: "2편: 3-layer 아키텍처 — raw / wiki / Output 분리하기"
+title: "2편: 3-layer 아키텍처, raw / wiki / Output 분리하기"
 slug: karpathy-wiki-series-02-3-layer-architecture
 date: 2026-04-24
 description: "한 폴더에 다 두면 어떻게 망하는가. raw(불변 원본) → wiki(AI 컴파일) → Output(결과물) 한 방향 흐름의 실제 구조와 삽질 포인트."
@@ -30,9 +30,9 @@ draft: false
 
 그래서 나온 게 3-layer예요.
 
-## Layer 1: raw/ — 불변 원본
+## Layer 1: raw/, 불변 원본
 
-`raw/`는 **절대 수정 금지 계층**이에요. 클리핑한 아티클, 유튜브 요약, PDF 하이라이트 — 모든 원본이 여기 들어와요.
+`raw/`는 **절대 수정 금지 계층**이에요. 클리핑한 아티클, 유튜브 요약, PDF 하이라이트까지 모든 원본이 여기 들어와요.
 
 ```
 raw/
@@ -64,11 +64,11 @@ FROM "raw"
 WHERE wiki_status = "pending"
 ```
 
-제일 중요한 규칙: **raw/는 오타 수정도 금지**예요. 원본은 원본 그대로. 해석은 wiki/에서만.
+제일 중요한 규칙: raw/는 오타 수정도 금지예요. 원본은 원본 그대로. 해석은 wiki/에서만.
 
 유일하게 허용된 수정이 `wiki_status: pending → processed`로 바꾸는 것 딱 하나예요.
 
-## Layer 2: wiki/ — AI 컴파일 지식 계층
+## Layer 2: wiki/, AI 컴파일 지식 계층
 
 여기가 핵심이에요. raw/의 소스를 읽고 Claude가 재해석해서 만드는 공간이에요.
 
@@ -89,8 +89,8 @@ wiki/
 
 저도 처음엔 다 Concept으로 넣었다가 나중에 재분류했거든요.
 
-- **Concept**: "이게 뭔가" — 정의·특성 (예: MCP — AI↔외부도구 통합 표준 프로토콜)
-- **Pattern**: "언제·어떻게 쓰는가" — 적용 블루프린트 (예: Multi-Agent Code Review — Sonnet × GPT-5 2단계 PR 리뷰 패턴)
+- Concept: "이게 뭔가"를 적어요. 정의와 특성이요 (예: MCP, AI와 외부 도구를 잇는 표준 프로토콜)
+- Pattern: "언제, 어떻게 쓰는가"를 적어요 (예: Multi-Agent Code Review, Sonnet과 GPT-5로 하는 2단계 PR 리뷰 패턴)
 
 "재현 가능한 구조로 추출되면 Pattern이 더 적합하다"가 지금 제 기준이에요.
 
@@ -112,9 +112,9 @@ related:
 
 `sources`와 `related`가 wiki의 신경망이에요. 이게 빠지면 그냥 고립된 메모예요.
 
-내부 참조는 **wikilink `[[...]]`만** 써야 해요. `[텍스트](경로)` 형식 절대 금지. 파일이 이동하면 마크다운 링크는 깨지거든요. wikilink는 파일명 기반이라 폴더 이동해도 안 깨져요.
+내부 참조는 wikilink `[[...]]`만 써야 해요. `[텍스트](경로)` 형식 절대 금지. 파일이 이동하면 마크다운 링크는 깨지거든요. wikilink는 파일명 기반이라 폴더 이동해도 안 깨져요.
 
-## Layer 3: Output/ — 결과물 계층
+## Layer 3: Output/, 결과물 계층
 
 wiki/의 지식을 기반으로 실제 쓸 것들이 나오는 공간이에요.
 
@@ -138,7 +138,7 @@ Output/
 
 결국 정착한 정책:
 
-- 기본은 **영문 kebab-case** (`model-context-protocol.md`)
+- 기본은 영문 kebab-case (`model-context-protocol.md`)
 - 한국어 제목이 더 자연스러운 경우만 한글 허용 (`티맥스가이아.md`)
 - 공백 대신 `_` 또는 `-` 권장
 
@@ -154,7 +154,7 @@ Output/
 
 ## 다음 편 예고
 
-다음 주 화요일쯤 [3편](/blog/karpathy-wiki-series-03-claude-as-librarian) 갈게요 — Claude를 Librarian으로 부리는 법이에요. CLAUDE.md를 계층별로 어떻게 구성하는지, 맥락 상수가 왜 중요한지 파고들 거예요.
+다음 주 화요일쯤 [3편](/blog/karpathy-wiki-series-03-claude-as-librarian) 갈게요. Claude를 Librarian으로 부리는 법이에요. CLAUDE.md를 계층별로 어떻게 구성하는지, 맥락 상수가 왜 중요한지 파고들 거예요.
 
 이지하게 가볼게요!
 

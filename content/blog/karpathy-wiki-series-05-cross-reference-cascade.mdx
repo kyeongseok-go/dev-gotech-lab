@@ -65,16 +65,16 @@ LY Corp이 사내 MCP 서버 도입 사례를 정리한 아티클 하나를 inge
 
 구조적인 이유가 네 가지 있어요.
 
-**첫째, 소스는 여러 개의 개념을 동시에 언급해요.**
+**소스는 여러 개의 개념을 동시에 언급해요.**
 MCP 아티클이 MCP 개념도 언급하고, Claude Code도 언급하고, 보안 거버넌스도 언급하잖아요. 각각이 wiki 페이지가 돼요. RAG는 이걸 청크로 쪼개서 흩어버리지만, wiki는 각각을 독립적인 노드로 만들어요.
 
-**둘째, 기존 페이지들이 채워져요.**
+**기존 페이지들이 채워져요.**
 OpenAI 페이지가 이미 있었다면, 새 소스가 거기에 "GPT Image 2" 정보를 추가해줘요. 빈 칸이 메워지는 거예요. 새 페이지만 만드는 게 아니라 기존 지식 그래프를 풍요롭게 해요.
 
-**셋째, 내 답변이 새 페이지를 파생시켜요.**
+**내 답변이 새 페이지를 파생시켜요.**
 "이걸로 뭘 해보고 싶어?" 질문에 "MCP 서버 직접 만들어보고 싶다"고 답하면 → `wiki/Projects/Personal MCP Server.md`가 생겨요. 소스 자체엔 없던 페이지가 내 의도에서 나오는 거예요. 이게 RAG와 결정적으로 다른 점이에요.
 
-**넷째, 크로스 레퍼런스가 복리로 쌓여요.**
+**크로스 레퍼런스가 복리로 쌓여요.**
 `sources`·`related` 링크가 쌓이면서 다음 ingest 때 연결고리가 더 많이 발생해요. 20번째 ingest는 5번째 ingest보다 훨씬 많은 기존 페이지를 업데이트해요. 지식이 누적되면서 각 노드의 밀도가 높아지는 거예요.
 
 ## RAG와 본질적으로 다른 것
@@ -108,7 +108,7 @@ Claude Code에서 다른 세션 열 때 vault 디렉터리를 추가 컨텍스�
 
 완전 자동화는 아니에요.
 
-[ingest의 3가지 질문 단계](/blog/karpathy-wiki-series-04-slash-commands)는 내가 직접 답해야 해요. "이 글을 왜 캡처했어?" — AI가 대신 답할 수 없어요. 내 의도가 들어가야 "내 맥락"이 있는 wiki가 돼요. 이 인간 큐레이션이 LLM Wiki의 병목이자, 동시에 가장 중요한 가치이기도 해요.
+[ingest의 3가지 질문 단계](/blog/karpathy-wiki-series-04-slash-commands)는 내가 직접 답해야 해요. "이 글을 왜 캡처했어?"는 AI가 대신 답할 수 없어요. 내 의도가 들어가야 "내 맥락"이 있는 wiki가 돼요. 이 인간 큐레이션이 LLM Wiki의 병목이자, 동시에 가장 중요한 가치이기도 해요.
 
 lint도 제안만 하고 수정은 내가 승인해야 해요. 자동 수정이 더 망가뜨리는 경우가 있어서요.
 
@@ -118,12 +118,12 @@ lint도 제안만 하고 수정은 내가 승인해야 해요. 자동 수정이 
 
 5편 읽고 "나도 해볼까?" 싶으신 분을 위해 최소 단계만 정리할게요.
 
-1. **Obsidian 설치** + vault 폴더 하나 만들기
-2. **`raw/`, `wiki/`, `Output/` 3개 폴더** 만들기
-3. **루트 `CLAUDE.md` 1개** — [Librarian 역할](/blog/karpathy-wiki-series-03-claude-as-librarian) + 금지사항 + 맥락 상수 3가지만 넣기
-4. **Claude Code 설치** + vault 디렉터리에서 열기
-5. **`.claude/skills/ingest/SKILL.md` 1개** — [4편의 4단계 흐름](/blog/karpathy-wiki-series-04-slash-commands)을 적어 두기. 이 파일이 있어야 `/ingest`가 동작해요
-6. **raw/에 첫 파일 하나** 넣고 `/ingest` 불러보기
+1. Obsidian 설치 + vault 폴더 하나 만들기
+2. `raw/`, `wiki/`, `Output/` 3개 폴더 만들기
+3. 루트 `CLAUDE.md` 1개: [Librarian 역할](/blog/karpathy-wiki-series-03-claude-as-librarian) + 금지사항 + 맥락 상수 3가지만 넣기
+4. Claude Code 설치 + vault 디렉터리에서 열기
+5. `.claude/skills/ingest/SKILL.md` 1개: [4편의 4단계 흐름](/blog/karpathy-wiki-series-04-slash-commands)을 적어 두기. 이 파일이 있어야 `/ingest`가 동작해요
+6. raw/에 첫 파일 하나 넣고 `/ingest` 불러보기
 
 이게 전부예요. 벡터 DB 없고, 서버 없고, 복잡한 파이프라인 없어요. Obsidian + Claude Code + GitHub. 이지~하잖아~
 
@@ -135,9 +135,9 @@ lint도 제안만 하고 수정은 내가 승인해야 해요. 자동 수정이 
 
 지식이 파편으로 흩어지지 않고 연결되고, 질문이 자산이 되고, 다른 세션에서도 이어지는 경험. 이게 이 2주의 수확이에요.
 
-외전은 따로 모아서 돌아올게요 — 한국어 파일명 정책 삽질, multi-session 활용 패턴, obsidian-git 설정 트러블슈팅.
+외전은 따로 모아서 돌아올게요. 한국어 파일명 정책 삽질, multi-session 활용 패턴, obsidian-git 설정 트러블슈팅.
 
-기술을 만들고, 더 쉽게 삽시다! 🚀
+기술을 만들고, 더 쉽게 삽시다!
 
 ---
 
