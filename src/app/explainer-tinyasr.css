@@ -1,0 +1,70 @@
+/* TinyASR 해설 글 도판: 듣고 고치기(HearAndFix) · 채점 규칙(ScoreRules)
+   소리는 잉크 물결, 고친 자리와 틀린 글자는 주홍이다. 색만으로 가르지 않게 줄긋기, 밑줄, 빗금을 함께 쓴다. */
+
+.ear-clock { display: inline-block; min-width: 3.25em; font-size: 1.375rem; text-align: center; font-variant-numeric: tabular-nums; color: var(--do-on-surface); border-bottom: 2px solid var(--do-primary); }
+/* .stage-control 이 나중에 읽히므로 함께 적어 이긴다 */
+.stage-control.ear-go { min-width: 9.5rem; color: var(--do-page); background: var(--do-on-surface); }
+.stage-control.ear-go:hover { color: var(--do-page); background: var(--do-on-surface-variant); }
+.ear-status { min-height: 5.25rem; padding: 1rem; border-top: 1px solid var(--do-hairline); font-size: 1.0625rem; font-weight: 600; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; color: var(--do-on-surface); }
+
+.ear-status.score-status { min-height: 0; }
+
+/* 받아쓴 종이 — 줄 노트. 가장 긴 문장의 자리를 미리 비워 글자가 늘어도 아래가 밀리지 않는다 */
+.ear-paper { --line: 2.375rem; min-height: calc(var(--line) * 6); margin: 0.75rem 1rem 0; padding: 0 0.75rem; font-size: 1.1875rem; font-weight: 500; line-height: var(--line); word-break: keep-all; overflow-wrap: anywhere; color: var(--do-on-surface); border-left: 3px solid var(--do-on-surface); background: repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), var(--do-grid-line) calc(var(--line) - 1px) var(--line)), var(--do-surface-container-low); }
+.ear-paper del { padding: 0 0.125rem; color: var(--do-on-surface-variant); text-decoration: line-through 2.5px var(--do-primary); }
+.ear-paper ins { padding: 0.125rem 0.25rem; font-weight: 700; text-decoration: none; color: var(--do-on-primary); background: var(--do-primary); box-decoration-break: clone; animation: ear-ink var(--dur-normal) ease-out; }
+.ear-caret { display: inline-block; width: 2px; height: 1.25rem; margin-left: 0.125rem; vertical-align: -0.1875rem; background: var(--do-primary); }
+@keyframes ear-ink { from { opacity: 0; } }
+
+@media (min-width: 640px) { .ear-paper { min-height: calc(var(--line) * 4); } }
+
+/* 소리 물결 — 밀대가 물결을 통째로 덮어, 물결을 바로 끌 수 있다 */
+.ear-strip { --thumb: 1.75rem; position: relative; padding: 1.5rem 1rem 0.75rem; }
+.ear-wave { display: block; width: calc(100% - var(--thumb)); height: 4.5rem; margin-inline: calc(var(--thumb) / 2); }
+.ear-wave rect { fill: var(--do-on-surface); opacity: 0.24; }
+.ear-wave rect[data-heard] { opacity: 1; }
+.ear-flags { position: absolute; inset: 0.75rem calc(1rem + var(--thumb) / 2) auto; height: 5.25rem; }
+.ear-flag { position: absolute; top: 0; bottom: 0; left: var(--at); margin-left: -0.75px; border-left: 1.5px dashed var(--do-outline); }
+.ear-flag::before { content: ""; position: absolute; top: 0; left: 0; width: 0.625rem; height: 0.625rem; background: var(--do-outline); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.ear-flag[data-passed] { border-left: 1.5px solid var(--do-primary); }
+.ear-flag[data-passed]::before { background: var(--do-primary); }
+.ear-strip input { position: absolute; top: 1.5rem; left: 1rem; width: calc(100% - 2rem); height: 4.5rem; margin: 0; appearance: none; background: transparent; cursor: ew-resize; touch-action: pan-y; }
+.ear-strip input::-webkit-slider-thumb { appearance: none; width: var(--thumb); height: 4.5rem; border: 0; background: radial-gradient(circle at 50% 50%, var(--do-primary) 0 0.5rem, var(--do-page) calc(0.5rem + 0.5px) 0.6875rem, transparent calc(0.6875rem + 0.5px)), linear-gradient(var(--do-primary), var(--do-primary)) center / 2.5px 100% no-repeat; }
+.ear-strip input::-moz-range-thumb { box-sizing: border-box; width: var(--thumb); height: 4.5rem; border: 0; border-radius: 0; background: radial-gradient(circle at 50% 50%, var(--do-primary) 0 0.5rem, var(--do-page) calc(0.5rem + 0.5px) 0.6875rem, transparent calc(0.6875rem + 0.5px)), linear-gradient(var(--do-primary), var(--do-primary)) center / 2.5px 100% no-repeat; }
+.ear-strip input:focus-visible { outline: 2px solid var(--do-primary); outline-offset: 2px; }
+.ear-scale { display: flex; justify-content: space-between; padding: 0.25rem calc(var(--thumb) / 2) 0; font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--do-on-surface-variant); }
+
+.trial-all .ear-table caption { padding: 0.875rem 1rem 0.5rem; font-size: 0.9375rem; font-weight: 600; text-align: left; word-break: keep-all; color: var(--do-on-surface); }
+.trial-all .ear-table :is(th, td) { min-width: 6.5rem; }
+.ear-table td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* 원고지 — 정답 칸과 받아쓴 칸이 위아래로 짝을 짓는다 */
+.score-check { display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; font-size: 0.9375rem; color: var(--do-on-surface); cursor: pointer; }
+.score-check input { flex: none; width: 1.25rem; height: 1.25rem; accent-color: var(--do-primary); }
+.score-key { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; padding: 1.25rem 1rem 0; font-size: 0.875rem; color: var(--do-on-surface-variant); }
+.score-key [data-wrong]::before { content: ""; display: inline-block; width: 1rem; height: 1rem; margin-right: 0.375rem; vertical-align: -0.1875rem; border: 1.5px solid var(--do-primary); background: repeating-linear-gradient(135deg, var(--do-primary) 0 1.5px, transparent 1.5px 5px); }
+.grid-paper { display: grid; grid-template-columns: repeat(auto-fill, minmax(1.75rem, 1fr)); gap: 0.625rem 0; padding: 0.75rem 1rem 1.25rem; }
+.grid-paper li { display: grid; grid-template-rows: repeat(2, 1.875rem); margin: 0 -1px -1px 0; font-size: 1.0625rem; color: var(--do-on-surface); }
+.grid-paper span { display: grid; place-items: center; margin-top: -1px; border: 1px solid var(--do-outline); }
+.grid-paper [data-wrong] span { position: relative; z-index: 1; border-color: var(--do-primary); }
+.grid-paper [data-wrong] span:last-child { font-weight: 800; color: var(--do-on-primary); background: var(--do-primary); }
+.grid-paper [data-wrong] span:empty { background: repeating-linear-gradient(135deg, var(--do-primary) 0 1.5px, transparent 1.5px 5px); }
+
+.score-bars { display: grid; gap: 0.875rem; padding-top: 0.75rem; }
+.score-bars li { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 1rem; align-items: baseline; font-size: 0.9375rem; color: var(--do-on-surface); }
+.score-bars strong { font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+.score-track { grid-column: 1 / -1; display: block; height: 0.875rem; overflow: hidden; border-left: 2px solid var(--do-on-surface); background: var(--do-surface-container-low); }
+.score-fill { display: block; height: 100%; transform-origin: left; transition: transform var(--dur-normal) var(--ease-out-expo); background: repeating-linear-gradient(135deg, var(--do-on-surface) 0 1.5px, transparent 1.5px 6px); }
+[data-model="tinyasr"] .score-fill { background: var(--do-primary); }
+.trial-all .score-table :is(th, td) { white-space: nowrap; }
+.score-table :is(th, td):nth-child(n+4) { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* 이 글의 본문 표: 낱말 가운데가 끊기지 않게 하고, 머리글의 로마자를 대문자로 바꾸지 않는다 */
+.lab-prose:has(.ear-strip) > div > table :is(td, th) { overflow-wrap: normal; }
+.lab-prose:has(.ear-strip) > div > table th { text-transform: none; }
+@media (max-width: 359px) { .lab-prose:has(.ear-strip) > div > table :is(td, th) { padding-inline: 0.25rem; font-size: 0.75rem; letter-spacing: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+	.ear-paper ins { animation: none; }
+	.score-fill { transition: none; }
+}

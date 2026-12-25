@@ -3,6 +3,9 @@ import { FeedAgentSplit } from "./agent-feed";
 import type { Callout } from "./callout";
 import type { ClipPair } from "./clip-pair";
 import type { FlowSteps } from "./flow-steps";
+import { FIX_COLUMNS, fixRows, TAKES } from "@/lib/asr-live";
+import { LIVE_NOTE, VOICE_CREDIT } from "@/lib/asr-takes";
+import { SCORE_COLUMNS, SCORE_NOTE, scoreRows } from "@/lib/asr-totals";
 import { brokenName, connect, explain, FIRST_CARD_ALT, MODE_NAMES, STATES } from "@/lib/first-card";
 import { MIDDLE_FRAME_ALT, PLAN_NAMES, TABLE_SPOTS, tableCell } from "@/lib/middle-frame";
 import { stepsOf, WORDS } from "@/lib/font-rules";
@@ -66,6 +69,34 @@ function FeedUnitBoard() {
       <table>
         <thead><tr>{UNITS_COLUMNS.map((name) => <th key={name}>{name}</th>)}</tr></thead>
         <tbody>{UNIT_TRIALS.map((trial) => <tr key={trial.key}>{unitsRow(trial).map((cell, i) => <td key={UNITS_COLUMNS[i]}>{cell}</td>)}</tr>)}</tbody>
+    </>
+  );
+}
+
+function FeedHearAndFix() {
+  return (
+    <>
+      <p><strong>소리를 더 듣고 앞 글자를 고친 순간</strong> {LIVE_NOTE} 음성: {VOICE_CREDIT.name}, {VOICE_CREDIT.license}</p>
+      {TAKES.map((take) => (
+        <Fragment key={take.id}>
+          <p>읽은 문장: {take.truth}</p>
+          <table>
+            <thead><tr>{FIX_COLUMNS.map((name) => <th key={name}>{name}</th>)}</tr></thead>
+            <tbody>{fixRows(take).map((cells) => <tr key={cells[0]}>{cells.map((cell, i) => <td key={FIX_COLUMNS[i]}>{cell}</td>)}</tr>)}</tbody>
+          </table>
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
+function FeedScoreRules() {
+  return (
+    <>
+      <p><strong>채점 규칙마다 달라지는 글자 오류율</strong> {SCORE_NOTE}</p>
+      <table>
+        <thead><tr>{SCORE_COLUMNS.map((name) => <th key={name}>{name}</th>)}</tr></thead>
+        <tbody>{scoreRows().map(({ key, cells }) => <tr key={key}>{cells.map((cell, i) => <td key={SCORE_COLUMNS[i]}>{cell}</td>)}</tr>)}</tbody>
       </table>
     </>
   );
@@ -254,6 +285,8 @@ export function feedComponents(postUrl: string) {
     FlowSteps: FeedFlowSteps,
     ErrorPath: FeedErrorPath,
     UnitBoard: FeedUnitBoard,
+    HearAndFix: FeedHearAndFix,
+    ScoreRules: FeedScoreRules,
     ClipPair: FeedClipPair,
     MakingTime: FeedMakingTime,
     SkillTrials: FeedSkillTrials,

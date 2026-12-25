@@ -23,6 +23,7 @@ import { ReviewGates } from "./review-labs";
 import { SeesLab } from "./sees-lab";
 import { SkillChain, SkillSpotter } from "./skill-labs";
 import { SkillPath, SkillTrials } from "./skill-effect-labs";
+import { HearAndFix, ScoreRules } from "./tinyasr-labs";
 import { TrustLayers } from "./trust-layers";
 import { ErrorPath, UnitBoard } from "./ts-mapper-labs";
 import { EditRipple, SharedShelf } from "./uv-cache-labs";
@@ -171,6 +172,8 @@ const defaultComponents = {
   ReviewGates,
   AgentSplit,
   SharedShelf,
+  HearAndFix,
+  ScoreRules,
   EditRipple,
   ErrorPath,
   UnitBoard,
