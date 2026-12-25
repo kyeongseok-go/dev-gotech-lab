@@ -1,0 +1,60 @@
+/* 스킬 효과 해설 글 도판: 실험 막대(SkillTrials) · 스킬이 열리는 길(SkillPath)
+   움직임은 transform 과 opacity 만 쓰고, 움직임 줄이기에서는 끝난 상태로 바로 간다. */
+
+.trial-setup { padding: 0.875rem 1rem 1rem; font-size: 0.9375rem; line-height: 1.7; color: var(--do-on-surface-variant); }
+.trial-track { position: relative; display: block; height: 1.25rem; margin-top: 0.375rem; background: var(--do-surface-container-low); }
+.trial-fill { position: absolute; inset-block: 0; left: 0; transform-origin: left; animation: trial-grow 0.5s var(--ease-out-expo); }
+/* 스킬 없음은 빗금과 테두리, 스킬 있음은 주홍, 그 밖은 잉크 */
+:is(.trial-fill, .trial-key)[data-kind="none"] { background-image: repeating-linear-gradient(135deg, var(--do-on-surface) 0 1.5px, transparent 1.5px 6px); box-shadow: inset 0 0 0 1.5px var(--do-on-surface); }
+:is(.trial-fill, .trial-key)[data-kind="skill"] { background-color: var(--do-primary); }
+:is(.trial-fill, .trial-key)[data-kind="other"] { background-color: var(--do-on-surface); }
+/* 스킬 없을 때의 값. 채운 막대 위에서도 보이게 종이색 테를 두른다 */
+.trial-line { position: absolute; inset-block: -0.25rem; width: 2px; margin-left: -1px; background: var(--do-on-surface); outline: 1.5px solid var(--do-page); }
+/* 가운데 눈금이 정확히 절반에 오게 양옆을 같은 폭으로 둔다 */
+.trial-axis { display: grid; grid-template-columns: 1fr auto 1fr; margin-top: 0.5rem; padding-top: 0.25rem; border-top: 1px solid var(--do-outline); font-family: var(--font-code); font-size: 0.8125rem; color: var(--do-on-surface-muted); }
+.trial-legend { display: flex; flex-wrap: wrap; gap: 0.375rem 1.25rem; padding: 0.625rem 1rem 0; font-size: 0.875rem; color: var(--do-on-surface-variant); }
+.trial-key { display: inline-block; width: 1rem; height: 1rem; margin-right: 0.5rem; vertical-align: -0.125rem; }
+.trial-key-line { width: 2px; background: var(--do-on-surface); }
+.trial-all { border-top: 1px solid var(--do-hairline); }
+.trial-all summary { display: flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; font-size: 0.9375rem; font-weight: 600; color: var(--do-on-surface); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; list-style: none; }
+.trial-all summary::-webkit-details-marker { display: none; }
+.trial-all summary:hover { background: var(--do-surface-container-low); }
+.trial-all :is(summary, [role="region"]):focus-visible { outline: 2px solid var(--do-primary); outline-offset: -2px; }
+.trial-all table { width: 100%; border-collapse: collapse; font-size: 0.875rem; color: var(--do-on-surface-variant); }
+.trial-all :is(th, td) { padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; border-top: 1px solid var(--do-hairline); word-break: keep-all; }
+.trial-all th { font-weight: 600; color: var(--do-on-surface); white-space: nowrap; }
+.trial-all :is(th, td):first-child { padding-left: 1rem; }
+.trial-all :is(th, td):last-child { padding-right: 1rem; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@keyframes trial-grow { from { transform: scaleX(0); } }
+
+.trial-axis > :last-child { text-align: right; }
+
+/* 스킬이 열리는 길 — 지난 단계는 채운 동그라미와 이어진 줄, 막힌 단계는 주홍 문, 못 간 단계는 끊어진 줄 */
+.path-stops { display: grid; padding: 1.25rem 1rem 1rem; }
+.path-stop { position: relative; display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: 0.875rem; padding-bottom: 1.25rem; }
+.path-stop:last-child { padding-bottom: 0; }
+.path-mark { position: relative; z-index: 1; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; font-size: 0.875rem; font-weight: 700; animation: path-in 0.35s var(--ease-out-expo) backwards; }
+.path-stop:nth-child(2) .path-mark { animation-delay: 0.12s; }
+.path-stop:nth-child(3) .path-mark { animation-delay: 0.24s; }
+.path-stop:nth-child(4) .path-mark { animation-delay: 0.36s; }
+[data-state="passed"] > .path-mark { background: var(--do-on-surface); color: var(--do-page); }
+[data-state="passed"] > .path-mark::before { content: "✓"; }
+[data-state="blocked"] > .path-mark { border-radius: 0; background: var(--do-primary); color: var(--do-on-primary); }
+[data-state="blocked"] > .path-mark::before { content: "✕"; }
+[data-state="unreached"] > .path-mark { background: var(--do-page); border: 1.5px dashed var(--do-outline); }
+/* 다음 단계로 가는 줄 */
+.path-stop:not(:last-child)::after { content: ""; position: absolute; top: 1.75rem; bottom: 0; left: calc(0.875rem - 1px); border-left: 2px dashed var(--do-outline); }
+.path-stop[data-state="passed"]:not(:last-child)::after { border-left: 2px solid var(--do-on-surface); }
+.path-word { display: inline-block; margin-top: 0.25rem; font-size: 0.875rem; font-weight: 600; color: var(--do-on-surface-variant); }
+[data-state="blocked"] .path-word { color: var(--do-primary); }
+@keyframes path-in { from { transform: scale(0.4); opacity: 0; } }
+@media (min-width: 640px) {
+	.path-stops { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+	.path-stop { grid-template-columns: minmax(0, 1fr); gap: 0.625rem; padding: 0 0.75rem 0 0; align-content: start; }
+	.path-stop:not(:last-child)::after, .path-stop[data-state="passed"]:not(:last-child)::after { top: calc(0.875rem - 1px); bottom: auto; left: 1.75rem; right: 0; border-left: 0; border-top: 2px dashed var(--do-outline); }
+	.path-stop[data-state="passed"]:not(:last-child)::after { border-top: 2px solid var(--do-on-surface); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.trial-fill, .path-mark { animation: none; }
+}
