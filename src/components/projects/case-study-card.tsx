@@ -66,7 +66,7 @@ export function CaseStudyCard({ study, techStack, repoUrl, demoUrl, showcaseSlug
         )}
         {outcomes.length > 0 && (
           <div className="col-span-12 border-b border-hairline py-6">
-            <RowHead no="03" label="측정값" note="(본문에 적힌 값만)" />
+            <RowHead no="03" label="측정값" note="(아래 글에 적은 값)" />
             <dd className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-px bg-hairline border border-hairline">
               {outcomes.map((o, i) => (
                 <div key={o.label} className="lab-grid bg-surface-container-low p-5">
@@ -90,7 +90,7 @@ export function CaseStudyCard({ study, techStack, repoUrl, demoUrl, showcaseSlug
                       <li key={o.label} id={`case-fn-${i + 1}`}>
                         <span>{i + 1}</span>
                         <span>
-                          {o.label} — 근거: {o.note}
+                          {o.label}: {o.note}
                         </span>
                       </li>
                     ) : null,
