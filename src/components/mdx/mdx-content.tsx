@@ -3,12 +3,14 @@ import { notFound } from "next/navigation";
 import { ApprovalLab } from "./approval-lab";
 import { Callout } from "./callout";
 import { ClickStage } from "./click-stage";
+import { ClipPair } from "./clip-pair";
 import { CompareErrands } from "./compare-errands";
 import { CompareGround } from "./compare-ground";
 import { CompareStops } from "./compare-stops";
 import { ConsentLab } from "./consent-lab";
 import { FlowSteps } from "./flow-steps";
 import { GlanceLab } from "./glance-lab";
+import { MakingTime } from "./making-time";
 import { PickleStage } from "./pickle-stage";
 import { ProductLineup } from "./product-lineup";
 import { ContractLab, CoverageLab } from "./rattle-labs";
@@ -141,6 +143,8 @@ const defaultComponents = {
   CoverageLab,
   ContractLab,
   TrustLayers,
+  ClipPair,
+  MakingTime,
 };
 
 interface MDXContentProps {

@@ -1,0 +1,121 @@
+---
+title: "코딩 에이전트에게 같은 대본으로 쇼츠를 두 번 만들게 했다 — Cinetic과 HyperFrames"
+slug: cinetic-vs-hyperframes-shorts
+date: 2026-12-25
+description: "Claude Code에게 같은 대본과 목소리로 25초 쇼츠를 한 편씩 만들게 하고, 결과 장면과 걸린 시간, 막힌 점을 비교했어요."
+tldr:
+  - "두 방식 모두 25초 영상을 끝까지 만들었어요. 첫 완성까지 약 72분과 54분, 조건이 달라 속도 시험은 아니에요."
+  - "Cinetic 편은 영상 파일로 뽑는(렌더) 데, HyperFrames 편은 코드를 쓰고 고치는 데 시간을 더 썼어요."
+  - "저는 평소 쇼츠는 HyperFrames, 힘주어 소개할 도구는 Cinetic으로 정했어요. 한 사람의 눈으로 고른 결과예요."
+cover:
+  src: /images/covers/cinetic-vs-hyperframes-shorts.webp
+  alt: "빈 책 한 권에서 필름 두 가닥이 갈라져, 왼쪽 휴대전화에서는 파란 잉크 파도가 솟고 오른쪽 휴대전화에서는 로봇 팔이 빨간 무대를 세우는 모습"
+  kind: generated
+category: devlog
+tags: ["Claude Code", "에이전트", "영상 제작", "오픈소스"]
+draft: false
+---
+
+안녕하세요, 고텍이예요! "나도 코딩 에이전트로 영상을 만들 수 있을까?" 궁금해서, 같은 대본으로 쇼츠를 두 편 만들게 하고 기록했어요.
+
+결론부터 말하면요, **두 방식 모두 25초짜리 세로 영상을 끝까지 만들었고, 저는 둘 다 마음에 들었어요.** 더 멋진 건 Cinetic 편인데, 일반인이 보기에는 HyperFrames 편이 더 이해하기 쉬울 것 같아요. 그래서 평소 쇼츠는 HyperFrames로, 힘주어 소개할 도구는 Cinetic으로 만들기로 했어요. 저 한 사람의 눈으로 고른 결과예요.
+
+코드를 쓰고 영상 파일로 뽑은(렌더) 것은 Claude Code 작업자 둘이에요. 같은 의뢰서와 음성으로 한 편씩 맡았고, 저는 도구를 고르고 결과를 확인했어요.
+
+## 같은 대본인데 이렇게 달라요
+
+둘 다 **Cinetic이라는 도구를 소개하는** 쇼츠예요. 대본은 여섯 문장이고, 해설은 제 목소리를 복제한 음성이에요. 아래는 "코드에서 낱말 하나만 바꿔 볼게요"라는 문장 중간부터 4초예요.
+
+<ClipPair scene="color" />
+
+![위 Cinetic 편은 물방울 속 "만든 영상", 파란 물결 위 "시네틱", 입체 글자 "고텍이 블로그". 아래 HyperFrames 편은 잉크가 터진 판과 실행 단추, 잉크 앞 "시네틱", 그림 판 세 장과 캐릭터.](/images/blog/cinetic-vs-hyperframes/scenes.webp)
+
+HyperFrames 편의 잉크도 Cinetic 예제로 뽑은 그림이에요. 잉크를 누가 더 잘 그리는지 겨룬 비교는 아니에요.
+
+## 하나는 연출 스킬, 하나는 영상 프레임워크예요
+
+[Cinetic](https://github.com/Leonxlnx/cinetic)은 코딩 에이전트에게 주는 **모션 디자인 스킬**이에요. 안내서와 파이썬 도구가 들어 있고, 이번 편은 파이썬 코드가 화면을 한 장씩 계산해서 그렸어요.
+
+[HyperFrames](https://github.com/heygen-com/hyperframes)는 HeyGen이 공개한 **영상 프레임워크**예요. HTML과 자바스크립트로 장면을 쓰면, 화면 없는 크롬이 [시각을 한 장씩 옮겨 가며 찍고](https://hyperframes.heygen.com/concepts/determinism) MP4로 묶어요. 이번 편은 Three.js(웹용 3D 라이브러리)로 입체 무대를 세웠어요.
+
+| | Cinetic 편 | HyperFrames 편 |
+|---|---|---|
+| 도구 라이선스 | MIT | Apache-2.0 |
+| 쓴 버전 | 3.0.0 | 0.10.65 |
+| 장면을 쓴 언어 | 파이썬 | 자바스크립트, HTML |
+| 새로 쓴 코드 | 1,685줄 | 1,093줄 |
+| AI로 만든 그림 | 없음 | 2장(로봇 손, 캐릭터) |
+| 결과 | 25.2초, 1초 60장(60fps) | 25.5초, 1초 60장(60fps) |
+
+줄 수는 달라도 코드 크기는 약 69KB와 73KB로 비슷해요. 소리를 합성하는 코드까지 센 값이에요.
+
+<ClipPair scene="code" />
+
+## 총시간보다 기다린 곳이 달랐어요
+
+첫 완성까지 Cinetic 편은 약 72분, HyperFrames 편은 약 54분이 걸렸어요. 단추를 눌러 나중에 고친 시간까지 넣어 보세요.
+
+<MakingTime />
+
+완성 뒤에 HyperFrames 편만 화면의 주소, 겹친 글자, 엉뚱한 빛점을 두 번에 걸쳐 고쳤어요. Cinetic 편에는 추가 요청이 없었으니 73분과 72분은 같은 조건이 아니에요.
+
+| | Cinetic 편 | HyperFrames 편 |
+|---|---|---|
+| 전체 렌더 한 번(60fps) | 19분 54초, 21분 40초 | 1분 39초~3분 10초 |
+| 계산한 곳 | CPU, 동시 계산(스레드) 4개까지 | GPU, 동시에 띄운 크롬 3개 |
+| 컴퓨터 부하(동시에 몰린 일의 양) | 8~10 | 빨랐던 두 번은 4~5, 느린 두 번은 기록 없음 |
+
+도구의 속도 차이로 읽지는 마세요. 한 편씩만 만들었고, 계산한 곳이 CPU와 GPU로 달라요. HyperFrames 편은 잉크 그림을 미리 뽑아 두었지만 Cinetic 편은 렌더하면서 그렸고요. 잔상을 만들려고 한 장을 겹쳐 그린 횟수는 최대 8번과 9번으로 비슷했어요.
+
+렌더가 20분씩 걸린다면 **정지 화면으로 먼저 확인하고 렌더는 마지막에** 하세요.
+
+## 다음 편에 다시 쓸 수 있는 것
+
+- **그대로 쓰는 것.** Cinetic 편은 입체 잉크와 방울, 악기 소리예요. HyperFrames 편은 무대와 빛, 입체 글자와 자판, 코드의 낱말이 바뀌는 장면, 소리 합성이에요.
+- **낱말과 시각만 바꿀 것.** Cinetic 편의 첫 장면과 끝 장면, 시간표예요.
+- **새로 만들 것.** 둘 다 도구를 보여 주는 핵심 장면과 효과음 넣을 자리예요. HyperFrames 편은 시간표, 자막, 카메라 움직임도 여기에 들어가요.
+
+작업자마다 나눈 기준이 달라 개수로 비교할 수는 없어요. 대본만 갈아 끼우면 되는 틀은 **두 편 모두 아니에요.**
+
+## 여기서 막혔어요
+
+**띄어쓰기가 있는 문구가 겹쳤어요.** Cinetic의 글자 배치 도구를 skia-python 144와 함께 쓰니 띄어쓰기 뒤 글자가 밀려 겹쳤어요. "motion design" 같은 영어도 그래요. 두 낱말짜리 문구를 넣은 정지 화면부터 뽑아 보세요.
+
+**검사가 실패로 끝났어요.** `hyperframes check`는 렌더할 때마다 그림이 달라질 수 있는 코드를 잡아내요. 함께 묶은 Three.js 안의 코드 때문에 오류 2건이 남았어요. 0.6초 구간을 두 번 렌더하니 18장이 똑같았지만, 전체는 확인하지 않았어요. 경고 14건은 대부분 자막이 쇼츠나 틱톡의 안전 영역을 벗어났다는 내용이에요. 휴대전화에서 앱 단추와 겹치는지는 아직 보지 못했어요.
+
+**어색한 곳은 화면을 봐야 보였어요.** Cinetic 편은 첫 렌더를 보고 여섯 군데를 고쳤어요. 한 곳은 빈 화면이 8장쯤 이어졌고, 한 곳은 1초 넘게 거의 멈춰 있었어요. 나머지는 장면 이음새와 글자 문제였어요. HyperFrames 편은 제목만 서 있던 3초에 잉크가 터지게 바꿨어요.
+
+**소리는 들어 봐야 알았어요.** 음량 수치는 맞았는데, 들어 보니 복제한 제 목소리의 발음이 또렷하지 않았어요. 두 도구가 아니라 따로 만든 음성의 문제이고, 지금 고치는 중이에요.
+
+## 무엇부터 써 볼까요
+
+저는 평소에는 HyperFrames, 힘줄 때는 Cinetic이에요. 두 편의 기록으로 고르는 기준을 정리하면 이래요.
+
+- **그림 자체가 주인공이면 Cinetic.** 잉크, 방울, 글자로 흩어지는 화면을 코드로 직접 그렸어요.
+- **웹 개발이 익숙하고 여러 번 고칠 거면 HyperFrames.** CSS와 Three.js를 그대로 쓰고, 이번 환경에서는 전체 렌더가 4분을 넘지 않았어요.
+- **둘 다 끌리면 섞어 쓰기.** 이번 HyperFrames 편이 그랬어요.
+- **매일 자동으로 올리기에는 아직 일러요.** 핵심 장면 연출과 마지막 확인에 손이 가요.
+
+영상 프로젝트 폴더에서 하나만 골라 설치하세요. 둘 다 Node.js(`npx`)와 FFmpeg가 필요해요.
+
+```bash
+# Cinetic
+npx skills add Leonxlnx/cinetic --skill cinetic-studio
+# 렌더까지 하려면 (파이썬 3.10 이상)
+python -m pip install numpy scipy skia-python uharfbuzz opencv-python-headless
+
+# HyperFrames (Node.js 22.19 이상, 선택 화면에서 Core Skills 고르기)
+npx skills add heygen-com/hyperframes
+```
+
+처음부터 25초를 부탁하지 말고, 가장 어려운 2~3초를 먼저 시험하게 하세요. 가볍게는 Cinetic의 [jump 예제](https://github.com/Leonxlnx/cinetic/tree/3f7836b6b7b49f09c4b9768d8930b1ca8004164b/examples/jump)에서 `ink = "Cobalt"`를 `"Coral"`로 바꿔 보세요.
+
+## 확인한 자료
+
+- Cinetic [README](https://github.com/Leonxlnx/cinetic/blob/3f7836b6b7b49f09c4b9768d8930b1ca8004164b/README.md)와 [MIT 라이선스](https://github.com/Leonxlnx/cinetic/blob/3f7836b6b7b49f09c4b9768d8930b1ca8004164b/LICENSE)
+- HyperFrames [README](https://github.com/heygen-com/hyperframes#readme), [Apache-2.0 라이선스](https://github.com/heygen-com/hyperframes/blob/main/LICENSE), [렌더 방식 설명](https://hyperframes.heygen.com/concepts/determinism)
+- 두 편의 작업 기록, 렌더 로그, 소스 코드(2026년 12월 23~24일)
+
+제작과 측정, 글 초안은 Claude Code가 했어요. 두 도구를 만든 곳과는 제휴하지 않았어요. 함께 읽을 글은 [쇼츠 자동 제작 파이프라인](/blog/youtube-shorts-automation-pipeline)이에요.
+
+여러분은 어느 쪽 화면이 더 마음에 들었나요?
