@@ -55,9 +55,9 @@ test.describe("요청 견주기의 계산", () => {
 
   test("아래 한 줄이 초마다 설계와 같다", () => {
     for (let second = 1; second <= LAST_SECOND; second++) {
-      expect(explainRace(serverOf("fastify"), second, false)).toBe(second < 8 ? "기계어가 앞서 있어요." : "JIT이 앞질렀어요.");
-      expect(explainRace(serverOf("express"), second, false)).toBe(second < 15 ? "기계어가 앞서 있어요." : "이제 막 JIT이 앞질렀어요. 다섯 번의 결과가 겹칠 만큼 가까워요.");
-      expect(explainRace(serverOf("hono"), second, false)).toBe("15초 안에는 따라잡히지 않았어요. 다만 다섯 번의 결과가 겹칠 만큼 가까워요.");
+      expect(explainRace(serverOf("fastify"), second, false)).toBe(second < 8 ? "기계어가 앞서 있어요." : "JIT이 앞질렀어요. 앞지른 때는 잴 때마다 달랐어요.");
+      expect(explainRace(serverOf("express"), second, false)).toBe(second < 15 ? "기계어가 앞서 있어요." : "이제 막 JIT이 앞질렀어요. 다섯 번의 결과가 서로 겹쳐요.");
+      expect(explainRace(serverOf("hono"), second, false)).toBe("15초 안에는 따라잡히지 않았어요. 다만 다섯 번의 결과가 서로 겹쳐요.");
     }
   });
 
@@ -65,7 +65,7 @@ test.describe("요청 견주기의 계산", () => {
     expect(explainRace(serverOf("fastify"), 4, true)).toContain("--bytecode를 붙인 쪽도 기계어 뒤에 있어요.");
     // 막대에는 bytecode 가 "앞섬"인데 아래 한 줄이 기계어가 앞선다고만 하면 서로 어긋난다
     expect(explainRace(serverOf("fastify"), 5, true)).toBe("옵션을 붙이지 않은 JIT보다는 기계어가 앞서 있어요. --bytecode를 붙인 쪽은 5초부터 기계어를 앞섰어요.");
-    expect(explainRace(serverOf("fastify"), 9, true)).toContain("JIT이 앞질렀어요. --bytecode를 붙인 쪽은 5초부터");
+    expect(explainRace(serverOf("fastify"), 9, true)).toContain("JIT이 앞질렀어요. 앞지른 때는 잴 때마다 달랐어요. --bytecode를 붙인 쪽은 5초부터");
   });
 
   test("막대는 서버의 15초 최댓값을 100%로 고정하고, 앞선 쪽은 하나다", () => {
@@ -191,7 +191,7 @@ test.describe("요청 견주기 도판", () => {
     await lab.getByRole("button", { name: PLAY }).press("Enter");
     await expect(slider).toHaveValue(String(LAST_SECOND));
     await expect(lab.getByRole("button", { name: PLAY })).toBeVisible();
-    await expect(lab.getByRole("status")).toHaveText("JIT이 앞질렀어요.");
+    await expect(lab.getByRole("status")).toHaveText("JIT이 앞질렀어요. 앞지른 때는 잴 때마다 달랐어요.");
     // 끝에서 다시 누르면 처음부터 간다
     await lab.getByRole("button", { name: PLAY }).press("Enter");
     await expect(slider).toHaveValue("2");

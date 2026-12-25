@@ -100,6 +100,7 @@ function FeedScoreRules() {
       <table>
         <thead><tr>{SCORE_COLUMNS.map((name) => <th key={name}>{name}</th>)}</tr></thead>
         <tbody>{scoreRows().map(({ key, cells }) => <tr key={key}>{cells.map((cell, i) => <td key={SCORE_COLUMNS[i]}>{cell}</td>)}</tr>)}</tbody>
+      </table>
     </>
   );
 }

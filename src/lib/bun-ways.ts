@@ -57,7 +57,7 @@ export const CASES: readonly CodeCase[] = [
   },
   {
     id: "wrong-type", name: "타입과 다른 값", expected: "6 21", jit: prints("6 21"), native: builds(0, prints("6 21")),
-    code: 'const body: any = JSON.parse(\'{"visits":"3","page":"2"}\');\nconsole.log(double(body.visits), (body.page as number) + 1);',
+    code: 'const double = (n: number) => n * 2;\nconst body: any = JSON.parse(\'{"visits":"3","page":"2"}\');\nconsole.log(double(body.visits), (body.page as number) + 1);',
     explain: "숫자라고 적은 자리에 JSON의 글자가 들어왔지만 세 방식의 답이 같았어요.",
   },
   {

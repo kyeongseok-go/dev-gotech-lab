@@ -81,10 +81,10 @@ export function overtakenAt({ counts }: Server, mode: "jit" | "bytecode"): numbe
 }
 
 const NATIVE_LEADS = "기계어가 앞서 있어요.";
-const CLOSE = "다섯 번의 결과가 겹칠 만큼 가까워요.";
+const CLOSE = "다섯 번의 결과가 서로 겹쳐요.";
 /** 앞질린 뒤에 적는 한 줄 */
 const AFTER: Readonly<Record<ServerId, string>> = {
-  fastify: "JIT이 앞질렀어요.",
+  fastify: "JIT이 앞질렀어요. 앞지른 때는 잴 때마다 달랐어요.",
   express: `이제 막 JIT이 앞질렀어요. ${CLOSE}`,
   hono: `15초 안에는 따라잡히지 않았어요. 다만 ${CLOSE}`,
 };
@@ -102,7 +102,7 @@ export function explainRace(server: Server, second: number, withBytecode: boolea
 
 /** 스크립트가 꺼졌을 때 서버마다 적는 한 줄 */
 export const VERSUS: Readonly<Record<ServerId, string>> = {
-  fastify: "Fastify는 7초까지 기계어가 앞서다가 8초부터 JIT이 앞질렀어요.",
+  fastify: "Fastify는 가운데 값으로 7초까지 기계어가 앞서다가 8초부터 JIT이 앞질렀어요. 앞지른 때는 잴 때마다 달랐어요.",
   express: "Express는 14초까지 기계어가 앞서다가 15초에 JIT이 막 앞질렀어요.",
   hono: "Hono는 15초 안에는 따라잡히지 않았어요.",
 };
