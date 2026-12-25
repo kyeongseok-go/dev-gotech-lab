@@ -18,6 +18,7 @@ import { DeadlineLab, IqLab, SignInStage } from "./nomodem-labs";
 import { MiddleFrame } from "./opus-3d-labs";
 import { ProductLineup } from "./product-lineup";
 import { ContractLab, CoverageLab } from "./rattle-labs";
+import { ReviewGates } from "./review-labs";
 import { SeesLab } from "./sees-lab";
 import { SkillChain, SkillSpotter } from "./skill-labs";
 import { SkillPath, SkillTrials } from "./skill-effect-labs";
@@ -162,6 +163,7 @@ const defaultComponents = {
   MiddleFrame,
   FontEditor,
   GlyphStage,
+  ReviewGates,
 };
 
 interface MDXContentProps {

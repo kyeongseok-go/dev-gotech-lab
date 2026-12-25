@@ -5,6 +5,7 @@ import type { FlowSteps } from "./flow-steps";
 import { brokenName, connect, explain, FIRST_CARD_ALT, MODE_NAMES, STATES } from "@/lib/first-card";
 import { MIDDLE_FRAME_ALT, PLAN_NAMES, TABLE_SPOTS, tableCell } from "@/lib/middle-frame";
 import { stepsOf, WORDS } from "@/lib/font-rules";
+import { FeedReviewGates } from "./review-feed";
 import { SIGN_IN } from "@/lib/nomodem";
 import { clipScene } from "@/lib/shorts-clips";
 import { SCENES, trialRows, TRIALS } from "@/lib/skill-effect";
@@ -213,5 +214,6 @@ export function feedComponents(postUrl: string) {
     MiddleFrame: FeedMiddleFrame,
     FontEditor: interactive("상투어를 알아보는 글꼴로 직접 써 보기"),
     GlyphStage: FeedGlyphStage,
+    ReviewGates: FeedReviewGates,
   };
 }
