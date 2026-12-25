@@ -91,6 +91,11 @@
       ]
     },
     {
+      "id": "socratic-tutor",
+      "group": "skill",
+      "repo": "janestreet/agent_skills"
+    },
+    {
       "id": "openclaw",
       "group": "app",
       "repo": "openclaw/openclaw",

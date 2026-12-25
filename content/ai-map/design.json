@@ -121,8 +121,8 @@
       "license": null,
       "released": null,
       "latest": {
-        "label": "아이폰·안드로이드 네이티브 앱 제작 베타",
-        "date": "2026-12-17"
+        "label": "다른 프로젝트의 기억을 쓰게 하고 커넥터 5개 추가",
+        "date": "2026-12-23"
       },
       "korea": null,
       "also": [
@@ -144,7 +144,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-25"
     },
     {
       "id": "bolt",
@@ -541,8 +541,8 @@
       "terms": null,
       "released": "2026-11-19",
       "latest": {
-        "label": "v0.35.0. 12월 5일 0.23.0부터 지금 이름을 쓴다",
-        "date": "2026-12-23"
+        "label": "v0.36.0. 12월 5일 0.23.0부터 지금 이름을 쓴다",
+        "date": "2026-12-25"
       },
       "korea": null,
       "also": [
@@ -564,7 +564,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-24"
+      "verifiedAt": "2026-12-25"
     },
     {
       "id": "open-design",

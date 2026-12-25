@@ -314,8 +314,8 @@
       "license": "Apache-2.0",
       "released": null,
       "latest": {
-        "label": "7.1.18. 7.0은 6월 25일 공개",
-        "date": "2026-12-22"
+        "label": "7.1.20. 7.0은 6월 25일 공개",
+        "date": "2026-12-23"
       },
       "korea": null,
       "also": [],
@@ -335,7 +335,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-25"
     },
     {
       "id": "eve",
