@@ -14,6 +14,7 @@ import { GlanceLab } from "./glance-lab";
 import { MakingTime } from "./making-time";
 import { PickleStage } from "./pickle-stage";
 import { DeadlineLab, IqLab, SignInStage } from "./nomodem-labs";
+import { MiddleFrame } from "./opus-3d-labs";
 import { ProductLineup } from "./product-lineup";
 import { ContractLab, CoverageLab } from "./rattle-labs";
 import { SeesLab } from "./sees-lab";
@@ -157,6 +158,7 @@ const defaultComponents = {
   DeadlineLab,
   SignInStage,
   FirstCard,
+  MiddleFrame,
 };
 
 interface MDXContentProps {
