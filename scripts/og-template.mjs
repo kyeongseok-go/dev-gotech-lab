@@ -135,6 +135,6 @@ function frame({ main, sub, label, stamp, art, panel }) {
   .stack img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
 </style>
 <main><header><span>${label}</span><span>${stamp}</span></header>
-<h1>${keepHyphens(escape(main))}</h1>${sub ? `<p>${escape(sub)}</p>` : ""}<footer>GoTechy${art.credit && `<small>${art.credit}</small>`}</footer></main>
+<h1>${keepHyphens(escape(main)).replaceAll("\n", "<br>")}</h1>${sub ? `<p>${escape(sub)}</p>` : ""}<footer>GoTechy${art.credit && `<small>${art.credit}</small>`}</footer></main>
 ${art.html}</html>`;
 }

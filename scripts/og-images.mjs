@@ -24,7 +24,7 @@ const fileOf = (slug) => path.join(OUT, `${slug}.jpg`);
 const SITE_CARD = {
   slug: "gotechy",
   label: "한국어 기술 블로그",
-  title: "새 기술을 쉽게 풀고 직접 만져 보는 블로그",
+  title: "새 기술을\n쉽게 풀고\n직접 만져 보는\n블로그",
   covers: ["nomodem-esp32-lte-explained", "opus-5-6-3d-builds-explained", "do-agent-skills-help-explained"].map((name) => ({ cover: { src: `/images/covers/${name}.webp`, kind: "generated" } })),
 };
 const coverBytes = ({ cover }) => readFileSync(path.join(ROOT, "public", cover.src));

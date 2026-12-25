@@ -14,7 +14,7 @@ const MIN_DESCRIPTION = 15;
 /** 사이트맵에는 없지만 누구나 열고 공유할 수 있는 페이지 */
 const UNLISTED = ["/subscribe", "/services/news"];
 /** 공유 그림을 따로 정하지 않아 사이트 공용 그림을 쓰는 페이지 */
-const COMMON_IMAGE_PAGES = /^\/(?:$|(?:blog|card-news|graph|services|services\/news|about|subscribe)$|(?:projects|showcase)(?:\/|$)|graph\/)/;
+const COMMON_IMAGE_PAGES = /^\/(?:$|(?:blog|card-news|graph|services|services\/news|about|subscribe)$|(?:projects|showcase|ai-map)(?:\/|$)|graph\/)/;
 
 interface Head {
   title: string;

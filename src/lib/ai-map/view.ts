@@ -46,9 +46,6 @@ export const briefsOf = (field: MapField): ToolBrief[] =>
     limits: t.terms?.limits ?? [], limitNote: t.terms?.note ?? null,
   }));
 
-/** 공유할 때 보이는 기본 그림 */
-export const SHARE_IMAGE = { url: "/images/gotechy-logo.png", alt: "GoTechy 고텍이 로고" } as const;
-
 export const fieldHref = (field: string) => `/ai-map/${field}`;
 export const toolHref = (field: string, id: string) => `/ai-map/${field}#${id}`;
 export const checkedLabel = (day: string) => `${formatDateDot(day)} 확인`;
