@@ -647,6 +647,51 @@
       ],
       "claim": null,
       "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "bob",
+      "name": "Bob",
+      "aliases": [
+        "밥",
+        "3D 모델링"
+      ],
+      "maker": "Bndrwe",
+      "kind": "opensource",
+      "oneLine": "에이전트가 짧은 스크립트로 3D 모델과 그림, 영상을 만드는 도구",
+      "useWhen": "코딩 에이전트에게 말로 시켜 3D 프린트용 부품이나 웹에 올릴 3D 모델, 제품 그림을 만들 때",
+      "avoidWhen": "나무나 대리석 무늬까지 게임 엔진으로 옮겨야 할 때. 내보낸 파일에는 바탕색만 담긴다",
+      "price": {
+        "tier": "open",
+        "note": "오픈소스, 무료(에이전트 사용료 별도)"
+      },
+      "license": "MIT",
+      "terms": null,
+      "released": "2026-12-19",
+      "latest": {
+        "label": "v1.3. Windows·macOS판은 아직 실험 단계",
+        "date": "2026-12-24"
+      },
+      "korea": null,
+      "also": [
+        "video"
+      ],
+      "links": {
+        "site": null,
+        "docs": "https://github.com/Bndrwe/bob/blob/main/docs/FAQ.md",
+        "repo": "https://github.com/Bndrwe/bob"
+      },
+      "sources": [
+        {
+          "title": "Bob 저장소",
+          "url": "https://github.com/Bndrwe/bob"
+        },
+        {
+          "title": "Bob v1.3 릴리스",
+          "url": "https://github.com/Bndrwe/bob/releases/tag/v1.3"
+        }
+      ],
+      "claim": "만든 이 주장: 작은 부품 31개를 만드는 시험에서 Blender보다 평균 265배 빠르다. 다만 Blender가 켜지는 시간이 큰 몫이고, 모델링 단계만 재면 31배다",
+      "verifiedAt": "2026-12-26"
     }
   ]
 }

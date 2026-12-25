@@ -33,7 +33,7 @@
   {
    "situation": "에이전트가 사용자를 기억하게 할 때",
    "pick": "mem0",
-   "why": "사실을 뽑아 저장하고 꺼내는 일을 맡는다. 바뀐 이력까지 필요하면 Graphiti가 맞다",
+   "why": "사실을 뽑아 저장하고 꺼내는 일을 맡는다. 사실마다 유효 기간까지 관리하려면 Graphiti가 맞다",
    "alternative": "graphiti",
    "source": "https://github.com/mem0ai/mem0"
   }
@@ -76,7 +76,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "llm-wiki",
@@ -116,7 +116,7 @@
     }
    ],
    "claim": "제안자 설명: 자료 100개, 문서 수백 쪽 규모까지는 색인 파일만으로도 잘 돌아간다",
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "jev",
@@ -133,7 +133,7 @@
    "license": null,
    "released": null,
    "latest": {
-    "label": "Jev 1.16",
+    "label": "Jev 1.16 (별칭 jev-latest는 아직 1.14)",
     "date": "2026-12-16"
    },
    "korea": "한국어 지원 여부는 공식 문서에서 확인 못 함",
@@ -160,7 +160,7 @@
     }
    ],
    "claim": "회사 주장: LLM으로 짠 같은 흐름보다 193.6배 빠르고 444.6배 싸다",
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "pgvector",
@@ -169,7 +169,7 @@
    "kind": "opensource",
    "oneLine": "PostgreSQL 안에서 벡터 검색을 하게 하는 확장",
    "useWhen": "이미 PostgreSQL을 쓰고 있어 글, 권한, 벡터를 한 데이터베이스에서 다루고 싶을 때",
-   "avoidWhen": "벡터 검색만 따로 크게 늘려야 하거나, 데이터베이스에 확장을 설치할 수 없는 환경일 때",
+   "avoidWhen": "벡터 검색만 따로 크게 늘려야 하거나 확장을 설치할 수 없을 때. 1.0.0은 PostgreSQL 15 이상이 필요하다",
    "price": {
     "tier": "open",
     "note": "오픈소스, 무료(데이터베이스 비용 별도)"
@@ -198,7 +198,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "qdrant",
@@ -236,7 +236,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "milvus",
@@ -274,7 +274,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "embeddinggemma-2",
@@ -310,7 +310,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "voyage",
@@ -344,7 +344,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "cohere-rerank",
@@ -386,7 +386,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "bge-m3",
@@ -426,7 +426,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "mem0",
@@ -438,7 +438,7 @@
    "kind": "opensource",
    "oneLine": "대화에서 기억할 사실을 뽑아 다음 대화에 꺼내 주는 기억 층",
    "useWhen": "여러 번 찾아오는 사용자의 취향과 사실을 에이전트가 기억하게 하고 싶을 때",
-   "avoidWhen": "사실이 언제 바뀌었는지 이력이 중요할 때. 개인정보를 저장하니 삭제 절차도 먼저 정해야 한다",
+   "avoidWhen": "사실마다 유효 기간을 따져야 할 때. 바뀐 사실도 지우지 않고 쌓으니 개인정보 삭제 절차를 먼저 정한다",
    "price": {
     "tier": "freemium",
     "note": "오픈소스 무료. 관리형은 무료 요금제와 맞춤 견적"
@@ -466,10 +466,14 @@
     {
      "title": "Mem0 요금",
      "url": "https://mem0.ai/pricing"
+    },
+    {
+     "title": "Mem0 새 기억 방식 안내",
+     "url": "https://docs.mem0.ai/migration/oss-v2-to-v3"
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "graphiti",
@@ -509,7 +513,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "ragflow",
@@ -549,7 +553,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "qmd",
@@ -590,7 +594,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "graphify",
@@ -632,7 +636,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-24"
+   "verifiedAt": "2026-12-26"
   }
  ]
 }

@@ -220,8 +220,8 @@
    "terms": null,
    "released": null,
    "latest": {
-    "label": "v0.68.0, 큰 저장소를 훨씬 가볍게 연다",
-    "date": "2026-12-12"
+    "label": "v0.69.0, 스테이지한 파일과 안 한 파일을 나눠 보여 준다",
+    "date": "2026-12-25"
    },
    "korea": "한국어 번역이 있다",
    "also": [
@@ -238,12 +238,12 @@
      "url": "https://github.com/jesseduffield/lazygit"
     },
     {
-     "title": "v0.68.0 변경 내용",
-     "url": "https://github.com/jesseduffield/lazygit/releases/tag/v0.68.0"
+     "title": "v0.69.0 변경 내용",
+     "url": "https://github.com/jesseduffield/lazygit/releases/tag/v0.69.0"
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-25"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "orbstack",

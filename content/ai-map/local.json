@@ -230,8 +230,8 @@
    "license": "Apache-2.0",
    "released": "2023-06-20",
    "latest": {
-    "label": "v0.35.0",
-    "date": "2026-12-08"
+    "label": "v0.36.0",
+    "date": "2026-12-25"
    },
    "korea": "국내 리벨리온 NPU용 플러그인이 있다",
    "also": [],
@@ -251,7 +251,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-24"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "sglang",
@@ -680,6 +680,59 @@
    ],
    "claim": null,
    "verifiedAt": "2026-12-24"
+  },
+  {
+   "id": "neutrino-2",
+   "name": "Neutrino-2",
+   "aliases": [
+    "뉴트리노"
+   ],
+   "maker": "Fermion Research",
+   "kind": "model",
+   "oneLine": "264억 매개변수 추론 모델을 4.8GB로 줄인 공개 가중치",
+   "useWhen": "메모리 16GB 애플 실리콘 맥(macOS 26 이상)이나 8GB 이상 NVIDIA GPU에서 영어로 추론을 시켜 볼 때",
+   "avoidWhen": "한국어로 쓸 때. 모델 카드의 지원 언어 11개에 한국어가 없다. 전용 실행 프로그램도 깔아야 한다",
+   "price": {
+    "tier": "open",
+    "note": "개인, 연구, 교육용은 무료. 회사는 규모에 따라 유료 계약"
+   },
+   "license": null,
+   "terms": {
+    "limits": [
+     "commercial"
+    ],
+    "note": "상업용은 연매출과 누적 투자금이 각각 100만 달러 미만인 조직만 등록 후 무료다. 하나라도 넘으면 유료 계약이 필요하다"
+   },
+   "released": "2026-12-23",
+   "latest": {
+    "label": "Neutrino-2 공개",
+    "date": "2026-12-23"
+   },
+   "korea": "지원 언어에 한국어가 없다",
+   "also": [
+    "model"
+   ],
+   "links": {
+    "site": "https://www.fermionresearch.com/research/neutrino-2/",
+    "docs": null,
+    "repo": "https://huggingface.co/FermionResearch/Neutrino-2"
+   },
+   "sources": [
+    {
+     "title": "Neutrino-2 모델 카드",
+     "url": "https://huggingface.co/FermionResearch/Neutrino-2"
+    },
+    {
+     "title": "Neutrino-2 라이선스 원문",
+     "url": "https://huggingface.co/FermionResearch/Neutrino-2/blob/main/LICENSE.md"
+    },
+    {
+     "title": "Neutrino-2 소개",
+     "url": "https://www.fermionresearch.com/research/neutrino-2/"
+    }
+   ],
+   "claim": "회사 주장: 자체 평가 9종에서 원본 정확도의 98.8%를 지켰고, 메모리 16GB인 M5 맥북 에어에서 초당 100토큰을 넘는다",
+   "verifiedAt": "2026-12-26"
   }
  ]
 }

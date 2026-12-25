@@ -84,7 +84,7 @@
    "measures": "터미널 환경에서 여러 단계 작업을 끝내고 검증을 통과한 비율",
    "misses": "화면 디자인, 요구사항이 모호한 일, 사람과 주고받는 협업은 재지 못한다. 과제가 66개라 작은 차이는 뜻이 없다",
    "snapshot": {
-    "date": "2026-12-23",
+    "date": "2026-12-26",
     "url": "https://www.tbench.ai/?version=4.1",
     "top": [
      {
@@ -104,7 +104,7 @@
      }
     ]
    },
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "swe-bench-pro-v2",
@@ -151,7 +151,7 @@
    "measures": "공개 저장소의 이슈를 고쳐 숨은 테스트를 통과하는 비율",
    "misses": "첫 판은 약 30%가 불량 과제라는 감사가 나와 OpenAI가 추천을 거뒀다. V2 전체 점수는 천장에 닿아 차이를 못 가른다",
    "snapshot": {
-    "date": "2026-12-23",
+    "date": "2026-12-26",
     "url": "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2",
     "top": [
      {
@@ -171,7 +171,7 @@
      }
     ]
    },
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "swe-bench-verified",
@@ -213,7 +213,7 @@
    "claim": null,
    "measures": "파이썬 공개 저장소의 실제 이슈를 고쳐 테스트를 통과하는 비율",
    "misses": "답이 학습 자료에 섞였을 가능성을 걸러 내지 못한다. 높은 점수가 새 문제를 푸는 힘인지 알 수 없다",
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "deepswe",
@@ -222,7 +222,7 @@
    "kind": "benchmark",
    "oneLine": "같은 실행 도구로 다섯 언어의 저장소 작업을 재는 코딩 평가",
    "useWhen": "실행 도구의 차이를 빼고 모델끼리 비교하고 싶을 때. 모두 mini-swe-agent로 돌린다",
-   "avoidWhen": "10월 이후 나온 모델을 찾을 때. 12월 23일 기준 순위표 갱신일이 9월 22일이다",
+   "avoidWhen": "10월 이후 나온 모델을 찾을 때. 12월 26일 기준 순위표 갱신일이 9월 22일이다",
    "price": {
     "tier": "open",
     "note": "평가 자료 공개, 무료(모델 실행 비용 별도)"
@@ -256,7 +256,7 @@
    "measures": "저장소 91곳, 5개 언어에서 만든 113과제를 같은 조건으로 해결한 비율",
    "misses": "제품에 든 전용 에이전트의 실력은 못 잰다. 상위 세 모델이 74%로 같아 우열도 가리기 어렵다",
    "snapshot": {
-    "date": "2026-12-23",
+    "date": "2026-12-26",
     "url": "https://deepswe.datacurve.ai/",
     "top": [
      {
@@ -276,7 +276,7 @@
      }
     ]
    },
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "osworld-2",
@@ -317,29 +317,29 @@
    ],
    "claim": null,
    "measures": "여러 앱을 오가는 108개 긴 업무를 처음부터 끝까지 완료한 비율",
-   "misses": "한국 사이트나 내 업무 화면에서의 성공률은 알 수 없다. 판마다 과제가 달라 v2.1 점수를 옛 판과 섞으면 안 된다",
+   "misses": "한국 사이트나 내 업무 화면에서의 성공률은 알 수 없다. 판마다 과제가 달라 옛 판과 섞으면 안 된다. 모델에 전용 도구를 붙인 조합은 제출 팀이 직접 잰 47.22%까지 있어 따로 본다",
    "snapshot": {
-    "date": "2026-12-23",
+    "date": "2026-12-26",
     "url": "https://osworld-v2.xlang.ai/",
     "top": [
      {
       "name": "Claude Opus 5 max",
       "score": 44.33,
-      "unit": "% 완전 완료 (v2.1)"
+      "unit": "% 완전 완료 (v2.1, 모델 단독)"
      },
      {
       "name": "Muse Spark 1.3 max",
       "score": 39.25,
-      "unit": "% 완전 완료 (v2.1)"
+      "unit": "% 완전 완료 (v2.1, 모델 단독)"
      },
      {
       "name": "Claude Opus 5 high",
       "score": 36.89,
-      "unit": "% 완전 완료 (v2.1)"
+      "unit": "% 완전 완료 (v2.1, 모델 단독)"
      }
     ]
    },
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "arena",
@@ -423,7 +423,7 @@
    "license": null,
    "released": null,
    "latest": {
-    "label": "v5.1",
+    "label": "v5.1.1",
     "date": null
    },
    "korea": "종합 지수에 한국어가 들어 있지 않다. 다국어 지수를 따로 봐야 한다",
@@ -449,27 +449,27 @@
    "measures": "지식 업무, 코딩, 과학, 일반 네 갈래를 25%씩 섞은 영어 평가 9종의 평균",
    "misses": "내 업무에 중요한 능력 하나가 평균에 묻힌다. 가장 높은 추론 설정의 점수라 실제 쓰는 설정과 다를 수 있다",
    "snapshot": {
-    "date": "2026-12-23",
+    "date": "2026-12-26",
     "url": "https://artificialanalysis.ai/leaderboards/models",
     "top": [
      {
       "name": "Claude Opus 5.6",
       "score": 65,
-      "unit": "점 (v5.1, Max 설정)"
+      "unit": "점 (v5.1.1, Max 설정)"
      },
      {
       "name": "Claude Fable 5.2",
       "score": 62,
-      "unit": "점 (v5.1, Max 설정)"
+      "unit": "점 (v5.1.1, Max 설정)"
      },
      {
       "name": "GPT-6.3 Astra",
       "score": 61,
-      "unit": "점 (v5.1, Max 설정)"
+      "unit": "점 (v5.1.1, Max 설정)"
      }
     ]
    },
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "hle-diamond",
@@ -508,7 +508,7 @@
    "measures": "여러 학문의 전문가 수준 문제를 맞힌 비율",
    "misses": "자료를 찾고 도구를 써서 일을 끝내는 능력은 재지 못한다. 기존 HLE 점수와 나란히 놓을 수 없다",
    "snapshot": {
-    "date": "2026-12-23",
+    "date": "2026-12-26",
     "url": "https://labs.scale.com/leaderboard/hle-diamond",
     "top": [
      {
@@ -528,7 +528,7 @@
      }
     ]
    },
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "arc-agi-3",
@@ -546,7 +546,7 @@
    "released": null,
    "latest": {
     "label": "Claude Opus 5.6 결과 반영",
-    "date": null
+    "date": "2026-12-21"
    },
    "korea": null,
    "also": [
@@ -571,7 +571,7 @@
    "measures": "설명 없는 게임을 사람만큼 적은 행동으로 풀어내는 정도",
    "misses": "실무 능력은 재지 못한다. 추론 상태를 이어 주는 Provider adapter 표는 이미 100%가 나와 Standard 표와 섞으면 안 된다",
    "snapshot": {
-    "date": "2026-12-23",
+    "date": "2026-12-26",
     "url": "https://arcprize.org/leaderboard",
     "top": [
      {
@@ -591,7 +591,7 @@
      }
     ]
    },
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "metr-time-horizon",
@@ -629,7 +629,7 @@
    "claim": null,
    "measures": "사람이 걸리는 시간으로 환산한, 모델이 절반 확률로 끝내는 과제의 길이",
    "misses": "긴 과제가 부족해 최신 모델의 한계를 재지 못한다. AI가 그 시간만큼 혼자 일한다는 뜻도 아니다",
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "k-browsecomp",
@@ -671,7 +671,7 @@
    "claim": "논문 결과: GPT-5.5, DeepSeek-V4-Pro, GLM-5.1이 30~45.67%, 독자 AI 파운데이션 모델 사업의 국산 모델은 0~10.33%였다",
    "measures": "한국어 웹을 여러 번 검색하고 엮어야 나오는 짧은 답을 맞힌 비율",
    "misses": "긴 보고서의 질이나 네이버 로그인 안쪽 자료는 재지 못한다. 웹이 바뀌면 답도 달라질 수 있다",
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "kmmlu-pro",
@@ -683,7 +683,7 @@
    "avoidWhen": "상업용 제품의 학습 자료로 쓰려 할 때. 비상업, 변경 금지 라이선스다",
    "price": {
     "tier": "open",
-    "note": "평가 자료 공개, 무료(모델 실행 비용 별도)"
+    "note": "무료(받으려면 로그인 후 조건 동의, 모델 실행 비용 별도)"
    },
    "license": "CC-BY-NC-ND-4.0",
    "terms": { "limits": ["noncommercial"], "note": "비상업, 변경 금지 라이선스" },
@@ -714,7 +714,7 @@
    "claim": null,
    "measures": "한국 전문자격 시험의 객관식 문제를 맞힌 비율",
    "misses": "문서 작성이나 상담 같은 실제 업무는 재지 못한다. 공개된 시험이라 학습 자료에 섞였을 수 있다",
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "promptfoo",
@@ -752,7 +752,7 @@
    "claim": null,
    "measures": "내가 정한 정답 조건이나 채점 기준을 통과한 비율",
    "misses": "예문이 적거나 치우치면 결과도 그만큼 치우친다. 모델이 채점하면 채점 실수도 섞인다",
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "inspect-ai",
@@ -790,7 +790,7 @@
    "claim": null,
    "measures": "직접 짠 과제나 미리 준비된 200개 넘는 평가에서 거둔 성적",
    "misses": "무엇을 재야 하는지는 정해 주지 않는다. 과제가 실제 일과 다르면 점수도 뜻이 약하다",
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-26"
   }
  ]
 }

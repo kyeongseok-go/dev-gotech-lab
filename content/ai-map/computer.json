@@ -183,7 +183,7 @@
       "kind": "opensource",
       "oneLine": "실행 파일 하나로 도는 Rust 기반 컴퓨터 조작 도구",
       "useWhen": "이미 쓰는 에이전트에 MCP로 화면 조작 기능만 더하고 싶을 때",
-      "avoidWhen": "Linux Wayland에서 조작까지 해야 할 때. 화면 캡처만 된다",
+      "avoidWhen": "Linux Wayland에서 조작까지 해야 할 때. 화면 캡처만 된다. Windows·macOS 실행 파일에는 아직 서명이 없다",
       "price": {
         "tier": "open",
         "note": "프로그램은 무료. 모델 비용은 따로"
@@ -191,13 +191,13 @@
       "license": "MIT OR Apache-2.0",
       "released": "2026-12-15",
       "latest": {
-        "label": "v0.4.2",
-        "date": "2026-12-21"
+        "label": "v0.5.1",
+        "date": "2026-12-25"
       },
-      "korea": null,
+      "korea": "한국어 README가 있다",
       "also": [],
       "links": {
-        "site": "https://lymvista.github.io/DeskDive/",
+        "site": "https://deskdive.dev/",
         "docs": null,
         "repo": "https://github.com/lymvista/DeskDive"
       },
@@ -208,11 +208,11 @@
         },
         {
           "title": "DeskDive 소개 페이지",
-          "url": "https://lymvista.github.io/DeskDive/"
+          "url": "https://deskdive.dev/"
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-26"
     },
     {
       "id": "aside",
