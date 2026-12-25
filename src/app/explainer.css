@@ -10,6 +10,7 @@
 @import "./explainer-opus-3d.css";
 @import "./explainer-font.css";
 @import "./explainer-review.css";
+@import "./explainer-agents.css";
 
 /* 그림 공통 */
 .ink-line { fill: none; stroke: var(--do-on-surface); stroke-width: 1.5; vector-effect: non-scaling-stroke; }

@@ -1,4 +1,5 @@
 import { type ComponentProps, Fragment, type ReactNode } from "react";
+import { FeedAgentSplit } from "./agent-feed";
 import type { Callout } from "./callout";
 import type { ClipPair } from "./clip-pair";
 import type { FlowSteps } from "./flow-steps";
@@ -215,5 +216,6 @@ export function feedComponents(postUrl: string) {
     FontEditor: interactive("상투어를 알아보는 글꼴로 직접 써 보기"),
     GlyphStage: FeedGlyphStage,
     ReviewGates: FeedReviewGates,
+    AgentSplit: FeedAgentSplit,
   };
 }

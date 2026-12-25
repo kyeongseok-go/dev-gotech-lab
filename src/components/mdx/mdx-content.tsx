@@ -1,6 +1,7 @@
 import { type ComponentPropsWithoutRef, type ComponentType, type ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { FirstCard } from "./apple-cert-labs";
+import { AgentSplit } from "./agent-labs";
 import { ApprovalLab } from "./approval-lab";
 import { Callout } from "./callout";
 import { ClickStage } from "./click-stage";
@@ -164,6 +165,7 @@ const defaultComponents = {
   FontEditor,
   GlyphStage,
   ReviewGates,
+  AgentSplit,
 };
 
 interface MDXContentProps {
