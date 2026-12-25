@@ -29,4 +29,13 @@
 
 확인하지 못한 것: 글쓴이가 직접 잰 값과 느낌, 비공개 청구액, 링크가 없는 글 둘(LY Corp 아티클과 영상).
 
-다음 차례: font-that-reads-sentences, how-much-ai-code-to-review, do-more-agents-help, uv-content-addressed-cache(12월 25~26일 공개, 공개 전에 독립 검토를 거침)
+## 2026-12-26 두 편
+
+| 글 | 확인한 주장 | 문제 | 비고 |
+|---|---|---|---|
+| font-that-reads-sentences | 70 | 1(낮음) | 재지 않은 판까지 범위로 적음 |
+| how-much-ai-code-to-review | 97 | 5(낮음) | 논문 초록의 80%가 무엇을 센 값인지 잘못 설명함. 나머지는 빠진 조건 |
+
+고침은 #58에 넣었다. 위키백과로 돌린 시험의 수치는 받은 문서가 남아 있지 않아 다시 세지 못했다. 실험에 쓴 원자료는 지우지 않는다.
+
+다음 차례: do-more-agents-help, uv-content-addressed-cache
