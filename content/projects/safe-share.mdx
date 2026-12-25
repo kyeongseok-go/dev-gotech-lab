@@ -1,5 +1,5 @@
 ---
-title: "PDF 링크공유기 — 서버리스 PDF 공유 서비스"
+title: "PDF 링크공유기: 서버리스 PDF 공유 서비스"
 slug: safe-share
 summary: "PDF 링크공유기(옛 이름 SafeShare)는 가입 없이 PDF를 올리면 만료되는 공유 링크와 QR 코드를 바로 만들어 줍니다. Cloudflare R2 + D1 + Edge Runtime 기반 서버비 $0/월 SaaS."
 period: "2026.02 ~ 2026.03"
@@ -34,15 +34,25 @@ PDF 드래그 앤 드롭 (최대 50MB)
 
 ## 기술 결정
 
-**Edge Runtime 전체 채택** — Node.js 의존성을 완전히 제거해 Cloudflare Workers에서 직접 실행되도록 했습니다. nanoid의 `crypto` 의존도 Edge 호환 커스텀 구현으로 대체했습니다.
+### Edge Runtime 전체 채택
 
-**R2 직접 URL 비공개 + proxy 서빙** — 파일을 presigned URL로 직접 노출하지 않고 API 레이어에서 만료·삭제 정책을 강제합니다.
+Node.js 의존성을 완전히 제거해 Cloudflare Workers에서 직접 실행되도록 했습니다. nanoid의 `crypto` 의존도 Edge 호환 커스텀 구현으로 대체했습니다.
 
-**소프트 → 하드 삭제 2단계 GC** — 만료 시 R2 삭제 + `deleted_at` 마킹, 30일 후 D1 hard-delete로 유예 기간을 제공합니다.
+### R2 직접 URL 비공개 + proxy 서빙
 
-**magic bytes 이중 검증** — MIME 타입은 클라이언트에서 조작 가능하므로, 서버에서 `%PDF` 매직 바이트를 재검증해 신뢰 경계를 지킵니다.
+파일을 presigned URL로 직접 노출하지 않고 API 레이어에서 만료·삭제 정책을 강제합니다.
 
-**클라이언트 PDF Canvas 렌더링** — iOS Safari의 네이티브 PDF 뷰어를 우회하고, 핀치 줌과 stale render 취소(`renderIdRef`)를 직접 제어합니다.
+### 소프트 → 하드 삭제 2단계 GC
+
+만료 시 R2 삭제 + `deleted_at` 마킹, 30일 후 D1 hard-delete로 유예 기간을 제공합니다.
+
+### magic bytes 이중 검증
+
+MIME 타입은 클라이언트에서 조작 가능하므로, 서버에서 `%PDF` 매직 바이트를 재검증해 신뢰 경계를 지킵니다.
+
+### 클라이언트 PDF Canvas 렌더링
+
+iOS Safari의 네이티브 PDF 뷰어를 우회하고, 핀치 줌과 stale render 취소(`renderIdRef`)를 직접 제어합니다.
 
 ## 트러블슈팅
 
