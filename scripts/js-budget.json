@@ -1,0 +1,18 @@
+{
+  "$comment": "첫 화면 자바스크립트 상한(gzip KB). e2e/js-budget.spec.ts 가 잰다. 2026-12-25 실측에 5%쯤 여유를 두고 5KB 단위로 올렸다(실측 / 170.2, /blog 154.2, 짧은 글 162.8, 만지는 도판이 있는 글 169.5, /card-news 149.6, 카드 상세 151.2, /ai-map 157.8, 분야 페이지 137.7, /graph 158.4, /projects·/showcase 137.7, /about 138.7). 공통 부분이 137.7KB 다. 넘으면 먼저 늘어난 까닭을 보고, 필요한 기능이면 다시 재서 올린다.",
+  "limitsKB": {
+    "/": 180,
+    "/blog": 165,
+    "/blog/hello-world": 175,
+    "/blog/skydive-computer-use-explained": 175,
+    "/blog/rattle-tests-vs-proofs-explained": 180,
+    "/card-news": 160,
+    "/card-news/186": 160,
+    "/ai-map": 170,
+    "/ai-map/coding": 145,
+    "/graph": 170,
+    "/projects": 145,
+    "/showcase": 145,
+    "/about": 150
+  }
+}
