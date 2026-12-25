@@ -11,9 +11,12 @@ config/rss_feeds.yaml 의 enabled=true 피드만 수집한다.
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import sys
 import time
+import urllib.error
+import urllib.request
 from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -24,6 +27,14 @@ import yaml
 from dateutil import parser as dtp
 
 CONFIG_PATH = Path(__file__).resolve().parent.parent.parent / "config" / "rss_feeds.yaml"
+FEED_TIMEOUT = 10.0    # 연결하거나 다음 조각을 기다리는 시간(초). 없으면 답이 없는 곳 하나가 몇 분을 붙잡는다
+FEED_DEADLINE = 30.0   # 조금씩 계속 보내는 곳까지 끊는 전체 시간(초)
+FEED_MAX_BYTES = 10 * 1024 * 1024
+CHUNK = 64 * 1024
+
+
+class FeedTimeout(RuntimeError):
+    """정한 시간 안에 받지 못함. 다시 시도해도 같은 시간을 또 쓰므로 바로 건너뛴다."""
 
 
 @dataclass
@@ -66,8 +77,36 @@ def _strip_html(text: str, max_len: int = 500) -> str:
     return cleaned[:max_len]
 
 
+def _download(url: str) -> tuple[bytes, dict[str, str]]:
+    """(본문, feedparser 에 넘길 응답 머리글). feedparser 가 직접 받게 하면 대기 시간을 정할 수 없다."""
+    req = urllib.request.Request(url, headers={
+        "User-Agent": feedparser.USER_AGENT,
+        "Accept": "application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5",
+    })
+    deadline = time.monotonic() + FEED_DEADLINE
+    body = b""
+    try:
+        with urllib.request.urlopen(req, timeout=FEED_TIMEOUT) as resp:  # noqa: S310 — 주소는 저장소의 설정 파일에서만 온다
+            while chunk := resp.read1(CHUNK):
+                body += chunk
+                if len(body) > FEED_MAX_BYTES:
+                    raise RuntimeError(f"피드가 너무 큼: {url}")
+                if time.monotonic() > deadline:
+                    raise FeedTimeout(f"{FEED_DEADLINE:g}초 안에 다 받지 못함: {url}")
+            headers = {"content-type": resp.headers.get("content-type", ""), "content-location": resp.geturl()}
+            is_gzip = resp.headers.get("content-encoding", "").lower() == "gzip"
+    except TimeoutError as e:
+        raise FeedTimeout(f"{FEED_TIMEOUT:g}초 동안 답이 없음: {url}") from e
+    except urllib.error.URLError as e:
+        if isinstance(e.reason, TimeoutError):
+            raise FeedTimeout(f"{FEED_TIMEOUT:g}초 동안 연결되지 않음: {url}") from e
+        raise
+    return (gzip.decompress(body) if is_gzip else body), headers
+
+
 def fetch_feed(feed_cfg: dict[str, Any], max_age_hours: int, max_items: int) -> list[RssPost]:
-    parsed = feedparser.parse(feed_cfg["url"])
+    body, headers = _download(feed_cfg["url"])
+    parsed = feedparser.parse(body, response_headers=headers)
     if parsed.bozo and not parsed.entries:
         raise RuntimeError(f"feedparser failed: {feed_cfg['url']} ({parsed.bozo_exception})")
 
@@ -110,10 +149,11 @@ def fetch_all(config: dict[str, Any] | None = None) -> list[RssPost]:
                 all_posts.extend(fetch_feed(feed_cfg, max_age, per_feed))
                 break
             except Exception as e:
-                if attempt == 0:
+                if attempt == 0 and not isinstance(e, FeedTimeout):
                     time.sleep(5)
                     continue
                 print(f"[rss] {feed_cfg['name']} skipped: {e}", file=sys.stderr)
+                break
         time.sleep(0.3)
 
     # 가중치 적용 후 정렬 (단순히 weight 기준; 후속 단계에서 Claude 가 큐레이션)
