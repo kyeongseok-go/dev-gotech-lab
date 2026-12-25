@@ -94,7 +94,7 @@ const used = (count, max, what) => `<b>${what} ${count.toLocaleString("ko")}</b>
 
 /** 만든 글을 오가는 자리와, 거절한 글의 까닭 */
 function postList(posts, refused, current) {
-  const kind = (p) => (p.isAuto ? "자동 초안" : "사람이 쓴 원본");
+  const kind = (p) => (p.isAuto ? "자동 초안" : "따로 쓴 원본");
   const links = posts.map((p) => `<li><a href="${esc(p.id)}.html"${p.id === current ? ' aria-current="page"' : ""}><small>${kind(p)}</small>${esc(p.title)}</a></li>`).join("");
   const no = refused.map((r) => `<li><b>${esc(r.title)}</b><span style="white-space:pre-line">${esc(r.reason)}</span></li>`).join("");
   return `<ul class="posts" aria-label="글 고르기">${links}</ul>${no ? `<details><summary>검토에서 거절한 글 ${refused.length}편</summary><ul class="notes">${no}</ul></details>` : ""}`;

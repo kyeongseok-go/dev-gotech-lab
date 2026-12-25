@@ -54,7 +54,7 @@ node scripts/channel-kit/build.mjs <글 slug> --home <작업 폴더> --draft   #
 
 ## 증거 카드
 
-직접 돌린 결과가 있는 글을 위한 6~8장 묶음입니다. 인스타그램과 유튜브 게시물에 같은 그림을 씁니다. `instagram`에 `id`가 `evidence`인 묶음을 두면 `draw/evidence.mjs`가 그립니다. 보여 줄 화면이 없는 글에는 쓰지 않습니다. 보기: `stories/uv-content-addressed-cache-explained.json`, `stories/apple-first-certificate-explained.json`
+직접 돌린 결과가 있는 글을 위한 6~8장 묶음입니다. 인스타그램과 유튜브 게시물에 같은 그림을 씁니다. `instagram`에 `id`가 `evidence`인 묶음을 두면 `draw/evidence.mjs`가 그립니다. 보여 줄 화면이 없거나, 있는 출력이 설명하려고 만든 모형의 글뿐인 글에는 쓰지 않습니다. 보기: `stories/uv-content-addressed-cache-explained.json`, `stories/apple-first-certificate-explained.json`
 
 | 자리 | 내용 |
 |---|---|
@@ -84,7 +84,7 @@ node scripts/channel-kit/build.mjs <글 slug> --home <작업 폴더> --draft   #
 - 그림의 형식, 크기, 용량, 장수와 글자 수, 해시태그, 링크 수
 - 그림 속 글이 너무 작거나, 넘치거나, 겹치거나, 근거 표시 없이 들어갔는지
 
-**사람이 쓴 원본은 뜻이 맞는지까지 보지 않습니다.** 숫자의 단위가 바뀌거나 조건이 빠진 문장도 통과합니다. 올리기 전에 사람이 `sources.json`이나 확인 화면에서 문장과 원문을 견주어 봅니다.
+**자동 초안을 거치지 않은 원본은 뜻이 맞는지까지 보지 않습니다.** 숫자의 단위가 바뀌거나 조건이 빠진 문장도 통과합니다. 올리기 전에 사람이 `sources.json`이나 확인 화면에서 문장과 원문을 견주어 봅니다.
 
 ## 그림
 
