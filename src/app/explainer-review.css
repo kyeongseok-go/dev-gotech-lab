@@ -1,0 +1,54 @@
+/* AI가 쓴 코드 검토 해설 글 도판: 검토 화면(ReviewGates)
+   검사 줄은 늘 같고 사람 자리만 채워지거나 비워진다. 움직임은 transform 과 opacity 만 쓴다. */
+
+.review-screen { margin: 1rem; border: 1px solid var(--do-outline); font-size: 0.9375rem; line-height: 1.5; color: var(--do-on-surface-variant); }
+.review-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.625rem; padding: 0.625rem 0.875rem; background: var(--do-surface-container-low); color: var(--do-on-surface); }
+.review-risk { padding: 0.0625rem 0.5rem; font-size: 0.875rem; font-weight: 600; box-shadow: inset 0 0 0 1px var(--do-outline); }
+.review-example { display: inline-block; padding: 0 0.375rem; font-size: 0.8125rem; font-weight: 600; line-height: 1.5; color: var(--do-on-surface-variant); border: 1px dashed var(--do-on-surface-muted); }
+
+/* 바뀐 줄. 색 말고 − 와 + 로도 갈린다 */
+.review-diff { border-block: 1px solid var(--do-hairline); }
+.review-file { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.5rem; padding: 0.5rem 0.875rem; font-family: var(--font-code); font-size: 0.75rem; overflow-wrap: anywhere; }
+.review-line { display: grid; grid-template-columns: 1rem minmax(0, 1fr); gap: 0.375rem; padding: 0.3125rem 0.875rem; font-family: var(--font-code); font-size: 0.8125rem; color: var(--do-on-surface); }
+.review-line code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.review-line[data-kind="removed"] { background: color-mix(in oklab, var(--accent-coral) 13%, transparent); }
+.review-line[data-kind="added"] { background: color-mix(in oklab, var(--accent-green) 16%, transparent); }
+
+.review-checks { display: grid; padding: 1rem 0.875rem 0; }
+.review-checks li { position: relative; display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: 0.75rem; padding-bottom: 0.875rem; }
+.review-checks li::after { content: ""; position: absolute; top: 1.5rem; bottom: 0; left: calc(0.75rem - 1px); border-left: 2px solid var(--do-on-surface); }
+.review-tick { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; font-size: 0.8125rem; font-weight: 700; background: var(--do-on-surface); color: var(--do-page); }
+.review-tick::before { content: "✓"; }
+.review-rule { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; font-size: 0.875rem; }
+.review-depth { display: inline-flex; gap: 2px; }
+.review-depth > span { width: 0.875rem; height: 0.5rem; box-shadow: inset 0 0 0 1px var(--do-on-surface-muted); }
+.review-depth > [data-on] { background: var(--do-on-surface); }
+
+.review-people { padding: 0.75rem 0.875rem 1rem; }
+.review-count { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem; margin-bottom: 0.75rem; font-size: 1.75rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; color: var(--do-on-surface); }
+.review-count .review-example { letter-spacing: 0; }
+.review-people ul { display: grid; gap: 0.625rem; }
+.review-seat { display: grid; grid-template-columns: 3rem minmax(0, 1fr); align-items: center; gap: 0.75rem; }
+.review-person { width: 3rem; height: 3rem; }
+.review-frame { fill: none; stroke: var(--do-on-surface-muted); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.review-body { fill: var(--do-on-primary); opacity: 0; transform: translateY(10px); transition: opacity var(--dur-normal), transform var(--dur-normal) var(--ease-out-expo); }
+.review-unknown { font-size: 24px; font-weight: 700; fill: var(--do-on-surface); opacity: 0; transition: opacity var(--dur-normal); }
+[data-seat="needed"] .review-frame { fill: var(--do-primary); stroke: var(--do-primary); stroke-dasharray: none; }
+[data-seat="needed"] .review-body { opacity: 1; transform: none; }
+[data-seat="unknown"] .review-unknown { opacity: 1; }
+
+.review-merge { padding: 0.625rem 0.875rem; font-size: 0.875rem; border-top: 1px solid var(--do-hairline); background: var(--do-surface-container-low); }
+/* 가장 긴 설명에 맞춰 자리를 비워 아래 글이 밀리지 않게 한다 */
+.review-result { min-height: 12.5rem; padding: 1rem; font-size: 0.9375rem; line-height: 1.7; border-top: 1px solid var(--do-hairline); color: var(--do-on-surface-variant); }
+@media (min-width: 360px) { .review-result { min-height: 9.5rem; } }
+@media (min-width: 520px) { .review-result { min-height: 7.5rem; } }
+@media (min-width: 768px) {
+	.review-gate { display: grid; grid-template-columns: 1fr 1fr; }
+	.review-checks { padding-bottom: 1rem; align-content: start; }
+	.review-checks li:last-child { padding-bottom: 0; }
+	.review-checks li:last-child::after { display: none; }
+	.review-people { padding-top: 0.875rem; border-left: 1px solid var(--do-hairline); }
+}
+
+@media (scripting: none) { .review-result { min-height: 0; } }
+@media (prefers-reduced-motion: reduce) { .review-body, .review-unknown { transition: none; } }

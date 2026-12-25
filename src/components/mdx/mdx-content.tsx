@@ -1,6 +1,7 @@
 import { type ComponentPropsWithoutRef, type ComponentType, type ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { FirstCard } from "./apple-cert-labs";
+import { AgentSplit } from "./agent-labs";
 import { ApprovalLab } from "./approval-lab";
 import { Callout } from "./callout";
 import { ClickStage } from "./click-stage";
@@ -18,6 +19,7 @@ import { DeadlineLab, IqLab, SignInStage } from "./nomodem-labs";
 import { MiddleFrame } from "./opus-3d-labs";
 import { ProductLineup } from "./product-lineup";
 import { ContractLab, CoverageLab } from "./rattle-labs";
+import { ReviewGates } from "./review-labs";
 import { SeesLab } from "./sees-lab";
 import { SkillChain, SkillSpotter } from "./skill-labs";
 import { SkillPath, SkillTrials } from "./skill-effect-labs";
@@ -162,6 +164,8 @@ const defaultComponents = {
   MiddleFrame,
   FontEditor,
   GlyphStage,
+  ReviewGates,
+  AgentSplit,
 };
 
 interface MDXContentProps {
