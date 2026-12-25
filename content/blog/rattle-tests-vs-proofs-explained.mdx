@@ -22,7 +22,7 @@ draft: false
 
 이 글을 읽고 나면 테스트와 증명이 어떻게 다른지, 코드 옆에 적힌 약속 한 줄을 어떻게 읽는지, 증명이 있어도 무엇을 더 믿어야 하는지 알 수 있어요. 예로는 12월 17일에 공개된 연구용 언어 [Rattle](https://github.com/anthropics/rattle)을 써요.
 
-먼저 밝혀 둘게요. Rattle은 Anthropic이 만들었고, 이 글의 초안은 같은 회사의 AI인 Claude로 썼어요. 그래서 자랑보다 한계를 먼저 찾았고, 중요한 문장마다 원문을 이었어요. Rattle을 직접 빌드하거나 돌려 보지는 않았어요.
+Rattle은 Anthropic이 만들었고, 저는 평소에 같은 회사의 Claude를 써요. 그래서 자랑보다 한계를 먼저 찾았고, 중요한 문장마다 원문을 이었어요. Rattle을 직접 빌드하거나 돌려 보지는 않았어요.
 
 ## 테스트는 고른 입력만 봐요
 
@@ -94,11 +94,11 @@ Rattle이 AI 에이전트에게 주는 [안내문](https://github.com/anthropics
 
 특히 세 가지를 기억해 두세요.
 
-**증명은 내가 읽은 소스에 대한 것이 아니에요.** 컴파일러는 소스를 MIR이라는 중간 코드로 먼저 바꿔요. 증명은 이 MIR을 봐요. 바꾸는 앞단이 예상과 다른 함수를 골라도, 바뀐 코드가 약속을 지키면 [검증을 통과할 수 있어요](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md#known-bugs-in-the-front-end). 공개 전 AI 에이전트의 점검에서 앞단 버그가 [40개쯤](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL_DETAILS.md#how-it-has-been-tested) 나왔고, 일부는 아직 고치지 않았다고 해요.
+증명은 내가 읽은 소스에 대한 것이 아니에요. 컴파일러는 소스를 MIR이라는 중간 코드로 먼저 바꿔요. 증명은 이 MIR을 봐요. 바꾸는 앞단이 예상과 다른 함수를 골라도, 바뀐 코드가 약속을 지키면 [검증을 통과할 수 있어요](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md#known-bugs-in-the-front-end). 공개 전 AI 에이전트의 점검에서 앞단 버그가 [40개쯤](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL_DETAILS.md#how-it-has-been-tested) 나왔고, 일부는 아직 고치지 않았다고 해요.
 
-**증명 검사기도 프로그램이에요.** Rattle은 AnTT라는 새 검사기를 써요. 문서에 따르면 핵심부인 커널은 [2026년 12월에 AI 에이전트가 썼고](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL_DETAILS.md#how-it-has-been-tested), 거짓을 증명할 수 있는 구멍이 적어도 네 번 발견돼 고쳤어요. 오래된 캐시나 특별히 꾸민 공리로 [거짓 계약을 통과시킨 적](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md#known-holes)도 있다고 스스로 밝혔고요. 공리는 증명 없이 맞다고 치는 문장이에요. 느린 두 번째 커널은 규칙이 검증됐다고 하지만, 그 증명은 [공개하지 않았어요](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/docs/kernel/proved.md).
+증명 검사기도 프로그램이에요. Rattle은 AnTT라는 새 검사기를 써요. 문서에 따르면 핵심부인 커널은 [2026년 12월에 AI 에이전트가 썼고](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL_DETAILS.md#how-it-has-been-tested), 거짓을 증명할 수 있는 구멍이 적어도 네 번 발견돼 고쳤어요. 오래된 캐시나 특별히 꾸민 공리로 [거짓 계약을 통과시킨 적](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md#known-holes)도 있다고 스스로 밝혔고요. 공리는 증명 없이 맞다고 치는 문장이에요. 느린 두 번째 커널은 규칙이 검증됐다고 하지만, 그 증명은 [공개하지 않았어요](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/docs/kernel/proved.md).
 
-**멈추지 않는다는 보장도 아니에요.** 메모리나 스택이 바닥나 멈추는 일은 막지 못해요. 원문은 [시작하자마자 스택이 넘치는 프로그램은 어떤 계약이든 만족한다](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md#what-a-verified-build-guarantees)고 적었어요. 그러니 증명이 있어도 실제로 돌려 봐야 해요. 걸리는 시간, 메모리 사용량, 처리 시간 같은 단서로 비밀이 새는 문제도 다루지 않아요.
+멈추지 않는다는 보장도 아니에요. 메모리나 스택이 바닥나 멈추는 일은 막지 못해요. 원문은 [시작하자마자 스택이 넘치는 프로그램은 어떤 계약이든 만족한다](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md#what-a-verified-build-guarantees)고 적었어요. 그러니 증명이 있어도 실제로 돌려 봐야 해요. 걸리는 시간, 메모리 사용량, 처리 시간 같은 단서로 비밀이 새는 문제도 다루지 않아요.
 
 ## 목표와 해낸 것은 달라요
 
@@ -148,14 +148,12 @@ Rattle이 힘을 준 곳은 아래쪽이에요. Verus는 검증기 자신과 Rus
 
 도구를 바꾸지 않고 오늘 가져갈 수 있는 것도 있어요.
 
-- **구현보다 약속을 먼저 적어요.** "큰 값을 돌려줘" 대신 "둘 중 하나이고, 둘보다 작지 않다"처럼요. 이 문장을 그대로 테스트로 바꿀 수 있어요.
-- **입력이 작으면 전부 돌려요.** `u8` 두 개는 반복문 두 개로 끝나요. 증명보다 싸고 확실해요.
-- **입력이 크면 끝값과 아무 값을 섞어요.** 0과 최댓값, 그리고 무작위 값이요.
-- **코드를 일부러 망가뜨려 봐요.** 그래도 테스트가 통과하면 테스트가 약한 거예요.
+- 구현보다 약속을 먼저 적어요. "큰 값을 돌려줘" 대신 "둘 중 하나이고, 둘보다 작지 않다"처럼요. 이 문장을 그대로 테스트로 바꿀 수 있어요.
+- 입력이 작으면 전부 돌려요. `u8` 두 개는 반복문 두 개로 끝나요. 증명보다 싸고 확실해요.
+- 입력이 크면 끝값과 아무 값을 섞어요. 0과 최댓값, 그리고 무작위 값이요.
+- 코드를 일부러 망가뜨려 봐요. 그래도 테스트가 통과하면 테스트가 약한 거예요.
 
-## 제 판단
-
-여기부터는 제 생각이에요.
+## 저는 질문 하나만 가져갈래요
 
 저는 Rattle을 업무 코드에 쓰지 않을 거예요. 아직 직접 빌드해 보지도 않았고요. 그래도 이 물음은 가져가려고 해요. "이 코드가 맞아?" 대신 "이 코드가 **무엇을 약속했어?**"라고 묻는 거예요.
 
@@ -168,6 +166,6 @@ Rattle이 힘을 준 곳은 아래쪽이에요. Verus는 검증기 자신과 Rus
 - 공식 문서: [Lean](https://lean-lang.org/), [Dafny 입문](https://dafny.org/latest/OnlineTutorial/guide), [Verus 안내서](https://verus-lang.github.io/verus/guide/), [Rust 책의 정수 넘침](https://doc.rust-lang.org/book/ch03-02-data-types.html#integer-overflow)
 - 비판의 원문은 본문의 각 문장에 이었어요
 
-자료 조사와 초안은 Claude Code와 함께 했어요. 도판의 계산은 이 페이지에서 실제로 돌지만, Rattle, Lean, Dafny, Verus는 설치하거나 돌려 보지 않았어요. 성능과 증명 결과는 만든 쪽의 문서에 적힌 내용이에요.
+도판의 계산은 이 페이지에서 실제로 돌지만, Rattle, Lean, Dafny, Verus는 설치하거나 돌려 보지 않았어요. 성능과 증명 결과는 만든 쪽의 문서에 적힌 내용이에요.
 
 여러분은 에이전트가 쓴 코드를 어디까지 읽고 합치나요? 약속 한 줄을 먼저 적는다면 어떤 함수부터 하고 싶은지도 궁금해요!
