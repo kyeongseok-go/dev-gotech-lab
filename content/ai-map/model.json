@@ -56,10 +56,10 @@
    "kind": "model",
    "oneLine": "Opus 5.6을 중심으로 네 등급으로 나뉜 Claude 모델군",
    "useWhen": "코딩 에이전트나 긴 문서 작업을 맡길 때. Opus·Sonnet·Fable은 1M 토큰까지 단가가 같다",
-   "avoidWhen": "가중치를 내려받아 직접 돌려야 할 때. Haiku 5.5는 입력이 10만 토큰을 넘으면 단가가 5배다",
+   "avoidWhen": "가중치를 받아 직접 돌려야 할 때. Opus·Sonnet 5.6은 JSON 출력이 스키마와 맞는다고 보장하지 않는다",
    "price": {
     "tier": "usage",
-    "note": "1M 토큰당 입력/출력: Fable 5.2 $8/$40, Opus 5.6 $4/$20, Sonnet 5.6 $2/$10, Haiku 5.5 $0.10/$0.50(입력 10만 토큰까지)"
+    "note": "1M 토큰당 입력/출력: Fable 5.2 $8/$40, Opus 5.6 $4/$20, Sonnet 5.6 $2/$10, Haiku 5.5 $0.10/$0.50(입력이 10만 토큰을 넘으면 5배)"
    },
    "license": null,
    "released": null,
@@ -92,10 +92,14 @@
     {
      "title": "지원 국가",
      "url": "https://platform.claude.com/docs/en/api/supported-regions"
+    },
+    {
+     "title": "구조화 출력 변경 안내",
+     "url": "https://claude.com/changelog/structured-outputs-v2"
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-24"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "gpt",
@@ -148,7 +152,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-24"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "gemini",
@@ -197,7 +201,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-24"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "grok",
@@ -242,7 +246,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-24"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "muse-wonder",
@@ -290,7 +294,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-24"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "deepseek",
@@ -337,7 +341,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-24"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "qwen",
@@ -383,7 +387,7 @@
     }
    ],
    "claim": "회사 주장: 전체 2.4조 매개변수 가운데 토큰마다 710억 개만 쓴다",
-   "verifiedAt": "2026-12-24"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "kimi",
@@ -434,7 +438,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-24"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "glm",
@@ -443,7 +447,7 @@
    "kind": "model",
    "oneLine": "코딩 요금제로도 쓸 수 있는 Z.ai의 GLM 모델군",
    "useWhen": "쓰던 코딩 도구에 다른 모델을 붙이거나, 공개 가중치인 GLM-5.4와 5.3-Flash를 서버에서 돌릴 때",
-   "avoidWhen": "개인 장비에서 GLM-5.4를 돌리려 할 때. FP8 가중치만 약 757GB다",
+   "avoidWhen": "개인 장비에서 GLM-5.4를 돌리려 할 때. 가중치 파일만 약 780GB다",
    "price": {
     "tier": "usage",
     "note": "1M 토큰당 GLM-5.4 $1.40/$4.40, GLM-5.3-Flash $0.15/$0.50. 구독형 Coding Plan 별도"
@@ -488,7 +492,7 @@
     }
    ],
    "claim": "회사 주장: 반복 구조(Loop Transformer) 덕분에 2~3조 매개변수 모델과 비슷한 수준이다",
-   "verifiedAt": "2026-12-24"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "mistral",
@@ -545,7 +549,7 @@
     }
    ],
    "claim": "회사 주장: 매개변수 크기에 견준 성능이 공개 모델 가운데 가장 좋다",
-   "verifiedAt": "2026-12-24"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "solar",
@@ -594,7 +598,7 @@
     }
    ],
    "claim": "회사 주장: Mini 4.5가 한국어 평가 3종에서 비교한 국내 공개 모델보다 점수가 높다",
-   "verifiedAt": "2026-12-24"
+   "verifiedAt": "2026-12-26"
   },
   {
    "id": "hyperclova-x",
@@ -690,7 +694,7 @@
     }
    ],
    "claim": "회사 주장: 발표한 코딩 평가 7종에서 미국 공개 가중치 모델 가운데 가장 앞선다",
-   "verifiedAt": "2026-12-24"
+   "verifiedAt": "2026-12-26"
   }
  ]
 }
