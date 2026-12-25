@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist_Mono } from "next/font/google";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { WebAnalytics } from "@/components/seo/web-analytics";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/constants";
 import "./globals.css";
@@ -72,6 +73,7 @@ export default function RootLayout({
 						<SiteFooter />
 					</div>
 				</ThemeProvider>
+				<WebAnalytics />
 			</body>
 		</html>
 	);

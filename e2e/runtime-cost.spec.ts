@@ -17,6 +17,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
+import { headerProblems } from "./support/security";
 import { ALL_ROUTES } from "./support/site";
 
 interface AllowEntry {
@@ -140,6 +141,24 @@ test("없는 주소는 404 다 (동적 세그먼트 dynamicParams=false)", async
     if (res.status !== 404) problems.push(`${route} → HTTP ${res.status}`);
   }
   expect(problems, problems.join("\n")).toEqual([]);
+});
+
+/** 정적 파일은 Worker 를 거치지 않아 next.config.ts 의 헤더를 못 받고 public/_headers 를 받는다 — 이 런타임에서만 확인된다 */
+test("페이지와 정적 파일에 보안 헤더가 한 번씩 붙는다", async () => {
+  const html = await (await fetch(BASE + "/")).text();
+  const [script, style, image] = [/\/_next\/static\/[^"']+\.js/, /\/_next\/static\/[^"']+\.css/, /\/_next\/image\?[^"' ]+/].map(
+    (re) => html.match(re)?.[0].replaceAll("&amp;", "&") ?? "",
+  );
+  expect([script, style, image], "홈에서 js, css, 이미지 주소를 하나씩 찾아야 한다").not.toContain("");
+  const routes = ["/", "/blog", "/card-news/186", "/services/news", ...META_ROUTES, "/favicon.svg", "/no-such-page", script, style];
+  const problems: string[] = [];
+  for (const route of routes) {
+    const { res } = await timedGet(BASE + route);
+    problems.push(...headerProblems(route, (name) => res.headers.get(name)));
+  }
+  expect(problems, problems.join("\n")).toEqual([]);
+  // 크기를 바꾼 이미지는 OpenNext 가 더 좁은 정책(스크립트 금지, sandbox)을 직접 붙인다
+  expect((await timedGet(BASE + image)).res.headers.get("content-security-policy")).toContain("script-src 'none'");
 });
 
 for (const [route, entry] of Object.entries(ALLOWLIST)) {
