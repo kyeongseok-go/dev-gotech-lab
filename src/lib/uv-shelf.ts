@@ -69,7 +69,7 @@ export function explainShelf({ name, from, to, first, both, added, files, shared
 }
 
 /** 도판과 RSS에 늘 적는 잰 조건 */
-export const SHELF_NOTE = "의존성을 빼고 그 패키지만 깔아 잰 값이에요. 한 버전만 쓰면 두 선반은 거의 같아요.";
+export const SHELF_NOTE = "의존성을 빼고 그 패키지만 깔아 잰 값이에요. 한 버전만 쓰면 두 선반은 거의 같아요. 1,024바이트보다 작은 파일은 내용이 같아도 이미 있던 파일로 세지 않았어요.";
 
 export const SHELF_COLUMNS = ["패키지", "0.13.17, 이전 버전만", "0.14.0, 이전 버전만", "0.13.17, 두 버전", "0.14.0, 두 버전", "0.14.0에 더해진 양", "새 버전의 파일 수", "이미 있던 파일 수"];
 

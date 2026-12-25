@@ -84,7 +84,8 @@ function explainRecovery(version: UvVersion, recovery: Recovery): string {
       : "다시 깐 alpha는 바뀐 채예요. 창고의 alpha 상자가 이미 바뀌어 있거든요. beta는 원래대로예요.";
   }
   if (version === "0.14.0" && recovery !== "clean-all") {
-    return "다시 깐 alpha와 beta가 모두 바뀐 채예요. 고친 환경이 아직 쥐고 있는 상자는 창고에서 치우지 않아요.";
+    const cleaned = recovery === "clean-alpha" ? "alpha만" : "alpha와 beta를 함께";
+    return `${cleaned} 지워도 다시 깐 alpha와 beta가 모두 바뀐 채예요. 고친 환경이 아직 쥐고 있는 상자는 창고에서 치우지 않아요.`;
   }
   return recovery === "clean-all"
     ? "다시 깐 alpha와 beta가 모두 원래대로예요. 창고를 전부 비우고 새 상자로 채웠어요."
@@ -108,5 +109,5 @@ export function explainRipple(state: RippleState): string {
 }
 
 /** 도판과 RSS에 늘 적는 잰 조건 */
-export const RIPPLE_NOTE = "내용이 같은 5MB 파일을 가진 시험용 패키지 둘로 직접 돌린 결과예요. 1,024바이트보다 작은 파일은 0.14에서도 패키지끼리 함께 쓰지 않아요.";
-export const RECOVERY_NOTE = "고친 환경을 남겨 둔 채 새 폴더에 다시 깔아 봤어요.";
+export const RIPPLE_NOTE = "내용이 같은 5MB 파일을 가진 시험용 패키지 둘로 직접 돌린 결과예요. 1,024바이트보다 작은 파일은 0.14에서도 패키지끼리 함께 쓰지 않아요. 하드링크라면 캐시와는 함께 써요.";
+export const RECOVERY_NOTE = "고친 환경을 남겨 둔 채 새 폴더에 다시 깔아 봤어요. 고친 환경은 거기서도 다시 깔기 전까지 바뀐 채예요.";
