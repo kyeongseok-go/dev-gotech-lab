@@ -32,7 +32,7 @@ export const TOPICS: readonly TopicDef[] = [
   { id: "commerce", label: "커머스 · CMS", aliases: ["쇼핑몰", "portone v2", "주문관리", "cms", "관리자 대시보드", "project b", "@dnd-kit"], blurb: "핸드메이드 쇼핑몰을 혼자 만들며 푼 결제와 콘텐츠 편집 문제입니다." },
   { id: "location", label: "지도 · 위치", aliases: ["naver maps", "postgis", "parkmate"], blurb: "목적지 주변 주차장을 찾는 위치 검색을 만들었습니다." },
   { id: "video", label: "영상 생성", aliases: ["youtube", "ffmpeg", "veo", "elevenlabs", "sora", "video", "영상"], blurb: "대본부터 음성, 자막, 렌더링까지 영상 제작을 자동화합니다." },
-  { id: "ui", label: "UI · 디자인", aliases: ["shadcn/ui", "tailwind css", "tailwind", "figma", "css", "design", "satori", "recharts"], blurb: "디자인 시스템과 화면 구현 이야기입니다." },
+  { id: "ui", label: "UI · 디자인", aliases: ["shadcn/ui", "tailwind css", "tailwind", "figma", "css", "design", "satori", "recharts", "three.js", "webgl"], blurb: "디자인 시스템과 화면 구현 이야기입니다." },
   { id: "documents", label: "문서 엔진", aliases: ["pdf", "pdfjs-dist", "reveal.js", "ooxml", "safeshare", "mdx", "velite", "그룹웨어"], blurb: "PDF, 슬라이드, 문서 포맷을 다룹니다. 오피스 엔진 개발 경험이 바탕입니다." },
   { id: "devlog", label: "개발기 · 회고", aliases: ["devlog", "회고", "디버깅", "1인 개발", "소개", "블로그", "workmate", "인증"], blurb: "잘된 것보다 막힌 곳을 더 자세히 적은 기록입니다." },
   { id: "security", label: "보안", aliases: ["security", "vulnerability", "보안", "양자내성암호", "exploit"], blurb: "취약점과 권한, 신뢰 경계 이야기입니다." },

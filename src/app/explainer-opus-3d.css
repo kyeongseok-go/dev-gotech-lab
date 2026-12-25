@@ -1,0 +1,26 @@
+/* Opus 5.6과 3D 해설 글 도판(MiddleFrame): 옆에서 본 노트북 · 찍는 자리 띠 */
+.middle-side { display: block; width: 100%; max-width: 24rem; margin-inline: auto; padding: 0.5rem 0.75rem 0; }
+.middle-side .stage-text { font-size: 14.5px; }
+.middle-side .middle-warn { fill: var(--do-primary); }
+.middle-plate { stroke: var(--do-on-surface); stroke-width: 1.5; }
+.middle-screen { fill: var(--do-on-surface); }
+.middle-side[data-settling] .middle-part { transition: transform 0.2s var(--ease-out-expo); }
+
+/* 양 끝의 숫자가 잘리지 않게 좌우를 비운다 */
+.shot-strip { position: relative; height: 4.25rem; margin-inline: 1.125rem; }
+.shot-strip span { position: absolute; }
+.shot-track { position: absolute; inset: 0.625rem 0 auto; height: 2rem; border-block: 1.5px solid var(--do-on-surface); background: var(--do-page); }
+.shot-track > span { inset-block: 0; }
+.shot-range { background: var(--do-surface-container-high); }
+.shot-pierced { background: repeating-linear-gradient(135deg, var(--do-primary) 0 2px, transparent 2px 5px); }
+.shot-tick { width: 1.5px; margin-left: -0.75px; background: var(--do-on-surface); }
+.shot-tick[data-caught] { width: 4px; margin-left: -2px; background: var(--do-primary); }
+.shot-needle { width: 3px; margin-left: -1.5px; background: var(--do-on-surface); outline: 1.5px solid var(--do-page); }
+.shot-now { top: 0; margin-left: -0.4375rem; border: 0.4375rem solid transparent; border-top: 0.5625rem solid var(--do-on-surface); border-bottom: 0; }
+.shot-number { top: 2.875rem; transform: translateX(-50%); white-space: nowrap; font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--do-on-surface-variant); }
+.shot-caught { font-weight: 700; color: var(--do-primary); }
+.shot-caught::before { content: ""; position: absolute; top: -0.25rem; left: 50%; margin-left: -0.3125rem; border: 0.3125rem solid transparent; border-top: 0; border-bottom: 0.4375rem solid var(--do-primary); }
+
+@media (prefers-reduced-motion: reduce) {
+	.middle-side[data-settling] .middle-part { transition: none; }
+}

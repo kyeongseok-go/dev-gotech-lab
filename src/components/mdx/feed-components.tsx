@@ -3,6 +3,7 @@ import type { Callout } from "./callout";
 import type { ClipPair } from "./clip-pair";
 import type { FlowSteps } from "./flow-steps";
 import { brokenName, connect, explain, FIRST_CARD_ALT, MODE_NAMES, STATES } from "@/lib/first-card";
+import { MIDDLE_FRAME_ALT, PLAN_NAMES, TABLE_SPOTS, tableCell } from "@/lib/middle-frame";
 import { SIGN_IN } from "@/lib/nomodem";
 import { clipScene } from "@/lib/shorts-clips";
 import { SCENES, trialRows, TRIALS } from "@/lib/skill-effect";
@@ -138,6 +139,19 @@ function FeedFirstCard() {
   );
 }
 
+function FeedMiddleFrame() {
+  return (
+    <>
+      <p><strong>화면이 뒤집히는 도중에 어디를 뚫나요?</strong> 옆에서 본 단면으로 계산한 값이에요.</p>
+      <p>{MIDDLE_FRAME_ALT}</p>
+      <table>
+        <thead><tr><th>스크롤</th><th>{PLAN_NAMES.first}</th><th>{PLAN_NAMES.room}</th></tr></thead>
+        <tbody>{TABLE_SPOTS.map((scroll) => <tr key={scroll}><td>{scroll}%</td><td>{tableCell(scroll, "first")}</td><td>{tableCell(scroll, "room")}</td></tr>)}</tbody>
+      </table>
+    </>
+  );
+}
+
 /**
  * RSS 본문에서 MDX 컴포넌트를 대신하는 글. 리더에서는 스크립트와 꾸밈이 동작하지 않는다.
  * mdx-content.tsx 에 컴포넌트를 더하면 여기에도 더한다. 공개 글이 여기 없는 컴포넌트를 쓰면 빌드가 실패한다.
@@ -180,5 +194,6 @@ export function feedComponents(postUrl: string) {
     DeadlineLab: interactive("부탁을 받고 4ms 뒤에 답하는 시간표"),
     SignInStage: FeedSignInStage,
     FirstCard: FeedFirstCard,
+    MiddleFrame: FeedMiddleFrame,
   };
 }
