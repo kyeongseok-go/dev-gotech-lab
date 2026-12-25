@@ -63,7 +63,7 @@ export const CASE_STUDIES: Readonly<Record<string, CaseStudy>> = {
       { label: "업로드 제한", value: "10/시 · 50/일", note: "핵심 플로우" },
       { label: "하드 삭제 유예", value: "30일", note: "핵심 플로우" },
     ],
-    status: "서비스 운영 중 (본문 기준), QR·문서함·신고는 Phase 2",
+    status: "서비스 운영 중. 비밀번호 잠금, 문서함, 신고 기능은 아직 없음",
   },
   // work-mate.mdx: 프로젝트 소개 / 8가지 AI 기능 / 모델 폴백 체인(600ms~10s, 최대 3회) / 화이트라벨 구조(두 파일) / 현재 상태
   "work-mate": {

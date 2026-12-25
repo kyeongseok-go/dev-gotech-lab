@@ -2,7 +2,7 @@
 import { buildGraph, neighborsOf, normalizeTerm, topicsFor, type SourceDoc } from "../src/lib/graph/build-graph";
 import { HOME, nearestTurn, projector } from "../src/lib/graph/camera";
 import { searchNodes } from "../src/lib/graph/search";
-import { blogs, draftBlogs, projects } from "./support/site";
+import { blogs, draftBlogs, noteRoutes, notes, projects } from "./support/site";
 import { expect, seriousA11yViolations, settleAnimations, test, waitForHydration } from "./support/fixtures";
 
 const post = (slug: string, terms: string[]): SourceDoc => ({
@@ -62,6 +62,66 @@ test.describe("데이터", () => {
     const { nodes } = buildGraph([post("a", ["Claude Code"])]);
     expect(nodes[searchNodes(nodes, "claudecode")[0]].id).toBe("topic:claude-code");
     expect(searchNodes(nodes, "   ")).toEqual([]);
+  });
+});
+
+test.describe("노트", () => {
+  /** 공개하기로 정한 노트. 다른 문서가 딸려 오지 않게 이름까지 고정한다 */
+  const PUBLIC_NOTES = [
+    "ccusage-statusline-overload", "claude-code-context-loading", "claude-code-subagents", "image-to-video-pipeline",
+    "safe-config-change", "thin-wrapper-skill", "trust-boundary-double-check",
+  ];
+
+  test("정한 7편만 공개하고, 위키 링크 문법이 남지 않는다", () => {
+    expect(notes.map((n) => n.slug).sort()).toEqual(PUBLIC_NOTES);
+    for (const n of notes) expect(JSON.stringify(n), n.slug).not.toContain("[[");
+  });
+
+  test("노트마다 주제가 있고, 공개 글이나 프로젝트로 이어진다", () => {
+    for (const n of notes) {
+      expect(topicsFor({ ...post(n.slug, n.tags), kind: "note" }).length, `${n.slug}: src/lib/graph/topics.ts 에 별칭을 추가하세요`).toBeGreaterThan(0);
+      expect(n.related.some((id) => /^(post|project):/.test(id)), n.slug).toBe(true);
+    }
+  });
+
+  test("그래프에서 노트를 고르면 요약이 나오고, 노트를 읽고 이어진 글로 간다", async ({ page, diag }) => {
+    const note = notes.find((n) => n.slug === "claude-code-subagents")!;
+    await page.goto("/graph");
+    await waitForHydration(page);
+    const search = page.getByRole("combobox", { name: "그래프에서 찾기" });
+    await search.fill(note.title);
+    await search.press("Enter");
+    const panel = page.getByRole("region", { name: "선택한 항목" });
+    await expect(panel.getByRole("heading", { level: 2 })).toHaveText(note.title);
+    await expect(panel).toContainText(note.summary);
+    await panel.getByRole("link", { name: "노트 읽기" }).click();
+    await expect(page).toHaveURL(new RegExp(`/graph/${note.slug}$`));
+    await expect(page.locator("h1")).toHaveText(note.title);
+    const next = page.getByRole("region", { name: "이어서 읽기" }).getByRole("link");
+    await expect(next).toHaveCount(note.related.length);
+    await page.locator('section[aria-labelledby="note-related"] a[href^="/blog/"]').first().click();
+    await expect(page).toHaveURL(/\/blog\//);
+    diag.assertClean("노트 읽기");
+  });
+
+  test("노트에서 그래프로 돌아가면 그 노트가 골라져 있다", async ({ page }) => {
+    await page.goto(noteRoutes[0]);
+    await waitForHydration(page);
+    await page.getByRole("link", { name: "그래프에서 보기" }).click();
+    await expect(page.getByRole("region", { name: "선택한 항목" }).getByRole("heading", { level: 2 })).toHaveText(notes[0].title);
+  });
+
+  test("노트마다 제목과 대표 주소가 있고, 블로그 목록과 RSS 에는 섞이지 않는다", async ({ page }) => {
+    for (const n of notes) {
+      await page.goto(`/graph/${n.slug}`);
+      await expect(page).toHaveTitle(new RegExp(`^${n.title}`));
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`/graph/${n.slug}$`));
+    }
+    for (const list of ["/blog", "/rss.xml"]) {
+      const text = await (await page.request.get(list)).text();
+      for (const route of noteRoutes) expect(text, list).not.toContain(route);
+    }
+    expect((await page.request.get("/graph/no-such-note")).status()).toBe(404);
   });
 });
 
@@ -152,13 +212,14 @@ test.describe("화면", () => {
     expect(await seriousA11yViolations(page)).toEqual([]);
   });
 
-  test("스크립트 없이도 색인에 공개 글·프로젝트가 모두 있고 초안은 없다", async ({ browser }) => {
+  test("스크립트 없이도 색인에 공개 글·프로젝트·노트가 모두 있고 초안은 없다", async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto("/graph");
     const hrefs = await page.locator("section[aria-labelledby=graph-index] a").evaluateAll((els) => els.map((a) => a.getAttribute("href")));
     for (const b of blogs) expect(hrefs).toContain(`/blog/${b.slug}`);
     for (const p of projects) expect(hrefs).toContain(`/projects/${p.slug}`);
+    for (const route of noteRoutes) expect(hrefs).toContain(route);
     const html = await page.content();
     for (const d of draftBlogs) expect(html).not.toContain(d.slug);
     await context.close();

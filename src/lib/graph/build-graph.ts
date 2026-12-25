@@ -1,7 +1,7 @@
 import { TOPICS, type TopicDef } from "./topics";
 import { layout3d, type Vec3 } from "./layout";
 
-export type NodeKind = "topic" | "post" | "project" | "showcase" | "card";
+export type NodeKind = "topic" | "post" | "project" | "showcase" | "note" | "card";
 
 export interface SourceDoc {
   kind: Exclude<NodeKind, "topic">;

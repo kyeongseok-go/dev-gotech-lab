@@ -112,6 +112,26 @@ const showcase = defineCollection({
   }),
 });
 
+// ----------------------------------------------------------------- notes --
+/** 지식 그래프에서 여는 짧은 노트. 개인 위키에서 공개하기로 정한 것만 손으로 옮겨 적는다 */
+const notes = defineCollection({
+  name: "Note",
+  pattern: "notes/**/*.mdx",
+  schema: s
+    .object({
+      title: s.string().max(99),
+      slug: s.slug("notes"),
+      summary: s.string().max(200),
+      tags: s.array(s.string()).min(1),
+      /** 내용을 마지막으로 확인하고 고친 날 */
+      updated: day(),
+      /** 이어 읽을 기록. 그래프 노드 id (post:…, project:…, note:…) */
+      related: s.array(s.string()).min(1),
+      body: s.mdx(),
+    })
+    .strict(),
+});
+
 // ----------------------------------------------------------------- config --
 export default defineConfig({
   root: "content",
@@ -129,15 +149,23 @@ export default defineConfig({
       [rehypePrettyCode, { theme: { dark: "github-dark-default", light: "github-light-default" }, keepBackground: false, defaultLang: { block: "plaintext" } }],
     ],
   },
-  collections: { blogs, projects, showcase },
+  collections: { blogs, projects, showcase, notes },
   // 스키마가 못 보는 것(글 사이의 관계, 날짜끼리의 순서)은 여기서 던져 빌드를 멈춘다.
   // 필드 하나하나의 형식 오류는 package.json 의 velite build --strict 가 멈춘다
-  prepare: ({ blogs: posts }) => {
+  prepare: ({ blogs: posts, projects: works, notes: memos }) => {
     const problems = [
       ...posts.flatMap((post) => [...publishProblems(post), ...updateProblems(post)].map((message) => ({ from: post.slug, message }))),
       ...brokenPostLinks(posts),
       ...reusedCovers(posts),
     ].map(({ from, message }) => `  ${relative(process.cwd(), fileBySlug.get(from) ?? from)}: ${message}`);
+    const open = new Set([
+      ...posts.filter((p) => !p.draft).map((p) => `post:${p.slug}`),
+      ...works.filter((p) => !p.draft).map((p) => `project:${p.slug}`),
+      ...memos.map((n) => `note:${n.slug}`),
+    ]);
+    for (const { slug, related } of memos) {
+      problems.push(...related.filter((id) => !open.has(id)).map((id) => `  content/notes/${slug}: related 의 ${id} 는 공개된 기록이 아닙니다`));
+    }
     if (problems.length > 0) throw new Error(`글을 고쳐 주세요\n${problems.join("\n")}`);
   },
 });

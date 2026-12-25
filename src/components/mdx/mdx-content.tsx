@@ -162,7 +162,7 @@ const defaultComponents = {
 };
 
 interface MDXContentProps {
-  /** velite 컬렉션 이름: blogs | projects | showcase */
+  /** velite 컬렉션 이름: blogs | projects | showcase | notes */
   collection: string;
   /** 렌더할 문서 slug */
   slug: string;
