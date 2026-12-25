@@ -24,7 +24,7 @@ export function KnowledgeFigure() {
     <section aria-labelledby="map-title" className="mb-16 md:mb-24">
       <div className="grid grid-cols-12 items-end gap-x-6 gap-y-3 pb-6 md:pb-7">
         <h2 id="map-title" className="col-span-12 type-headline text-on-surface lg:col-span-8">
-          AI 도구 {map.toolCount}개를 <span className="marker whitespace-nowrap">하려는 일 {map.fields.length}가지</span>로 나눴다.
+          AI 도구와 유용한 도구 {map.toolCount}개를 <span className="marker whitespace-nowrap">하려는 일 {map.fields.length}가지</span>로 나눴다.
         </h2>
         <p className="col-span-12 type-small text-on-surface-variant lg:col-span-4">
           기둥 하나가 분야이고, 도구가 많을수록 높아요. 여기에는 분야마다 {homeCount(map)}개씩만 걸었어요.{" "}

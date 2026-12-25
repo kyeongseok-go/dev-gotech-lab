@@ -504,8 +504,8 @@
       "terms": null,
       "released": null,
       "latest": {
-        "label": "v0.49.0",
-        "date": "2026-12-15"
+        "label": "v0.50.0",
+        "date": "2026-12-23"
       },
       "korea": null,
       "also": [
@@ -529,7 +529,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-25"
     },
     {
       "id": "gentri",

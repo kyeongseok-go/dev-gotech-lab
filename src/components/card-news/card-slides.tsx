@@ -4,6 +4,7 @@ import { CardThumb } from "./card-thumb";
 import { SlideRail } from "./slide-rail";
 import { buildStory, type StorySlide } from "./story";
 import { StoryFigure } from "./story-figure";
+import { TitleText } from "./title-text";
 
 /* ── 표지 (홈 미리보기) ─────────────────────────────────── */
 
@@ -49,7 +50,7 @@ export function CardCover({ card }: { card: CardView }) {
       </div>
       <div className="my-auto min-h-0 py-[5%]">
         <h3 className="line-clamp-5 font-bold leading-[1.12] tracking-[-0.035em]" style={{ fontSize: headlineSize(card.title) }}>
-          {card.title}
+          <TitleText>{card.title}</TitleText>
         </h3>
       </div>
       <div className={`flex items-end justify-between gap-3 tracking-[0.04em] ${small}`}>
@@ -75,8 +76,9 @@ const BIG_ANSWER_MAX = 120;
 const isBigAnswer = ({ figure, text, points }: StorySlide) =>
   !figure && [text ?? "", ...(points ?? [])].join("").length <= BIG_ANSWER_MAX;
 
-/** 첫 장에 도판이 없으면 그 자리에 대표 이미지를 둔다. 좁은 화면에서는 답을 밀어내므로 숨긴다(CSS) */
-const showsImage = (slide: StorySlide, card: CardView) => slide.key === "what" && !slide.figure && !!card.image_url;
+/** 첫 장에 도판이 없으면 그 자리에 대표 이미지를 둔다. 좁은 화면에서는 답을 밀어내므로 숨긴다(CSS). 요점이 있는 카드는 위의 요점 칸에 이미 있다 */
+const showsImage = (slide: StorySlide, card: CardView) =>
+  slide.key === "what" && !slide.figure && !!card.image_url && card.points.length === 0;
 
 function SlideBody({ slide, card }: { slide: StorySlide; card: CardView }) {
   return (

@@ -129,6 +129,18 @@ def recommend(checks: Mapping[str, Any], judge: Mapping[str, Any] | None, exclud
     return REC_APPROVE
 
 
+def settle_points(card: Mapping[str, Any], limits: Mapping[str, int], confidence: str) -> tuple[dict[str, Any], list[dict[str, str]]]:
+    """요점을 실을 수 있는지 정한다. (카드, 뺀 이유) — 요점이 모자라도 카드는 그대로 게시한다."""
+    points = card.get("points") or []
+    if confidence == "low":
+        reason = "본문을 읽지 못해 요점을 싣지 않음"
+    elif len(points) < limits["points_min"]:
+        reason = f"확인된 요점이 {len(points)}개뿐이라 싣지 않음(기준 {limits['points_min']}개)"
+    else:
+        return dict(card), []
+    return {**card, "points": []}, [{"rule": "points", "field": "points", "detail": reason}]
+
+
 def _checked(card: Mapping[str, Any], source: str, limits: Mapping[str, int]) -> dict[str, Any]:
     checks = run_checks(card, source, limits)
     return {**checks, "rule_counts": summarize_rules(checks["violations"])}
@@ -170,6 +182,8 @@ def proposed_entry_patch(card: Mapping[str, Any]) -> dict[str, Any]:
     이름은 화면의 CardNewsItem(src/lib/card-news.ts)과 같다.
     """
     facts = [f.get("text", "") for f in card.get("facts") or []]
+    points = [t for t in (str(p.get("text", "")).strip() for p in card.get("points") or []) if t]
+    hook = [str(line) for line in card.get("hook") or []]
     why = " ".join(map(str, card.get("why_it_matters") or []))
     numbers = [{"value": n.get("value", ""), "label": n.get("label", "")} for n in card.get("numbers") or []]
     comparison = card.get("comparison") or {}
@@ -179,6 +193,8 @@ def proposed_entry_patch(card: Mapping[str, Any]) -> dict[str, Any]:
         "summary": " ".join(t for t in facts if t),
         "tags": list(card.get("tags") or []),
         "category": card.get("category", ""),
+        **({"head": hook} if hook else {}),       # 그림에 얹는 짧은 제목(표지 문구). 제목과 같은 검사·판정을 거쳤다
+        **({"points": points} if points else {}),
         **({"why": why} if why else {}),
         **({"key_numbers": numbers} if numbers else {}),
         **({"comparison": {"label": comparison.get("label", ""), "items": items}} if items else {}),
@@ -216,7 +232,8 @@ def run_caption(item: CaptionItem, cfg: Mapping[str, Any], client: ClaudeClient 
     calls.extend(repair_calls)
     # 고쳐도 걸리는 선택 필드는 그 필드만 뺀다. 판정은 남은 문구만 본다
     card, dropped = drop_optional(drafted, draft_checks["violations"])
-    checks = _checked(card, source.text, limits) if dropped else draft_checks
+    card, no_points = settle_points(card, limits, source.confidence)
+    checks = _checked(card, source.text, limits) if dropped or no_points else draft_checks
 
     judge: dict[str, Any] | None = None
     judge_error = ""
@@ -232,13 +249,15 @@ def run_caption(item: CaptionItem, cfg: Mapping[str, Any], client: ClaudeClient 
             judge_error = f"판정 호출 실패: {e}"
 
     final_card, excluded = apply_exclusions(card, judge) if judge else (dict(card), [])
+    if not no_points:
+        final_card, no_points = settle_points(final_card, limits, source.confidence)
     total = sum(c["cost_usd"] or 0 for c in calls)
     result = {
         **result,
         "status": STATUS_PENDING,
         "generated": drafted,
         "checks": checks,
-        "dropped_fields": dropped,
+        "dropped_fields": [*dropped, *no_points],
         "first_checks": first_checks,
         "repair_error": repair_error,
         "judge": judge,

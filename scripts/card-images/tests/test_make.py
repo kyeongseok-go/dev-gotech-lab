@@ -1,4 +1,4 @@
-"""명령의 흐름. 그림 도구와 글 모델은 가짜로 바꾸고, 렌더(브라우저)는 부르지 않는다."""
+"""명령의 흐름. 그림 도구와 글 모델은 가짜로 바꾼다. 조판은 실제로 돌린다."""
 from __future__ import annotations
 
 import io
@@ -38,11 +38,7 @@ def calls(sandbox) -> int:
 
 
 @pytest.fixture(autouse=True)
-def no_browser_no_model(monkeypatch):
-    def render(jobs):
-        for job in jobs:
-            Image.new("RGB", (800, 800), "#8fd6ff").save(job["out"])
-    monkeypatch.setattr(make, "_render", render)
+def no_model(monkeypatch):
     monkeypatch.setattr(planning, "default_client", lambda: SimpleNamespace(complete_json=lambda *_: SimpleNamespace(data=PLAN)))
 
 
@@ -61,16 +57,16 @@ def test_new_picture_goes_to_a_new_file_and_only_that_card_changes(sandbox, card
     assert [c for c in make.extract_existing(make.PAGE.read_text(encoding="utf-8")) if c["id"] != 9001] == before[1:]
 
 
-def test_quota_gives_basic_shape_and_next_run_tries_again(sandbox):
+def test_quota_gives_code_picture_and_next_run_tries_again(sandbox):
     fake_tool(sandbox, code=make.EXIT_NO_QUOTA)
     make.main(["--recent", "1"])
-    assert stored()["cover"]["kind"] == "basic"
+    assert stored()["cover"]["kind"] == "code"
     assert [c["id"] for c in make.pick([stored()], 1)] == [9001]
     fake_tool(sandbox)
     make.main(["--recent", "1"])
     assert stored()["cover"]["kind"] == "scene"
     assert make.pick([stored()], 1) == []
-    assert len(list((sandbox / "covers").iterdir())) == 2      # 기본 모양 파일은 치웠다
+    assert len(list((sandbox / "covers").iterdir())) == 2      # 코드 그림 파일은 치웠다
 
 
 def test_two_quota_errors_in_a_row_stop_asking(sandbox, capsys):
@@ -94,7 +90,7 @@ def test_look_alike_picture_is_refused(sandbox, monkeypatch):
     fake_tool(sandbox)
     monkeypatch.setattr(make, "similar_card", lambda *_: 7)
     make.main(["--ids", "9001"])
-    assert stored()["cover"]["kind"] == "basic"
+    assert stored()["cover"]["kind"] == "code"
 
 
 def test_hand_written_plan_must_match_the_card(sandbox):
@@ -167,7 +163,6 @@ def test_failed_redraw_keeps_the_official_picture(sandbox):
 def test_old_files_go_only_after_the_card_data_is_saved(sandbox, monkeypatch):
     before, files = good_card(sandbox), cover_files(sandbox)
     png(sandbox / "ready.png", box=(50, 600, 500, 700), color="#2040d0")
-    monkeypatch.setattr(make, "_render", lambda jobs: [Image.new("RGB", (800, 800), "#c9f24b").save(j["out"]) for j in jobs])
 
     def broken(*_):
         assert files.items() <= cover_files(sandbox).items(), "자료를 저장하기 전에 옛 그림을 지웠다"
@@ -196,7 +191,6 @@ def test_official_card_without_a_plan_is_skipped(sandbox, capsys, extra):
     {"credit": CREDIT},                                   # 출처만 있고 그림이 없음
     {"credit": CREDIT, "image": ""},
     {"credit": CREDIT, "image": None},
-    {"site": "/tmp/none.png"},                            # 화면용만 있음
 ])
 def test_plan_with_credit_but_no_picture_is_refused(sandbox, broken):
     (sandbox / "plan.json").write_text(json.dumps({"9001": {**PLAN, **broken}}))
@@ -208,18 +202,18 @@ def test_one_broken_card_does_not_stop_the_rest(sandbox, monkeypatch, capsys):
     fake_tool(sandbox)
     monkeypatch.setattr(make, "similar_card", lambda *_: None)
     second = make.extract_existing(make.PAGE.read_text(encoding="utf-8"))[1]["id"]
-    original = make._render
+    original = make.compose
 
-    def render(jobs):
-        if jobs[0]["id"] == 9001:
-            raise RuntimeError("렌더 실패: 글꼴을 받지 못함")
-        original(jobs)
-    monkeypatch.setattr(make, "_render", render)
+    def compose(card, raw):
+        if card["id"] == 9001:
+            raise RuntimeError("조판 실패: 글꼴이 없음")
+        return original(card, raw)
+    monkeypatch.setattr(make, "compose", compose)
     monkeypatch.setattr(headline, "problems", lambda *_: [])
     assert make.main(["--ids", "9001", str(second), "--redraw"]) == 1
     assert stored()["image_url"] == "/card-news/old.png"
     out = capsys.readouterr().out
-    assert "글꼴을 받지 못함" in out and "끝: 2장" in out and f"#{second} " in out
+    assert "글꼴이 없음" in out and "끝: 2장" in out and f"#{second} " in out
 
 
 # ── 제목·장면 검사 ────────────────────────────────────────
@@ -272,19 +266,40 @@ def test_paid_keys_are_not_passed_to_the_cli(monkeypatch):
 
 # ── 그림 다듬기 ───────────────────────────────────────────
 
-def test_site_picture_drops_the_empty_headline_space():
+def test_scene_area_keeps_the_whole_subject():
+    """물건이 아래까지 내려온 그림도 띠에 가리지 않게 줄이거나 올린다."""
     im = Image.new("RGB", (1200, 1200), "#ffd83d")
-    ImageDraw.Draw(im).rectangle((200, 60, 1000, 800), fill="#d02020")
-    out = picture.site_square(im)
-    assert out.width == out.height < 1000
-    top, bottom = (next(i for i in order if out.getpixel((out.width // 2, i))[1] < 100) for order in (range(out.height), range(out.height - 1, 0, -1)))
-    assert abs(top - (out.height - 1 - bottom)) <= out.height * 0.03     # 위아래 여백이 같다
+    ImageDraw.Draw(im).rectangle((200, 60, 1000, 1000), fill="#d02020")
+    area = picture.scene_area(im)
+    assert area.width == 1200 and area.height < 1200 * 0.8
+    assert area.getpixel((600, area.height - 5))[1] > 150       # 맨 아래는 바탕색이다
+
+
+def test_recompose_uses_the_kept_original_and_new_words(sandbox):
+    import recompose
+
+    before = good_card(sandbox)
+    cards = make.extract_existing(make.PAGE.read_text(encoding="utf-8"))
+    make.write_to_page_tsx([{**c, "title": "OpenAI, Acme 인수"} if c["id"] == 9001 else c for c in cards], make.PAGE)
+    assert recompose.main(["--ids", "9001"]) == 0
+    now = stored()
+    assert calls(sandbox) == 1 and now["image_url"] != before["image_url"]
+    assert now["cover"]["alt"].startswith("OpenAI 이름") and now["cover"]["alt"].endswith(PLAN["alt"])
+    assert now["cover"]["made_by"] == "chatgpt" and now["cover"]["head"] == PLAN["head"]
+
+
+def test_recompose_keeps_the_picture_when_it_cannot_draw(sandbox, monkeypatch):
+    import recompose
+
+    monkeypatch.setattr(recompose, "with_image", lambda c: {**c, "image_url": None})
+    assert recompose.main(["--ids", "9001"]) == 1
+    assert stored()["image_url"] == "/card-news/old.png"
 
 
 def test_encode_keeps_noisy_picture_under_the_limit():
     noisy = Image.effect_noise((1200, 1200), 60).convert("RGB")
-    data = picture.encode(noisy, picture.SITE_SIZE, "WEBP")
-    assert len(data) <= picture.MAX_BYTES and Image.open(io.BytesIO(data)).width <= picture.SITE_SIZE
+    data = picture.encode(noisy, picture.SIZE, "WEBP")
+    assert len(data) <= picture.MAX_BYTES and Image.open(io.BytesIO(data)).width <= picture.SIZE
 
 
 def test_fingerprint_sees_same_shape_as_same():

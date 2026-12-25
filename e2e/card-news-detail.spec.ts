@@ -264,7 +264,7 @@ test.describe("한 장에 질문 하나", () => {
   });
 
   test("첫 장의 대표 이미지는 넓은 화면에만 나오고, 좁은 화면은 받지도 않는다", async ({ page, diag }) => {
-    const pick = cardViews.find((c) => c.image_url && !buildStory(c)[0].figure)!;
+    const pick = cardViews.find((c) => c.image_url && c.points.length === 0 && !buildStory(c)[0].figure)!;
     const requested: string[] = [];
     page.on("request", (req) => { if (req.url().includes("card-news%2F")) requested.push(req.url()); });
     const image = page.locator('li[data-slide="what"] img');
@@ -300,6 +300,44 @@ test.describe("한 장에 질문 하나", () => {
     });
     expect(moved).toBeCloseTo(1, 1);
     await atSlide(page, 1);
+    diag.assertClean();
+  });
+});
+
+test.describe("요점", () => {
+  const withPoints = cardViews.filter((c) => c.points.length > 0);
+  const card = withPoints.find((c) => c.original_title)!;
+
+  test("요점 3~5개가 슬라이드보다 먼저, 본문에서 가장 큰 글자로 나온다", async ({ page, diag }) => {
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await gotoReady(page, `/card-news/${card.id}`);
+      const items = page.locator(".cn-brief-points > li");
+      await expect(items).toHaveText(card.points);
+      const size = await items.first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+      expect(size).toBeGreaterThanOrEqual(18);
+      expect((await items.last().boundingBox())!.y).toBeLessThan((await page.locator(".cn-stage").boundingBox())!.y);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    }
+    diag.assertClean();
+  });
+
+  test("원문 보기 옆에 매체 이름과 원문 제목이 있고, 원문 링크는 하나뿐이다", async ({ page, diag }) => {
+    await gotoReady(page, `/card-news/${card.id}`);
+    const box = page.getByRole("complementary", { name: "원문" });
+    await expect(box).toContainText(card.source!.name);
+    await expect(box).toContainText(card.original_title!);
+    await expect(box.getByRole("link", { name: /원문 보기/ })).toHaveAttribute("href", card.external_link!);
+    await expect(page.getByRole("link", { name: /원문 보기/ })).toHaveCount(1);
+    diag.assertClean();
+  });
+
+  test("요점이 없는 옛 카드는 요약과 슬라이드가 예전 그대로 나온다", async ({ page, diag }) => {
+    const old = cardViews.find((c) => c.points.length === 0 && c.external_link && c.excerpt)!;
+    await gotoReady(page, `/card-news/${old.id}`);
+    await expect(page.locator(".cn-brief")).toHaveCount(0);
+    await expect(page.locator(".quote-specimen")).toBeVisible();
+    await expect(page.locator(".cn-stage").getByRole("link", { name: /원문 (보기|미디어 열기)/ })).toBeVisible();
     diag.assertClean();
   });
 });
@@ -358,6 +396,8 @@ test.describe("손가락으로 밀기", () => {
   test("장 위에서 위로 밀면 페이지가 세로로 내려간다", async ({ page, browserName, diag }) => {
     test.skip(browserName !== "chromium", "터치 밀기 흉내는 크로미움 프로토콜로만 낸다");
     await gotoReady(page, `/card-news/${cardViews[0].id}`);
+    await rail(page).scrollIntoViewIfNeeded();
+    const before = await page.evaluate(() => window.scrollY);
     const box = (await rail(page).boundingBox())!;
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Input.synthesizeScrollGesture", {
@@ -366,7 +406,7 @@ test.describe("손가락으로 밀기", () => {
       yDistance: -300,
       gestureSourceType: "touch",
     });
-    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(150);
+    expect((await page.evaluate(() => window.scrollY)) - before).toBeGreaterThan(150);
     await expect(counter(page)).toContainText("01 / ");
     diag.assertClean();
   });

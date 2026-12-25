@@ -3,6 +3,10 @@ title: "핸드메이드 쇼핑몰 1인 개발기 — Ch.2 Supabase DB + 관리�
 slug: projectb-dev-chapter2
 description: "더미 데이터에서 실제 DB로! Supabase 13개 테이블 설계, RLS 정책, 관리자 대시보드 레이아웃과 인증 가드까지 하루 만에 구축한 과정."
 date: 2026-04-04
+tldr:
+  - "DB 테이블마다 누가 무엇을 볼지 정해 두면, 비공개 상품은 일반 사용자의 조회 결과에 아예 안 나와요."
+  - "막힌 곳은 검색창이에요. 브라우저에서 도는 부품이 서버 전용 코드를 불러 빌드가 깨져서, 검색 API를 따로 뒀어요."
+  - "관리자 페이지는 한 사람만 쓰더라도 로그인했는지와 관리자 역할인지를 따로 확인하세요."
 cover:
   src: /images/covers/projectb-dev-chapter2.webp
   alt: "토끼 손님은 가게 진열창을 구경하고, 잠긴 문 안쪽에서는 오소리 주인이 열쇠를 들고 서랍장을 정리하는 점토 인형 가게"
@@ -238,7 +242,7 @@ cdfe57f feat: add admin sidebar, header, and nav constants
 ---
 
 여기까지 읽어주셔서 감사해요!
-궁금한 점 있으면 편하게 댓글 남겨주세요.
+궁금한 점 있으면 편하게 [이메일](/about#contact-title) 남겨주세요.
 다음 Ch.3에서는 **콘텐츠 편집(히어로/브랜드) + 주문/리뷰/문의 관리** 완성까지 다룰게요. 기술을 만들고, 더 쉽게 삽시다! 🚀
 
 #고텍이 #Gotekie #ProjectB #Supabase #관리자대시보드 #1인개발 #ClaudeCode #닥고 #이지이지

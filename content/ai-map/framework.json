@@ -231,8 +231,8 @@
       "license": "MIT",
       "released": "2025-03",
       "latest": {
-        "label": "0.29.0. 12월 14일 1.0 알파 7 공개",
-        "date": "2026-12-21"
+        "label": "0.30.0. 12월 14일 1.0 알파 7 공개",
+        "date": "2026-12-24"
       },
       "korea": null,
       "also": [],
@@ -252,7 +252,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-25"
     },
     {
       "id": "claude-agent-sdk",
@@ -270,8 +270,8 @@
       "terms": null,
       "released": "2025-09-27",
       "latest": {
-        "label": "Python 0.2.204, TypeScript 0.3.357",
-        "date": "2026-12-23"
+        "label": "Python 0.2.205, TypeScript 0.3.358",
+        "date": "2026-12-24"
       },
       "korea": null,
       "also": [
@@ -297,7 +297,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-25"
     },
     {
       "id": "vercel-ai-sdk",
@@ -352,8 +352,8 @@
       "license": "Apache-2.0",
       "released": "2026-06-16",
       "latest": {
-        "label": "1.25.0. 1.0은 11월 15일 공개",
-        "date": "2026-12-22"
+        "label": "1.27.0. 1.0은 11월 15일 공개",
+        "date": "2026-12-23"
       },
       "korea": null,
       "also": [],
@@ -373,7 +373,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-25"
     },
     {
       "id": "mastra",

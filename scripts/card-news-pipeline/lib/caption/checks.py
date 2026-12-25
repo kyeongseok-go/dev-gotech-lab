@@ -5,7 +5,7 @@
 ⑥ 비교 값이 같은 단위인지  ⑦ 값의 단위·부호가 근거와 같은지
 결과: {"passed": bool, "violations": [{"rule", "field", "detail"}]}
 
-선택 필드(왜 중요한가·숫자·비교)도 똑같이 검사하지만, 끝내 걸리면 카드가 아니라 그 필드만 뺀다(drop_optional).
+선택 필드(요점·왜 중요한가·숫자·비교)도 똑같이 검사하지만, 끝내 걸리면 카드가 아니라 그 필드만 뺀다(drop_optional).
 """
 from __future__ import annotations
 
@@ -17,6 +17,8 @@ from typing import Any, Iterable, Mapping
 
 RULE_EVIDENCE = "evidence_in_source"
 RULE_NUMBERS = "numbers_in_source"
+# 핵심 숫자 자리에 오면 안 되는 값: v1.0.0, 0.1a11, 1.2.3, 4m26s
+_NOT_A_FIGURE = re.compile(r"\bv\d|\b\d+\.\d+(?:\.\d+)?(?:a|b|rc)\d+\b|\b\d+\.\d+\.\d+\b|\b\d+m\d+s\b", re.IGNORECASE)
 RULE_UNIT = "unit_matches_evidence"
 RULE_OVERLAP = "verbatim_overlap"
 RULE_HYPE = "hype_word"
@@ -171,6 +173,9 @@ def generated_text_fields(card: Mapping[str, Any]) -> list[tuple[str, str]]:
     for i, fact in enumerate(_as_list(card.get("facts"))):
         text = fact.get("text", "") if isinstance(fact, Mapping) else str(fact)
         fields.append((f"facts[{i}].text", str(text)))
+    for i, point in enumerate(_as_list(card.get("points"))):
+        text = point.get("text", "") if isinstance(point, Mapping) else str(point)
+        fields.append((f"points[{i}].text", str(text)))
     for i, line in enumerate(_as_list(card.get("why_it_matters"))):
         fields.append((f"why_it_matters[{i}]", str(line)))
     for i, num in enumerate(_as_list(card.get("numbers"))):
@@ -201,9 +206,10 @@ def _quoted_values(card: Mapping[str, Any]) -> list[tuple[str, Mapping[str, Any]
 
 def _evidence_fields(card: Mapping[str, Any]) -> list[tuple[str, str]]:
     out: list[tuple[str, str]] = []
-    for i, obj in enumerate(_as_list(card.get("facts"))):
-        if isinstance(obj, Mapping):
-            out.append((f"facts[{i}].evidence", str(obj.get("evidence", ""))))
+    for key in ("facts", "points"):
+        for i, obj in enumerate(_as_list(card.get(key))):
+            if isinstance(obj, Mapping):
+                out.append((f"{key}[{i}].evidence", str(obj.get("evidence", ""))))
     return out + [(f"{field}.evidence", str(obj.get("evidence", ""))) for field, obj in _quoted_values(card)]
 
 
@@ -379,6 +385,8 @@ def check_lengths(card: Mapping[str, Any], limits: Mapping[str, int]) -> list[di
         text = fact.get("text", "") if isinstance(fact, Mapping) else str(fact)
         out += _len_check(f"facts[{i}].text", str(text), lim["fact_max"])
 
+    out += _point_lengths(_as_list(card.get("points")), lim)
+
     why = _as_list(card.get("why_it_matters"))
     out += _count_check("why_it_matters", why, 0, lim["why_lines_max"])
     for i, line in enumerate(why):
@@ -389,6 +397,8 @@ def check_lengths(card: Mapping[str, Any], limits: Mapping[str, int]) -> list[di
     for i, num in enumerate(numbers):
         if isinstance(num, Mapping):
             out += _len_check(f"numbers[{i}].value", str(num.get("value", "")), lim["number_value_max"])
+            if _NOT_A_FIGURE.search(str(num.get("value", ""))):
+                out.append(_v(RULE_SCHEMA, f"numbers[{i}].value", "버전 번호나 영상 시각은 핵심 숫자가 아님"))
             out += _len_check(f"numbers[{i}].label", str(num.get("label", "")), lim["number_label_max"])
         else:
             out.append(_v(RULE_SCHEMA, f"numbers[{i}]", "숫자 형식이 아님"))
@@ -399,6 +409,21 @@ def check_lengths(card: Mapping[str, Any], limits: Mapping[str, int]) -> list[di
     for i, tag in enumerate(tags):
         out += _len_check(f"tags[{i}]", str(tag), lim["tag_max"])
     out += _len_check("source_name", str(card.get("source_name", "")), lim["source_name_max"])
+    return out
+
+
+def _point_lengths(points: list[Any], lim: Mapping[str, int]) -> list[dict[str, str]]:
+    """요점은 없어도 된다. 있으면 정한 개수 안이어야 한다."""
+    if not points:
+        return []
+    out = _count_check("points", points, lim["points_min"], lim["points_max"])
+    for i, point in enumerate(points):
+        if not isinstance(point, Mapping):
+            out.append(_v(RULE_SCHEMA, f"points[{i}]", "요점 형식이 아님"))
+            continue
+        out += _len_check(f"points[{i}].text", str(point.get("text", "")), lim["point_max"])
+        if not normalize(str(point.get("text", ""))):
+            out.append(_v(RULE_LENGTH, f"points[{i}].text", "비어 있음"))
     return out
 
 
@@ -417,7 +442,7 @@ def _comparison_lengths(card: Mapping[str, Any], lim: Mapping[str, int]) -> list
     return out
 
 
-# 선택 필드(why_it_matters·numbers·comparison)는 없어도 카드가 성립한다
+# 선택 필드(points·why_it_matters·numbers·comparison)는 없어도 카드가 성립한다
 REQUIRED_KEYS = ("title_ko", "hook", "facts", "tags", "category", "source_name")
 
 
@@ -443,7 +468,7 @@ def run_checks(card: Mapping[str, Any], source: str, limits: Mapping[str, int]) 
 
 # ── 선택 필드 ─────────────────────────────────────────────────
 
-_OPTIONAL_RE = re.compile(r"^(why_it_matters|numbers|comparison)(?:\[(\d+)\])?")
+_OPTIONAL_RE = re.compile(r"^(points|why_it_matters|numbers|comparison)(?:\[(\d+)\])?")
 
 
 def is_optional(field: str) -> bool:

@@ -241,7 +241,7 @@ test.describe("Fig. 02 모형 데이터", () => {
     }
   });
 
-  for (const [count, total] of [[3, 6], [14, 150], [14, 400]]) {
+  for (const [count, total] of [[3, 6], [FIELDS.length, 150], [FIELDS.length, 400]]) {
     test(`기둥 ${count}개·점 ${total}개여도 어느 각도에서나 무대 밖으로 잘리지 않는다`, () => {
       const { points: beads, pillars: posts } = crowd(count, total);
       const spots = [...beads.map((d) => d.pos), ...posts.map((t) => t.head)];
@@ -269,8 +269,8 @@ test.describe("Fig. 02 모형 데이터", () => {
     expect(placeLabels([at(200), at(202)], [size, size], [9, 1], 460, 1, [-1, 0], 0)).toEqual([-1, 0]);
   });
 
-  test("기둥 14개의 이름표는 데스크톱 폭에서 어느 각도로 돌려도 모두 보인다", () => {
-    const { pillars: posts } = crowd(14, 150);
+  test("모든 분야의 이름표는 데스크톱 폭에서 어느 각도로 돌려도 보인다", () => {
+    const { pillars: posts } = crowd(FIELDS.length, 150);
     const sizes = FIELDS.map((f) => guessLabelSize(f.name));
     const width = 640;
     for (let yaw = 0; yaw < 6.2; yaw += 0.1) {

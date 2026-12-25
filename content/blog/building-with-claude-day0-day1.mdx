@@ -3,6 +3,10 @@ title: "Claude Code로 개인 홈페이지 만들기 — Day 0 & Day 1"
 slug: building-with-claude-day0-day1
 description: "AI와 함께한 1주일 개발 챌린지. 기획부터 공통 레이아웃 완성까지, 어떤 프롬프트로 무엇을 만들었는지 기록합니다."
 date: 2026-03-10
+tldr:
+  - "Day 0–1에 커밋 5개로 공통 레이아웃과 페이지 6개의 뼈대를 만들고, Cloudflare 환경에서도 도는지 확인했어요."
+  - "\"코드 작성 전에 계획을 먼저 설명해라\"라는 규칙이 효과적이었어요. 방향이 틀려도 코드 한 줄 없이 고칠 수 있었어요."
+  - "대화가 길어지면 Claude가 앞 내용을 잊기도 해요. 꼭 지킬 규칙은 CLAUDE.md 파일에 적어 두세요."
 cover:
   src: /images/covers/building-with-claude-day0-day1.webp
   alt: "설계도 위에서 사람 손과 주황색 장난감 크레인이 나무 뼈대의 윗보를 함께 올리는 모습"
@@ -35,10 +39,10 @@ AI 코딩 도구가 많이 나왔지만, 실제로 프로덕션 수준의 프로
 | 영역 | 선택 | 이유 |
 |------|------|------|
 | 프레임워크 | **Next.js 15 App Router** | 가장 익숙하고, Cloudflare 어댑터 지원 |
-| 스타일링 | **Tailwind CSS v4** | v4의 CSS 변수 방식이 shadcn과 잘 맞음 |
-| UI 컴포넌트 | **shadcn/ui** | 복사-붙여넣기 방식으로 의존성 최소화 |
+| 스타일링 | **[Tailwind CSS v4](https://tailwindcss.com)** | v4의 CSS 변수 방식이 shadcn과 잘 맞음 |
+| UI 컴포넌트 | **[shadcn/ui](https://ui.shadcn.com)** | 복사-붙여넣기 방식으로 의존성 최소화 |
 | 콘텐츠 | **Velite + MDX** | Next.js 통합이 자연스럽고 타입 안전 |
-| 배포 | **Cloudflare Pages + Workers** | 무료 티어, 엣지 성능, D1/R2 연동 |
+| 배포 | **Cloudflare Pages + [Workers](https://workers.cloudflare.com)** | 무료 티어, 엣지 성능, D1/R2 연동 |
 | 패키지 매니저 | **pnpm** | 빠르고 디스크 효율적 |
 
 ![Next.js + Cloudflare 기술 스택](https://assets.vercel.com/image/upload/v1662130559/nextjs/Icon_light_background.png)
@@ -123,8 +127,6 @@ shadcn CLI 최신 버전에서 `--base-color` 플래그가 없어졌다.
 pnpm dlx shadcn@latest init -y -f --css-variables -b radix -p nova
 ```
 
-![shadcn/ui 공식 사이트](https://ui.shadcn.com/og.jpg)
-
 **결과:**
 - `components.json` 생성
 - `src/lib/utils.ts` — `cn()` 유틸 함수
@@ -173,8 +175,6 @@ src/components/layout/
 **설계 결정 하나:** `PageContainer`를 `RootLayout`에서 전체 감싸지 않고, **각 페이지가 직접 사용**하는 방식을 선택했다.
 나중에 풀너비 히어로 섹션 같은 예외 케이스를 유연하게 처리하기 위함이다.
 
-![Tailwind CSS v4](https://tailwindcss.com/img/social-square.jpg)
-
 ---
 
 ### Step 4 — 페이지 라우트 스텁
@@ -211,8 +211,6 @@ export default async function BlogPostPage({ params }: Props) {
 pnpm preview
 # → localhost:8787 에서 서버 기동
 ```
-
-![Cloudflare Workers](https://workers.cloudflare.com/resources/logo/logo.svg)
 
 빌드 결과:
 ```
