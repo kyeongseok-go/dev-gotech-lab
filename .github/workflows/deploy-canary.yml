@@ -1,0 +1,76 @@
+name: 배포 뒤 확인
+
+# 배포하는 두 워크플로가 성공한 뒤 운영 주소를 읽어 본다(scripts/canary).
+# 실패하면 이슈를 하나만 열고, 되돌리기는 사람이 한다.
+on:
+  workflow_run:
+    workflows: [CI, 카드뉴스 데일리]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  issues: write
+
+concurrency:
+  group: deploy-canary
+  cancel-in-progress: false
+
+jobs:
+  check:
+    # 포크에서 main 이라는 이름의 브랜치로 연 PR 은 배포가 아니므로 거른다
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      contains(fromJSON('["push", "schedule", "workflow_dispatch"]'), github.event.workflow_run.event))
+    runs-on: ubuntu-latest
+    # 사이트가 아예 답하지 않으면 확인만 16분쯤 걸린다. 시간이 다 되면 이슈를 못 여니 넉넉히 둔다
+    timeout-minutes: 25
+    steps:
+      - name: 확인 스크립트 받기
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: scripts/canary
+          persist-credentials: false
+
+      - name: Node 설치
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 배포된 커밋 찾기 (새 카드가 없어 배포하지 않은 날은 여기서 끝난다)
+        id: target
+        run: node scripts/canary/target.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_PATH: ${{ github.event.workflow_run.path }}
+
+      - name: 그 커밋의 글과 카드 목록 받기
+        if: steps.target.outputs.deployed == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.target.outputs.sha }}
+          path: deployed
+          sparse-checkout: |
+            content/blog
+            src/app/card-news
+          persist-credentials: false
+
+      - name: 운영 주소 확인
+        id: check
+        if: steps.target.outputs.deployed == 'true'
+        run: node scripts/canary/check.mjs --root deployed --report "$REPORT_FILE"
+        env:
+          REPORT_FILE: ${{ runner.temp }}/canary-failures.md
+
+      - name: 이슈로 알리기
+        if: failure() && steps.check.outcome == 'failure'
+        run: node scripts/canary/report.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.target.outputs.sha }}
+          REPORT_FILE: ${{ runner.temp }}/canary-failures.md
