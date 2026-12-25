@@ -15,6 +15,8 @@
 
 ## 진행 중
 
+- **TinyASR 해설**(`feat/explainer-tinyasr`, 미리보기 3481): 실험과 원고를 만드는 중. 자료는 `~/workspace/gotechy-loop/drafts/tinyasr/`
+- **AI 도구 지도 12월 26일 갱신**(`data/ai-map-1226`, 미리보기 3482): 어제 보지 않은 분야부터 보는 중
 - **공개 글 매일 재확인**: 하루 두 편씩 1차 출처와 다시 맞춘다. 차례와 결과는 `FACTCHECK.md`
 - **읽는 순서 묶음 `/series/[id]`**(`feat/series-pages`): 글 목록 아래로 내렸고 공개 승인을 받았다. 푸시를 플러그인이 막아 경석님이 직접 올린다. 미리보기 3478
 - **비교표와 카드뉴스 그림의 새 디자인**: 셋째 시안(비교표 마, 카드 A+)의 답을 기다린다. A+로 정하면 그림 명세를 자동으로 뽑고 원문과 대조하는 단계를 만든다
@@ -43,7 +45,7 @@
 | 11 | AI 도구 지도 매일 갱신 | 회전마다 분야 한둘을 다시 확인하고 새 도구를 더한다. 확인일을 화면에 보인다. 다시 볼 도구는 `scripts/ai-map-refresh/check.mjs`(#34)로 고른다. 유행 자료는 `scripts/ai-map-trends/fetch.mjs`로 갱신한다 |
 | 9 | 해설: Webxtract로 한국어 기사 본문 뽑기 | 판이 자주 바뀌니 고를 때 다시 확인한다 |
 | 9 | 해설 도판 코드를 필요한 글에서만 받기 | 글 페이지 JS가 191.3KB에서 196.0KB로 늘었다(원인 추정, 미확정) |
-| 10 | 해설: 작은 음성 인식 모델 TinyASR | 후보 비교는 `~/workspace/gotechy-loop/drafts/next-topics-1225/candidates.md` |
+| 9 | 해설: PgBouncer 1.26.2의 비밀번호 결함 | 우리 컨테이너 안에서만 재현한다. 후보 비교는 `~/workspace/gotechy-loop/drafts/next-topics-1225/candidates.md` |
 | 7 | 글마다 읽을 사람·읽고 나면 할 수 있는 일 | 요약은 #39로 모두 채웠다 |
 | 8 | "먼저 예측하고 확인하기" 도판 1종 | 요소당 gzip 10KB 이하 |
 | 7 | 검색 도구 소유 확인 태그를 환경 변수로 받기 | 등록은 사람이 한다 |
