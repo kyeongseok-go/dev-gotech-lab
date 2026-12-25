@@ -154,7 +154,7 @@ test.describe("글", () => {
   test("고치기 전과 후의 캡처, 밝힘과 한계가 있고 초안의 흔적은 없다", async ({ page }) => {
     await page.goto(POST);
     const prose = page.locator(".lab-prose");
-    for (const text of ["이 글의 초안은 Claude가 썼고", "그 뒤 이렇게 고쳤어요", "3D Builds를 써 보지 않았어요"]) await expect(prose).toContainText(text);
+    for (const text of ["조건과 한계를 같이 적었어요", "그 뒤 이렇게 고쳤어요", "3D Builds를 써 보지 않았어요"]) await expect(prose).toContainText(text);
     for (const name of ["flip-before", "flip-after"]) {
       const image = prose.locator(`img[src$="/opus-3d/${name}.webp"]`);
       await image.scrollIntoViewIfNeeded();
