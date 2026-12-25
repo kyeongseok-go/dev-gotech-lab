@@ -17,7 +17,7 @@
 ## 진행 중
 
 - **TinyASR 해설**(`feat/explainer-tinyasr`, 미리보기 3481): 실험과 원고를 만드는 중. 자료는 `~/workspace/gotechy-loop/drafts/tinyasr/`
-- **TypeScript 7.1 콘텐츠 매퍼 해설**(`feat/explainer-ts-content-mapper`, 미리보기 3483): 실험을 마치고 글을 쓰는 중. 한글 파일에서만 드러나는 위치 버그가 중심이다
+- **TypeScript 7.1 콘텐츠 매퍼 해설**(`feat/explainer-ts-content-mapper` 0c2ffd1, 미리보기 3483): 글과 도판이 나왔고 독립 검토를 받는 중. 18분 분량이라 12분 안쪽으로 줄인 뒤 올린다
 - **공개 글 매일 재확인**: 하루 두 편씩 1차 출처와 다시 맞춘다. 차례와 결과는 `FACTCHECK.md`
 - **읽는 순서 묶음 `/series/[id]`**(`feat/series-pages`): 글 목록 아래로 내렸고 공개 승인을 받았다. 푸시를 플러그인이 막아 경석님이 직접 올린다. 미리보기 3478
 - **비교표와 카드뉴스 그림의 새 디자인**: 셋째 시안(비교표 마, 카드 A+)의 답을 기다린다. A+로 정하면 그림 명세를 자동으로 뽑고 원문과 대조하는 단계를 만든다
