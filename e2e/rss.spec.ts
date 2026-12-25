@@ -124,7 +124,7 @@ test("피드: 공개 글마다 본문 전체가 있고, 초안·상대 주소·�
 
   const cards = parsed.items.filter((i) => i.link.includes("/card-news/"));
   expect(cards.length).toBeGreaterThan(0);
-  expect(cards.every((c) => c.html === null && c.description.startsWith("원문 발췌: ")), "카드뉴스는 발췌만").toBe(true);
+  expect(cards.every((c) => c.html === null && /^(요약|원문 발췌): /.test(c.description)), "카드뉴스는 짧은 요약이나 발췌만").toBe(true);
 
   const explainer = parsed.items.find((i) => i.link === linkOf(EXPLAINER));
   expect(explainer?.notes, "만져 보는 도판 4개는 안내와 원문 링크로").toEqual(Array(4).fill(linkOf(EXPLAINER)));

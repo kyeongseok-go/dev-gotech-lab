@@ -6,13 +6,16 @@
 
 /** 대표 이미지의 내력 — scripts/card-images 가 넣는다. 없으면 예전 방식으로 만든 그림이다 */
 export interface CoverImage {
-  /** scene: 새로 그린 그림, official: 공식 자료, basic: 코드로 그린 기본 모양 */
-  kind: "scene" | "official" | "basic";
-  /** 공유 미리보기용 JPEG(짧은 제목이 든 그림). 화면에는 글자 없는 image_url 을 쓴다 */
-  share: string;
+  /** scene: 새로 그린 그림에 회사 이름을 얹은 것, official: 공식 자료, code: 로고·제목·숫자를 코드로 조판한 것 */
+  kind: "scene" | "official" | "code";
+  /** 공유 미리보기용 JPEG. 코드로 조판한 그림은 image_url 하나를 화면과 공유에 함께 쓴다 */
+  share?: string;
+  /** 그림 속 짧은 제목 */
   head?: string[];
   alt?: string;
   made_by?: string;
+  /** 그림에 공식 로고를 쓴 회사·제품. 로고 대신 이름을 글자로 적은 그림에는 없다 */
+  logo?: { name: string; owner: string; credit?: string };
   credit?: { text: string; license: string; url: string };
 }
 
@@ -28,6 +31,10 @@ export interface CardNewsItem {
   tags: string[];
   created_at: string;
   span: string;
+  /** 원문 제목. 카드 제목을 우리말로 새로 쓴 카드에만 있다 */
+  original_title?: string;
+  /** 원문을 읽고 우리말로 새로 쓴 요점 3~5개. 원문 대조를 통과한 것만 */
+  points?: string[];
   /** 왜 중요한가 한 문장 — 파이프라인이 원문과 대조해 통과한 것만 (2026-12 이후 카드) */
   why?: string;
   /** 원문에 있는 핵심 숫자와 짧은 설명 */
@@ -45,8 +52,11 @@ export const OLD_IMAGE_SIZE = 600;
 export const COVER_KIND_LABEL: Record<CoverImage["kind"], string> = {
   scene: "내용에 맞춰 AI로 그린 그림",
   official: "공식 자료",
-  basic: "코드로 그린 기본 그림",
+  code: "회사 이름과 핵심 낱말을 코드로 조판",
 };
+
+/** 공식 로고가 든 그림을 보여 주는 화면마다 붙이는 표기 */
+export const LOGO_NOTICE = "로고는 각 회사의 상표이며, GoTechy는 해당 회사와 제휴 관계가 아닙니다.";
 
 export const CATEGORY_LABEL: Record<string, string> = {
   ai: "AI",
@@ -301,6 +311,8 @@ export function toCardView(item: CardNewsItem) {
     excerpt: summary.text,
     excerptTruncated: summary.truncated,
     source: getSource(item.external_link),
+    points: (item.points ?? []).map(cleanText).filter(Boolean),
+    original_title: item.original_title ? cleanText(item.original_title) : undefined,
     tags: [...new Set(item.tags.map((t) => cleanText(t)))].filter(Boolean),
     dateDot: item.created_at.slice(0, 10).replaceAll("-", "."),
     serial: `#${String(item.id).padStart(3, "0")}`,
@@ -315,8 +327,8 @@ export type CardView = ReturnType<typeof toCardView>;
  * 원문 요약·본문 전체와 클라이언트 쪽 재계산(문장 분리·엔티티 디코드)을 페이지 페이로드에서 뺀다.
  */
 export function toGalleryCard(item: CardNewsItem) {
-  const { id, title, excerpt, category, image_url, tags, dateDot, serial, source, image_alt } = toCardView(item);
-  return { id, title, excerpt, category, image_url, image_alt, tags, dateDot, serial, source };
+  const { id, title, original_title, excerpt, category, image_url, tags, dateDot, serial, source, image_alt } = toCardView(item);
+  return { id, title, original_title, excerpt, category, image_url, image_alt, tags, dateDot, serial, source };
 }
 
 export type GalleryCard = ReturnType<typeof toGalleryCard>;

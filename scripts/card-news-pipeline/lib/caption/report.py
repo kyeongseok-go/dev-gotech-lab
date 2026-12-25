@@ -26,6 +26,8 @@ def _card_md(card: Mapping[str, Any]) -> list[str]:
     lines += [f"> {_cell(h)}" for h in card.get("hook") or []]
     lines += ["", "**② 무슨 일인가**"]
     lines += [f"- {_cell(f.get('text'))}  \n  근거: \"{_cell(f.get('evidence'))}\"" for f in card.get("facts") or []]
+    lines += ["", "**요점(상세 화면)**"]
+    lines += [f"- {_cell(p.get('text'))}  \n  근거: \"{_cell(p.get('evidence'))}\"" for p in card.get("points") or []] or ["- (싣지 않음)"]
     lines += ["", "**③ 왜 중요한가** `고텍이 의견`"]
     lines += [f"- {_cell(w)}" for w in card.get("why_it_matters") or []]
     lines += ["", "**④ 핵심 숫자**"]

@@ -145,5 +145,7 @@ export function feedComponents(postUrl: string) {
     CoverageLab: interactive("테스트가 확인한 칸과 확인하지 않은 칸"),
     ContractLab: interactive("계약을 바꾸면 어떤 구현이 통과하는지 확인하기"),
     TrustLayers: interactive("Rattle의 증명이 닿는 층과 믿어야 하는 층"),
+    SkillChain: interactive("스킬 하나를 깔면 이어지는 일"),
+    SkillSpotter: interactive("지어낸 스킬 설명서에서 수상한 줄 찾기"),
   };
 }

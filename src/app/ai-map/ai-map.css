@@ -24,9 +24,11 @@
 .aimap-chooser a:focus-visible { outline-offset: -3px; }
 .aimap-chooser a[aria-current] { color: var(--do-page); background: var(--do-on-surface); }
 .aimap-chooser a[aria-current] :is(small, .aimap-no) { color: inherit; opacity: 0.78; }
+/* 분야가 홀수라 남는 한 칸을 마지막 분야(AI가 아닌 도구)가 채운다. 2, 4, 8칸 모두 딱 맞는다 */
+.aimap-chooser li:last-child:nth-child(odd) { grid-column: span 2; }
 @media (min-width: 640px) { .aimap-chooser ul { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (min-width: 1024px) {
-	.aimap-chooser ul { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+	.aimap-chooser ul { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 	.aimap-chooser a { min-height: 5.75rem; padding: 0.625rem 0.875rem 0.75rem; }
 	.aimap-no { display: block; margin-bottom: 0.375rem; }
 }

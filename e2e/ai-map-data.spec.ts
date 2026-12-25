@@ -36,6 +36,18 @@ test.describe("AI 도구 지도 자료", () => {
     expect(map.fields.map((f) => f.id)).toEqual(FIELDS.map((f) => f.id).filter((id) => files.includes(`${id}.json`)));
   });
 
+  test("AI가 아닌 유용한 도구는 마지막 분야에 모여 있고, '유용한 도구'로 찾으면 모두 나온다", () => {
+    const map = loadMap();
+    const useful = map.fields.at(-1)!;
+    expect(useful).toMatchObject({ id: "useful", name: "AI 아닌 유용한 도구" });
+    expect(useful.tools.length).toBeGreaterThanOrEqual(12);
+    expect(useful.tools.length).toBeLessThanOrEqual(18);
+    const found = map.fields.flatMap(briefsOf).filter((t) => matchTool(t, { ...EMPTY_QUERY, q: "유용한 도구" }, map.checkedOn));
+    expect(found.map((t) => t.id)).toEqual(useful.tools.map((t) => t.id));
+    // 무료판을 일에 쓸 수 없는 도구는 목록에서 바로 보인다
+    for (const id of ["orbstack", "tailscale"]) expect(found.find((t) => t.id === id)?.limits, id).toEqual(["commercial"]);
+  });
+
   test("파일을 더하면 코드를 고치지 않아도 분야가 늘어난다", () => {
     expect(load({ "coding.json": field("coding", [tool("a")]) }).fields).toHaveLength(1);
     const two = load({ "video.json": field("video", [tool("b")]), "coding.json": field("coding", [tool("a", { also: ["video", "image"] })]) });

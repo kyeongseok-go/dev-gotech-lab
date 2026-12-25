@@ -267,7 +267,7 @@ def _decode(resp: FetchResponse) -> str:
 
 
 def _d2_api_url(url: str) -> str | None:
-    """NAVER D2 는 본문을 JS 로 그리므로 공개 콘텐츠 API(JSON)의 postHtml 을 쓴다."""
+    """NAVER D2 글의 공개 콘텐츠 API 주소(JSON 의 postHtml). 페이지에서 본문을 못 읽었을 때만 쓴다."""
     parsed = urlparse(url)
     if (parsed.hostname or "").lower() != "d2.naver.com":
         return None
@@ -280,6 +280,27 @@ def _fallback(item: CaptionItem, status: str, notes: tuple[str, ...]) -> SourceT
     text = f"제목: {clean_text(item.title)}\n\n{summary}".strip()
     return SourceText(text=text, method="rss_summary", confidence="low", fetch_status=status,
                       original_chars=len(text), notes=notes + ("본문 확보 실패 — RSS 요약만 사용",))
+
+
+def _read_body(target: str, method: str, item: CaptionItem, get: Callable[[str], Any],
+               min_chars: int) -> tuple[str, SourceText | None]:
+    """주소 하나에서 본문을 읽는다. 읽지 못하면 이유가 든 폴백을 함께 돌려준다."""
+    try:
+        resp = get(target)
+    except Exception as e:  # 네트워크 오류는 폴백으로 처리하고 사유를 남긴다
+        return "", _fallback(item, f"error:{type(e).__name__}", (str(e)[:200],))
+    if resp.status != 200 or not resp.body:
+        return "", _fallback(item, f"http_{resp.status}", ())
+    raw = _decode(resp)
+    if method == "d2_api":
+        try:
+            raw = str(json.loads(raw).get("postHtml") or "")
+        except (ValueError, AttributeError):
+            return "", _fallback(item, "d2_api_parse_error", ())
+    body, _page_title = extract_text_from_html(raw, min_chars)
+    if len(body) < min_chars:
+        return "", _fallback(item, "ok_but_short", (f"추출 본문 {len(body)}자 < {min_chars}자",))
+    return body, None
 
 
 def acquire_source(item: CaptionItem, fetch_cfg: Mapping[str, Any],
@@ -295,26 +316,17 @@ def acquire_source(item: CaptionItem, fetch_cfg: Mapping[str, Any],
     if not is_safe_public_url(item.url):
         return _fallback(item, "unsafe_url", ("공개 http(s) 주소가 아니어서 가져오지 않음",))
 
+    # D2 는 2026-12 에 본문을 페이지에 바로 싣도록 바뀌며 API 가 404 가 됐다. 되돌아갈 때를 대비해 API 는 뒤에 남긴다
     api_url = _d2_api_url(item.url)
-    target = api_url or item.url
-    try:
-        resp = fetch(target, timeout, max_bytes, ua)
-    except Exception as e:  # 네트워크 오류는 폴백으로 처리하고 사유를 남긴다
-        return _fallback(item, f"error:{type(e).__name__}", (str(e)[:200],))
-    if resp.status != 200 or not resp.body:
-        return _fallback(item, f"http_{resp.status}", ())
-
-    raw = _decode(resp)
-    method = "html"
-    if api_url:
-        method = "d2_api"
-        try:
-            raw = str(json.loads(raw).get("postHtml") or "")
-        except (ValueError, AttributeError):
-            return _fallback(item, "d2_api_parse_error", ())
-    body, _page_title = extract_text_from_html(raw, min_chars)
-    if len(body) < min_chars:
-        return _fallback(item, "ok_but_short", (f"추출 본문 {len(body)}자 < {min_chars}자",))
+    first_failure: SourceText | None = None
+    for target, method in ((item.url, "html"), *(((api_url, "d2_api"),) if api_url else ())):
+        body, failure = _read_body(target, method, item, lambda url: fetch(url, timeout, max_bytes, ua), min_chars)
+        if not failure:
+            break
+        first_failure = first_failure or failure
+    else:
+        assert first_failure is not None
+        return first_failure
 
     text = f"제목: {clean_text(item.title)}\n\n{body}"
     truncated = len(text) > max_chars

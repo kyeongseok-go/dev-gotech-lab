@@ -1,0 +1,948 @@
+{
+ "field": "useful",
+ "summary": "AI가 아니어도 개발과 콘텐츠 작업에 두루 쓰는 도구를 고르는 분야",
+ "picks": [
+  {
+   "situation": "프로젝트마다 언어 판이 달라 자꾸 꼬일 때",
+   "pick": "mise",
+   "why": "도구의 판과 환경 변수, 명령을 파일 하나에 적어 두면 폴더에 들어갈 때 맞춰 준다",
+   "alternative": "uv",
+   "source": "https://mise.jdx.dev/"
+  },
+  {
+   "situation": "블로그나 작은 API를 서버 없이 공개할 때",
+   "pick": "cloudflare-workers",
+   "why": "정적 파일 요청은 무료이고 횟수 제한이 없다. 코드 실행도 하루 10만 건까지 무료다",
+   "alternative": "coolify",
+   "source": "https://developers.cloudflare.com/workers/platform/pricing/"
+  },
+  {
+   "situation": "밖에서 집 컴퓨터나 내 서버에 들어갈 때",
+   "pick": "tailscale",
+   "why": "기기끼리 사설망으로 잇는다. 비상업 개인용은 6명까지 무료이고 기기 수 제한이 없다",
+   "alternative": null,
+   "source": "https://tailscale.com/pricing"
+  },
+  {
+   "situation": "화면과 목소리를 함께 녹화할 때",
+   "pick": "obs-studio",
+   "why": "무료이고 녹화와 생방송을 모두 한다. 맥, 윈도우, 리눅스에서 된다",
+   "alternative": null,
+   "source": "https://obsproject.com/"
+  },
+  {
+   "situation": "녹화한 영상을 자르고 다듬을 때",
+   "pick": "davinci-resolve",
+   "why": "무료판으로 컷, 색, 소리를 다룬다. 같은 변환을 되풀이하는 일이면 FFmpeg가 맞다",
+   "alternative": "ffmpeg",
+   "source": "https://www.blackmagicdesign.com/products/davinciresolve"
+  },
+  {
+   "situation": "글에 넣을 구조도를 빨리 그릴 때",
+   "pick": "excalidraw",
+   "why": "편집기가 무료이고, 브라우저에서 그려 PNG나 SVG로 내보낸다",
+   "alternative": "archify",
+   "source": "https://plus.excalidraw.com/pricing"
+  },
+  {
+   "situation": "저장소를 공개하기 전에 점검할 때",
+   "pick": "betterleaks",
+   "why": "커밋 기록까지 뒤져 키를 찾는다. 쓰는 라이브러리의 취약점은 OSV-Scanner로 따로 본다",
+   "alternative": "osv-scanner",
+   "source": "https://github.com/betterleaks/betterleaks"
+  },
+  {
+   "situation": "내 글이 얼마나 읽히는지 알고 싶을 때",
+   "pick": "umami",
+   "why": "쿠키 없이 방문을 센다. 사이트가 멈췄는지 알리는 일은 Uptime Kuma가 맡는다",
+   "alternative": "uptime-kuma",
+   "source": "https://github.com/umami-software/umami"
+  }
+ ],
+ "tools": [
+  {
+   "id": "ghostty",
+   "name": "Ghostty",
+   "aliases": [
+    "고스티",
+    "고스트티",
+    "터미널"
+   ],
+   "maker": "Ghostty 프로젝트",
+   "kind": "opensource",
+   "oneLine": "맥과 리눅스의 기본 화면 부품으로 만든 터미널",
+   "useWhen": "터미널을 여러 개 나눠 띄우고 긴 출력을 거슬러 볼 때. 1.4.0에서 되짚는 기록의 기본 크기가 50MB로 늘었다",
+   "avoidWhen": "윈도우에서 쓸 때. 윈도우용 화면은 만들 계획이 없다고 밝혔다. 오래된 리눅스도 요구 판을 먼저 본다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료"
+   },
+   "license": "MIT",
+   "terms": null,
+   "released": "2024-12-26",
+   "latest": {
+    "label": "1.4.0",
+    "date": "2026-10-27"
+   },
+   "korea": "한국어 번역이 있다. 1.4.0에서 맥 한글 조합 중 방향키를 누르면 글자가 사라지던 문제를 고쳤다",
+   "also": [],
+   "links": {
+    "site": "https://ghostty.org",
+    "docs": "https://ghostty.org/docs",
+    "repo": "https://github.com/ghostty-org/ghostty"
+   },
+   "sources": [
+    {
+     "title": "Ghostty 1.4.0 변경 내용",
+     "url": "https://ghostty.org/docs/install/release-notes/1-4-0"
+    },
+    {
+     "title": "Ghostty 저장소",
+     "url": "https://github.com/ghostty-org/ghostty"
+    },
+    {
+     "title": "내려받기",
+     "url": "https://ghostty.org/download"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-25"
+  },
+  {
+   "id": "mise",
+   "name": "mise",
+   "aliases": [
+    "미즈",
+    "mise-en-place",
+    "버전 관리"
+   ],
+   "maker": "jdx",
+   "kind": "opensource",
+   "oneLine": "프로젝트마다 언어와 도구의 판, 환경 변수, 명령을 한 파일로 맞추는 도구",
+   "useWhen": "프로젝트마다 Node나 Python 판이 달라 자주 바꿔야 하거나, 새 컴퓨터를 같은 상태로 맞출 때",
+   "avoidWhen": "한 언어의 한 판만 쓸 때. 남의 저장소에서는 설정이 코드를 실행할 수 있으니 믿기 전에 읽는다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료"
+   },
+   "license": "MIT",
+   "terms": null,
+   "released": null,
+   "latest": {
+    "label": "v2026.12.16",
+    "date": "2026-12-23"
+   },
+   "korea": null,
+   "also": [
+    "coding"
+   ],
+   "links": {
+    "site": "https://mise.jdx.dev",
+    "docs": "https://mise.jdx.dev/getting-started.html",
+    "repo": "https://github.com/jdx/mise"
+   },
+   "sources": [
+    {
+     "title": "mise 공식 문서",
+     "url": "https://mise.jdx.dev/"
+    },
+    {
+     "title": "mise 저장소",
+     "url": "https://github.com/jdx/mise"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-25"
+  },
+  {
+   "id": "uv",
+   "name": "uv",
+   "aliases": [
+    "유브이",
+    "파이썬 패키지",
+    "astral"
+   ],
+   "maker": "Astral",
+   "kind": "opensource",
+   "oneLine": "파이썬 설치, 패키지, 가상 환경을 한 명령으로 다루는 도구",
+   "useWhen": "파이썬 프로젝트를 새로 열거나, pip·pyenv·virtualenv를 따로 쓰던 것을 하나로 줄이고 싶을 때",
+   "avoidWhen": "파이썬을 쓰지 않을 때. 0.14.0에 호환이 깨지는 변경이 있으니 올리기 전에 변경 내용을 본다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료"
+   },
+   "license": "Apache-2.0 OR MIT",
+   "terms": null,
+   "released": "2024-02-15",
+   "latest": {
+    "label": "0.14.0",
+    "date": "2026-12-17"
+   },
+   "korea": null,
+   "also": [
+    "coding"
+   ],
+   "links": {
+    "site": "https://docs.astral.sh/uv/",
+    "docs": "https://docs.astral.sh/uv/",
+    "repo": "https://github.com/astral-sh/uv"
+   },
+   "sources": [
+    {
+     "title": "uv 저장소",
+     "url": "https://github.com/astral-sh/uv"
+    },
+    {
+     "title": "Astral의 OpenAI 합류 발표(2026-03-19)",
+     "url": "https://astral.sh/blog/openai"
+    }
+   ],
+   "claim": "만든 쪽 측정: pip보다 10~100배 빠르다",
+   "verifiedAt": "2026-12-25"
+  },
+  {
+   "id": "lazygit",
+   "name": "lazygit",
+   "aliases": [
+    "레이지깃",
+    "깃 화면"
+   ],
+   "maker": "Jesse Duffield",
+   "kind": "opensource",
+   "oneLine": "터미널에서 키 몇 번으로 Git 작업을 하는 화면",
+   "useWhen": "고친 줄을 골라 커밋하거나 커밋 순서를 바꿀 때. 에이전트가 고친 내용을 줄 단위로 살필 때",
+   "avoidWhen": "실수를 모두 되돌려 줄 거라 믿을 때. 되돌리기는 커밋과 브랜치만 되고 작업 중인 파일은 안 된다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료"
+   },
+   "license": "MIT",
+   "terms": null,
+   "released": null,
+   "latest": {
+    "label": "v0.68.0, 큰 저장소를 훨씬 가볍게 연다",
+    "date": "2026-12-12"
+   },
+   "korea": "한국어 번역이 있다",
+   "also": [
+    "coding"
+   ],
+   "links": {
+    "site": null,
+    "docs": null,
+    "repo": "https://github.com/jesseduffield/lazygit"
+   },
+   "sources": [
+    {
+     "title": "lazygit 저장소",
+     "url": "https://github.com/jesseduffield/lazygit"
+    },
+    {
+     "title": "v0.68.0 변경 내용",
+     "url": "https://github.com/jesseduffield/lazygit/releases/tag/v0.68.0"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-25"
+  },
+  {
+   "id": "orbstack",
+   "name": "OrbStack",
+   "aliases": [
+    "오브스택",
+    "도커",
+    "docker"
+   ],
+   "maker": "Orbital Labs",
+   "kind": "app",
+   "oneLine": "맥에서 도커 컨테이너와 리눅스를 돌리는 앱",
+   "useWhen": "맥에서 도커로 데이터베이스나 서버를 띄워 개발할 때. Docker Desktop 대신 쓸 수 있다",
+   "avoidWhen": "윈도우나 리눅스 컴퓨터일 때. macOS 14 이상만 된다. 일에 쓰면 유료다",
+   "price": {
+    "tier": "freemium",
+    "note": "개인의 비상업 사용은 무료. Pro는 한 사람 월 $8"
+   },
+   "license": null,
+   "terms": {
+    "limits": [
+     "commercial"
+    ],
+    "note": "회사 일과 프리랜서 일, 관련 수입이 한 해 1만 달러 이상인 사용은 유료다"
+   },
+   "released": "2023-09-21",
+   "latest": {
+    "label": "v2.2.5, 보안 수정",
+    "date": "2026-10-23"
+   },
+   "korea": null,
+   "also": [],
+   "links": {
+    "site": "https://orbstack.dev",
+    "docs": "https://docs.orbstack.dev",
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "OrbStack 요금",
+     "url": "https://orbstack.dev/pricing"
+    },
+    {
+     "title": "사용 조건",
+     "url": "https://docs.orbstack.dev/licensing"
+    },
+    {
+     "title": "변경 내용",
+     "url": "https://docs.orbstack.dev/release-notes"
+    },
+    {
+     "title": "자주 묻는 질문",
+     "url": "https://docs.orbstack.dev/faq"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-25"
+  },
+  {
+   "id": "cloudflare-workers",
+   "name": "Cloudflare Workers",
+   "aliases": [
+    "클라우드플레어",
+    "워커스",
+    "배포",
+    "호스팅"
+   ],
+   "maker": "Cloudflare",
+   "kind": "app",
+   "oneLine": "서버를 두지 않고 웹사이트와 API를 올리는 곳",
+   "useWhen": "블로그나 작은 API를 서버 관리 없이 공개할 때. 정적 파일 요청은 무료이고 횟수 제한이 없다",
+   "avoidWhen": "한 요청에서 계산을 오래 할 때. 무료는 요청마다 CPU 10ms, 메모리는 요금제와 상관없이 128MB까지다",
+   "price": {
+    "tier": "freemium",
+    "note": "무료는 하루 요청 10만 건. 유료는 월 $5부터"
+   },
+   "license": null,
+   "terms": null,
+   "released": null,
+   "latest": {
+    "label": "gRPC API를 Workers에서 바로 실행",
+    "date": "2026-12-23"
+   },
+   "korea": null,
+   "also": [],
+   "links": {
+    "site": "https://workers.cloudflare.com",
+    "docs": "https://developers.cloudflare.com/workers/",
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "Workers 요금",
+     "url": "https://developers.cloudflare.com/workers/platform/pricing/"
+    },
+    {
+     "title": "Workers 한도",
+     "url": "https://developers.cloudflare.com/workers/platform/limits/"
+    },
+    {
+     "title": "정적 파일 요금",
+     "url": "https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/"
+    },
+    {
+     "title": "Workers 변경 내용",
+     "url": "https://developers.cloudflare.com/changelog/product/workers/"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-25"
+  },
+  {
+   "id": "coolify",
+   "name": "Coolify",
+   "aliases": [
+    "쿨리파이",
+    "셀프 호스팅",
+    "배포"
+   ],
+   "maker": "coolLabs",
+   "kind": "opensource",
+   "oneLine": "내 서버에 앱과 데이터베이스를 올리고 관리하는 배포 화면",
+   "useWhen": "빌린 서버 한 대에 여러 앱과 데이터베이스를 모아 두고 싶을 때. SSH로 닿는 리눅스 서버면 된다",
+   "avoidWhen": "서버 보안과 백업을 직접 챙기기 어려울 때. CPU 2코어, 메모리 2GB, 디스크 10GB부터 권한다",
+   "price": {
+    "tier": "open",
+    "note": "직접 설치하면 무료(서버 비용 별도). 관리형은 서버 2대까지 월 $5"
+   },
+   "license": "Apache-2.0",
+   "terms": null,
+   "released": "2021-03-24",
+   "latest": {
+    "label": "v4.7.13, 권한 검사 보안 수정",
+    "date": "2026-12-19"
+   },
+   "korea": "화면 번역 목록에 한국어는 없다",
+   "also": [],
+   "links": {
+    "site": "https://coolify.io",
+    "docs": "https://coolify.io/docs/get-started/installation",
+    "repo": "https://github.com/coollabsio/coolify"
+   },
+   "sources": [
+    {
+     "title": "Coolify 저장소",
+     "url": "https://github.com/coollabsio/coolify"
+    },
+    {
+     "title": "Coolify 요금",
+     "url": "https://coolify.io/pricing"
+    },
+    {
+     "title": "설치 조건",
+     "url": "https://coolify.io/docs/get-started/installation"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-25"
+  },
+  {
+   "id": "tailscale",
+   "name": "Tailscale",
+   "aliases": [
+    "테일스케일",
+    "vpn",
+    "사설망"
+   ],
+   "maker": "Tailscale",
+   "kind": "app",
+   "oneLine": "내 컴퓨터, 휴대폰, 서버를 하나의 사설망으로 잇는 앱",
+   "useWhen": "밖에서 집 컴퓨터나 내 서버에 들어갈 때. 공유기 설정을 바꾸거나 포트를 열지 않고 잇고 싶을 때",
+   "avoidWhen": "회사 일에 무료로 쓰려 할 때. 무료 요금제는 비상업 용도로만 된다",
+   "price": {
+    "tier": "freemium",
+    "note": "비상업 개인용은 6명까지 무료. Standard는 한 사람 월 $8"
+   },
+   "license": "명령줄 도구와 서비스는 BSD-3-Clause, 맥·윈도우·iOS 앱 화면은 비공개",
+   "terms": {
+    "limits": [
+     "commercial"
+    ],
+    "note": "무료 Personal 요금제는 비상업 용도로만 쓸 수 있다"
+   },
+   "released": null,
+   "latest": {
+    "label": "v1.106.7",
+    "date": "2026-12-16"
+   },
+   "korea": "공식 중계 서버 목록에 한국은 없고 도쿄가 있다",
+   "also": [],
+   "links": {
+    "site": "https://tailscale.com",
+    "docs": "https://tailscale.com/docs",
+    "repo": "https://github.com/tailscale/tailscale"
+   },
+   "sources": [
+    {
+     "title": "Tailscale 요금",
+     "url": "https://tailscale.com/pricing"
+    },
+    {
+     "title": "Tailscale 소개",
+     "url": "https://tailscale.com/docs/concepts/what-is-tailscale"
+    },
+    {
+     "title": "변경 내용",
+     "url": "https://tailscale.com/changelog"
+    },
+    {
+     "title": "중계 서버 목록",
+     "url": "https://tailscale.com/docs/reference/derp-servers"
+    },
+    {
+     "title": "Tailscale 저장소",
+     "url": "https://github.com/tailscale/tailscale"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-25"
+  },
+  {
+   "id": "obs-studio",
+   "name": "OBS Studio",
+   "aliases": [
+    "오비에스",
+    "화면 녹화",
+    "방송"
+   ],
+   "maker": "OBS Project",
+   "kind": "opensource",
+   "oneLine": "화면 녹화와 생방송을 하는 프로그램",
+   "useWhen": "강의, 시연, 게임 화면을 카메라, 마이크와 함께 녹화하거나 유튜브로 바로 내보낼 때",
+   "avoidWhen": "녹화한 영상을 자르고 자막을 넣을 때. 편집은 따로 해야 하고, 장면과 소리 설정을 먼저 익혀야 한다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료"
+   },
+   "license": "GPL-2.0-or-later",
+   "terms": null,
+   "released": null,
+   "latest": {
+    "label": "33.0.3",
+    "date": "2026-11-22"
+   },
+   "korea": "한국어 번역이 있다",
+   "also": [
+    "video"
+   ],
+   "links": {
+    "site": "https://obsproject.com",
+    "docs": "https://github.com/obsproject/obs-studio/wiki",
+    "repo": "https://github.com/obsproject/obs-studio"
+   },
+   "sources": [
+    {
+     "title": "OBS Studio 공식 사이트",
+     "url": "https://obsproject.com/"
+    },
+    {
+     "title": "OBS Studio 저장소",
+     "url": "https://github.com/obsproject/obs-studio"
+    },
+    {
+     "title": "33.0.3 변경 내용",
+     "url": "https://github.com/obsproject/obs-studio/releases/tag/33.0.3"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-25"
+  },
+  {
+   "id": "excalidraw",
+   "name": "Excalidraw",
+   "aliases": [
+    "엑스칼리드로우",
+    "구조도",
+    "그림판"
+   ],
+   "maker": "Excalidraw",
+   "kind": "opensource",
+   "oneLine": "손으로 그린 듯한 그림을 브라우저에서 그리는 칠판",
+   "useWhen": "글이나 발표에 넣을 구조도와 흐름도를 빨리 그릴 때. 여럿이 같은 화면에서 함께 그릴 수 있다",
+   "avoidWhen": "정확한 치수의 도면이나 완성된 그래픽이 필요할 때. 무료 편집기는 그림판이 하나다",
+   "price": {
+    "tier": "freemium",
+    "note": "편집기는 무료. 여러 그림을 저장하는 Plus는 한 사람 월 $6"
+   },
+   "license": "MIT",
+   "terms": null,
+   "released": null,
+   "latest": {
+    "label": "최근 커밋",
+    "date": "2026-12-22"
+   },
+   "korea": "한국어 번역이 있다",
+   "also": [
+    "design"
+   ],
+   "links": {
+    "site": "https://excalidraw.com",
+    "docs": "https://plus.excalidraw.com/docs/sdk",
+    "repo": "https://github.com/excalidraw/excalidraw"
+   },
+   "sources": [
+    {
+     "title": "Excalidraw 저장소",
+     "url": "https://github.com/excalidraw/excalidraw"
+    },
+    {
+     "title": "Excalidraw 요금",
+     "url": "https://plus.excalidraw.com/pricing"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-25"
+  },
+  {
+   "id": "ffmpeg",
+   "name": "FFmpeg",
+   "aliases": [
+    "에프에프엠펙",
+    "영상 변환",
+    "인코딩"
+   ],
+   "maker": "FFmpeg 프로젝트",
+   "kind": "opensource",
+   "oneLine": "영상과 소리를 명령으로 바꾸고 자르고 합치는 도구",
+   "useWhen": "영상 여러 개의 형식이나 크기를 한꺼번에 바꿀 때. 명령을 저장해 두고 같은 작업을 되풀이할 때",
+   "avoidWhen": "화면을 보며 편집하고 싶을 때. 내 제품에 넣어 배포하면 켠 기능에 따라 GPL 의무가 생길 수 있다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료"
+   },
+   "license": "LGPL-2.1-or-later",
+   "terms": null,
+   "released": null,
+   "latest": {
+    "label": "9.1",
+    "date": "2026-11-20"
+   },
+   "korea": null,
+   "also": [
+    "video",
+    "audio"
+   ],
+   "links": {
+    "site": "https://ffmpeg.org",
+    "docs": "https://ffmpeg.org/documentation.html",
+    "repo": "https://github.com/FFmpeg/FFmpeg"
+   },
+   "sources": [
+    {
+     "title": "FFmpeg 내려받기",
+     "url": "https://ffmpeg.org/download.html"
+    },
+    {
+     "title": "FFmpeg 사용 조건",
+     "url": "https://ffmpeg.org/legal.html"
+    },
+    {
+     "title": "FFmpeg 소개",
+     "url": "https://ffmpeg.org/about.html"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-25"
+  },
+  {
+   "id": "davinci-resolve",
+   "name": "DaVinci Resolve",
+   "aliases": [
+    "다빈치 리졸브",
+    "다빈치",
+    "영상 편집"
+   ],
+   "maker": "Blackmagic Design",
+   "kind": "app",
+   "oneLine": "컷 편집, 색 보정, 소리 작업을 한 앱에서 하는 영상 편집기",
+   "useWhen": "녹화한 영상을 자르고 색과 소리까지 다듬을 때. 무료판으로 4K UHD, 초당 60프레임까지 다룬다",
+   "avoidWhen": "10비트 영상이나 4K보다 큰 영상을 다룰 때. AI 기능 묶음도 유료 Studio에 들어 있다",
+   "price": {
+    "tier": "freemium",
+    "note": "무료판이 있고 Studio는 $295"
+   },
+   "license": null,
+   "terms": null,
+   "released": null,
+   "latest": {
+    "label": "DaVinci Resolve 21(나온 날은 확인 못 함)",
+    "date": null
+   },
+   "korea": "한국어 제품 페이지가 있고 Studio 값은 492,800원으로 적혀 있다",
+   "also": [
+    "video"
+   ],
+   "links": {
+    "site": "https://www.blackmagicdesign.com/products/davinciresolve",
+    "docs": null,
+    "repo": null
+   },
+   "sources": [
+    {
+     "title": "DaVinci Resolve 제품 페이지",
+     "url": "https://www.blackmagicdesign.com/products/davinciresolve"
+    },
+    {
+     "title": "한국어 제품 페이지",
+     "url": "https://www.blackmagicdesign.com/kr/products/davinciresolve"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-25"
+  },
+  {
+   "id": "obsidian",
+   "name": "Obsidian",
+   "aliases": [
+    "옵시디언",
+    "메모",
+    "노트"
+   ],
+   "maker": "Obsidian",
+   "kind": "app",
+   "oneLine": "내 컴퓨터의 마크다운 파일로 쌓는 메모 앱",
+   "useWhen": "메모와 글감을 내 폴더에 파일로 두고 서로 이어 가며 쓸 때. 앱을 떠나도 파일은 그대로 남는다",
+   "avoidWhen": "여럿이 한 문서를 동시에 고칠 때. 실시간 공동 편집은 아직 안 된다고 설명서에 적혀 있다",
+   "price": {
+    "tier": "freemium",
+    "note": "앱은 회사에서 써도 무료. Sync는 월 $4부터, Publish는 월 $8부터"
+   },
+   "license": null,
+   "terms": null,
+   "released": null,
+   "latest": {
+    "label": "1.16.2",
+    "date": "2026-12-22"
+   },
+   "korea": "한국어 번역이 있다",
+   "also": [
+    "knowledge"
+   ],
+   "links": {
+    "site": "https://obsidian.md",
+    "docs": "https://obsidian.md/help",
+    "repo": "https://github.com/obsidianmd/obsidian-releases"
+   },
+   "sources": [
+    {
+     "title": "Obsidian 요금",
+     "url": "https://obsidian.md/pricing"
+    },
+    {
+     "title": "변경 내용",
+     "url": "https://obsidian.md/changelog/"
+    },
+    {
+     "title": "메모를 저장하는 방식",
+     "url": "https://obsidian.md/help/data-storage"
+    },
+    {
+     "title": "함께 쓰기",
+     "url": "https://obsidian.md/help/sync/collaborate"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-25"
+  },
+  {
+   "id": "umami",
+   "name": "Umami",
+   "aliases": [
+    "우마미",
+    "방문자 통계",
+    "웹 분석"
+   ],
+   "maker": "Umami Software",
+   "kind": "opensource",
+   "oneLine": "쿠키 없이 방문자 수를 세는 웹 분석 도구",
+   "useWhen": "블로그에 어떤 글이 읽히는지 간단히 보고 싶을 때. 내 서버에 두거나 관리형을 쓸 수 있다",
+   "avoidWhen": "서버도 데이터베이스도 두기 싫은데 사이트가 여러 개일 때. 무료 관리형은 사이트 하나만 된다",
+   "price": {
+    "tier": "open",
+    "note": "직접 설치하면 무료. 관리형은 월 10만 건까지 무료, Pro는 월 $20"
+   },
+   "license": "MIT",
+   "terms": null,
+   "released": null,
+   "latest": {
+    "label": "v3.5.1, 보안 수정 포함",
+    "date": "2026-12-02"
+   },
+   "korea": "한국어 번역이 있다",
+   "also": [],
+   "links": {
+    "site": "https://umami.is",
+    "docs": "https://docs.umami.is/docs",
+    "repo": "https://github.com/umami-software/umami"
+   },
+   "sources": [
+    {
+     "title": "Umami 저장소",
+     "url": "https://github.com/umami-software/umami"
+    },
+    {
+     "title": "Umami 요금",
+     "url": "https://umami.is/pricing"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-25"
+  },
+  {
+   "id": "uptime-kuma",
+   "name": "Uptime Kuma",
+   "aliases": [
+    "업타임 쿠마",
+    "사이트 감시",
+    "모니터링"
+   ],
+   "maker": "Louis Lam",
+   "kind": "opensource",
+   "oneLine": "내 사이트가 멈추면 알려 주는 감시 도구",
+   "useWhen": "운영하는 사이트와 서버가 살아 있는지 살피고, 멈추면 텔레그램이나 메일로 바로 알고 싶을 때",
+   "avoidWhen": "감시할 사이트와 같은 서버에 둘 때. 서버가 멈추면 알림도 멈춘다. 공식 주소를 흉내 낸 사이트도 있다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료"
+   },
+   "license": "MIT",
+   "terms": null,
+   "released": "2021-07-11",
+   "latest": {
+    "label": "2.5.13, 보안 수정 포함",
+    "date": "2026-12-01"
+   },
+   "korea": "한국어 번역이 있다",
+   "also": [
+    "automation"
+   ],
+   "links": {
+    "site": null,
+    "docs": null,
+    "repo": "https://github.com/louislam/uptime-kuma"
+   },
+   "sources": [
+    {
+     "title": "Uptime Kuma 저장소",
+     "url": "https://github.com/louislam/uptime-kuma"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-25"
+  },
+  {
+   "id": "betterleaks",
+   "name": "Betterleaks",
+   "aliases": [
+    "베터릭스",
+    "gitleaks",
+    "깃릭스",
+    "비밀 키 검사"
+   ],
+   "maker": "Betterleaks (Aikido 후원)",
+   "kind": "opensource",
+   "oneLine": "코드와 커밋 기록에 남은 비밀번호와 API 키를 찾는 도구",
+   "useWhen": "저장소를 공개하기 전이나 커밋하기 전에 키가 섞이지 않았는지 볼 때. Gitleaks를 만든 이의 후속작이다",
+   "avoidWhen": "검사만 하려는데 -v를 붙일 때. v2부터 -v는 찾은 키를 해당 서비스로 보내 살아 있는지 확인한다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료"
+   },
+   "license": "MIT",
+   "terms": null,
+   "released": "2026-02",
+   "latest": {
+    "label": "v2.0.3",
+    "date": "2026-12-16"
+   },
+   "korea": null,
+   "also": [
+    "coding"
+   ],
+   "links": {
+    "site": null,
+    "docs": "https://github.com/betterleaks/betterleaks/blob/main/docs/scanning.md",
+    "repo": "https://github.com/betterleaks/betterleaks"
+   },
+   "sources": [
+    {
+     "title": "Betterleaks 저장소",
+     "url": "https://github.com/betterleaks/betterleaks"
+    },
+    {
+     "title": "검사 설명서",
+     "url": "https://github.com/betterleaks/betterleaks/blob/main/docs/scanning.md"
+    },
+    {
+     "title": "Gitleaks의 개발 중단 안내",
+     "url": "https://github.com/gitleaks/gitleaks"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-25"
+  },
+  {
+   "id": "osv-scanner",
+   "name": "OSV-Scanner",
+   "aliases": [
+    "취약점 검사",
+    "보안 점검"
+   ],
+   "maker": "Google",
+   "kind": "opensource",
+   "oneLine": "쓰는 라이브러리에 알려진 보안 구멍이 있는지 찾는 도구",
+   "useWhen": "npm이나 pip로 설치한 라이브러리를 배포 전에 점검할 때. 고칠 판을 골라 주는 기능도 있다",
+   "avoidWhen": "내가 쓴 코드의 허점을 찾을 때. 알려진 취약점만 견준다. 정보를 밖에 보내지 않으려면 --offline을 쓴다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료"
+   },
+   "license": "Apache-2.0",
+   "terms": null,
+   "released": "2022-12-13",
+   "latest": {
+    "label": "v2.8.1",
+    "date": "2026-12-22"
+   },
+   "korea": null,
+   "also": [
+    "coding"
+   ],
+   "links": {
+    "site": "https://google.github.io/osv-scanner/",
+    "docs": "https://google.github.io/osv-scanner/usage/offline-mode/",
+    "repo": "https://github.com/google/osv-scanner"
+   },
+   "sources": [
+    {
+     "title": "OSV-Scanner 저장소",
+     "url": "https://github.com/google/osv-scanner"
+    },
+    {
+     "title": "오프라인으로 쓰기",
+     "url": "https://google.github.io/osv-scanner/usage/offline-mode/"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-25"
+  },
+  {
+   "id": "bitwarden",
+   "name": "Bitwarden",
+   "aliases": [
+    "비트워든",
+    "비밀번호 관리"
+   ],
+   "maker": "Bitwarden",
+   "kind": "app",
+   "oneLine": "비밀번호를 암호화해 모아 두는 금고",
+   "useWhen": "서비스마다 다른 비밀번호를 쓰고 컴퓨터와 휴대폰에서 함께 꺼낼 때. 무료도 기기 수 제한이 없다",
+   "avoidWhen": "주 비밀번호를 따로 보관하지 못할 때. 잊으면 회사도 되찾아 주지 못한다",
+   "price": {
+    "tier": "freemium",
+    "note": "개인 무료. Premium은 한 해 $19.80"
+   },
+   "license": "대부분 GPL-3.0, 일부는 Bitwarden License",
+   "terms": null,
+   "released": null,
+   "latest": {
+    "label": "데스크톱과 브라우저 2026.11.2",
+    "date": "2026-12-17"
+   },
+   "korea": "한국어를 지원한다. 앱마다 다를 수 있다",
+   "also": [],
+   "links": {
+    "site": "https://bitwarden.com",
+    "docs": "https://bitwarden.com/help/",
+    "repo": "https://github.com/bitwarden/clients"
+   },
+   "sources": [
+    {
+     "title": "Bitwarden 요금",
+     "url": "https://bitwarden.com/pricing/"
+    },
+    {
+     "title": "Bitwarden 저장소",
+     "url": "https://github.com/bitwarden/clients"
+    },
+    {
+     "title": "주 비밀번호를 잊었을 때",
+     "url": "https://bitwarden.com/help/forgot-master-password/"
+    },
+    {
+     "title": "지원 언어",
+     "url": "https://bitwarden.com/help/localization/"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-25"
+  }
+ ]
+}
