@@ -3,6 +3,7 @@ import { CATEGORY_LABEL, type CardView } from "@/lib/card-news";
 import { CardThumb } from "./card-thumb";
 import { buildStory } from "./story";
 import { StoryFigure } from "./story-figure";
+import { TitleText } from "./title-text";
 
 /** 최신 카드에 미리 보여 주는 요점 수 */
 const LEAD_POINTS = 3;
@@ -25,7 +26,7 @@ export function LeadCard({ card }: { card: CardView }) {
           {card.source && <span>{card.source.name}</span>}
         </p>
         <h2 id="latest-title" className="cn-lead-title">
-          <Link href={`/card-news/${card.id}`}>{card.title}</Link>
+          <Link href={`/card-news/${card.id}`}><TitleText>{card.title}</TitleText></Link>
         </h2>
       </div>
       <CardThumb card={card} size="lead" />

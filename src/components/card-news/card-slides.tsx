@@ -4,6 +4,7 @@ import { CardThumb } from "./card-thumb";
 import { SlideRail } from "./slide-rail";
 import { buildStory, type StorySlide } from "./story";
 import { StoryFigure } from "./story-figure";
+import { TitleText } from "./title-text";
 
 /* ── 표지 (홈 미리보기) ─────────────────────────────────── */
 
@@ -49,7 +50,7 @@ export function CardCover({ card }: { card: CardView }) {
       </div>
       <div className="my-auto min-h-0 py-[5%]">
         <h3 className="line-clamp-5 font-bold leading-[1.12] tracking-[-0.035em]" style={{ fontSize: headlineSize(card.title) }}>
-          {card.title}
+          <TitleText>{card.title}</TitleText>
         </h3>
       </div>
       <div className={`flex items-end justify-between gap-3 tracking-[0.04em] ${small}`}>

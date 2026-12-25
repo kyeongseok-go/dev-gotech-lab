@@ -20,6 +20,7 @@ import { CARD_NEWS_DATA } from "@/app/card-news/page";
 import { LOGO_NOTICE, toCardView } from "@/lib/card-news";
 import { CardCover } from "@/components/card-news/card-slides";
 import { CardThumb } from "@/components/card-news/card-thumb";
+import { TitleText } from "@/components/card-news/title-text";
 
 /** 연구 노트 시작 이후 엔진 개발 경력 (5년 5개월) */
 const ENGINE_MONTHS = 65;
@@ -249,7 +250,7 @@ export default async function Home() {
                 {card.image_url ? (
                   <>
                     <CardThumb card={card} size="slide" />
-                    <h3 className="mt-4 line-clamp-3 type-title text-on-surface group-hover:text-do-primary transition-colors">{card.title}</h3>
+                    <h3 className="mt-4 line-clamp-3 type-title text-on-surface group-hover:text-do-primary transition-colors"><TitleText>{card.title}</TitleText></h3>
                     {card.points.length > 0 && <p className="mt-2 line-clamp-2 type-small text-on-surface-variant">{card.excerpt}</p>}
                   </>
                 ) : (

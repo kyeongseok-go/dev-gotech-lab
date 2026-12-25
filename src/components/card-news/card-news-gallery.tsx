@@ -16,6 +16,7 @@ import {
   type SourceKind,
 } from "@/lib/card-news";
 import { CardThumb } from "./card-thumb";
+import { TitleText } from "./title-text";
 import { useCardIndex } from "./use-card-index";
 
 export type { CardNewsItem };
@@ -92,7 +93,7 @@ function CardRow({ card, topic }: { card: GalleryCard; topic: string }) {
         <CardThumb card={card} size="row" />
         <span className="cn-row-date">{card.dateDot.slice(5)}</span>
         <span className="cn-row-topic">{topic}</span>
-        <span className="cn-row-title">{card.title}</span>
+        <span className="cn-row-title"><TitleText>{card.title}</TitleText></span>
         <span className="cn-row-source">{card.source?.name}</span>
       </Link>
     </li>

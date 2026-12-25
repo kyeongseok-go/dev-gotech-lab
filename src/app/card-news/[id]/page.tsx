@@ -6,6 +6,7 @@ import { CARD_NEWS_DATA } from "../page";
 import { CardBrief, SourceButton, SourceNote } from "@/components/card-news/card-brief";
 import { CardSlides } from "@/components/card-news/card-slides";
 import { ShareButtons } from "@/components/card-news/share-buttons";
+import { TitleText } from "@/components/card-news/title-text";
 import { JsonLd } from "@/components/seo/json-ld";
 import { DocHeader } from "@/components/section/doc-header";
 import {
@@ -142,7 +143,7 @@ export default async function CardNewsDetailPage({ params }: Props) {
           CATEGORY_LABEL[card.category] ?? card.category,
           card.source ? card.source.name : "출처 없음",
         ]}
-        title={card.title}
+        title={<TitleText>{card.title}</TitleText>}
         titleWidth="24em"
       />
 
