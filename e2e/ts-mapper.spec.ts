@@ -1,4 +1,8 @@
-/** TypeScript 7.1 콘텐츠 매퍼 해설 글: 오류가 돌아가는 줄, 글자 세는 단위를 착각한 열두 가지 결과 */
+/** TypeScript 7.1 콘텐츠 매퍼 해설 글: 오류가 돌아가는 줄, 글자 세는 단위를 착각한 열두 가지 결과, 내려받는 매퍼 */
+import { spawnSync } from "node:child_process";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { cut, FOUND, inWords, ORIGINAL, PATH_NOTE, PATHS, threadsOf, TRUE_SPOT } from "../src/lib/ts-mapper-path";
 import { BOARD_SUMMARY, bytesOf, FILES, OUTCOMES, rulerOf, trialName, TRIALS, UNITS_NOTE } from "../src/lib/ts-mapper-units";
@@ -19,20 +23,20 @@ const PATH_OUTPUT = {
   verbatim: "messages.toml:1:1 - error TS18073: The content mapper 'ko-messages-mapper' produced a verbatim mapping that does not match the original content (virtual offset 37, original offset 81).",
 };
 
-/** 실험 출력(lab/results/12-unit-matrix.txt)의 자리와 오류 번호. 짝 종류 | 말한 단위 | 센 단위 | 파일 | 첫 오류 */
+/** 실험 출력(lab/results/24-unit-matrix-pretty.txt)의 자리와 오류 번호. 짝 종류 | 말한 단위 | 센 단위 | 파일 | 첫 오류 */
 const MATRIX = `
-verbatim utf-8 utf-16 english (8,1) TS2300
-verbatim utf-16 utf-8 english (8,1) TS2300
-atom utf-8 utf-16 english (8,1) TS2300
-atom utf-16 utf-8 english (8,1) TS2300
-verbatim utf-8 utf-16 korean (1,1) TS18069
-verbatim utf-16 utf-8 korean (1,1) TS18069
-atom utf-8 utf-16 korean (1,1) TS18069
-atom utf-16 utf-8 korean (1,1) TS18069
-verbatim utf-8 utf-16 comment (1,1) TS18069
-verbatim utf-16 utf-8 comment (1,1) TS18073
-atom utf-8 utf-16 comment (1,1) TS18069
-atom utf-16 utf-8 comment (7,9) TS2300
+verbatim utf-8 utf-16 english 8:1 TS2300
+verbatim utf-16 utf-8 english 8:1 TS2300
+atom utf-8 utf-16 english 8:1 TS2300
+atom utf-16 utf-8 english 8:1 TS2300
+verbatim utf-8 utf-16 korean 1:1 TS18069
+verbatim utf-16 utf-8 korean 1:1 TS18069
+atom utf-8 utf-16 korean 1:1 TS18069
+atom utf-16 utf-8 korean 1:1 TS18069
+verbatim utf-8 utf-16 comment 1:1 TS18069
+verbatim utf-16 utf-8 comment 1:1 TS18073
+atom utf-8 utf-16 comment 1:1 TS18069
+atom utf-16 utf-8 comment 7:9 TS2300
 `;
 
 test.describe("도판의 계산", () => {
@@ -61,7 +65,7 @@ test.describe("도판의 계산", () => {
 
   test("열두 칸이 실험 출력과 같다", () => {
     const lines = TRIALS.map(({ file, mix, kind, output }) => {
-      const [, spot, code] = /^messages\.toml(\(\d+,\d+\)): error (TS\d+)/.exec(output)!;
+      const [, spot, code] = /^messages\.toml:(\d+:\d+) - error (TS\d+)/.exec(output)!;
       return `${kind} ${mix.says.toLowerCase()} ${mix.counts.toLowerCase()} ${file.id} ${spot} ${code}`;
     });
     expect([...lines].sort()).toEqual(MATRIX.trim().split("\n").sort());
@@ -155,6 +159,7 @@ test.describe("화면", () => {
           // 짚은 글자가 옆으로 밀지 않아도 보인다
           expect(await path.locator("mark").evaluateAll((marks) => marks.filter((mark) => mark.getBoundingClientRect().right > mark.closest(".tsm-scroll")!.getBoundingClientRect().right + 1).map((mark) => mark.textContent)), name).toEqual([]);
         }
+        expect(await path.locator(".tsm-scroll").evaluateAll((all) => all.map((el) => el.scrollWidth - el.clientWidth)), "도판의 코드가 잘리지 않는다").toEqual([0, 0]);
         const units = page.getByRole("figure", { name: UNITS });
         for (const trial of TRIALS) {
           await units.getByRole("radio", { name: trialName(trial) }).check({ force: true });
@@ -172,7 +177,14 @@ test.describe("글", () => {
   test("일부러 만든 버그라는 것, 하지 않은 것, 원문 링크가 있다", async ({ page }) => {
     await page.goto(POST);
     const prose = page.locator(".lab-prose");
-    for (const text of ["제가 일부러 넣은 버그예요", "돌려 보지 않았어요", "차이라고 할 수 없어요", "ERR_MODULE_NOT_FOUND", "TS18068"]) await expect(prose).toContainText(text);
+    const limits = [
+      "제가 일부러 넣은 버그예요", "실제로 쓰이는 매퍼에서 찾은 것은 아니에요", "열두 칸 가운데 조용히 틀린 것은 하나예요", "그 줄을 지우니 위치가 파일 끝을 넘어 거절됐어요",
+      "영어라서 안전한 것은 아니에요", "자바스크립트는 나오지 않았어요", "ERR_MODULE_NOT_FOUND", "--runExternalCode", "설정은 처음부터 켜져 있어요", "TS18068",
+      "차이라고 할 수 없어요", "하는 일이 거의 없는 매퍼를 다른 작업도 돌아가는 인텔 맥 한 대에서", "TOML의 일부만 읽고", "TypeScript 7.1.2에서 돌렸어요", "직접 눌러 보지 않았어요", "돌려 보지 않았어요",
+    ];
+    for (const text of limits) await expect(prose).toContainText(text);
+    // declaration 을 켜면 선언 파일은 나오므로 "타입 검사에만"이라고 쓰면 틀린다
+    await expect(page.locator("main")).not.toContainText("타입 검사에만");
     await expect(prose.locator('a[href="https://www.typescriptlang.org/docs/handbook/content-mappers/introduction.html"]').first()).toBeVisible();
     await expect(prose).not.toContainText("**");
     const logo = prose.getByRole("img", { name: "TypeScript 로고" });
@@ -194,7 +206,44 @@ test.describe("글", () => {
     // 리더에서는 도판 대신 같은 값의 표를 준다
     const rss = await (await request.get("/rss.xml")).text();
     const item = rss.split("<item>").find((part) => part.includes(`<link>${PRODUCTION_ORIGIN}${POST}</link>`)) ?? "";
-    for (const text of [PATH_NOTE, UNITS_NOTE, ...PATHS.map(({ explain }) => explain), `${OUTCOMES.wrong}, (7,9) TS2300`]) expect(item).toContain(text);
+    for (const text of [PATH_NOTE, UNITS_NOTE, ...PATHS.map(({ explain }) => explain), `${OUTCOMES.wrong}, 7행 9열 TS2300`, "자바스크립트는 나오지 않았어요"]) expect(item).toContain(text);
+    expect(item).not.toContain("타입 검사에만");
+  });
+});
+
+/** 내려받은 매퍼에게 표준 입출력으로 묻고 답을 받는다 */
+async function askMapper(code: string, requests: { method: string; params: unknown }[]) {
+  const dir = await mkdtemp(join(tmpdir(), "ts-mapper-"));
+  const file = join(dir, "mapper.js");
+  await writeFile(file, code);
+  const input = requests.map((request, id) => JSON.stringify({ jsonrpc: "2.0", id, ...request })).map((body) => `Content-Length: ${Buffer.byteLength(body)}\r\n\r\n${body}`).join("");
+  const { stdout } = spawnSync(process.execPath, [file], { input, encoding: "utf8", timeout: 10_000 });
+  await rm(dir, { recursive: true });
+  return stdout.split(/Content-Length: \d+\r\n\r\n/).filter(Boolean).map((body) => JSON.parse(body).result);
+}
+
+test.describe("내려받는 매퍼", () => {
+  test("링크를 누르면 저장되고, 글에 실은 부분이 그 파일에 그대로 있으며, 글의 문구를 제자리로 옮긴다", async ({ page }) => {
+    await page.goto(POST);
+    const waiting = page.waitForEvent("download");
+    await page.locator(".lab-prose").getByRole("link", { name: "mapper.js" }).click();
+    const download = await waiting;
+    expect(download.suggestedFilename()).toBe("mapper.js");
+    const code = await readFile(await download.path(), "utf8");
+    const blocks = [...(await readFile(`content/blog/${SLUG}.mdx`, "utf8")).matchAll(/```(\w+)\n([^]*?)```/g)];
+    const block = (lang: string) => blocks.find(([, name]) => name === lang)![2];
+    const squash = (text: string) => text.replace(/\s+/g, " ").trim();
+    expect(squash(code)).toContain(squash(block("js")));
+
+    const content = block("toml");
+    const [hello, { text, mappings }] = await askMapper(code, [{ method: "initialize", params: {} }, { method: "transform", params: { content } }]);
+    expect(hello.positionEncoding).toBe("utf-16");
+    expect(squash(text)).toBe(squash(block("ts")));
+    const pairs = (mappings as number[][]).map(([from, length, to, size]) => [text.slice(from, from + length), content.slice(to, to + size)]);
+    expect(pairs.map(([virtual]) => virtual)).toEqual(["cart", "empty", '"장바구니가 비어 있어요"', "pay", '"결제하기"']);
+    for (const [virtual, original] of pairs) expect(virtual).toBe(original);
+    // 글에 적은 "원본의 26번째 글자"
+    expect(mappings[1][2] + 1).toBe(26);
   });
 });
 

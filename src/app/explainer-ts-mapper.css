@@ -15,6 +15,12 @@
 .tsm-lines li[data-here]::before { font-weight: 700; color: var(--do-on-primary); background: var(--do-primary); }
 .tsm-desk mark, .tsm-pointed mark { padding: 0.125rem 0; font-weight: 700; color: var(--do-on-primary); background: var(--do-primary); }
 .tsm-threads { display: none; }
+/* 좁은 화면에는 실이 없으니 줄 높이를 맞출 까닭이 없다. 긴 줄은 자르지 않고 다음 줄로 넘긴다 */
+@media (max-width: 719.98px) {
+	.tsm-lines { min-width: 0; }
+	.tsm-lines li { height: auto; min-height: var(--row); align-items: stretch; }
+	.tsm-lines code { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+}
 @media (min-width: 720px) {
 	.tsm-desk { grid-template-columns: minmax(0, 1fr) 2.25rem minmax(0, 1.18fr); gap: 0; align-items: start; }
 	.tsm-threads { display: block; width: 100%; height: calc(var(--row) * 11); margin-top: calc(var(--head) + 1.5px); overflow: visible; }

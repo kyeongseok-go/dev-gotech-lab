@@ -92,6 +92,6 @@ export function cut(line: string, { column }: Spot, length: number): readonly [s
 }
 
 export const inWords = ({ line, column }: Spot) => `${line}행 ${column}열`;
-export const PATH_NOTE = "TypeScript 7.1.2에서 직접 돌린 결과예요. 12칸은 제가 일부러 민 값이에요. 파일 경로는 줄였고, 같은 원인으로 나온 나머지 오류 두 줄은 뺐어요.";
+export const PATH_NOTE = "TypeScript 7.1.2에서 직접 돌린 결과예요. 12칸은 제가 일부러 민 값이에요. 파일 경로는 줄였어요. 거절된 경우를 빼면 같은 원인의 오류가 두 줄씩 더 나와요.";
 export const PATH_COLUMNS = ["위치 짝", "tsc가 적은 자리", "결과"];
 export const pathRow = ({ id, name, reported, explain }: Path) => [name, id === "verbatim" ? `${inWords(reported)}, 거절` : inWords(reported), explain];

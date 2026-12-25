@@ -65,6 +65,8 @@ const defaultComponents = {
       className="prose-link"
       target={props.href?.startsWith("http") ? "_blank" : undefined}
       rel={props.href?.startsWith("http") ? "noopener noreferrer" : undefined}
+      // 글에 딸린 코드 파일은 열지 않고 저장한다. 열면 글자 인코딩 표시가 없어 한글 주석이 깨진다
+      download={props.href?.startsWith("/files/") || undefined}
       {...props}
     />
   ),
