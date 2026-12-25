@@ -47,13 +47,21 @@ S1 메타데이터 (yt-dlp + 댓글)
 
 ## 핵심 기술 결정
 
-**DB 체크포인트 복구** — Celery 태스크 실패 시 처음부터 다시 돌리지 않고 PostgreSQL JSONB에 저장된 체크포인트에서 해당 Stage만 재실행합니다.
+### DB 체크포인트 복구
 
-**actual_duration 타이밍 앵커** — S5에서 실제 음성 길이를 확정하면 이후 자막·타임라인·렌더 단계 모두 이 값을 절대 기준으로 삼아 추정치 불일치를 흡수합니다.
+Celery 태스크 실패 시 처음부터 다시 돌리지 않고 PostgreSQL JSONB에 저장된 체크포인트에서 해당 Stage만 재실행합니다.
 
-**TTS 어댑터 분리** — `BaseTTSClient` 추상화 위에 ElevenLabs(ko, 유료)와 Edge TTS(en, 무료)를 교체 가능하게 분리해 월 비용 상한을 제어합니다.
+### actual_duration 타이밍 앵커
 
-**Veo 수동 개입 설계** — Veo는 10 RPM 한계가 있어 완전 자동화 대신 `STAGE_6_WAITING` 상태로 일시중단 → 수동 업로드 → resume 흐름으로 실용성을 우선했습니다.
+S5에서 실제 음성 길이를 확정하면 이후 자막·타임라인·렌더 단계 모두 이 값을 절대 기준으로 삼아 추정치 불일치를 흡수합니다.
+
+### TTS 어댑터 분리
+
+`BaseTTSClient` 추상화 위에 ElevenLabs(ko, 유료)와 Edge TTS(en, 무료)를 교체 가능하게 분리해 월 비용 상한을 제어합니다.
+
+### Veo 수동 개입 설계
+
+Veo는 10 RPM 한계가 있어 완전 자동화 대신 `STAGE_6_WAITING` 상태로 일시중단 → 수동 업로드 → resume 흐름으로 실용성을 우선했습니다.
 
 ## 트러블슈팅
 
