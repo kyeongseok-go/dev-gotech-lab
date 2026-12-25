@@ -84,9 +84,13 @@ test("요점이 있으면 요약 나머지를 슬라이드에서 되풀이하지
 });
 
 test("영어 원문에서 온 숫자는 둘레 낱말만 우리말로 바꾼다", () => {
-  expect(["more than 7,000", "3 points", "up to 20%", "about $5", "12 percent", "$2.50", "1.2 million", "about 40cm", "~15 months", "14-day", "24h", "5,311 tokens", "3x"].map(koreanValue)).toEqual([
-    "7,000 넘게", "3점", "최대 20%", "약 $5", "12%", "$2.50", "1.2 million", "약 40cm", "약 15개월", "14일", "24시간", "5,311토큰", "3x",
+  expect(["more than 7,000", "3 points", "up to 20%", "about $5", "12 percent", "$2.50", "1.2 million", "about 40cm", "~15 months", "14-day", "24h", "5,311 tokens", "above 80%", "3x", "2-3x", "30 seconds", "12 authors", "1,507 tasks", "10억 USD"].map(koreanValue)).toEqual([
+    "7,000 넘게", "3점", "최대 20%", "약 $5", "12%", "$2.50", "1.2 million", "약 40cm", "약 15개월", "14일", "24시간", "5,311토큰", "80% 넘게", "3배", "2-3배", "30초", "12명", "1,507개", "10억 달러",
   ]);
+  // 토큰이라고 적혀 있을 때만 토큰이라고 쓴다
+  expect(["$0.10/million", "$1.50/1M", "$15.00/MTok"].map(koreanValue)).toEqual(["100만당 $0.10", "100만당 $1.50", "100만 토큰당 $15.00"]);
+  // 횟수인지 배수인지 갈리는 말과 이름에 붙은 글자는 그대로 둔다
+  expect(["2.5 times", "163 tok/s", "770B", "1.56TB"].map(koreanValue)).toEqual(["2.5 times", "163 tok/s", "770B", "1.56TB"]);
 });
 
 test("단위 환산은 막대 길이에만 쓰고 같은 단위일 때만 견준다", () => {
@@ -106,6 +110,6 @@ test("모든 카드: 2장 이상이고, 도판의 숫자는 그 카드 데이터
     const fig = slides.find((s) => s.key === "numbers")?.figure;
     if (!fig) continue;
     const values = fig.kind === "multiple" ? [fig.row.value] : "rows" in fig ? fig.rows.map((r) => r.value) : [];
-    for (const v of values) expect(raw, `#${item.id} ${v}`).toContain(v.replace(/^(?:최대|약) | 넘게$/g, "").replace(/(?<=\d)(?:점|%|분|시간|일|주|개월|년|행|개|토큰|센트|명)$/, ""));
+    for (const v of values) expect(raw, `#${item.id} ${v}`).toContain(v.replace(/^(?:최대|약|100만당|100만 토큰당) | 넘게$|(?<=억) 달러$/g, "").replace(/(?<=\d)(?:점|%|초|분|시간|일|주|개월|년|행|개|토큰|센트|명|배)$/, ""));
   }
 });

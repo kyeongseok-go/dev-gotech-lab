@@ -128,15 +128,20 @@ export function findNumbers(sentences: string[], context = ""): NumberFact[] {
 
 /** 영어 원문에서 온 값의 둘레 낱말만 우리말로 바꾼다. 숫자와 단위 크기는 건드리지 않는다 */
 const KOREAN_VALUE: [pattern: RegExp, korean: string][] = [
-  [/^(?:more than|over)\s+(.+)$/i, "$1 넘게"],
+  [/^(?:more than|over|above)\s+(.+)$/i, "$1 넘게"],
   [/^up to\s+(.+)$/i, "최대 $1"],
   [/^(?:about|around|approximately)\s+(.+)$/i, "약 $1"],
   [/^~\s?(\d.*)$/, "약 $1"],
+  // 토큰 값인지는 원문에 적혀 있을 때만 말한다
+  [/^(\$[\d.,]+)\/MTok$/, "100만 토큰당 $1"],
+  [/^(\$[\d.,]+)\/(?:million|1M)$/, "100만당 $1"],
+  [/^([\d.,]+(?:-[\d.,]+)?)x$/, "$1배"],
+  [/^(.+억) USD$/, "$1 달러"],
 ];
 /** 숫자 하나 뒤에 붙은 영어 단위 */
 const KOREAN_UNIT: Record<string, string> = {
-  point: "점", percent: "%", minute: "분", hour: "시간", h: "시간", day: "일", week: "주", month: "개월", year: "년",
-  row: "행", comment: "개", token: "토큰", cent: "센트", user: "명",
+  point: "점", percent: "%", second: "초", minute: "분", hour: "시간", h: "시간", day: "일", week: "주", month: "개월", year: "년",
+  row: "행", comment: "개", token: "토큰", cent: "센트", user: "명", author: "명", task: "개",
 };
 
 export function koreanValue(value: string): string {

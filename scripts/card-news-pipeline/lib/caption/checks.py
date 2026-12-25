@@ -1,8 +1,9 @@
-"""코드 검사 7종(Claude 없이 동작).
+"""코드 검사 8종(Claude 없이 동작).
 
 ① evidence 원문 존재  ② 숫자 원문 존재  ③ 25자 이상 연속 겹침
 ④ 과장어 사전          ⑤ 길이 제한
 ⑥ 비교 값이 같은 단위인지  ⑦ 값의 단위·부호가 근거와 같은지
+⑧ 한국어 문장에 영어 단위·날짜, 한자, 작업 메모가 섞였는지
 결과: {"passed": bool, "violations": [{"rule", "field", "detail"}]}
 
 선택 필드(요점·왜 중요한가·숫자·비교)도 똑같이 검사하지만, 끝내 걸리면 카드가 아니라 그 필드만 뺀다(drop_optional).
@@ -25,6 +26,16 @@ RULE_HYPE = "hype_word"
 RULE_LENGTH = "length"
 RULE_SCHEMA = "schema"
 RULE_COMPARE = "comparable"
+RULE_KOREAN = "korean_prose"
+_KOREAN_RULES = (
+    ("영어 날짜", re.compile(r"(?<![A-Za-z])(?:Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.? \d")),
+    # 소문자만 본다 — 제품 이름에 든 Hours, Million 은 건드리지 않는다
+    ("영어 단위", re.compile(r"(?<![A-Za-z])(?:million|billion|trillion)(?![A-Za-z])")),
+    # 0day(아직 막지 못한 취약점)는 보안 용어라 그대로 둔다
+    ("영어 단위", re.compile(r"(?!(?<!\d)0-?day)\d[\s-]?(?:percent|cents?|tokens?|seconds?|minutes?|hours?|days?|weeks?|months?|years?|times)(?![A-Za-z])")),
+    ("한자", re.compile(r"[\u4e00-\u9fff]+")),
+    ("작업 메모", re.compile(r"원문만으로")),
+)
 
 _QUOTES = {
     "‘": "'", "’": "'", "‚": "'", "‛": "'", "′": "'", "`": "'",
@@ -110,8 +121,26 @@ def extract_numbers(text: str) -> list[tuple[str, Decimal, Decimal | None]]:
     return out
 
 
+# 우리말로 옮기면 숫자가 되는 영어 표기. may·march 처럼 다른 뜻이 있는 말은 옆에 날짜가 있을 때만 달로 본다
+_MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+_MONTH_DATE_RE = re.compile(
+    r"(?<![A-Za-z])(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]{0,6}\.? \d"
+    r"|\d(?:st|nd|rd|th)? (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]{0,6}(?![A-Za-z])")
+_MONTH_NAME_RE = re.compile(
+    r"\b(January|February|April|June|July|August|September|October|November|December)\b")
+_PER_MILLION_RE = re.compile(r"(?:/|\bper )\s?(?:1\s?)?(?:million|M|MTok)\b", re.IGNORECASE)
+
+
+def _spelled_values(source: str) -> set[Decimal]:
+    text = normalize(source)
+    names = [m.group(1) or m.group(2) for m in _MONTH_DATE_RE.finditer(text)]
+    names += [m.group(1) for m in _MONTH_NAME_RE.finditer(text)]
+    months = {Decimal(_MONTHS.index(name[:3].lower()) + 1) for name in names}
+    return months | ({Decimal(10**6)} if _PER_MILLION_RE.search(text) else set())
+
+
 def _source_number_values(source: str) -> set[Decimal]:
-    values: set[Decimal] = set()
+    values: set[Decimal] = {v.normalize() for v in _spelled_values(source)}
     for _raw, value, scaled in extract_numbers(source):
         values.add(value.normalize())
         if scaled is not None:
@@ -355,6 +384,18 @@ def check_hype(card: Mapping[str, Any], source: str) -> list[dict[str, str]]:
     return violations
 
 
+def check_korean_prose(card: Mapping[str, Any]) -> list[dict[str, str]]:
+    """독자가 읽는 한국어 문장만 본다. 숫자 칸의 value 는 원문 표기를 지키는 자리라 뺀다."""
+    out = []
+    for field, text in generated_text_fields(card):
+        if field.endswith(".value"):
+            continue
+        hit = next(((name, m) for name, pattern in _KOREAN_RULES if (m := pattern.search(text))), None)
+        if hit:
+            out.append(_v(RULE_KOREAN, field, f"{hit[0]}가 섞임: {hit[1].group(0)}"))
+    return out
+
+
 def _len_check(field: str, text: str, limit: int) -> list[dict[str, str]]:
     n = len(normalize(text))
     return [_v(RULE_LENGTH, field, f"{n}자 > {limit}자")] if n > limit else []
@@ -462,6 +503,7 @@ def run_checks(card: Mapping[str, Any], source: str, limits: Mapping[str, int]) 
     violations += check_overlap(card, source, int(limits.get("overlap_chars", 25)))
     violations += check_hype(card, source)
     violations += check_comparison(card)
+    violations += check_korean_prose(card)
     violations += check_lengths(card, limits)
     return {"passed": not violations, "violations": violations}
 
