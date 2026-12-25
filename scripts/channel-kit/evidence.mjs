@@ -4,6 +4,9 @@ export const EVIDENCE = "evidence";
 export const CUT = "…";
 const COUNT = { min: 6, max: 8 };
 const BARS = { min: 2, max: 3 };
+const FONT_ROWS = 4;
+/** public/fonts 아래의 글꼴 파일만 쓴다 */
+const FONT_FILE = /^[\w-]+\/[\w-]+\.woff2$/;
 /** 공개 저장소에 올라가는 파일이라, 출력에 딸려 온 개인 경로와 내부 주소를 막는다. /tmp/lab/home 처럼 중간에 든 home 은 둔다 */
 const PRIVATE = /(?<![\w.-])\/(?:Users|home)\/[\w.-]+|\b(?:10\.\d+|127\.\d+|192\.168|172\.(?:1[6-9]|2\d|3[01])|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\.\d+\.\d+\b/;
 const COLOR = /^#[0-9a-f]{6}$/i;
@@ -77,7 +80,16 @@ function barsProblems({ rows = [], hot }) {
   ];
 }
 
-const CHECKS = { terminal: screenProblems, config: screenProblems, bars: barsProblems };
+/** 어느 글자가 물드는지는 사람이 marks 에 적고, 정말 그런지는 shoot.mjs 가 찍은 그림에서 확인한다 */
+function fontProblems({ font = "", rows = [] }) {
+  return [
+    ...(FONT_FILE.test(font) ? [] : [`글꼴은 public/fonts 아래의 woff2 파일이어야 합니다: ${font}`]),
+    ...(rows.length && rows.length <= FONT_ROWS ? [] : [`글꼴로 그릴 줄이 ${rows.length}개입니다. 1~${FONT_ROWS}개여야 합니다`]),
+    ...rows.flatMap(({ line, marks }) => (Array.isArray(marks) ? marks.filter((mark) => !mark || !line.text.includes(mark)).map((mark) => `줄에 없는 낱말입니다: ${mark}`) : [`물들 낱말(marks)을 적지 않았습니다: ${line.text}`])),
+  ];
+}
+
+const CHECKS = { terminal: screenProblems, config: screenProblems, bars: barsProblems, font: fontProblems };
 
 function cardProblems({ evidence, end }, outputs, isLast) {
   const ending = isLast && !end ? ["마지막 장에는 글에만 있는 것을 알려 주는 end 가 있어야 합니다"] : [];
@@ -96,7 +108,7 @@ function setProblems({ cards, colors }, outputs) {
   const [cover, ...inner] = cards;
   return [
     ...(cards.length < COUNT.min || cards.length > COUNT.max ? [`${cards.length}장입니다. ${COUNT.min}~${COUNT.max}장이어야 합니다`] : []),
-    ...([colors?.base, colors?.alert].every((c) => COLOR.test(c)) ? [] : ["바탕과 경고의 색은 #RRGGBB 로 적습니다"]),
+    ...([colors?.base, colors?.alert, colors?.cover ?? "#000000"].every((c) => COLOR.test(c)) ? [] : ["바탕과 경고의 색은 #RRGGBB 로 적습니다"]),
     ...(cover?.image || cover?.post_cover ? [] : ["1번 카드: 표지 그림(image 나 post_cover)이 없습니다"]),
     ...inner.flatMap((card, i) => cardProblems(card, outputs, i === inner.length - 1).map((p) => `${i + 2}번 카드: ${p}`)),
   ];

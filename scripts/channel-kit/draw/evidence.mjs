@@ -1,7 +1,9 @@
 /** 증거 카드: 표지는 그림 한 장, 안쪽은 한 장에 한 가지 말과 진짜 화면 하나. 규칙은 ../evidence.mjs 가 본다. */
 import path from "node:path";
 import { amountOf, CUT } from "../evidence.mjs";
-import { fileUrl, page, prop, say } from "./base.mjs";
+import { esc, fileUrl, page, prop, say } from "./base.mjs";
+
+const FONTS = path.resolve(import.meta.dirname, "../../../public/fonts");
 
 const CSS = `
   body { background: var(--ground); color: #fff; }
@@ -20,6 +22,8 @@ const CSS = `
   .bar .name { font-size: 42px; font-weight: 700; } .bar .value { font-size: 64px; line-height: 1; font-weight: 800; letter-spacing: -.03em; }
   .bar i { grid-column: 1 / 3; height: 44px; border-radius: 10px; background: #C9CBC1; } .bar.hot i { background: var(--mark); }
   .bars { padding-bottom: 36px; } .foot { padding: 34px 40px 0; font-size: 38px; font-weight: 600; color: #3E4943; }
+  .type { padding: 30px 40px 40px; font: 84px/1.75 "Evidence Type"; font-palette: light; letter-spacing: normal; color: #17201B; }
+  .type p { white-space: nowrap; } .type .narrow { width: 4.5em; white-space: normal; line-height: 1.5; } .type div + div { border-top: 3px solid #E7E6DD; } .type .narrow { padding: 14px 0; }
   .steps { padding: 14px 40px; } .step { display: flex; align-items: center; gap: 28px; padding: 24px 0; } .step + .step { border-top: 3px solid #E7E6DD; }
   .num { flex: none; width: 64px; height: 64px; border-radius: 50%; background: var(--mark); color: #fff; display: grid; place-items: center; font-size: 38px; font-weight: 800; } .what { font-size: 42px; line-height: 1.36; font-weight: 700; }
   .note { margin-top: 30px; font-size: 40px; line-height: 1.46; font-weight: 600; }
@@ -43,15 +47,24 @@ function bars(evidence) {
 
 const steps = (evidence) => `<div class="steps">${evidence.steps.map((step, i) => `<div class="step">${prop(String(i + 1), "num")}${say(step, "what")}</div>`).join("")}</div>`;
 
-const DRAW = { terminal: screen, config: screen, bars, steps };
+/** 글꼴 파일로 글자를 그대로 그린다. 물든 색도 글꼴이 입히고, 여기서는 색을 더하지 않는다 */
+function type(evidence) {
+  const rows = evidence.rows.map(({ line, marks, isNarrow }) => `<div data-marks="${esc(JSON.stringify(marks))}">${say(line, isNarrow ? "narrow" : "")}</div>`);
+  return `${head(evidence)}<div class="type">${rows.join("")}</div>`;
+}
+
+const DRAW = { terminal: screen, config: screen, bars, steps, font: type };
 
 const cover = ({ image, post_cover }, { assets, postCover }) => (image || post_cover ? `<img class="art ${image ? "" : "post"}" src="${fileUrl(image ? path.join(assets, `${image}.png`) : postCover)}" alt="">` : "");
+
+const fontFace = (font) => (font ? `@font-face { font-family: "Evidence Type"; src: url("${fileUrl(path.join(FONTS, font))}") format("woff2"); }` : "");
 
 /** card.alert 는 바탕까지, evidence.alert 는 표시한 줄만 경고의 색으로 바꾼다 */
 export function evidenceCard(card, { colors, ...place }) {
   const { evidence } = card;
-  const ground = card.alert ? colors.alert : colors.base;
+  const isCover = card.image || card.post_cover;
+  const ground = card.alert ? colors.alert : (isCover && colors.cover) || colors.base;
   const mark = evidence?.alert ? colors.alert : ground;
   const proof = evidence ? `<div><div class="panel">${DRAW[evidence.kind](evidence)}</div>${card.note ? say(card.note, "note") : ""}${card.end ? say(card.end, "end") : ""}</div>` : "";
-  return page({ width: 1080, height: 1350, css: `:root { --ground: ${ground}; --mark: ${mark}; } ${CSS}`, body: `${cover(card, place)}<div class="card"><div>${say(card.title, "fit", "--max:98")}${say(card.body, "body")}</div>${proof}</div>` });
+  return page({ width: 1080, height: 1350, css: `:root { --ground: ${ground}; --mark: ${mark}; } ${fontFace(evidence?.font)} ${CSS}`, body: `${cover(card, place)}<div class="card"><div>${say(card.title, "fit", "--max:98")}${say(card.body, "body")}</div>${proof}</div>` });
 }

@@ -8,6 +8,7 @@ const line = (text) => ({ text, from: ["f"] });
 const terminal = (given) => ({ kind: "terminal", env: line("리눅스 컨테이너, tool 1.2.0"), output: "run", show: ["$ show a", "바뀜"], hot: "바뀜", ...given });
 const config = (given) => terminal({ kind: "config", file: "tool.toml", show: ["…", "[tool]", 'mode = "copy"'], hot: 'mode = "copy"', ...given });
 const bars = (given) => ({ kind: "bars", env: line("맥에서 설치"), rows: [{ label: line("1.1.0"), value: line("40MB") }, { label: line("1.2.0"), value: line("10MB") }], hot: "1.2.0", ...given });
+const font = (given) => ({ kind: "font", env: line("이 카드의 글자를 그 글꼴로 그렸어요"), font: "sangtu-mark/SangtuMark.woff2", rows: [{ line: line("다양한 색"), marks: ["다양한"] }, { line: line("다양한데 비싼 색"), marks: [] }], ...given });
 const card = (evidence) => ({ title: line("제목"), body: line("설명"), evidence });
 
 /** 규칙을 모두 지키는 여섯 장. 둘째 장의 증거만 바꿔 가며 시험한다 */
@@ -21,6 +22,10 @@ test("출력에 있는 줄만 차례대로 보이면 통과한다", () => {
   assert.equal(problemsOf(), "");
   assert.equal(problemsOf(terminal({ show: ["$ change a", "…", "$ show a", "바뀜"] })), "");
   assert.equal(problemsOf(terminal({ show: ["$ show a", "처음", "$ change a", "…"], hot: "처음" })), "");
+});
+
+test("글꼴로 그리는 줄은 물들 낱말을 적으면 통과한다", () => {
+  assert.equal(problemsOf(font()), "");
 });
 
 test("증거 카드가 없는 원본에는 아무 말도 하지 않는다", () => {
@@ -50,6 +55,11 @@ for (const [name, evidence, expected] of [
   ["강조한 줄이 둘인 화면", terminal({ show: ["$ show a", "처음", "…", "$ show a", "바뀜"], hot: "$ show a" }), /줄 하나/],
   ["단위가 다른 막대", bars({ rows: [{ label: line("1.1.0"), value: line("40MB") }, { label: line("1.2.0"), value: line("10초") }] }), /단위/],
   ["숫자가 아닌 막대", bars({ rows: [{ label: line("1.1.0"), value: line("많아요") }, { label: line("1.2.0"), value: line("10MB") }] }), /단위/],
+  ["줄에 없는 낱말을 물들었다고 한 글꼴", font({ rows: [{ line: line("다양한 색"), marks: ["이처럼"] }] }), /줄에 없는 낱말입니다: 이처럼/],
+  ["물들 낱말을 적지 않은 글꼴", font({ rows: [{ line: line("다양한 색") }] }), /물들 낱말\(marks\)/],
+  ["줄이 없는 글꼴", font({ rows: [] }), /글꼴로 그릴 줄이 0개/],
+  ["저장소 밖의 글꼴", font({ font: "../../secret.woff2" }), /public\/fonts/],
+  ["환경 표시가 없는 글꼴", font({ env: undefined }), /어디서 돌린 무엇인지/],
   ["모르는 증거", { kind: "photo", env: line("맥") }, /모르는 증거입니다: photo/],
   ["증거가 없는 안쪽 장", undefined, /2번 카드: 증거가 없습니다/],
   ["안쪽 장에 놓인 순서", { kind: "steps", steps: [line("하나"), line("둘")] }, /마지막 장에만/],
@@ -62,6 +72,7 @@ test("장수, 표지 그림, 마지막 장의 안내, 색을 확인한다", () =
   assert.match(problemsOf(terminal(), { cards: [...cards.slice(0, -1), cards[1]] }), /마지막 장에는 글에만 있는 것/);
   assert.match(problemsOf(terminal(), { colors: { base: "green", alert: "#D4332E" } }), /색은 #/);
   assert.match(problemsOf(terminal(), { colors: undefined }), /색은 #/);
+  assert.match(problemsOf(terminal(), { colors: { base: "#047F4C", alert: "#D4332E", cover: "navy" } }), /색은 #/);
 });
 
 test("저장된 출력에 든 개인 경로와 내부 주소는 막고, 컨테이너의 경로는 둔다", () => {

@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 import { page, prop, say } from "../draw/base.mjs";
+import { evidenceCard } from "../draw/evidence.mjs";
 import { jpegSize } from "../rules.mjs";
 import { shoot } from "../shoot.mjs";
 
@@ -27,4 +28,27 @@ test("그림 검사는 읽을 수 없거나 근거 없는 글을 찾아낸다", 
   ]);
   assert.deepEqual(problems.map((p) => p.split(": ").slice(0, 2).join(": ")), ["작음: 글자가 작습니다", "넘침: 글이 가장자리에 걸립니다", "겹침: 글이 서로 겹칩니다", "모름: 근거 표시가 없는 글입니다", "잘림: 글이 가장자리에 걸립니다"]);
   assert.deepEqual(jpegSize(readFileSync(good.file)), SIZE);
+});
+
+test("글꼴 카드는 찍은 그림에서 물든 글자를 세어, 적은 것과 다르면 멈춘다", async () => {
+  const rows = (...list) => list.map(([text, marks, isNarrow]) => ({ line: { text }, marks, isNarrow }));
+  const card = (name, list) => ({
+    ...SIZE,
+    name,
+    file: path.join(folder, `${name}.jpg`),
+    html: evidenceCard({ title: { text: "제목" }, body: { text: "설명" }, evidence: { kind: "font", font: "sangtu-mark/SangtuMark.woff2", env: { text: "머리" }, rows: list } }, { colors: { base: "#22408C", alert: "#D4332E" } }),
+  });
+  const problems = await shoot([
+    card("맞음", rows(["이처럼 작은 글꼴", ["이처럼"]], ["고양이처럼 작은 글꼴", []], ["이를 통해 배워요", ["이를 통해"]])),
+    card("줄바뀜", rows(["사용자 또한 많아요", []], ["사용자 또한 많아요", ["또한"], true])),
+    card("더적음", rows(["고양이처럼 작은 글꼴", ["이처럼"]])),
+    card("덜적음", rows(["다양한 색", []])),
+    card("넘침", rows(["다양한 색을 아주 길게 늘어놓은 한 줄이에요", ["다양한"]])),
+  ]);
+  assert.deepEqual(problems, [
+    "더적음: 물든 글자가 적은 것과 다릅니다: 고양이처럼 작은 글꼴 (적은 것: 이처럼, 그림: 없음)",
+    "덜적음: 물든 글자가 적은 것과 다릅니다: 다양한 색 (적은 것: 없음, 그림: 다양한)",
+    "넘침: 글꼴로 그린 줄이 판을 넘칩니다: 다양한 색을 아주 길게 늘어놓은 한 줄이에요",
+    "넘침: 글이 가장자리에 걸립니다: 다양한 색을 아주 길게 늘어놓은 한 줄이에요",
+  ]);
 });

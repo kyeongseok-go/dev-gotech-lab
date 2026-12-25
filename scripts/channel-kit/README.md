@@ -54,16 +54,18 @@ node scripts/channel-kit/build.mjs <글 slug> --home <작업 폴더> --draft   #
 
 ## 증거 카드
 
-직접 돌린 결과가 있는 글을 위한 6~8장 묶음입니다. 인스타그램과 유튜브 게시물에 같은 그림을 씁니다. `instagram`에 `id`가 `evidence`인 묶음을 두면 `draw/evidence.mjs`가 그립니다. 보여 줄 화면이 없거나, 있는 출력이 설명하려고 만든 모형의 글뿐인 글에는 쓰지 않습니다. 보기: `stories/uv-content-addressed-cache-explained.json`, `stories/apple-first-certificate-explained.json`
+직접 돌린 결과가 있는 글을 위한 6~8장 묶음입니다. 인스타그램과 유튜브 게시물에 같은 그림을 씁니다. `instagram`에 `id`가 `evidence`인 묶음을 두면 `draw/evidence.mjs`가 그립니다. 보여 줄 화면이 없거나, 있는 출력이 설명하려고 만든 모형의 글뿐인 글에는 쓰지 않습니다. 보기: `stories/uv-content-addressed-cache-explained.json`(터미널), `stories/font-that-reads-sentences-explained.json`(글꼴), `stories/apple-first-certificate-explained.json`(틀 시험용)
 
 | 자리 | 내용 |
 |---|---|
 | `outputs.<이름>` | `lines`는 저장된 출력을 고치지 않고 통째로 옮긴 줄 목록, `labels`는 그 가운데 명령이 아니라 스크립트가 찍은 구분 줄 |
-| `colors` | `base`(바탕)와 `alert`(조심할 장) 두 색. 흰 글씨가 읽히는 색을 고릅니다 |
+| `colors` | `base`(바탕)와 `alert`(조심할 장) 두 색. 흰 글씨가 읽히는 색을 고릅니다. 표지 그림의 바탕과 이으려면 `cover`도 적습니다 |
 | 첫 카드 | `image`(`<작업 폴더>/assets/<id>/`의 PNG, 위쪽을 비운 세로 그림) 또는 `post_cover: true`(글의 대표 그림을 아래에 놓음) |
 | 안쪽 카드 | `title`, `body`, `evidence`와 선택인 `note`. `alert: true`면 바탕이 조심하는 색으로 바뀝니다 |
-| `evidence` | `kind`는 `terminal`, `config`(`file`도 적음), `bars`(`rows`의 `label`과 `value`, 선택인 `foot`). 모두 `env`(어디서 돌린 무엇인지)와 `hot`(색으로 표시할 줄 하나)이 있어야 합니다. `terminal`과 `config`는 `output`과 `show`(보일 줄)도 적습니다 |
+| `evidence` | `kind`는 `terminal`, `config`(`file`도 적음), `bars`(`rows`의 `label`과 `value`, 선택인 `foot`), `font`(아래). 모두 `env`(어디서 돌린 무엇인지)가 있어야 하고, `font`가 아니면 `hot`(색으로 표시할 줄 하나)도 적습니다. `terminal`과 `config`는 `output`과 `show`(보일 줄)도 적습니다 |
 | 마지막 카드 | `end`(글에만 있는 것)를 꼭 적습니다. 증거 대신 `kind: "steps"`로 순서를 둘 수 있습니다 |
+
+`font`는 글꼴이 스스로 한 일을 보여 줍니다. `font`에 `public/fonts/` 아래의 파일을, `rows`에 그릴 줄(`line`), 물들 낱말(`marks`, 없으면 빈 목록), 좁은 칸에서 줄을 바꿀지(`isNarrow`)를 적습니다. 카드는 그 글꼴 파일로 글자를 그리기만 하고 색은 더하지 않습니다.
 
 출력을 다른 파일로 두지 않고 원본 JSON 에 넣은 까닭은, 카드와 근거가 한 파일로 함께 움직여 따로 놀지 않고 `stories/`를 읽는 다른 코드를 바꾸지 않아도 되기 때문입니다.
 
@@ -73,6 +75,7 @@ node scripts/channel-kit/build.mjs <글 slug> --home <작업 폴더> --draft   #
 - 건너뛴 줄, 앞뒤로 잘린 결과를 `…`로 표시하지 않았거나, `…` 때문에 다른 명령의 결과가 앞 명령의 것처럼 보일 때
 - `env`가 없거나, 출력에 기록이 없는 버전을 적었을 때
 - 출력에 개인 경로나 내부 주소가 들어 있을 때
+- 찍은 그림에서 색이 있는 글자가 `marks`에 적은 것과 다르거나, 글꼴로 그린 줄이 판을 넘칠 때
 - 어느 장이든 위아래 135px 안에 글이 들어갔을 때. 유튜브 목록은 가운데 정사각으로 자릅니다.
 
 막대의 길이는 적힌 값에서 계산합니다. 막대의 값은 저장된 출력이 아니라 글의 근거 문장과 견줍니다.

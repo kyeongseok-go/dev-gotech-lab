@@ -46,6 +46,42 @@ function inspect({ sizes, minFont, edge, safe }) {
   return problems;
 }
 
+/** 글자 칸에서 색이 있는 화소가 이만큼이면 물든 글자로 본다. 이웃 글자에서 번진 한두 줄은 넘긴다 */
+const TINT = { spread: 70, share: 0.04 };
+
+/** 브라우저 안에서 돈다. 찍은 그림에서 글꼴이 물들인 글자를 찾아 marks 와 견준다 */
+async function inspectMarks({ png, tint }) {
+  const image = new Image();
+  image.src = `data:image/png;base64,${png}`;
+  await image.decode();
+  const canvas = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height });
+  const pen = canvas.getContext("2d", { willReadFrequently: true });
+  pen.drawImage(image, 0, 0);
+  const isTinted = ({ left, top, width, height }) => {
+    const { data } = pen.getImageData(Math.round(left), Math.round(top), Math.max(1, Math.round(width)), Math.max(1, Math.round(height)));
+    let count = 0;
+    for (let i = 0; i < data.length; i += 4) if (Math.max(data[i], data[i + 1], data[i + 2]) - Math.min(data[i], data[i + 1], data[i + 2]) > tint.spread) count += 1;
+    return count > (data.length / 4) * tint.share;
+  };
+  return [...document.querySelectorAll("[data-marks]")].flatMap((row) => {
+    const marks = JSON.parse(row.dataset.marks);
+    const node = row.querySelector("[data-line]").firstChild;
+    const text = node.textContent;
+    const boxes = [...text].map((char, i) => {
+      const range = document.createRange();
+      range.setStart(node, i);
+      range.setEnd(node, i + 1);
+      return range.getBoundingClientRect();
+    });
+    if (boxes.some((box) => box.right > row.getBoundingClientRect().right)) return [`글꼴로 그린 줄이 판을 넘칩니다: ${text}`];
+    const expected = new Set(marks.flatMap((mark) => [...mark].map((_, i) => text.indexOf(mark) + i)));
+    const isWrong = [...text].some((char, i) => char.trim() && isTinted(boxes[i]) !== expected.has(i));
+    if (!isWrong) return [];
+    const seen = [...text].map((char, i) => (char.trim() && isTinted(boxes[i]) ? char : " ")).join("").trim().replace(/\s+/g, " ");
+    return [`물든 글자가 적은 것과 다릅니다: ${text} (적은 것: ${marks.join(", ") || "없음"}, 그림: ${seen || "없음"})`];
+  });
+}
+
 /**
  * jobs: [{ name, file, html, width, height, safe }]. safe 는 정사각으로 잘려도 남아야 하는 위아래 여백(px).
  * 브라우저 하나로 차례대로 찍는다.
@@ -64,12 +100,14 @@ export async function shoot(jobs) {
       const ready = await tab.evaluate(async () => {
         await document.fonts.ready;
         await Promise.all([...document.images].map((image) => image.decode().catch(() => {})));
-        return { font: [...document.fonts].some((f) => f.family.includes("Pretendard") && f.status === "loaded"), images: [...document.images].every((i) => i.naturalWidth > 0) };
+        return { broken: [...document.fonts].some((f) => f.status === "error"), marks: Boolean(document.querySelector("[data-marks]")), font: [...document.fonts].some((f) => f.family.includes("Pretendard") && f.status === "loaded"), images: [...document.images].every((i) => i.naturalWidth > 0) };
       });
       if (!ready.font) throw new Error("글꼴(Pretendard)을 받지 못했습니다. 인터넷 연결을 확인하고 다시 실행하세요.");
+      if (ready.broken) problems.push(`${name}: 글꼴 파일을 읽지 못했습니다`);
       if (!ready.images) problems.push(`${name}: 그림 파일을 읽지 못했습니다`);
       const found = await tab.evaluate(inspect, { sizes: TITLE_SIZES, minFont: MIN_FONT, edge: EDGE, safe });
-      problems.push(...found.map((p) => `${name}: ${p}`));
+      const marked = ready.marks ? await tab.evaluate(inspectMarks, { png: (await tab.screenshot()).toString("base64"), tint: TINT }) : [];
+      problems.push(...[...marked, ...found].map((p) => `${name}: ${p}`));
       await tab.screenshot({ path: file, type: "jpeg", quality: QUALITY });
     }
   } finally {

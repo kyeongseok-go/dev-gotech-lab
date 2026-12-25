@@ -39,7 +39,9 @@ const sheetsOf = ({ sheets, compare, myths }) => (sheets ? sheets.map((s) => [s,
 
 const hashtags = (tags) => tags.map((t) => `#${t}`).join(" ");
 const number = (i) => `${String(i + 1).padStart(2, "0")}.jpg`;
-const altOf = (card) => [...linesOf(card).map((l) => l.text.replace(/\n/g, " ")), ...(card.evidence?.show ?? []).filter(Boolean)].join(" ");
+/** 색을 못 보는 사람에게 글꼴 카드에서 물든 낱말을 말로 알려 준다 */
+const marksOf = ({ evidence }) => (evidence?.kind === "font" ? [`물든 낱말: ${evidence.rows.flatMap((row) => row.marks).join(", ") || "없음"}`] : []);
+const altOf = (card) => [...linesOf(card).map((l) => l.text.replace(/\n/g, " ")), ...(card.evidence?.show ?? []).filter(Boolean), ...marksOf(card)].join(" ");
 const FOLDERS = { instagram: (sets) => sets.map((s) => `instagram/${s.id}`), threads: () => ["threads/link", "threads/images"], naver: () => ["naver"], youtube: () => ["youtube"] };
 
 function load(slug, drafts = "") {
