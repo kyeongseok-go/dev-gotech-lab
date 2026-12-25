@@ -1,7 +1,7 @@
 "use client";
 
 import { type CSSProperties, useEffect, useRef, useState } from "react";
-import { explainFix, FIX_COLUMNS, fixesOf, fixRows, inSeconds, nextFix, type Take, TAKES, textAt, viewAt } from "@/lib/asr-live";
+import { explainFix, explainHeard, FIX_COLUMNS, fixesOf, fixRows, inSeconds, nextFix, type Take, TAKES, textAt, viewAt } from "@/lib/asr-live";
 import { LIVE_NOTE, VOICE_CREDIT } from "@/lib/asr-takes";
 import { RadioChips } from "./radio-chips";
 
@@ -67,6 +67,8 @@ export function HearAndFix() {
   const [time, setTime] = useState(fixesOf(take)[0].at);
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasFailed, setHasFailed] = useState(false);
+  /** 방금 소리를 들었으면 고친 자리뿐 아니라 들은 데까지의 글자도 알린다 */
+  const [hasHeard, setHasHeard] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
@@ -88,6 +90,7 @@ export function HearAndFix() {
   const moveTo = (next: number) => {
     stop();
     setHasFailed(false);
+    setHasHeard(false);
     setTime(next);
   };
   const pick = (id: string) => {
@@ -105,15 +108,20 @@ export function HearAndFix() {
     if (!player.paused) return stop();
     player.currentTime = 0;
     setHasFailed(false);
+    setHasHeard(true);
+    setIsPlaying(true);
     setTime(window.matchMedia(REDUCED_MOTION).matches ? take.seconds : 0);
     try {
       await player.play();
-      setIsPlaying(true);
-    } catch {
+    } catch (error) {
+      // 틀자마자 멈추면 브라우저가 AbortError 를 낸다. 실패가 아니다
+      if (error instanceof DOMException && error.name === "AbortError") return;
       setHasFailed(true);
       finish();
     }
   };
+  const shown = hasFailed ? "소리를 틀지 못했어요. 물결을 끌면 글자는 그대로 볼 수 있어요." : explainFix(take, time);
+  const spoken = hasHeard && !hasFailed ? explainHeard(take, time) : shown;
 
   return (
     <figure className="my-8 border border-hairline" aria-label="소리를 들으며 글자를 고치는 순간 보기">
@@ -127,7 +135,11 @@ export function HearAndFix() {
         <button type="button" className="stage-control" onClick={() => moveTo(nextFix(take, time).at)}>다음에 고친 순간</button>
         <audio ref={audio} src={take.audio} preload="none" onEnded={finish} />
       </div>
-      <p role="status" className="ear-status">{hasFailed ? "소리를 틀지 못했어요. 물결을 끌면 글자는 그대로 볼 수 있어요." : explainFix(take, time)}</p>
+      {/* 소리를 트는 동안에는 알림 자리를 비워, 화면 읽기 프로그램의 말이 들려주는 소리와 겹치지 않게 한다 */}
+      <p className="ear-status">
+        <span aria-hidden>{shown}</span>
+        <span role="status" className="sr-only">{isPlaying ? "" : spoken}</span>
+      </p>
       <FixTable />
       <p className="border-t border-hairline px-4 py-3 text-sm leading-relaxed text-on-surface-muted">{LIVE_NOTE} 음성: <a href={VOICE_CREDIT.href} className="underline underline-offset-2">{VOICE_CREDIT.name}</a>, <a href={VOICE_CREDIT.licenseHref} className="underline underline-offset-2">{VOICE_CREDIT.license}</a>. {VOICE_CREDIT.change}</p>
     </figure>

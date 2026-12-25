@@ -69,6 +69,7 @@ function FeedUnitBoard() {
       <table>
         <thead><tr>{UNITS_COLUMNS.map((name) => <th key={name}>{name}</th>)}</tr></thead>
         <tbody>{UNIT_TRIALS.map((trial) => <tr key={trial.key}>{unitsRow(trial).map((cell, i) => <td key={UNITS_COLUMNS[i]}>{cell}</td>)}</tr>)}</tbody>
+      </table>
     </>
   );
 }

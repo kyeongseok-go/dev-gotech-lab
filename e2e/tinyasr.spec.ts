@@ -1,7 +1,7 @@
 /** TinyASR 해설 글: 소리를 들으며 글자를 고치는 순간, 채점 규칙에 따라 달라지는 점수 */
 import { existsSync, statSync } from "node:fs";
 import { gzipSync } from "node:zlib";
-import { explainFix, fixAt, fixesOf, fixRows, inSeconds, nextFix, TAKES, textAt, TRACE_SECONDS, viewAt } from "../src/lib/asr-live";
+import { explainFix, explainHeard, fixAt, fixesOf, fixRows, inSeconds, nextFix, TAKES, textAt, TRACE_SECONDS, viewAt } from "../src/lib/asr-live";
 import { LIVE_NOTE } from "../src/lib/asr-takes";
 import { errorsIn, grade, lengthOf, readingsOf } from "../src/lib/asr-score";
 import { COMBOS, explainScore, MODELS, percent, RULE_NAMES, SAMPLES, SCORE_NOTE, scoreRows, totalOf } from "../src/lib/asr-totals";
@@ -43,6 +43,8 @@ test.describe("고친 순간의 계산", () => {
     expect(viewAt(take, 3)).toEqual({ kept: "큰", erased: "습관", written: "숲이 없", rest: "" });
     expect(viewAt(take, 3 + TRACE_SECONDS).erased).toBe("");
     expect(textAt(take, 0.5)).toBe("");
+    expect(explainHeard(take, 2.5)).toBe("2.5초까지 들은 글자: “큰 습관” 아직 고친 글자가 없어요.");
+    expect(explainHeard(take, 0.5)).toBe("0.5초까지 들은 글자: 아직 없음");
     expect(explainFix(take, 0.5)).toBe("아직 고친 글자가 없어요.");
     expect(explainFix(take, 4)).toBe("3.0초에 고친 글자: “습관” → “숲이 없”");
     const cut = { ...take, shots: [{ at: 1, text: "큰 숲. 큰" }, { at: 2, text: "큰 숲." }] };
@@ -165,6 +167,47 @@ test.describe("고치는 순간 도판", () => {
     // 문장을 바꾸면 그 문장의 소리로 바뀐다
     await lab.getByRole("radio", { name: TAKES[1].name }).check({ force: true });
     await expect(lab.locator("audio")).toHaveAttribute("src", TAKES[1].audio);
+  });
+
+  test("소리를 트는 동안에는 화면 읽기에 끼어들지 않고, 멈추면 들은 데까지의 결과를 알린다", async ({ page }) => {
+    await page.goto(POST);
+    await waitForHydration(page);
+    const lab = page.getByRole("figure", { name: HEAR });
+    const status = lab.getByRole("status");
+    const play = lab.getByRole("button", { name: PLAY });
+    // 알림 자리에 글자가 들어갈 때마다 적는다
+    const said = await status.evaluateHandle((el) => {
+      const texts: string[] = [];
+      new MutationObserver(() => { if (el.textContent) texts.push(el.textContent); }).observe(el, { childList: true, characterData: true, subtree: true });
+      return texts;
+    });
+    await play.press("Enter");
+    await expect.poll(async () => parseFloat(await lab.locator(".ear-clock").innerText())).toBeGreaterThan(3);
+    // 눈으로 보는 줄은 그동안에도 바뀐다
+    await expect(lab.locator(".ear-status")).toContainText("초에 고친 글자");
+    expect(await said.jsonValue()).toEqual([]);
+    await lab.getByRole("button", { name: "멈추기" }).press("Enter");
+    const stopped = parseFloat(await lab.locator(".ear-clock").innerText());
+    await expect(status).toContainText(`${inSeconds(stopped)}까지 들은 글자`);
+    await expect(status).toContainText(fixAt(TAKES[0], stopped)!.before);
+    expect(await said.jsonValue()).toHaveLength(1);
+    // 끝까지 틀면 마지막 글자를 알린다
+    await play.press("Enter");
+    await expect(status).toHaveText("");
+    await expect(play).toBeVisible({ timeout: 10_000 });
+    await expect(status).toHaveText(explainHeard(TAKES[0], TAKES[0].seconds));
+    await expect(status).toContainText(TAKES[0].shots.at(-1)!.text);
+    expect(await said.jsonValue()).toHaveLength(2);
+  });
+
+  test("재빨리 두 번 눌러도 소리를 틀지 못했다고 하지 않는다", async ({ page }) => {
+    await page.goto(POST);
+    await waitForHydration(page);
+    const lab = page.getByRole("figure", { name: HEAR });
+    await lab.locator(".ear-go").evaluate((el: HTMLElement) => { el.click(); el.click(); });
+    await expect(lab.getByRole("button", { name: PLAY })).toBeVisible();
+    await page.waitForTimeout(500);
+    await expect(lab.locator(".ear-status")).not.toContainText("틀지 못했어요");
   });
 
   test("끝까지 들으면 마지막 글자에서 멈춘다", async ({ page }) => {
@@ -306,7 +349,7 @@ test.describe("글", () => {
   test("공식 데모와 원문 링크, 라이선스, 하지 않은 것이 있고 초안의 흔적은 없다", async ({ page }) => {
     await page.goto(POST);
     const prose = page.locator(".lab-prose");
-    for (const text of ["GPL-3.0", "합성 음성", "150문장", "확인하지 못했어요"]) await expect(prose).toContainText(text);
+    for (const text of ["GPL-3.0", "합성 음성", "150문장", "확인하지 못했", "열어 둔 탭에서는", "새로 고치면 페이지가 열리지 않았어요", "5.51%", "12.89%", "19.09%", "99개 언어"]) await expect(prose).toContainText(text);
     for (const href of ["https://dkaraush.github.io/tinyasr/web/", "https://huggingface.co/TelegramMessenger/TinyASR"]) await expect(prose.locator(`a[href="${href}"]`).first()).toBeVisible();
     await expect(prose).not.toContainText("**");
     await expect(prose).not.toContainText("@@");

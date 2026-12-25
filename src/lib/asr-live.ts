@@ -63,5 +63,11 @@ export function explainFix(take: Take, time: number): string {
   return `${inSeconds(fix.at)}에 고친 글자: “${fix.before}” → “${fix.after}”`;
 }
 
+/** 소리를 멈췄을 때 화면 읽기 프로그램에 알리는 말 */
+export function explainHeard(take: Take, time: number): string {
+  const text = textAt(take, time);
+  return `${inSeconds(time)}까지 들은 글자: ${text ? `“${text}” ${explainFix(take, time)}` : "아직 없음"}`;
+}
+
 export const FIX_COLUMNS = ["들은 시간", "지운 글자", "새로 쓴 글자"];
 export const fixRows = (take: Take) => fixesOf(take).map(({ at, before, after }) => [inSeconds(at), before, after || "(지우기만 함)"]);

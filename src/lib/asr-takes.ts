@@ -20,7 +20,7 @@ export interface Take {
 
 export const LIVE_NOTE = "브라우저용 TinyASR에 소리를 0.04초씩 넣고 화면 글자가 바뀔 때마다 적은 실제 기록이에요. 40문장 가운데 고치는 모습이 잘 보이는 셋을 골랐어요. 계산에 걸린 시간은 빼서, 느린 기기에서는 글자가 더 늦게 바뀌어요.";
 export const VOICE_CREDIT = {
-  name: "FLEURS 한국어", href: "https://huggingface.co/datasets/google/fleurs",
+  name: "구글 FLEURS 한국어", href: "https://huggingface.co/datasets/google/fleurs",
   license: "CC BY 4.0", licenseHref: "https://creativecommons.org/licenses/by/4.0/deed.ko",
   change: "듣기 좋게 소리 크기를 맞추고 MP3로 바꿨어요.",
 } as const;
