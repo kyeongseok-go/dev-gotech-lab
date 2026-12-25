@@ -2,6 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import type { Callout } from "./callout";
 import type { ClipPair } from "./clip-pair";
 import type { FlowSteps } from "./flow-steps";
+import { SIGN_IN } from "@/lib/nomodem";
 import { clipScene } from "@/lib/shorts-clips";
 import { SCENES, trialRows, TRIALS } from "@/lib/skill-effect";
 import { FILMS, STAGES, TIME_CAVEAT, TIME_SUMMARY, inMinutes, minutes, totalMinutes } from "@/lib/shorts-time";
@@ -109,6 +110,15 @@ function FeedSkillPath() {
   );
 }
 
+function FeedSignInStage() {
+  return (
+    <>
+      <p><strong>4G에 접속하는 여덟 단계</strong></p>
+      <ol>{SIGN_IN.map(({ title, body }) => <li key={title}><strong>{title}</strong> {body}</li>)}</ol>
+    </>
+  );
+}
+
 /**
  * RSS 본문에서 MDX 컴포넌트를 대신하는 글. 리더에서는 스크립트와 꾸밈이 동작하지 않는다.
  * mdx-content.tsx 에 컴포넌트를 더하면 여기에도 더한다. 공개 글이 여기 없는 컴포넌트를 쓰면 빌드가 실패한다.
@@ -147,5 +157,8 @@ export function feedComponents(postUrl: string) {
     TrustLayers: interactive("Rattle의 증명이 닿는 층과 믿어야 하는 층"),
     SkillChain: interactive("스킬 하나를 깔면 이어지는 일"),
     SkillSpotter: interactive("지어낸 스킬 설명서에서 수상한 줄 찾기"),
+    IqLab: interactive("전파를 숫자로 읽을 때 점이 도는 모습"),
+    DeadlineLab: interactive("부탁을 받고 4ms 뒤에 답하는 시간표"),
+    SignInStage: FeedSignInStage,
   };
 }
