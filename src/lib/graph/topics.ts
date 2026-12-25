@@ -37,5 +37,6 @@ export const TOPICS: readonly TopicDef[] = [
   { id: "devlog", label: "개발기 · 회고", aliases: ["devlog", "회고", "디버깅", "1인 개발", "소개", "블로그", "workmate", "인증"], blurb: "잘된 것보다 막힌 곳을 더 자세히 적은 기록입니다." },
   { id: "security", label: "보안", aliases: ["security", "vulnerability", "보안", "양자내성암호", "exploit"], blurb: "취약점과 권한, 신뢰 경계 이야기입니다." },
   { id: "compute", label: "GPU · 추론", aliases: ["nvidia", "gpu", "tpu", "cuda", "inference", "추론"], blurb: "모델을 빠르고 싸게 돌리는 하드웨어와 기법입니다." },
+  { id: "hardware", label: "하드웨어 · 통신", aliases: ["하드웨어", "통신", "esp32", "lte"], blurb: "칩과 전파처럼 소프트웨어 바로 아래에서 벌어지는 이야기입니다." },
   { id: "robotics", label: "로봇", aliases: ["robot", "robots", "humanoid", "로봇"], blurb: "모델이 화면 밖으로 나가는 분야입니다." },
 ];
