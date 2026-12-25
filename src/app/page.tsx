@@ -17,9 +17,10 @@ import { LabHead } from "@/components/section/lab-head";
 import { PostRow } from "@/components/blog/post-row";
 import { Badge } from "@/components/reui/badge";
 import { CARD_NEWS_DATA } from "@/app/card-news/page";
-import { toCardView } from "@/lib/card-news";
+import { LOGO_NOTICE, toCardView } from "@/lib/card-news";
 import { CardCover } from "@/components/card-news/card-slides";
 import { CardThumb } from "@/components/card-news/card-thumb";
+import { TitleText } from "@/components/card-news/title-text";
 
 /** 연구 노트 시작 이후 엔진 개발 경력 (5년 5개월) */
 const ENGINE_MONTHS = 65;
@@ -222,14 +223,14 @@ export default async function Home() {
 
       {/* §05 — 카드뉴스: 최신 3장의 표지 슬라이드 */}
       <section aria-labelledby="cardnews-title" className="mt-24 md:mt-32">
-        <LabHead index="05" id="cardnews-title" title="Card news · 오늘의 기술" meta="Daily · 원문 발췌 + 출처" />
+        <LabHead index="05" id="cardnews-title" title="Card news · 오늘의 기술" meta="Daily · 한국어 요점 + 원문" />
         <div className="grid grid-cols-12 gap-6 items-end">
           <p className="col-span-12 md:col-span-8 type-display text-on-surface">
             하루 한 장, <span className="marker">기술 뉴스</span> 카드.
           </p>
           <div className="col-span-12 md:col-span-4 md:text-right">
             <p className="type-small text-on-surface-variant">
-              AI 회사 공식 발표·커뮤니티·국내 테크블로그에서 그날의 소식을 골라 원문 발췌와 출처를 함께 정리합니다.
+              AI 회사 공식 발표·커뮤니티·국내 테크블로그에서 그날의 소식을 골라 요점을 한국어로 정리하고 원문을 함께 남깁니다.
             </p>
             <Link href="/card-news" className="btn-outline mt-5 inline-flex h-11 px-5 text-sm">
               카드뉴스 전체 보기
@@ -249,7 +250,8 @@ export default async function Home() {
                 {card.image_url ? (
                   <>
                     <CardThumb card={card} size="slide" />
-                    <h3 className="mt-4 line-clamp-3 type-title text-on-surface group-hover:text-do-primary transition-colors">{card.title}</h3>
+                    <h3 className="mt-4 line-clamp-3 type-title text-on-surface group-hover:text-do-primary transition-colors"><TitleText>{card.title}</TitleText></h3>
+                    {card.points.length > 0 && <p className="mt-2 line-clamp-2 type-small text-on-surface-variant">{card.excerpt}</p>}
                   </>
                 ) : (
                   <CardCover card={card} />
@@ -264,6 +266,7 @@ export default async function Home() {
             </li>
           ))}
         </ul>
+        {latestCards.some((card) => card.cover?.logo) && <p className="mt-6 text-xs text-on-surface-muted">{LOGO_NOTICE}</p>}
       </section>
 
       {/* 마무리 CTA — Tailark OSS Mist "call-to-action-1" 구조 참고 (MIT) */}

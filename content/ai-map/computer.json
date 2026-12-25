@@ -119,8 +119,8 @@
       "license": "MIT",
       "released": "2026-12-15",
       "latest": {
-        "label": "v0.3.0",
-        "date": "2026-12-17"
+        "label": "v0.3.1",
+        "date": "2026-12-23"
       },
       "korea": null,
       "also": [],
@@ -136,7 +136,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-25"
     },
     {
       "id": "opensky",
@@ -145,7 +145,7 @@
       "kind": "opensource",
       "oneLine": "한국어 화면이 있는 오픈소스 컴퓨터 조작 앱",
       "useWhen": "한국어 메뉴로 Mac, Windows, Linux에서 화면 조작을 시험하고 싶을 때",
-      "avoidWhen": "안정된 버전이 필요할 때. 공개한 지 열흘이 안 됐고 아직 0.9판이다",
+      "avoidWhen": "안정된 버전이 필요할 때. 2026년 12월 14일에 공개했고 아직 0.9판이다",
       "price": {
         "tier": "open",
         "note": "프로그램은 무료. 모델 비용은 따로"
@@ -153,8 +153,8 @@
       "license": "MIT",
       "released": "2026-12-14",
       "latest": {
-        "label": "v0.9.11",
-        "date": "2026-12-23"
+        "label": "v0.9.13",
+        "date": "2026-12-24"
       },
       "korea": "화면 언어로 한국어를 고를 수 있다",
       "also": [],
@@ -174,7 +174,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-25"
     },
     {
       "id": "deskdive",

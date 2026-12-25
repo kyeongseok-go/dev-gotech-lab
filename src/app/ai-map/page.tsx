@@ -11,7 +11,7 @@ import { getAiMap } from "@/lib/ai-map/load";
 import { getTrends } from "@/lib/ai-map/load-trends";
 import { recentTools } from "@/lib/ai-map/select";
 import type { AiMap } from "@/lib/ai-map/types";
-import { checkedRange, SHARE_IMAGE, toolHref } from "@/lib/ai-map/view";
+import { checkedRange, fieldHref, SHARE_IMAGE, toolHref } from "@/lib/ai-map/view";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
 import { formatDateDot } from "@/lib/format";
 
@@ -20,7 +20,7 @@ const TITLE = "AI 도구 지도";
 
 export function generateMetadata(): Metadata {
   const { fields, toolCount } = getAiMap();
-  const description = `코딩, 이미지, 영상, 자동화처럼 하려는 일 ${fields.length}가지에서 고르면 먼저 볼 AI 도구와 이유를 알려 줍니다. 도구 ${toolCount}개의 가격, 최신 변화, 한국 이용 조건을 출처와 함께 정리했습니다.`;
+  const description = `코딩, 이미지, 영상, 자동화처럼 하려는 일 ${fields.length}가지에서 고르면 먼저 볼 도구와 이유를 알려 줍니다. AI 도구와 AI가 아니어도 유용한 도구 ${toolCount}개의 가격, 최신 변화, 한국 이용 조건을 출처와 함께 정리했습니다.`;
   return { title: TITLE, description, alternates: { canonical: "/ai-map" }, openGraph: { type: "website", title: TITLE, description, images: [SHARE_IMAGE] } };
 }
 
@@ -52,10 +52,10 @@ export default function AiMapPage() {
         </div>
         <div className="grid grid-cols-12 items-end gap-x-6 gap-y-4">
           <h1 className="col-span-12 type-article-title text-on-surface lg:col-span-7">
-            AI로 <span className="marker whitespace-nowrap">무슨 일</span>을 하려고 하나요?
+            <span className="marker whitespace-nowrap">무슨 일</span>을 하려고 하나요?
           </h1>
           <p className="col-span-12 type-small text-on-surface-variant lg:col-span-5">
-            하려는 일을 고르면 상황마다 먼저 볼 도구와 그 이유를 보여 줘요. 공식 문서와 보도로 확인한 정보이고, 직접 써 보고 쓴 평가는 아니에요.
+            하려는 일을 고르면 상황마다 먼저 볼 도구와 그 이유를 보여 줘요. <Link href={fieldHref("useful")} prefetch={false} className="text-link">AI가 아니어도 유용한 도구</Link>도 따로 모았어요. 공식 문서와 보도로 확인한 정보이고, 직접 써 보고 쓴 평가는 아니에요.
           </p>
         </div>
       </header>

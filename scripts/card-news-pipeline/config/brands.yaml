@@ -1,0 +1,342 @@
+# 카드 그림에 쓰는 회사·제품 자료.
+#
+# use   lead  = 공식 로고를 주인공 크기로 쓴다
+#       small = 공식 로고를 제목보다 작게 쓴다(규정이 "가장 눈에 띄는 요소"로 쓰는 것을 막는 곳)
+#       text  = 규정이 허락 없는 사용을 막거나 규정을 확인하지 못해 이름을 글자로 적는다
+#   허락을 받았거나 규정이 바뀌면 use 와 looks 의 logo 만 고치면 된다. 로고를 새로 그리거나 색을 바꾸지 않는다.
+# match 제목에서 이 회사를 찾는 정규식(대소문자 무시). 제목 앞쪽에 있을 때만 주인공으로 본다(lib/cardart/subject.py)
+# hosts 이 회사가 직접 쓰는 주소. 제목에 다른 회사가 없으면 이 주소로 주인공을 정한다
+# looks 바탕(bg)·글자(ink)·강조(pop) 색 묶음. 카드 번호와 소식 종류에 따라 돌아가며 쓴다. logo 는 그 바탕에 맞는 파일,
+#       plate 는 바탕색 위에 로고를 바로 얹지 못할 때 로고 자리에 까는 띠의 색
+# clear 로고 둘레에 비워 둘 폭(로고 높이의 몇 배). 규정에 숫자가 없으면 적지 않는다(기본 0.45)
+# rule  확인한 사용 규정(주소, 확인일, 근거)
+
+brands:
+  claude:
+    name: Claude
+    owner: Anthropic
+    match: 'claude'
+    hosts: [claude.com, platform.claude.com, github.com/anthropics/claude-code]
+    use: text
+    looks:
+      - {bg: "#D4663F", ink: "#1C120C", pop: "#FFF3E4"}
+      - {bg: "#F3E7D8", ink: "#23160F", pop: "#C4522B"}
+      - {bg: "#26190F", ink: "#FBEFE0", pop: "#F0875C"}
+    rule:
+      url: https://www.anthropic.com/legal/trademark-guidelines
+      checked: 2026-12-24
+      note: "미리 승인한 자료에만 쓸 수 있다고 적혀 있어 로고를 쓰지 않는다"
+  anthropic:
+    name: Anthropic
+    match: 'anthropic'
+    hosts: [anthropic.com]
+    use: text
+    looks:
+      - {bg: "#E9DFCF", ink: "#1B1712", pop: "#B9482A"}
+      - {bg: "#1F1A15", ink: "#F6ECDD", pop: "#E58560"}
+    rule:
+      url: https://www.anthropic.com/legal/trademark-guidelines
+      checked: 2026-12-24
+      note: "미리 승인한 자료에만 쓸 수 있다고 적혀 있어 로고를 쓰지 않는다"
+  chatgpt:
+    name: ChatGPT
+    owner: OpenAI
+    match: 'chatgpt'
+    use: text
+    looks:
+      - {bg: "#0E7C66", ink: "#FFFFFF", pop: "#C8FF6B"}
+      - {bg: "#EAF4EF", ink: "#0B1F1A", pop: "#0A7A62"}
+    rule: &openai_rule
+      url: https://openai.com/brand/
+      checked: 2026-12-24
+      note: "허락 없이 로고를 쓰지 말라고 적혀 있어 로고를 쓰지 않는다"
+  openai:
+    name: OpenAI
+    match: 'openai|gpt[-‑ ]?\d|codex'
+    hosts: [openai.com, cdn.openai.com]
+    use: text
+    looks:
+      - {bg: "#0B0B0C", ink: "#FFFFFF", pop: "#B6F36A"}
+      - {bg: "#DCE6FF", ink: "#0B0B0C", pop: "#2B3FE0"}
+      - {bg: "#F7D9E6", ink: "#0B0B0C", pop: "#B5124E"}
+    rule: *openai_rule
+  gemini:
+    name: Gemini
+    owner: Google
+    match: 'gemini'
+    use: small
+    looks:
+      - {bg: "#CFE1FF", ink: "#12203F", pop: "#1B56D8", plate: "#FFFFFF", logo: gemini.png}
+      - {bg: "#FFFFFF", ink: "#12203F", pop: "#1B56D8", logo: gemini.png}
+      - {bg: "#1B4FC4", ink: "#FFFFFF", pop: "#FFD95A", plate: "#FFFFFF", logo: gemini.png}
+    source: https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Gemini_PrimaryLogo_FullColor_1.original.png
+    credit: "Source: Google"
+    rule: &google_rule
+      url: https://partnermarketinghub.withgoogle.com/brands/google/trademarks-and-terms/trademark-guidelines-for-proper-usage/
+      press: https://blog.google/image-library/
+      checked: 2026-12-24
+      note: "보도 자료실 그림은 'Source: Google' 표기와 함께 쓸 수 있다. 가장 눈에 띄는 요소로는 쓰지 말라고 해 제목보다 작게 쓴다"
+  google:
+    name: Google
+    match: 'google|deepmind|gemma'
+    hosts: [blog.google, deepmind.google]
+    use: small
+    looks:
+      - {bg: "#FFFFFF", ink: "#1F2328", pop: "#1B66E8", logo: google.png}
+      - {bg: "#FFE08A", ink: "#1F2328", pop: "#B3261E", plate: "#FFFFFF", logo: google.png}
+    source: https://storage.googleapis.com/gweb-uniblog-publish-prod/images/logo_Google_FullColor_3x_830x271px.original.png
+    credit: "Source: Google"
+    rule: *google_rule
+  naver:
+    name: NAVER
+    match: '네이버|naver'
+    hosts: [d2.naver.com, clova.ai]
+    use: lead
+    looks:
+      - {bg: "#FFFFFF", ink: "#0C1A12", pop: "#00873E", logo: naver-green.png}
+      - {bg: "#03C75A", ink: "#04210F", pop: "#FFFFFF", logo: naver-white.png}
+    # 로고 파일을 다시 나눠 주지 말라는 규정이 있어 저장소에 두지 않고, 만들 때 공식 주소에서 받는다
+    fetch:
+      naver-green.png: {url: "https://www.navercorp.com/img/pc/logo-type-green.png", sha256: 23712df0d23f17c3471c7854f910542b44c8479b78737c774983d270b2b38794}
+      naver-white.png: {url: "https://www.navercorp.com/img/pc/logo-type-white.png", sha256: e14227ca6acf918f04bcc4bd235055ddc03e1323783cef5be8c38fcba24656b0}
+    source: https://www.navercorp.com/company/brandGuide
+    clear: 1.0
+    rule:
+      url: https://www.navercorp.com/company/brandGuide
+      checked: 2026-12-24
+      note: "색·모양을 바꾸거나 효과를 주지 않고 여백을 N 글자 높이만큼 둔다. 파일 재배포 금지"
+  kimi:
+    name: Kimi
+    owner: Moonshot AI
+    match: 'kimi'
+    hosts: [kimi.com]
+    use: lead
+    looks:
+      - {bg: "#FFFFFF", ink: "#0A0A0A", pop: "#0F6FE8", logo: kimi-on-light.png}
+      - {bg: "#0A0A0A", ink: "#FFFFFF", pop: "#4DA3FF", logo: kimi-on-dark.png}
+    source: https://www.kimi.com/en/resources/kimi-brand
+    rule:
+      url: https://www.kimi.com/policies/logo-usage-terms
+      checked: 2026-12-24
+      note: "보도·언론·비상업 홍보에만 쓸 수 있고 변형할 수 없다"
+  datasette:
+    name: Datasette
+    match: 'datasette'
+    use: lead
+    looks:
+      - {bg: "#FFE07A", ink: "#14126B", pop: "#1F3FC4", plate: "#FFFFFF", logo: datasette.png}
+      - {bg: "#FFFFFF", ink: "#14126B", pop: "#C2185B", logo: datasette.png}
+      - {bg: "#BFE6EF", ink: "#14126B", pop: "#B3261E", plate: "#FFFFFF", logo: datasette.png}
+      - {bg: "#2A27A0", ink: "#FFFFFF", pop: "#FFD84D", plate: "#FFFFFF", logo: datasette.png}
+    source: https://github.com/simonw/datasette/blob/main/docs/datasette-logo.svg
+    rule:
+      url: https://github.com/simonw/datasette/blob/main/LICENSE
+      checked: 2026-12-24
+      note: "공식 저장소에 Apache-2.0 으로 공개된 파일. 따로 정한 로고 규정은 찾지 못했다"
+  huggingface:
+    name: Hugging Face
+    match: 'hugging ?face|허깅페이스'
+    use: lead
+    looks:
+      - {bg: "#FFD21E", ink: "#0B0F19", pop: "#0B0F19", plate: "#FFFFFF", logo: huggingface.png}
+      - {bg: "#FFFFFF", ink: "#0B0F19", pop: "#B45A00", logo: huggingface.png}
+    source: https://huggingface.co/datasets/huggingface/brand-assets/resolve/main/hf-logo-with-title.svg
+    rule:
+      url: https://huggingface.co/brand
+      checked: 2026-12-24
+      note: "공식 자료를 내려받아 프로젝트에 쓰라고 안내한다"
+  github:
+    name: GitHub
+    match: 'github'
+    hosts: [github.blog]
+    use: small
+    looks:
+      - {bg: "#0D1117", ink: "#FFFFFF", pop: "#5FED83", logo: github-on-dark.png}
+      - {bg: "#FFFFFF", ink: "#0D1117", pop: "#0A7A32", logo: github-on-light.png}
+    clear: 0.5
+    source: https://brand.github.com/GitHub_Logos.zip
+    rule:
+      url: https://brand.github.com/foundations/logo
+      checked: 2026-12-24
+      note: "블로그·뉴스 기사에 쓸 수 있다. 자기 이름보다 덜 눈에 띄게 쓴다"
+  toss:
+    name: 토스
+    owner: 비바리퍼블리카
+    match: '토스|\btoss\b'
+    hosts: [toss.tech]
+    use: lead
+    looks:
+      - {bg: "#FFFFFF", ink: "#191F28", pop: "#1B64DA", logo: toss-on-light.png}
+      - {bg: "#1B64DA", ink: "#FFFFFF", pop: "#FFE169", plate: "#FFFFFF", logo: toss-on-light.png}
+    clear: 0.6
+    source: https://static.toss.im/assets/homepage/brand/2026-CI/Toss_Logo_Primary.zip
+    rule:
+      url: https://brand.toss.im/
+      checked: 2026-12-24
+      note: "모양·색 변형과 다른 요소와의 결합 금지, 정해진 여백"
+
+  # ── 아래는 이름을 글자로 적는다 ─────────────────────────
+  qwen:
+    name: Qwen
+    owner: Alibaba
+    match: 'qwen'
+    hosts: [qwen.ai]
+    use: text
+    looks:
+      - {bg: "#5B3FE4", ink: "#FFFFFF", pop: "#FFE45C"}
+      - {bg: "#E7E1FF", ink: "#1C0F5E", pop: "#4B2BD6"}
+    rule:
+      url: https://qwen.ai/termsservice
+      checked: 2026-12-24
+      note: "서면 동의 없이 상표를 쓰지 말라고 적혀 있다"
+  deepseek:
+    name: DeepSeek
+    match: 'deepseek'
+    hosts: [deepseek.com, github.com/deepseek-ai]
+    use: text
+    looks:
+      - {bg: "#2F55E8", ink: "#FFFFFF", pop: "#FFD24A"}
+      - {bg: "#DDE6FF", ink: "#0C1C66", pop: "#2443C9"}
+    rule:
+      url: https://cdn.deepseek.com/policies/ko-KR/deepseek-terms-of-use.html
+      checked: 2026-12-24
+      note: "허락 없이 로고를 쓰지 말라고 적혀 있다(5.2)"
+  tencent:
+    name: Tencent Hy
+    owner: Tencent
+    match: 'hy4|hunyuan|tencent'
+    hosts: [hy.tencent.ai]
+    use: text
+    looks:
+      - {bg: "#0A5BE0", ink: "#FFFFFF", pop: "#9BF0FF"}
+    rule:
+      url: https://github.com/Tencent-Hunyuan
+      checked: 2026-12-24
+      note: "공개 라이선스가 상표 사용을 허락하지 않고, 언론용 규정은 찾지 못했다"
+  meta:
+    name: Meta
+    match: 'meta(?= )|llama(?![-.]|\s?server|index)|muse (?:ember|glimmer|spark)'
+    hosts: [ai.meta.com]
+    use: text
+    looks:
+      - {bg: "#0A66E4", ink: "#FFFFFF", pop: "#FFE169"}
+      - {bg: "#E3EEFF", ink: "#0B2145", pop: "#0A56C2"}
+    rule:
+      url: https://www.meta.com/brand/resources/meta/company-brand/
+      checked: 2026-12-24
+      note: "모든 로고 사용에 승인이 필요하다"
+  nvidia:
+    name: NVIDIA
+    match: 'nvidia|엔비디아|blackwell'
+    hosts: [nvidianews.nvidia.com]
+    use: text
+    looks:
+      - {bg: "#0C0F08", ink: "#FFFFFF", pop: "#A6E22E"}
+    rule:
+      url: https://www.nvidia.com/en-us/about-nvidia/legal-info/logo-brand-usage/
+      checked: 2026-12-24
+      note: "서면 허가가 필요하다"
+  kakao:
+    name: 카카오
+    match: '카카오|kakao|kanana'
+    hosts: [tech.kakao.com, tech.kakaoenterprise.com]
+    use: text
+    looks:
+      - {bg: "#FAE100", ink: "#2A1A12", pop: "#2A1A12"}
+      - {bg: "#3A2A1E", ink: "#FFF6C2", pop: "#FAE100"}
+    rule: {checked: 2026-12-24, note: "공식 로고 규정을 확인하지 못했다"}
+  woowahan:
+    name: 우아한형제들
+    match: '우아한(?:형제들|공방)?|배달의민족'
+    hosts: [techblog.woowahan.com]
+    use: text
+    looks:
+      - {bg: "#2AC1BC", ink: "#062B2A", pop: "#FFFFFF"}
+    rule: {checked: 2026-12-24, note: "공식 로고 규정을 확인하지 못했다"}
+  line:
+    name: LINE
+    owner: LY Corporation
+    match: '\bLINE\b'
+    hosts: [techblog.lycorp.co.jp]
+    use: text
+    looks:
+      - {bg: "#EAFBEF", ink: "#06290F", pop: "#04803A"}
+      - {bg: "#0B3B1E", ink: "#F0FFF4", pop: "#7CF0A0"}
+    rule: {checked: 2026-12-24, note: "규정 화면이 열리지 않아(403) 확인하지 못했다"}
+  musinsa:
+    name: 무신사
+    match: '무신사|musinsa'
+    hosts: [techblog.musinsa.com, medium.com/musinsa-tech]
+    use: text
+    looks:
+      - {bg: "#111111", ink: "#FFFFFF", pop: "#E4FF3C"}
+    rule: {checked: 2026-12-24, note: "공식 로고 규정을 확인하지 못했다"}
+  daangn:
+    name: 당근
+    match: '당근'
+    hosts: [medium.com/daangn]
+    use: text
+    looks:
+      - {bg: "#FF7A2E", ink: "#2B1000", pop: "#FFFFFF"}
+    rule: {checked: 2026-12-24, note: "공식 로고 규정을 확인하지 못했다"}
+  coupang:
+    name: 쿠팡
+    match: '쿠팡|coupang'
+    hosts: [medium.com/coupang-engineering]
+    use: text
+    looks:
+      - {bg: "#F4E9E4", ink: "#3A1010", pop: "#B3201B"}
+    rule: {checked: 2026-12-24, note: "공식 로고 규정을 확인하지 못했다"}
+  yeogi:
+    name: 여기어때
+    match: '여기어때'
+    hosts: [techblog.gccompany.co.kr]
+    use: text
+    looks:
+      - {bg: "#E6F0FF", ink: "#0B1E4A", pop: "#1448C8"}
+    rule: {checked: 2026-12-24, note: "공식 로고 규정을 확인하지 못했다"}
+  aws:
+    name: AWS
+    match: '\baws\b|amazon'
+    hosts: [aws.amazon.com]
+    use: text
+    looks:
+      - {bg: "#1B2636", ink: "#FFFFFF", pop: "#FFAE42"}
+    rule: {checked: 2026-12-24, note: "공식 로고 규정을 확인하지 못했다"}
+  apple:
+    name: Apple
+    match: '\bapple\b'
+    hosts: [apple.com]
+    use: text
+    looks:
+      - {bg: "#EDEDF0", ink: "#111113", pop: "#0A5CC2"}
+    rule: {checked: 2026-12-24, note: "공식 로고 규정을 확인하지 못했다"}
+  mistral:
+    name: Mistral AI
+    match: 'mistral|le chaton'
+    hosts: [mistral.ai]
+    use: text
+    looks:
+      - {bg: "#FF8A1F", ink: "#1E0F00", pop: "#FFF3D6"}
+    rule: {url: "https://mistral.ai/brand", checked: 2026-12-24, note: "규정은 사용을 안내하지만 로고 파일을 받지 못했다"}
+
+# 회사는 아니지만 이름으로 부를 수 있는 곳(로고 없이 글자만)
+products:
+  llm-plugin: {name: '\1', match: '(llm-[a-z]+)', bg: "#103B4A", ink: "#F2FBFF", pop: "#FFC857"}
+  llm: {name: LLM, match: 'llm(?= \d)', bg: "#F6E3B4", ink: "#2B1D00", pop: "#A03A00"}
+  hackernews: {name: Hacker News, match: 'ask hn', bg: "#FF7A1A", ink: "#1F0C00", pop: "#FFF6E8"}
+
+# 주인공 회사를 정할 수 없는 카드. 출처 주소를 적고 주제 그림을 크게 둔다
+nobody:
+  - {bg: "#FFD84D", ink: "#17150C", pop: "#B3261E"}
+  - {bg: "#BFE3FF", ink: "#0B1E3A", pop: "#C2185B"}
+  - {bg: "#FFB8A0", ink: "#2C0D04", pop: "#5B21B6"}
+  - {bg: "#C7F0C2", ink: "#0B2A12", pop: "#B4321C"}
+  - {bg: "#D9CBFF", ink: "#1D0F4D", pop: "#B3261E"}
+  - {bg: "#23324A", ink: "#F3F7FF", pop: "#FFC857"}
+
+# 규칙이 주인공을 잘못 고른 카드(사람이 바로잡은 것). 값이 비어 있으면 회사를 붙이지 않는다
+corrections:
+  8: anthropic
+  45:
+  170:

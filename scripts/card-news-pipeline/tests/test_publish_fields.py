@@ -6,7 +6,6 @@ import re
 import stat
 import sys
 from pathlib import Path
-from types import ModuleType
 
 import pytest
 
@@ -59,7 +58,7 @@ def test_render_skips_empty_new_fields():
 
 def test_apply_caption_copies_new_fields_only_when_present():
     entry = {"id": 1, "title": "t", "summary": "s", "tags": [], "category": "ai"}
-    assert auto_daily.apply_caption(entry, {"title": "제목"}).keys() == entry.keys()
+    assert auto_daily.apply_caption(entry, {"title": "t"}).keys() == entry.keys()
     out = auto_daily.apply_caption(entry, {"title": "제목", **EXTRA})
     assert {k: out[k] for k in EXTRA} == EXTRA
 
@@ -100,26 +99,38 @@ def test_cover_with_special_characters_survives_next_day_rewrite(tmp_path):
 
 @pytest.fixture
 def pipeline(monkeypatch):
-    """그림 합성 모듈은 빈 것으로 바꿔, 무거운 의존성 없이 run_backfill 만 부른다."""
-    for name in ("asset_resolver", "compositor", "entity_detector", "pollinations"):
-        monkeypatch.setitem(sys.modules, name, ModuleType(name))
+    """그림 그리기는 빈 것으로 바꿔 run_backfill 의 자료 처리만 본다. 실제 그림은 test_cardart.py 에서 본다."""
     monkeypatch.delitem(sys.modules, "pipeline", raising=False)
     module = importlib.import_module("pipeline")
-    monkeypatch.setattr(module, "ensure_theme_bg", lambda *_: Path("bg.png"))
-    monkeypatch.setattr(module, "render_entry_image", lambda e, force=False: Path(f"{e['slug']}.png"))
+    monkeypatch.setattr(module, "render_entry_image", lambda e: (Path(f"{e['slug']}.png"), {"kind": "code", "alt": "그림"}))
     yield module
     sys.modules.pop("pipeline", None)
 
 
-def test_recomposing_old_picture_drops_the_new_cover(pipeline):
+def test_new_card_gets_code_picture_and_its_description(pipeline):
+    entry = {"id": 1, "slug": "a", "theme": "x", "cover": {"head": ["둘", "줄"]}}
+    out = pipeline.run_backfill([dict(entry)])
+    assert out[0]["image_url"] == "/card-news/a.png" and out[0]["cover"] == {"kind": "code", "alt": "그림"}
+
+
+def test_picture_failure_still_publishes_the_card(pipeline, monkeypatch):
+    def broken(_entry):
+        raise OSError("글꼴 없음")
+
+    monkeypatch.setattr(pipeline, "render_entry_image", broken)
+    out = pipeline.run_backfill([{"id": 1, "slug": "a", "title": "t", "cover": {"head": ["둘", "줄"]}}])
+    assert out[0]["image_url"] is None and "cover" not in out[0] and out[0]["title"] == "t"
+
+
+def test_recomposing_replaces_the_new_cover(pipeline):
     entry = {"id": 1, "slug": "a", "theme": "x", "image_url": "/card-news/covers/1-a.webp", "cover": {"kind": "scene", "share": "/s.jpg"}}
-    out = pipeline.run_backfill([dict(entry)], delay_sec=0, force_recompose=True)
-    assert out[0]["image_url"] == "/card-news/a.png" and "cover" not in out[0]
+    out = pipeline.run_backfill([dict(entry)], force_recompose=True)
+    assert out[0]["image_url"] == "/card-news/a.png" and out[0]["cover"]["kind"] == "code" and "share" not in out[0]["cover"]
 
 
 def test_plain_backfill_leaves_the_new_cover_alone(pipeline):
     entry = {"id": 1, "slug": "a", "theme": "x", "image_url": "/card-news/covers/1-a.webp", "cover": {"kind": "scene", "share": "/s.jpg"}}
-    assert pipeline.run_backfill([dict(entry)], delay_sec=0) == [entry]
+    assert pipeline.run_backfill([dict(entry)]) == [entry]
 
 
 # ── 쓰다가 멈춰도 페이지가 잘리지 않는다 ──────────────────
