@@ -1,9 +1,10 @@
-import type { ComponentProps, ReactNode } from "react";
+import { type ComponentProps, Fragment, type ReactNode } from "react";
 import type { Callout } from "./callout";
 import type { ClipPair } from "./clip-pair";
 import type { FlowSteps } from "./flow-steps";
 import { brokenName, connect, explain, FIRST_CARD_ALT, MODE_NAMES, STATES } from "@/lib/first-card";
 import { MIDDLE_FRAME_ALT, PLAN_NAMES, TABLE_SPOTS, tableCell } from "@/lib/middle-frame";
+import { stepsOf, WORDS } from "@/lib/font-rules";
 import { SIGN_IN } from "@/lib/nomodem";
 import { clipScene } from "@/lib/shorts-clips";
 import { SCENES, trialRows, TRIALS } from "@/lib/skill-effect";
@@ -152,6 +153,21 @@ function FeedMiddleFrame() {
   );
 }
 
+/** 한 단계씩 넘기던 도판을 낱말마다 차례로 편다 */
+function FeedGlyphStage() {
+  return (
+    <>
+      <p><strong>글자가 규칙 표를 지나 물드는 과정</strong></p>
+      {WORDS.map((word) => (
+        <Fragment key={word.id}>
+          <p>{word.text}</p>
+          <ol>{stepsOf(word).map(({ view, title, body }) => <li key={view}><strong>{title}</strong> {body}</li>)}</ol>
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
 /**
  * RSS 본문에서 MDX 컴포넌트를 대신하는 글. 리더에서는 스크립트와 꾸밈이 동작하지 않는다.
  * mdx-content.tsx 에 컴포넌트를 더하면 여기에도 더한다. 공개 글이 여기 없는 컴포넌트를 쓰면 빌드가 실패한다.
@@ -195,5 +211,7 @@ export function feedComponents(postUrl: string) {
     SignInStage: FeedSignInStage,
     FirstCard: FeedFirstCard,
     MiddleFrame: FeedMiddleFrame,
+    FontEditor: interactive("상투어를 알아보는 글꼴로 직접 써 보기"),
+    GlyphStage: FeedGlyphStage,
   };
 }
