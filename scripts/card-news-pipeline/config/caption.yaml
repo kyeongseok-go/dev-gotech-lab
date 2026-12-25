@@ -59,6 +59,10 @@ limits:
   comparison_items_max: 4
   comparison_label_max: 24
   comparison_name_max: 16
+  # 상세 화면의 한국어 요점. 검사와 판정을 통과한 것이 points_min 보다 적으면 요점 없이 게시한다
+  points_min: 3
+  points_max: 5
+  point_max: 110
   tag_count: 3
   tag_max: 16
   source_name_max: 40

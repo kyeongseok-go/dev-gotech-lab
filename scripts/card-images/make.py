@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["pillow>=11", "pyyaml>=6"]
+# dependencies = ["pillow>=11", "pyyaml>=6", "requests>=2.31"]
 # ///
 """대표 이미지가 옛 것인 최근 카드를 찾아 새 그림을 만들어 넣는다. 홈서버에서 돌린다(README.md 참고).
 
@@ -14,9 +14,9 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
-import tempfile
 import time
 from pathlib import Path
 from typing import Any, Mapping
@@ -28,6 +28,7 @@ import headline  # noqa: E402  (카드 파이프라인 lib 를 import 경로에 
 import picture  # noqa: E402
 import plan as planning  # noqa: E402
 import scene as scenes  # noqa: E402
+from cardart import render  # noqa: E402
 from merge_and_publish import extract_existing  # noqa: E402
 from publish import DEFAULT_TARGET as PAGE, REPO_ROOT, write_to_page_tsx  # noqa: E402
 from PIL import Image  # noqa: E402
@@ -40,13 +41,13 @@ RECENT = 24
 GEN_TIMEOUT = 600          # 초. 보통 1~2분
 EXIT_NO_QUOTA = 3          # gen-image.sh: 그림 도구를 모두 쓸 수 없음(한도 또는 로그인)
 QUOTA_STOP = 2             # 이만큼 이어서 한도에 걸리면 남은 카드는 그림을 청하지 않는다
+ALT_JOINT = " — "          # 그림 설명에서 "이름과 제목" 과 "장면 설명" 을 잇는 자리
 SIMILAR = 24               # 256비트 지문에서 이보다 적게 다르면 같은 그림으로 본다
-BASIC_ALT = "주제를 나타내는 기본 도형 그림"
 FAILED, SKIPPED = "실패", "건너뜀"      # 카드를 바꾸지 않은 결과. 나머지는 cover.kind 와 같다
 
 
 class DrawError(RuntimeError):
-    """그림을 얻지 못함. 카드에는 기본 모양을 넣는다."""
+    """그림을 얻지 못함. 카드에는 코드로 짠 그림(cardart)을 넣는다."""
 
 
 class QuotaError(DrawError):
@@ -56,8 +57,8 @@ class QuotaError(DrawError):
 # ── 대상 고르기 ───────────────────────────────────────────
 
 def needs_cover(card: Mapping[str, Any]) -> bool:
-    """새 그림이 없거나, 지난번에 기본 모양으로 때운 카드."""
-    return (card.get("cover") or {}).get("kind", "basic") == "basic"
+    """장면 그림이 아직 없는 카드. 매일 자동으로 붙는 코드 그림(code)도 여기 든다."""
+    return (card.get("cover") or {}).get("kind", "code") == "code"
 
 
 def pick(cards: list[dict], recent: int, ids: list[int] | None = None) -> list[dict]:
@@ -104,43 +105,24 @@ def draw(card: Mapping[str, Any], plan: Mapping[str, Any]) -> tuple[Path, str]:
 
 
 def similar_card(im: Image.Image, others: list[dict]) -> int | None:
-    """거의 같은 그림을 쓰는 카드 번호."""
+    """거의 같은 장면을 쓰는 카드 번호. 이름과 제목을 얹기 전의 원본끼리 견준다."""
     mine = picture.fingerprint(im)
     for card in others:
-        path = REPO_ROOT / "public" / str(card.get("image_url") or "").lstrip("/")
-        if card.get("cover") and card["cover"]["kind"] != "basic" and path.is_file():
-            with Image.open(path) as other:
-                if (mine ^ picture.fingerprint(other)).bit_count() < SIMILAR:
-                    return card["id"]
+        path = CACHE / f"{card['id']}.png"
+        if not needs_cover(card) and path.is_file():
+            if (mine ^ picture.fingerprint(picture.scene_area(picture.load(path)))).bit_count() < SIMILAR:
+                return card["id"]
     return None
 
 
 # ── 파일 만들기 ───────────────────────────────────────────
 
-def _render(jobs: list[dict]) -> None:
-    with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8") as f:
-        json.dump(jobs, f, ensure_ascii=False)
-        f.flush()
-        done = subprocess.run(["node", str(HERE / "render.mjs"), f.name], cwd=REPO_ROOT, capture_output=True, text=True, check=False)
-    if done.returncode:
-        raise RuntimeError(f"렌더 실패: {done.stderr.strip()[-600:]}")
-
-
-def compose(card: Mapping[str, Any], plan: Mapping[str, Any], raw: Path | None) -> tuple[bytes, bytes]:
-    """(화면용 WebP, 공유용 JPEG). raw 가 없으면 기본 모양을 그린다."""
-    base = {"id": card["id"], "title": headline.clean(card["title"]), "text": headline.source_of(card), "head": plan.get("head")}
-    with tempfile.TemporaryDirectory(prefix="card-image-") as tmp:
-        site, ground, share = (Path(tmp) / n for n in ("site.png", "ground.png", "share.png"))
-        if raw:
-            im = picture.load(raw)
-            page, layout = picture.share_ground(im)
-            page.save(ground)
-            shown = picture.load(Path(plan["site"])) if plan.get("site") else picture.site_square(im)
-            _render([{**base, **layout, "view": "share", "picture": str(ground), "credit": (plan.get("credit") or {}).get("text"), "out": str(share)}])
-        else:
-            _render([{**base, "view": "basic", "out": str(site)}, {**base, "view": "share", "out": str(share)}])
-            shown = Image.open(site)
-        return picture.encode(shown, picture.SITE_SIZE, "WEBP"), picture.encode(Image.open(share), picture.SHARE_SIZE, "JPEG")
+def compose(card: Mapping[str, Any], raw: Path | None) -> tuple[bytes, bytes, dict[str, Any]]:
+    """(화면용 WebP, 공유용 JPEG, cover 자료). raw 가 없으면 코드로만 짠 그림이다. 두 파일은 같은 그림이다."""
+    area = picture.scene_area(picture.load(raw)) if raw else None
+    image, scene = render.draw(card, area)
+    kind = "code" if raw is None else "official" if (card.get("cover") or {}).get("credit") else "scene"
+    return picture.encode(image, picture.SIZE, "WEBP"), picture.encode(image, picture.SIZE, "JPEG"), render.cover_of(card, scene, kind)
 
 
 def save_files(card_id: int, site: bytes, share: bytes) -> list[Path]:
@@ -192,7 +174,7 @@ def picture_for(card: Mapping[str, Any], plan: Mapping[str, Any], made_by: str |
     else:
         raise QuotaError("앞에서 한도에 걸려 청하지 않음")
     try:
-        twin = similar_card(picture.site_square(picture.load(raw)), others)
+        twin = similar_card(picture.scene_area(picture.load(raw)), others)
         if twin:
             raise DrawError(f"#{twin} 과 거의 같은 그림")
     except (DrawError, ValueError, OSError) as e:
@@ -217,23 +199,35 @@ def make_one(card: dict, given: Mapping[str, Any] | None, others: list[dict], *,
     plan = dict(given or note.get("plan") or {})
     if not plan and ask:
         plan, notes = planning.make_plan(card, planning.default_client())
-    cover: dict[str, Any] = {"kind": "scene", "head": plan.get("head"), "alt": plan.get("alt") or BASIC_ALT}
+    extra: dict[str, Any] = {}
     error: DrawError | None = None
     raw: Path | None = None
     if plan.get("credit"):
-        raw = Path(plan["image"])
-        cover |= {"kind": "official", "credit": plan["credit"]}
+        raw = keep_original(card, plan)
+        extra["credit"] = plan["credit"]
     else:
         try:
-            raw, cover["made_by"] = picture_for(card, plan, note.get("made_by"), others, ask)
+            raw, extra["made_by"] = picture_for(card, plan, note.get("made_by"), others, ask)
         except DrawError as e:
             notes = [*notes, str(e)]
-            if not needs_cover(card):
+            if card.get("cover"):
                 return result(card, FAILED, [*notes, "지금 그림을 그대로 두었습니다"], error=e)
-            error, cover = e, {**cover, "kind": "basic", "alt": BASIC_ALT}
-    site, share = compose(card, plan, raw)
-    publish_cover(card["id"], site, share, {k: v for k, v in cover.items() if v})
-    return result(card, cover["kind"], notes, cover["head"], error)
+            error = e
+    titled = {**card, "cover": {**extra, "head": plan.get("head")}}
+    site, share, cover = compose(titled, raw)
+    if raw and plan.get("alt"):
+        cover["alt"] = f"{cover['alt']}{ALT_JOINT}{plan['alt']}"
+    publish_cover(card["id"], site, share, {**cover, **extra})
+    return result(card, cover["kind"], notes, cover.get("head"), error)
+
+
+def keep_original(card: Mapping[str, Any], plan: Mapping[str, Any]) -> Path:
+    """공식 자료의 원본을 보관함에 둔다. 카드 글이 바뀌면 이것으로 다시 짠다."""
+    kept = CACHE / f"{card['id']}.png"
+    if Path(plan["image"]).resolve() != kept.resolve():
+        shutil.copyfile(plan["image"], kept)
+    _remember(card, plan, None)
+    return kept
 
 
 def try_one(card: dict, given: Mapping[str, Any] | None, recent: int, **options: bool) -> dict[str, Any]:
@@ -259,9 +253,10 @@ def load_plans(path: Path | None, cards: list[dict]) -> dict[int, dict]:
             wrong.append(f"#{card_id}: 없는 카드")
             continue
         found = headline.problems(p.get("head"), by_id[card_id]) + planning.alt_problems(p.get("alt"))
-        if {"image", "site", "credit"} & p.keys():
+        if {"image", "credit"} & p.keys():
             found += [f"credit.{k} 가 없음" for k in ("text", "license", "url") if not (p.get("credit") or {}).get(k)]
-            found += [f"{k}: 파일이 없음 ({p.get(k) or '적지 않음'})" for k in ("image", "site") if (k == "image" or k in p) and not Path(p.get(k) or "").is_file()]
+            if not Path(p.get("image") or "").is_file():
+                found.append(f"image: 파일이 없음 ({p.get('image') or '적지 않음'})")
         else:
             found += planning.scene_problems(p.get("scene"))
         wrong += [f"#{card_id}: {x}" for x in found]
@@ -271,14 +266,14 @@ def load_plans(path: Path | None, cards: list[dict]) -> dict[int, dict]:
 
 
 def report(results: list[dict]) -> None:
-    by_kind = {k: [r for r in results if r["kind"] == k] for k in ("basic", FAILED, SKIPPED)}
-    basic, same = by_kind["basic"], by_kind[FAILED] + by_kind[SKIPPED]
-    print(f"\n끝: {len(results)}장 (새 그림 {len(results) - len(basic) - len(same)}장, 기본 모양 {len(basic)}장, "
+    by_kind = {k: [r for r in results if r["kind"] == k] for k in ("code", FAILED, SKIPPED)}
+    plain, same = by_kind["code"], by_kind[FAILED] + by_kind[SKIPPED]
+    print(f"\n끝: {len(results)}장 (새 그림 {len(results) - len(plain) - len(same)}장, 코드 그림 {len(plain)}장, "
           f"실패 {len(by_kind[FAILED])}장, 건너뜀 {len(by_kind[SKIPPED])}장)")
     if same:
         print("바꾸지 않고 그대로 둔 카드:", ", ".join(f"#{r['id']}" for r in same))
-    if basic:
-        print("기본 모양으로 넣은 카드는 다음에 돌릴 때 다시 시도합니다:", ", ".join(f"#{r['id']}" for r in basic))
+    if plain:
+        print("코드 그림으로 넣은 카드는 다음에 돌릴 때 다시 시도합니다:", ", ".join(f"#{r['id']}" for r in plain))
     if len(results) > len(same):
         print("짧은 제목이 카드 내용과 맞는지, 그림이 이상하지 않은지는 사람이 봐야 합니다.")
 

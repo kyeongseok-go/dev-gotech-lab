@@ -23,7 +23,7 @@ function match(c: CardView, f: F): boolean {
   if (f.src && f.src !== "all" && c.source?.kind !== f.src) return false;
   if (f.tag && !c.tags.some((t) => t.toLowerCase() === f.tag!.toLowerCase())) return false;
   if (f.q) {
-    const hay = `${c.title} ${c.excerpt} ${c.tags.join(" ")} ${c.source?.name ?? ""}`.toLowerCase();
+    const hay = `${c.title} ${c.original_title ?? ""} ${c.excerpt} ${c.tags.join(" ")} ${c.source?.name ?? ""}`.toLowerCase();
     if (!hay.includes(f.q.trim().toLowerCase())) return false;
   }
   return true;

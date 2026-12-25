@@ -67,7 +67,7 @@ export async function GET() {
     </item>`;
     }));
 
-  // 카드뉴스: 원문 발췌(짧게) + 출처 표기, 링크는 사이트 상세 페이지
+  // 카드뉴스: 우리말 요약 또는 원문 발췌(짧게) + 출처 표기, 링크는 사이트 상세 페이지
   const cardEntries = CARD_NEWS_DATA.slice(0, RSS_CARD_LIMIT).map((item) => {
     const card = toCardView(item);
     const link = `${SITE_URL}/card-news/${card.id}`;
@@ -77,7 +77,7 @@ export async function GET() {
       <link>${link}</link>
       <guid isPermaLink="true">${link}</guid>
       <pubDate>${new Date(card.created_at).toUTCString()}</pubDate>
-      <description>${escapeXml(`원문 발췌: ${card.excerpt}${source}`)}</description>
+      <description>${escapeXml(`${card.points.length > 0 ? "요약" : "원문 발췌"}: ${card.excerpt}${source}`)}</description>
       <category>카드뉴스</category>
     </item>`;
   });

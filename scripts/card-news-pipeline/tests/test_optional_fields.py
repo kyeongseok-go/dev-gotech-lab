@@ -206,7 +206,7 @@ def test_patch_uses_frontend_field_names(card):
 
 def test_patch_without_optional_fields_is_unchanged(card):
     core = {**card, "why_it_matters": [], "numbers": [], "comparison": {"label": "", "items": []}}
-    assert set(flow.proposed_entry_patch(core)) == {"title", "summary", "tags", "category"}
+    assert set(flow.proposed_entry_patch(core)) == {"title", "summary", "tags", "category", "head"}
 
 
 def test_prompts_ask_for_new_fields():

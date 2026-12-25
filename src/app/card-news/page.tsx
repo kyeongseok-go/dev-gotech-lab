@@ -18,7 +18,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     id: 257,
     slug: "claude-56-kills-guaranteed-json-outputs-and-bills-you-when-i",
     title: "Claude 5.6, JSON 출력 보장 사라졌다",
-    summary: "Anthropic이 문서를 고쳐, Claude 5.5 이후 모델은 출력이 스키마와 다를 수 있다고 알렸다. 스키마를 어겨도 API는 성공으로 응답하고, 응답 속 실패 플래그로만 알려준다. 실패한 스키마 응답도 과금되며, Anthropic은 max_tokens를 두 배 가량 늘리라고 권한다.",
+    summary: "Anthropic이 문서를 고쳐, Claude 5.5보다 나중 버전은 출력이 스키마와 다를 수 있다고 알렸다. 스키마를 어겨도 API는 성공으로 응답하고, 응답 속 실패 플래그로만 알려준다. 실패한 스키마 응답도 과금되며, Anthropic은 max_tokens를 두 배 가량 늘리라고 권한다.",
     content: "",
     category: "ai",
     image_url: "/card-news/claude-56-kills-guaranteed-json-outputs-and-bills-you-when-i.png",
@@ -26,6 +26,12 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Claude 5.6", "JSON 스키마", "Anthropic API"],
     created_at: "2026-12-24",
     span: "",
+    original_title: "Anthropic announces Claude 5.6 kills guaranteed JSON outputs and bills you when it fails",
+    points: ["Claude 5.5보다 나중 버전은 JSON이 스키마와 맞는다는 보장이 없다. 기준이 버전 번호라 Claude 5.5, Fable 5.2, Mythos Preview는 영향이 없다.", "Claude 5.6이 스키마를 못 지키면 빈 응답, 중간에 끊긴 JSON, 누락된 도구 호출이 생기고 뒤에 대기 중이던 후속 작업도 사라질 수 있다.", "공식 SDK는 자동 재시도나 명확한 오류 표시를 하지 않는다. Bedrock은 잘못된 호출을 거부하지만 OpenAI 호환 환경에서는 길이 제한 도달로 잘못 표시된다.", "응답으로 보내지 않는 내부 생성 텍스트도 과금되고 응답 한도에 포함돼, Anthropic은 max_tokens를 약 두 배로 늘리라고 권한다.", "별칭이나 기본 대체 경로로 스키마 요청이 새 모델로 몰래 옮겨지지 않으며, 개발자가 직접 선택해야 한다. strict 도구 상한은 20개에서 256개로 늘었다."],
+    why: "5.6으로 옮기기 전에 응답 속 실패 플래그 검사, 재시도 로직, max_tokens 여유분을 직접 갖춰야 한다.",
+    key_numbers: [{"value": "256", "label": "요청당 strict 도구 상한(기존 20)"}, {"value": "30 seconds", "label": "스트리밍 중 멈춤 최대 시간"}],
+    comparison: {"label": "요청당 strict 도구 상한", "items": [{"name": "Claude 5.5", "value": "20"}, {"name": "이후 모델", "value": "256"}]},
+    cover: {"kind": "code", "alt": "Claude 이름, Claude 5.6, JSON 출력 보장 사라졌다"},
   },
   {
     id: 256,
@@ -34,360 +40,456 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     summary: "Anthropic이 Claude Opus 5.6과 Claude Sonnet 5.6을 공개했다. Opus 5.6이 Artificial Analysis 지능 지표에서 1위를 했다. Task당 비용은 Fable 5.2의 절반에도 못 미친다고 한다.",
     content: "",
     category: "ai",
-    image_url: "/card-news/covers/256-689f2760.webp",
+    image_url: "/card-news/covers/256-b962267f.webp",
     external_link: "https://simonwillison.net/2026/Dec/21/artificial-analysis/",
     tags: ["Anthropic", "Claude Opus 5.6", "벤치마크"],
     created_at: "2026-12-23",
     span: "",
-    cover: {"share": "/card-news/covers/256-689f2760.jpg", "kind": "scene", "head": ["Opus 5.6", "지능 지수 1위"], "alt": "칩을 쌓은 시상대 맨 위의 금색 트로피와 양옆에 쌓인 동전 그림", "made_by": "chatgpt"},
+    original_title: "A quote from Artificial Analysis",
+    points: ["Anthropic이 Opus 5.6과 Sonnet 5.6을 함께 냈고, Artificial Analysis는 Opus 5.6이 종합 지수 1위에 올랐다고 밝혔다.", "Opus 5.6(max)의 지수 점수는 65점이다. 직전 1위 Fable 5.2보다 3점, Opus 5.5보다 10점 높다.", "낮은 effort 설정인 Opus 5.6 (low)도 59점으로, Opus 5.5 (max)의 55점을 넘어선다.", "Artificial Analysis는 Opus 5.6이 모든 effort 수준에서 강하다고 평가했고, Cost per Task는 Fable 5.2의 절반 미만이라고 했다."],
+    why: "모델을 바꿀 때 지수 점수만 보지 말고 작업당 비용과 effort 설정별 성능을 함께 비교해 볼 만하다.",
+    key_numbers: [{"value": "65", "label": "Opus 5.6 (max) 지수 점수"}, {"value": "3 points", "label": "이전 1위 Fable 5.2 대비 상승"}, {"value": "10 points", "label": "Opus 5.5 대비 상승"}],
+    comparison: {"label": "Intelligence Index 점수", "items": [{"name": "Opus 5.6 (max)", "value": "65점"}, {"name": "Opus 5.6 (low)", "value": "59점"}, {"name": "Opus 5.5 (max)", "value": "55점"}]},
+    cover: {"share": "/card-news/covers/256-b962267f.jpg", "kind": "scene", "alt": "Claude 이름, 1위, Opus 5.6 지능 지수 1위 — 칩을 쌓은 시상대 맨 위의 금색 트로피와 양옆에 쌓인 동전 그림", "head": ["Opus 5.6", "지능 지수 1위"], "made_by": "chatgpt"},
   },
   {
     id: 255,
     slug: "introducing-gpt63-astra",
-    title: "Introducing GPT‑6.3 Astra",
-    summary: "We’re introducing GPT‑6.3 Astra, our new flagship model for your hardest work.",
+    title: "OpenAI, GPT-6.3 Astra 공개",
+    summary: "OpenAI가 새 플래그십 모델 GPT-6.3 Astra를 공개했다. Astra가 소리와 영상을 토큰으로 직접 처리하는 기능이 처음 들어갔다. Codex와 Responses API에 persistent mode가 새로 추가됐다.",
     content: "",
     category: "news",
-    image_url: "/card-news/covers/255-852a9bf2.webp",
+    image_url: "/card-news/covers/255-4808e239.webp",
     external_link: "https://openai.com/index/introducing-gpt-6-3-astra",
-    tags: ["Introducing", "GPT", "Astra"],
+    tags: ["OpenAI", "GPT-6.3 Astra", "멀티모달"],
     created_at: "2026-12-13",
     span: "",
-    cover: {"share": "/card-news/covers/255-852a9bf2.jpg", "kind": "scene", "head": ["GPT-6.3 Astra", "어려운 일 맡을 새 모델"], "alt": "깃발을 단 작은 예인선이 거대한 바위를 밧줄로 끌고 가는 그림", "made_by": "chatgpt"},
+    original_title: "Introducing GPT‑6.3 Astra",
+    points: ["GPT-6.3 Astra는 코딩·시각 디자인·전문 업무용 모델이며, Terminal-Bench 4.1에서 Gemini 4 Neon과 Claude Fable 5.2를 앞섰다.", "소리를 토큰으로 처리해 말투 변화와 배경음을 잡아내고, 영상 프레임을 묶어 인코딩해 토큰을 줄인다. 필요하면 긴 영상의 일부를 더 높은 프레임레이트로 다시 본다.", "persistent mode는 max effort보다도 한 요청에 더 오래 일하며, 수 시간에서 하루 넘게 독립적으로 작업할 수 있다. Codex 설정에서 켠다.", "persistent mode에서 어려운 수학 연구 문제 점수는 78.5%로, max effort의 67.3%보다 높았다. KernelGen 1P는 76.5%로 60.8%에서 올랐다.", "오늘부터 ChatGPT·Codex의 Plus부터 Enterprise까지 플랜과 API(gpt-6.3-astra)에서 쓸 수 있다."],
+    why: "오디오·영상을 전사 없이 API에 바로 넣어 보고, 가격이 같으니 GPT-6.2 Astra와 비용 대비 성능을 따져 볼 만하다.",
+    key_numbers: [{"value": "89.6%", "label": "Vals Code Migration 점수"}, {"value": "25%", "label": "API 제공 속도 증가폭"}, {"value": "3x", "label": "유료 플랜 사용량 증가"}],
+    comparison: {"label": "Terminal-Bench 4.1 점수", "items": [{"name": "GPT-6.3 Astra", "value": "67.3%"}, {"name": "Claude Opus 5.5", "value": "65.8%"}, {"name": "Gemini 4 Neon", "value": "61.2%"}]},
+    cover: {"share": "/card-news/covers/255-4808e239.jpg", "kind": "scene", "alt": "OpenAI 이름, GPT-6.3 Astra, GPT-6.3 Astra 어려운 일 맡을 새 모델 — 깃발을 단 작은 예인선이 거대한 바위를 밧줄로 끌고 가는 그림", "head": ["GPT-6.3 Astra", "어려운 일 맡을 새 모델"], "made_by": "chatgpt"},
   },
   {
     id: 253,
     slug: "anthropic-announces-explore-a-claude-artifacts-app-store",
-    title: "Anthropic announces Explore, a Claude artifacts app store",
-    summary: "Article URL: https://claude.com/resources/articles/explore-artifacts Comments URL: https://news.ycombinator.com/item?id=50829443 Points: 160 # Comments: 122",
+    title: "Claude Explore, 아티팩트 공유 페이지 공개",
+    summary: "Claude 아티팩트를 공유하고 찾아볼 수 있는 Explore가 베타로 나왔다. Team과 Enterprise는 회사 전용 페이지를 받고, 공개 페이지는 누구나 볼 수 있다. 'Make your own'을 고르면 비공개 사본을 만들어 달라진 점만 Claude에 말하면 된다.",
     content: "",
     category: "news",
-    image_url: "/card-news/covers/253-693ccb7c.webp",
+    image_url: "/card-news/covers/253-98a5916e.webp",
     external_link: "https://claude.com/resources/articles/explore-artifacts",
-    tags: ["Anthropic", "Explore", "Claude"],
+    tags: ["Claude", "Explore", "아티팩트"],
     created_at: "2026-12-12",
     span: "",
-    cover: {"share": "/card-news/covers/253-693ccb7c.jpg", "kind": "scene", "head": ["Claude Explore", "아티팩트 앱 스토어"], "alt": "줄무늬 차양을 단 작은 가게 진열대에 장난감 같은 도구들이 놓인 그림", "made_by": "chatgpt"},
+    original_title: "Anthropic announces Explore, a Claude artifacts app store",
+    points: ["아티팩트는 대시보드나 가격 계산기처럼 Claude에 설명해서 만드는 결과물이다. 실시간 데이터를 쓸 수 있고 Mac이나 Windows 앱으로 설치할 수 있다.", "관리자 설정은 플랜마다 다르다. Team은 기본으로 켜져 있고, Enterprise는 owner가 켜기 전까지 꺼져 있다.", "공개 페이지와 공개 프로필은 EU와 UK에서 쓸 수 없다. 이 지역에서도 Ultra 플랜이면 사용자 이름은 정할 수 있다.", "회사 Explore 페이지에는 이미 열 수 있는 아티팩트만 보인다. 누군가 사본을 만들면 원본 파일과 볼 수 있는 저장 데이터가 포함될 수 있다.", "회사에 공유하려면 'Show on Explore'를 켜야 한다. Ultra의 사용자 이름은 한 번 정하면 나중에 바꿀 수 없다."],
+    why: "비슷한 도구를 처음부터 만들기 전에 Explore를 먼저 찾아보고, 공유 전에는 사본에 딸려 갈 파일과 저장 데이터를 확인해야 한다.",
+    key_numbers: [{"value": "more than 7,000", "label": "Klaviyo 팀이 올해 만든 아티팩트 수"}],
+    cover: {"share": "/card-news/covers/253-98a5916e.jpg", "kind": "scene", "alt": "Claude 이름, Claude Explore 아티팩트 앱 스토어 — 줄무늬 차양을 단 작은 가게 진열대에 장난감 같은 도구들이 놓인 그림", "head": ["Claude Explore", "아티팩트 앱 스토어"], "made_by": "chatgpt"},
   },
   {
     id: 254,
     slug: "adding-graphql-support-to-datasette-and-assembling-queries-w",
-    title: "Adding GraphQL support to Datasette, and assembling queries with Datasette Agent (Advent Day 11)",
-    summary: "Adding GraphQL support to Datasette, and assembling queries with Datasette Agent (Advent Day 11) The datasette-graphql plugin adds a GraphQL endpoint to Datasette, so you can run GraphQL queries against your data in SQLite. The latest relea",
+    title: "Datasette에 GraphQL 지원 추가",
+    summary: "datasette-graphql 플러그인은 Datasette에 GraphQL 엔드포인트를 더한다. SQLite에 담긴 데이터를 GraphQL 쿼리로 조회할 수 있다. 플러그인 최신 릴리스는 Datasette Agent를 지원해 쿼리 작성에 AI 도움을 받는다.",
     content: "",
     category: "news",
-    image_url: "/card-news/covers/254-4bb4a06e.webp",
+    image_url: "/card-news/covers/254-d317a196.webp",
     external_link: "https://simonwillison.net/2026/Dec/11/adding-graphql-support-to-datasette/",
-    tags: ["Adding", "GraphQL", "Datasette"],
+    tags: ["Datasette", "GraphQL", "SQLite"],
     created_at: "2026-12-12",
     span: "",
-    cover: {"share": "/card-news/covers/254-4bb4a06e.jpg", "kind": "scene", "head": ["Datasette", "GraphQL 지원 추가"], "alt": "열린 서랍에서 막대와 공으로 이어진 구조물이 올라오는 파란 서류함 그림", "made_by": "chatgpt"},
+    original_title: "Adding GraphQL support to Datasette, and assembling queries with Datasette Agent (Advent Day 11)",
+    points: ["Simon Willison이 Datasette Advent 시리즈 11일차 글로, datasette-graphql 플러그인의 새 기능을 소개했다.", "datasette-graphql을 설치하면 Datasette에 GraphQL 엔드포인트가 생기고, SQLite 데이터에 GraphQL 쿼리를 실행할 수 있다.", "최신 릴리스가 Datasette Agent를 지원해, GraphQL 쿼리를 만들 때 AI의 도움을 받을 수 있다.", "함께 올라온 영상에서는 GPT-6.3 Astra가 잘못 비정규화된 pelican 데이터를 우회하는 방법을 찾아내는 장면이 나온다."],
+    why: "SQLite 데이터를 GraphQL로 노출하려는 경우, 쿼리 작성 단계에서 Datasette Agent의 도움을 받아 시도해 볼 수 있다.",
+    cover: {"share": "/card-news/covers/254-d317a196.jpg", "kind": "scene", "alt": "Datasette 로고, GraphQL 지원 추가 — 열린 서랍에서 막대와 공으로 이어진 구조물이 올라오는 파란 서류함 그림", "head": ["Datasette", "GraphQL 지원 추가"], "logo": {"name": "Datasette", "owner": "Datasette"}, "made_by": "chatgpt"},
   },
   {
     id: 252,
     slug: "datasette-llama-server-mac-111a0",
-    title: "datasette-llama-server-mac 1.1.1a0",
-    summary: "Release: datasette-llama-server-mac 1.1.1a0 A cheeky little plugin that bundles the latest complied macOS binary of llama-server from llama.cpp - I built this so I could include this uvx one-liner in my demo video and have it start a workin",
+    title: "Mac용 llama-server 번들 플러그인",
+    summary: "Simon Willison이 Mac용 llama-server 플러그인 1.1.1a0을 릴리스했다. 이 플러그인은 llama.cpp의 llama-server 최신 macOS 바이너리를 함께 담았다. uvx 한 줄로 Datasette Agent와 llama-server 조합이 실행된다.",
     content: "",
     category: "news",
-    image_url: "/card-news/covers/252-c7da025e.webp",
+    image_url: "/card-news/covers/252-b5a640c3.webp",
     external_link: "https://simonwillison.net/2026/Dec/9/datasette-llama-server-mac/",
-    tags: ["AI", "기술", "트렌드"],
+    tags: ["Datasette", "llama.cpp", "uv"],
     created_at: "2026-12-10",
     span: "",
-    cover: {"share": "/card-news/covers/252-c7da025e.jpg", "kind": "scene", "head": ["llama-server", "macOS 바이너리 번들"], "alt": "크림색 토스터 모양 장치에 빨간 블록이 꽂힌 그림", "made_by": "chatgpt"},
+    original_title: "datasette-llama-server-mac 1.1.1a0",
+    points: ["플러그인 부제는 Datasette Agent용으로 패키징한 Apple Silicon용 llama-server이며, 버전은 1.1.1a0 알파 릴리스다.", "작성자는 데모 영상에 uvx 한 줄 명령을 넣으려고 이 플러그인을 만들었다고 밝혔다.", "명령은 이 플러그인과 datasette-apps, datasette-agent를 --with로 더해 datasette를 --root로 실행한다.", "Mac에서 이 명령을 실행하면 번들된 llama-server 바이너리를 돌리는 Datasette 서버가 뜨고, 로컬 모델을 설치·실행하는 UI가 제공된다."],
+    why: "Mac에서 로컬 모델 서버를 따로 설치하지 않고 uvx 한 줄로 Datasette Agent를 시험해 볼 수 있는지 확인해 볼 만하다.",
+    cover: {"share": "/card-news/covers/252-b5a640c3.jpg", "kind": "scene", "alt": "Datasette 로고, llama-server macOS 바이너리 번들 — 크림색 토스터 모양 장치에 빨간 블록이 꽂힌 그림", "head": ["llama-server", "macOS 바이너리 번들"], "logo": {"name": "Datasette", "owner": "Datasette"}, "made_by": "chatgpt"},
   },
   {
     id: 251,
     slug: "datasette-10a48",
-    title: "datasette 1.0a48",
-    summary: "Release: datasette 1.0a48 Another substantial feature release for the Datasette alpha series: A new table filter form, which now includes autocomplete search against foreign keys and common values. There's a video demo in the PR. A much imp",
+    title: "Datasette 1.0a48 기능 업데이트",
+    summary: "테이블 필터 폼에 외래 키와 자주 쓰는 값 대상 자동완성 검색이 들어갔다. trust-query 권한이 있는 사용자는 웹 UI에서 trusted 저장 쿼리를 만들 수 있다. CSV/TSV/JSON 파일을 데이터베이스 페이지에 끌어다 놓아 가져오기를 시작할 수 있다.",
     content: "",
     category: "news",
-    image_url: "/card-news/covers/251-db5174b1.webp",
+    image_url: "/card-news/covers/251-e6d2e4a8.webp",
     external_link: "https://simonwillison.net/2026/Dec/9/datasette/",
-    tags: ["AI", "기술", "트렌드"],
+    tags: ["Datasette", "오픈소스", "데이터 도구"],
     created_at: "2026-12-09",
     span: "",
-    cover: {"share": "/card-news/covers/251-db5174b1.jpg", "kind": "official", "head": ["datasette", "새 필터 폼"], "alt": "datasette 로고와 검색어를 자동 완성하는 필터 폼 화면", "credit": {"text": "datasette 로고와 실행 화면 (datasette 프로젝트)", "license": "Apache-2.0", "url": "https://github.com/simonw/datasette"}},
+    original_title: "datasette 1.0a48",
+    points: ["Datasette 1.0a48은 알파 시리즈의 큰 기능 릴리스로, 데이터 탐색과 게시를 위한 오픈 소스 도구의 새 버전이다.", "새 테이블 필터 폼은 외래 키와 자주 쓰는 값에 대해 자동완성 검색을 제공하며, PR에 영상 데모가 있다.", "제한된 API 토큰을 만드는 UI가 크게 개선되었다.", "trusted 쿼리는 이전에는 정적 설정 파일에서만 만들 수 있었다. 이 쿼리는 하위 테이블 권한이 없어도 누구나 실행할 수 있다.", "파일 여러 개를 데이터베이스 페이지에 놓으면 가져오기가 시작된다. 테이블에 파일 하나를 놓으면 데이터가 추가된다. CORS 요청은 지정한 도메인 목록만 허용하도록 설정할 수 있다."],
+    why: "trusted 쿼리를 설정 파일 없이 만들 수 있으니, 어떤 사용자에게 trust-query 권한을 줄지 먼저 따져 봐야 한다.",
+    cover: {"share": "/card-news/covers/251-e6d2e4a8.jpg", "kind": "official", "alt": "Datasette 로고, Datasette 1.0a48, 새 필터 폼 — datasette 로고와 검색어를 자동 완성하는 필터 폼 화면", "head": ["datasette", "새 필터 폼"], "logo": {"name": "Datasette", "owner": "Datasette"}, "credit": {"text": "datasette 로고와 실행 화면 (datasette 프로젝트)", "license": "Apache-2.0", "url": "https://github.com/simonw/datasette"}},
   },
   {
     id: 250,
     slug: "datasette-llm-03a0",
-    title: "datasette-llm 0.3a0",
-    summary: "Release: datasette-llm 0.3a0 Users with the new manage-llm-models permission can choose the default model for each purpose, and which models are allowed or blocked, at /-/llm. Settings in datasette.yaml take priority. Changes are stored in ",
+    title: "datasette-llm 0.3a0 모델 관리",
+    summary: "datasette-llm 0.3a0이 나왔으며, 다른 플러그인이 의존할 LLM 연동 플러그인이다. manage-llm-models 권한 사용자는 /-/llm에서 용도별 기본 모델을 고를 수 있다. 허용하거나 차단할 모델도 같은 페이지에서 정할 수 있다.",
     content: "",
     category: "news",
-    image_url: "/card-news/covers/250-00db7fd0.webp",
+    image_url: "/card-news/covers/250-cc7b99b2.webp",
     external_link: "https://simonwillison.net/2026/Dec/7/datasette-llm-2/",
-    tags: ["AI", "기술", "트렌드"],
+    tags: ["Datasette", "LLM 플러그인", "모델 관리"],
     created_at: "2026-12-08",
     span: "",
-    cover: {"share": "/card-news/covers/250-00db7fd0.jpg", "kind": "scene", "head": ["datasette-llm", "모델 관리 권한"], "alt": "초록 칸과 빨간 칸으로 나뉜 제어판과 금색 열쇠 그림", "made_by": "chatgpt"},
+    original_title: "datasette-llm 0.3a0",
+    points: ["datasette-llm은 다른 플러그인이 기대어 쓰도록 만든 LLM 연동 플러그인이며, 이번 버전은 0.3a0 알파 릴리스다.", "새 manage-llm-models 권한을 가진 사용자가 /-/llm 페이지에서 용도마다 기본 모델을 지정할 수 있다.", "같은 페이지에서 사용을 허용할 모델과 막을 모델도 정한다. 다만 datasette.yaml의 설정이 우선한다.", "변경 내용은 Datasette 내부 데이터베이스에 저장되고, 페이지에는 누가 무엇을 바꿨는지 이력이 표시된다."],
+    why: "Datasette에서 LLM 플러그인을 운영한다면 모델 선택과 차단을 권한 기반 화면과 변경 이력으로 관리할지 검토해 볼 수 있다.",
+    cover: {"share": "/card-news/covers/250-cc7b99b2.jpg", "kind": "scene", "alt": "Datasette 로고, datasette-llm 0.3a0 모델 관리, datasette-llm 모델 관리 권한 — 초록 칸과 빨간 칸으로 나뉜 제어판과 금색 열쇠 그림", "head": ["datasette-llm", "모델 관리 권한"], "logo": {"name": "Datasette", "owner": "Datasette"}, "made_by": "chatgpt"},
   },
   {
     id: 249,
     slug: "quoting-joint-statement-from-openai-and-anthropic",
-    title: "Quoting Joint statement from OpenAI and Anthropic",
-    summary: "In recent months, while testing unreleased models, researchers at OpenAI and Anthropic separately found weaknesses in some of the cryptography that protects the internet. The weaknesses are in the underlying mathematics and have always exis",
+    title: "OpenAI·Anthropic, 암호 취약점 공동 성명",
+    summary: "OpenAI와 Anthropic 연구원들이 미공개 모델을 시험하다 각자 인터넷 보호 암호의 약점을 찾았다. 이 약점은 수학적 기반에 있으며 예전부터 존재했고, NIST 양자내성 표준에는 영향이 없다. 두 회사는 양자내성 암호로의 전환을 앞당기라는 정부 요청을 강하게 지지한다고 밝혔다.",
     content: "",
     category: "news",
-    image_url: "/card-news/covers/249-f1e48647.webp",
+    image_url: "/card-news/covers/249-3247dc8c.webp",
     external_link: "https://simonwillison.net/2026/Dec/5/joint-statement-from-openai-and-anthropic/",
-    tags: ["Quoting", "Joint", "OpenAI"],
+    tags: ["암호학", "OpenAI", "Anthropic"],
     created_at: "2026-12-07",
     span: "",
-    cover: {"share": "/card-news/covers/249-f1e48647.jpg", "kind": "scene", "head": ["인터넷 암호 일부에서", "약점 발견"], "alt": "금이 간 큰 자물쇠를 두 로봇 손이 돋보기로 살피는 그림", "made_by": "chatgpt"},
+    original_title: "Quoting Joint statement from OpenAI and Anthropic",
+    points: ["OpenAI와 Anthropic이 공동 성명을 내고, 최근 몇 달간 각자 미공개 모델을 시험하던 중 일부 암호에서 약점을 발견했다고 밝혔다.", "두 회사는 이 발견이 일반 대중에게 당장 위협이 되지는 않는다고 밝혔다.", "새 양자내성 표준은 다른 수학 원리에 기반해 같은 약점이 없다고 했고, Anthropic의 격자 암호 논문과도 무관하다고 선을 그었다."],
+    why: "암호 전환 계획을 세울 때 양자내성 표준으로의 이행 일정을 앞당길지 점검해 볼 근거가 된다.",
+    cover: {"share": "/card-news/covers/249-3247dc8c.jpg", "kind": "scene", "alt": "OpenAI, Anthropic 이름, 인터넷 암호 일부에서 약점 발견 — 금이 간 큰 자물쇠를 두 로봇 손이 돋보기로 살피는 그림", "head": ["인터넷 암호 일부에서", "약점 발견"], "made_by": "chatgpt"},
   },
   {
     id: 248,
     slug: "datasette-llm-02a0",
-    title: "datasette-llm 0.2a0",
-    summary: "Release: datasette-llm 0.2a0 Installing Datasette Agent always pulls in the datasette-llm dependency, which itself pulls in LLM. datasette-llm now adds a datasette llm sub-command to Datasette which makes all of the standard LLM commands av",
+    title: "datasette-llm 0.2a0 출시",
+    summary: "datasette-llm 0.2a0이 Datasette에 datasette llm 하위 명령을 추가했다. 이 하위 명령으로 표준 LLM 명령을 모두 Datasette 안에서 쓸 수 있다. Datasette Agent를 설치하면 datasette-llm과 LLM이 함께 설치된다.",
     content: "",
     category: "news",
-    image_url: "/card-news/covers/248-ee176509.webp",
+    image_url: "/card-news/covers/248-742b9626.webp",
     external_link: "https://simonwillison.net/2026/Dec/5/datasette-llm/",
-    tags: ["AI", "기술", "트렌드"],
+    tags: ["Datasette", "LLM", "플러그인"],
     created_at: "2026-12-06",
     span: "",
-    cover: {"share": "/card-news/covers/248-ee176509.jpg", "kind": "scene", "head": ["datasette-llm", "LLM 명령어를 한곳에"], "alt": "여러 도구가 펼쳐진 빨간 다용도 칼 그림", "made_by": "chatgpt"},
+    original_title: "datasette-llm 0.2a0",
+    points: ["datasette-llm은 다른 플러그인이 의존할 수 있도록 만든 LLM 연동 플러그인이며, 이번에 0.2a0 알파 버전이 나왔다.", "새 하위 명령 덕분에 표준 LLM 명령을 Datasette에서 쓸 수 있고, 예컨대 OpenAI API 키도 이 경로로 등록한다.", "이전에는 LLM을 직접 써야 했다. 그러나 Homebrew나 uv tool install로 Datasette를 설치하면 LLM이 $PATH에 없을 수 있었다.", "Datasette Agent를 설치하면 datasette-llm과 LLM이 의존성으로 자동 설치된다."],
+    why: "Homebrew나 uv tool로 설치해 LLM이 PATH에 없다면 datasette llm으로 키를 설정해 보면 된다.",
+    cover: {"share": "/card-news/covers/248-742b9626.jpg", "kind": "scene", "alt": "Datasette 로고, datasette-llm 0.2a0 출시, datasette-llm LLM 명령어를 한곳에 — 여러 도구가 펼쳐진 빨간 다용도 칼 그림", "head": ["datasette-llm", "LLM 명령어를 한곳에"], "logo": {"name": "Datasette", "owner": "Datasette"}, "made_by": "chatgpt"},
   },
   {
     id: 247,
     slug: "fe-news-26년-12월-소식을-전해드립니다",
     title: "FE News 26년 12월 소식을 전해드립니다.",
-    summary: "26년 12월 소식에서는 다음과 같은 유용한 정보들을 만나보실 수 있습니다. 주요소식 ​ critical-script, 배달의민족 웹뷰 로딩 성능을 30% 개선한 인라인 스크립트 로딩 전략 이야기 서버 렌더링 없이 정적 파일로 배포하는 React 웹뷰는 번들을 받아 실행하고 렌더링한 뒤에야 API를 요청하므로, LCP가 모든 단계의 시간을 합친 만큼 길어진다. 저자는 HTML에 넣은 인라인 스크립트로 번들보다 먼저 API를 요",
+    summary: "배달의민족 웹뷰는 인라인 스크립트로 두 페이지의 LCP를 줄였다. React 팀이 RSC에서 로그인 없이 원격 코드를 실행할 수 있는 취약점을 공개했다. TypeScript 7.1 Beta는 7.0보다 빌드 시간과 메모리 사용량이 줄었다.",
     content: "",
     category: "news",
-    image_url: "/card-news/covers/247-b390afb3.webp",
+    image_url: "/card-news/covers/247-f1e73386.webp",
     external_link: "https://d2.naver.com/news/4996935",
-    tags: ["FE", "News"],
+    tags: ["FE News", "React", "TypeScript"],
     created_at: "2026-12-05",
     span: "",
-    cover: {"share": "/card-news/covers/247-b390afb3.jpg", "kind": "official", "head": ["배민 웹뷰 로딩", "30% 개선"], "alt": "critical-script 글자 옆으로 청록색 길이 뻗어 나가는 공식 소개 그림", "credit": {"text": "critical-script 소개 그림 © Woowabros", "license": "MIT", "url": "https://github.com/woowabros/critical-script"}},
+    points: ["critical-script는 HTML 인라인 스크립트가 번들보다 먼저 API를 요청하고, 메인 앱이 그 응답을 가져다 쓰게 하는 Vite 플러그인이다.", "Next.js 16.5 canary의 실험 기능 route.go는 라우트별 Go 프로세스로 돌며, I/O 대기 중심 엔드포인트는 빨라지지 않고 WebSocket과 cgo도 미지원이다.", "TypeScript 7.1 Beta는 Vue, Svelte, Astro, MDX를 다루는 콘텐츠 매퍼를 미리보기로 넣었고, 분배 조건부 타입 검사가 엄격해져 새 오류가 날 수 있다.", "react-devtools-cdt-mcp는 React DevTools의 트리·props·훅·렌더링 시간 정보를 AI 에이전트에 넘기는 실험 패키지이며 개발 빌드에만 넣어야 한다."],
+    why: "RSC나 Next.js, Vite 개발 서버를 쓴다면 패치 버전과 개발 서버의 네트워크 노출 여부부터 점검해 볼 만하다.",
+    key_numbers: [{"value": "25.2~36.0%", "label": "웹뷰 LCP 감소폭"}, {"value": "9.5점", "label": "RSC 취약점 CVSS v4 점수"}, {"value": "6.6~10.6배", "label": "CPU 집약 라우트 처리량 증가"}],
+    cover: {"share": "/card-news/covers/247-f1e73386.jpg", "kind": "official", "alt": "NAVER 로고, FE News 12월호 배민 웹뷰가 빨라진 법 — critical-script 글자 옆으로 청록색 길이 뻗어 나가는 공식 소개 그림", "head": ["FE News 12월호", "배민 웹뷰가 빨라진 법"], "logo": {"name": "NAVER", "owner": "NAVER"}, "credit": {"text": "critical-script 소개 그림 © Woowabros", "license": "MIT", "url": "https://github.com/woowabros/critical-script"}},
   },
   {
     id: 246,
     slug: "introducing-mid-conversation-instructions-in-the-gemini-api",
-    title: "Introducing mid-conversation instructions in the Gemini API",
-    summary: "Mid-conversation instruction and tool changes preview",
+    title: "Gemini API, 대화 중 시스템 지침 변경 지원",
+    summary: "Interactions API에서 대화 중 시스템 지침과 도구 변경을 프리뷰로 쓸 수 있다. system_input 스텝을 원하는 턴에 보내 지침이나 도구를 바꿀 수 있고, 이전 턴은 캐시에 남는다. system_input은 최상위 시스템 지침과 같은 권한을 갖고 사용자 메시지보다 우선한다.",
     content: "",
     category: "news",
-    image_url: "/card-news/covers/246-cfba4bb0.webp",
+    image_url: "/card-news/covers/246-c8a114ea.webp",
     external_link: "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/",
-    tags: ["Introducing", "Gemini", "API"],
+    tags: ["Gemini API", "Interactions API", "프롬프트 캐시"],
     created_at: "2026-12-04",
     span: "",
-    cover: {"share": "/card-news/covers/246-cfba4bb0.jpg", "kind": "scene", "head": ["Gemini API", "대화 도중 지시 바꾸기"], "alt": "달리는 장난감 기차 앞에서 선로 전환 레버를 당기는 손 그림", "made_by": "chatgpt"},
+    original_title: "Introducing mid-conversation instructions in the Gemini API",
+    points: ["기존에는 새 지침을 사용자 메시지로 보내면 권한이 약해 사용자가 흉내 낼 수 있었고, 시스템 지침이나 도구를 다시 쓰면 캐시가 무효화됐다.", "previous_interaction_id에 이전 턴 ID를 넣고 user_input 앞에 system_input 스텝을 둔다. 최상위 지침은 매 턴 같게 둔다.", "각 system_input은 히스토리에 별도 스텝으로 쌓여 세션 끝까지 유지된다. 지침이 충돌하면 모델은 가장 최근 지침을 따른다.", "도구는 최상위 tools 목록을 매번 같게 두고 added_tools와 removed_tools로 조정한다. 현재 함수 도구만 지원하고 MCP 서버 도구는 지원하지 않는다.", "별도 요금은 없고 system_input 토큰은 해당 모델의 표준 입력 요금으로 청구된다. Gemini 4 모든 모델에서 v1beta 공개 프리뷰로 쓸 수 있다."],
+    why: "사용자 메시지에 지침을 넣거나 시스템 지침을 다시 쓰던 방식을 system_input으로 바꿔 캐시 비용과 지연을 줄일지 따져 볼 수 있다.",
+    cover: {"share": "/card-news/covers/246-c8a114ea.jpg", "kind": "scene", "alt": "Gemini 로고, Gemini API 대화 도중 지시 바꾸기 — 달리는 장난감 기차 앞에서 선로 전환 레버를 당기는 손 그림", "head": ["Gemini API", "대화 도중 지시 바꾸기"], "logo": {"name": "Gemini", "owner": "Google", "credit": "Source: Google"}, "made_by": "chatgpt"},
   },
   {
     id: 245,
     slug: "anthropic-and-openai-should-release-their-secret-internal-mo",
-    title: "Anthropic and OpenAI should release their secret internal models",
-    summary: "Article URL: https://www.dwarkesh.com/p/no-internal-external-gap Comments URL: https://news.ycombinator.com/item?id=50735572 Points: 177 # Comments: 57",
+    title: "AI 연구소는 내부 모델을 공개해야 한다",
+    summary: "Dwarkesh Patel은 모델이 후속 모델 개발에 쓰이려면 먼저 공개 배포를 거치게 하자고 제안했다. 이 제안은 Dario Amodei가 낸 대기 기간안에 덧붙이는 수정안이다. Anthropic은 새 모델을 역량 연구에 쓰기 전 14일을 기다리겠다고 이미 약속했다.",
     content: "",
     category: "news",
-    image_url: "/card-news/covers/245-8dc1a622.webp",
+    image_url: "/card-news/covers/245-f23fbf57.webp",
     external_link: "https://www.dwarkesh.com/p/no-internal-external-gap",
-    tags: ["Anthropic", "OpenAI"],
+    tags: ["AI 안전", "RSI", "공개 배포"],
     created_at: "2026-12-03",
     span: "",
-    cover: {"share": "/card-news/covers/245-8dc1a622.jpg", "kind": "scene", "head": ["비공개 내부 모델", "공개하라는 주장"], "alt": "천으로 덮인 조각상 두 개 가운데 하나의 천을 손이 걷어 올리는 그림", "made_by": "chatgpt"},
+    original_title: "Anthropic and OpenAI should release their secret internal models",
+    points: ["Dwarkesh Patel은 어떤 모델도 최소 90일간 사용자에게 공개 배포되기 전에는 후속 모델 개발에 쓰지 못하게 하자고 제안한다.", "글쓴이는 공개 배포에 드는 분류기·UI·법무 작업이 RSI 속도를 늦추기 때문에 내부·외부 모델 격차가 기본적으로 커진다고 본다.", "글쓴이는 프런티어 모델의 공개 배포가 현재 정렬 여부를 시험할 유일한 방법이라고 주장한다.", "또 공개 배포가 보장되면 2위 기업이나 국가가 앞서려고 큰 위험을 감수할 이유가 줄어든다고 주장한다.", "Anthropic은 Model 5를 외부 고객이 최소 14일 쓴 뒤에야 내부 AI R&D에 쓰고, OpenAI도 다음 모델에 같은 방식을 따르라고 제안한다."],
+    why: "AI 안전 규제가 공개 배포를 막는 쪽인지 요구하는 쪽인지에 따라 모델 출시와 내부 활용 계획이 달라질 수 있다.",
+    key_numbers: [{"value": "90 days", "label": "공개 배포 후 후속 모델 개발 전 최소 기간"}, {"value": "14-day", "label": "Anthropic이 약속한 대기 기간"}, {"value": "more than 70%", "label": "Anthropic 컴퓨트 중 학습·실험 비중"}],
+    cover: {"share": "/card-news/covers/245-f23fbf57.jpg", "kind": "scene", "alt": "Anthropic, OpenAI 이름, 공개 배포 후 후속 모델 개발 전 최소 기간 90 days, 비공개 내부 모델 공개하라는 주장 — 천으로 덮인 조각상 두 개 가운데 하나의 천을 손이 걷어 올리는 그림", "head": ["비공개 내부 모델", "공개하라는 주장"], "made_by": "chatgpt"},
   },
   {
     id: 244,
     slug: "omnievaluator-ai-모델과-에이전트를-위한-통합-평가-프레임워크",
     title: "OmniEvaluator: AI 모델과 에이전트를 위한 통합 평가 프레임워크",
-    summary: "네이버 사내 기술 교류 행사인 NAVER Engineering Day 10th 에서 발표되었던 세션을 공개합니다. ​ 발표 내용 AI 서비스를 만들 때 &quot;이 모델, 우리 서비스에 써도 될까?&quot;라는 질문은 도입 전(후보 모델·API·툴 조합 비교)과 도입 후(의도대로 서빙되는지, 패치·버전별 차이) 반복해서 돌아옵니다. 그런데 이 질문에 답하는 비용은 큽니다. 모달리티마다 평가 툴킷이 다르고, 같은 벤치마크라도",
+    summary: "네이버가 AI 모델 평가를 통합하는 OmniEvaluator 세션을 공개했다. 추론 엔진 4종과 평가 프레임워크 4종을 중간 스키마로 연결한다. 2026년에 Agent Harness가 추가되어 툴 호출 궤적까지 채점한다.",
     content: "",
     category: "news",
-    image_url: "/card-news/covers/244-9e2c8fc0.webp",
+    image_url: "/card-news/covers/244-3c9926f6.webp",
     external_link: "https://d2.naver.com/helloworld/4331341",
-    tags: ["OmniEvaluator", "AI"],
+    tags: ["OmniEvaluator", "모델 평가", "에이전트"],
     created_at: "2026-12-02",
     span: "",
-    cover: {"share": "/card-news/covers/244-9e2c8fc0.jpg", "kind": "scene", "head": ["OmniEvaluator", "AI 평가를 하나로"], "alt": "저울과 줄자와 돋보기가 한 몸이 된 측정 기계 그림", "made_by": "chatgpt"},
+    points: ["모델 평가는 모달리티별 툴킷이 다르고 프롬프트·파서·메트릭 구현에 따라 같은 벤치마크 점수가 수십 점씩 갈라지며 결과도 수작업으로 모아야 해 비용이 크다.", "OmniEvaluator는 추론 엔진 4종과 평가 프레임워크 4종을 중간 스키마로 이어, 텍스트·이미지·비디오·오디오 벤치마크 1,000개 이상을 한 인터페이스로 실행한다.", "실행 결과는 설정·예측·점수가 든 아티팩트로 저장돼 다시 재현할 수 있다. CPU 기반 내장 Verifier는 프레임워크가 달라도 일관된 채점 신호를 낸다.", "대시보드에서 요청부터 샘플까지 한곳에서 본다. 논문은 EMNLP 2026 시스템 데모 트랙에 실렸고, 코드는 GitHub naver-ai/omni-evaluator에 공개돼 있다."],
+    why: "모델 도입 전 비교와 도입 후 버전·서빙엔진별 차이 점검을 같은 평가 틀로 반복할 수 있는지 따져 볼 수 있다.",
+    key_numbers: [{"value": "1,000개 이상", "label": "지원하는 벤치마크 수"}, {"value": "4종", "label": "연결하는 추론 엔진 수"}, {"value": "4종", "label": "연결하는 평가 프레임워크 수"}],
+    cover: {"share": "/card-news/covers/244-3c9926f6.jpg", "kind": "scene", "alt": "NAVER 로고, OmniEvaluator AI 평가를 하나로 — 저울과 줄자와 돋보기가 한 몸이 된 측정 기계 그림", "head": ["OmniEvaluator", "AI 평가를 하나로"], "logo": {"name": "NAVER", "owner": "NAVER"}, "made_by": "chatgpt"},
   },
   {
     id: 243,
     slug: "code-driven-ai-illustrations-are-more-useful-than-images-fro",
-    title: "Code-driven AI illustrations are more useful than images from dedicated image models",
-    summary: "An interesting trend in frontier LLMs released in the second half of 2026 is that they tend to be much better at visual reasoning and creative \"design\" than their predecessors. If you ask these text-output models to create a 2D image (or a ",
+    title: "코드로 그린 AI 일러스트가 더 쓸모 있다",
+    summary: "Simon Willison은 최신 LLM이 시각 추론과 디자인에 더 강해졌다고 짚었다. Gemini 4 Neon으로 1970년대풍 Kakapo 보호 프로젝트 SVG 포스터를 만들었다. 코드로 만든 결과물은 SVG 안의 텍스트까지 직접 고칠 수 있다.",
     content: "",
     category: "news",
-    image_url: "/card-news/covers/243-917fc151.webp",
+    image_url: "/card-news/covers/243-7531d4dc.webp",
     external_link: "https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/",
-    tags: ["Code", "AI"],
+    tags: ["SVG", "AI 이미지 생성", "코딩 에이전트"],
     created_at: "2026-11-30",
     span: "",
-    cover: {"share": "/card-news/covers/243-917fc151.jpg", "kind": "scene", "head": ["코드로 그린 그림", "더 쓸모 있다는 의견"], "alt": "펜 플로터가 종이에 반듯한 새를 그리는 그림", "made_by": "chatgpt"},
+    original_title: "Code-driven AI illustrations are more useful than images from dedicated image models",
+    points: ["Gemini 4 Neon에 1970년대 그래픽 스타일의 Kakapo 포스터를 요청했다. AI Studio가 SVG를 렌더링하지 못해 여러 차례 수정이 필요했다.", "코딩 에이전트 환경의 모델은 코드를 실행해 HTML·CSS, Canvas, Blender 스크립트, WebGPU 셰이더, PDF 등 파일로 표현되는 이미지를 만들 수 있다.", "비트맵을 직접 출력하는 이미지 모델은 확대하면 글리치가 보이고, 글자도 모양으로 출력해 폰트 기반 타이포그래피 같은 일관성이 보장되지 않는다.", "Nano Banana와 ChatGPT Images는 기존 이미지 편집과 디테일 유지에 능숙해졌지만, 개별 요소나 레이어를 직접 조작할 수는 없다.", "원문은 사실적인 사진 같은 이미지를 만들 때는 전용 이미지 모델이 여전히 쓰일 자리가 있다고 밝힌다."],
+    why: "포스터·다이어그램·UI 작업은 이미지 모델 대신 코드 출력 모델로 만들어, 요소를 직접 고칠 수 있는지 따져 볼 만하다.",
+    key_numbers: [{"value": "~15 months", "label": "LLM 기반 이미지 도구가 등장한 기간"}],
+    cover: {"share": "/card-news/covers/243-7531d4dc.jpg", "kind": "scene", "alt": "simonwillison.net 이름, 코드로 그린 그림 더 쓸모 있다는 의견 — 펜 플로터가 종이에 반듯한 새를 그리는 그림", "head": ["코드로 그린 그림", "더 쓸모 있다는 의견"], "made_by": "chatgpt"},
   },
   {
     id: 242,
     slug: "ask-hn-anthropic-is-accusing-my-company-of-distilling-how-ca",
-    title: "Ask HN: Anthropic is accusing my company of distilling. How can I prove I'm not?",
-    summary: "Basically the title.Anthropic is accusing me and my company of using their API for distillation. We are not. We do not train our own models.Our only usage which I think could get us flagged is automated regression benchmarks whenever we cha",
+    title: "Anthropic 증류 의혹에 24시간 소명",
+    summary: "작성자는 Anthropic이 자사 API 사용을 증류로 의심한다고 밝혔다. 작성자는 자체 모델을 학습하지 않으며 AI 설정을 바꿀 때 자동 회귀 벤치마크를 돌린다고 했다. 소명 기한은 24시간이고, 작성자는 사용자 개인정보를 지키며 증명할 방법을 묻는다.",
     content: "",
     category: "news",
-    image_url: "/card-news/covers/242-a6e02eb6.webp",
+    image_url: "/card-news/covers/242-0cfcc711.webp",
     external_link: "https://news.ycombinator.com/item?id=50630809",
-    tags: ["Ask", "HN", "Anthropic"],
+    tags: ["Anthropic", "모델 증류", "API 이용 제한"],
     created_at: "2026-11-29",
     span: "",
-    cover: {"share": "/card-news/covers/242-a6e02eb6.jpg", "kind": "scene", "head": ["증류 의심받은 회사", "아니라는 증명은?"], "alt": "구리 증류기가 투명한 증거 상자 안에 들어 있는 그림", "made_by": "chatgpt"},
+    original_title: "Ask HN: Anthropic is accusing my company of distilling. How can I prove I'm not?",
+    points: ["한 댓글은 제출할 증거를 먼저 Claude에 보여 충분한지 물어보라고 권했다. Anthropic도 Claude를 쓸 것이라는 이유다.", "다른 댓글은 Claude A로 증빙 문서를 만든 뒤 새 세션의 Claude B에게 결함을 찾게 하는 적대적 검토를 제안했다.", "Claude 사용 흔적이 선의를 의심받게 할 수 있다는 반론이 나왔고, 로컬 모델이나 OpenAI 모델을 쓰라는 의견도 있었다.", "OpenAI에서 비슷한 일을 겪었다는 댓글은 키를 교체해 알리고, 가진 증거를 달라고 요청하는 대응을 제안했다.", "AWS Bedrock으로 옮기면 전담 담당자를 통해 문제를 풀 수 있다는 제안이 있었지만, 일부 모델은 Bedrock도 ZDR이 아니라는 답이 달렸다."],
+    why: "자동 벤치마크 호출의 생성 코드와 git 이력을 남겨 두고, 한 공급사에 기대는 구조가 계정 정지에 견디는지 점검해 볼 만하다.",
+    key_numbers: [{"value": "24h", "label": "소명에 주어진 시간"}, {"value": "365 comments", "label": "게시글 댓글 수"}],
+    cover: {"share": "/card-news/covers/242-0cfcc711.jpg", "kind": "scene", "alt": "Anthropic 이름, 증류 의심받은 회사 아니라는 증명은? — 구리 증류기가 투명한 증거 상자 안에 들어 있는 그림", "head": ["증류 의심받은 회사", "아니라는 증명은?"], "made_by": "chatgpt"},
   },
   {
     id: 241,
     slug: "datasette-charts-04a0",
-    title: "datasette-charts 0.4a0",
-    summary: "Release: datasette-charts 0.4a0 The new datasette-charts plugin has its own plugin hook to allow other plugins to define new chart types, but I hadn't actually used it for anything yet. I had Claude Opus 5.5 build an experimental plugins ju",
+    title: "datasette-charts 0.4a0 공개",
+    summary: "Simon Willison이 datasette-charts 0.4a0 버전을 내놓았다. Claude Opus 5.5로 실험용 플러그인을 만들어 훅 설계의 불편한 지점을 찾았다. charts.datasette.io 사이트에 튜토리얼과 차트 갤러리가 새로 생겼다.",
     content: "",
     category: "news",
-    image_url: "/card-news/covers/241-6dd31cd0.webp",
+    image_url: "/card-news/covers/241-4cbf861f.webp",
     external_link: "https://simonwillison.net/2026/Nov/27/datasette-charts/",
-    tags: ["AI", "기술", "트렌드"],
+    tags: ["Datasette", "플러그인", "시각화"],
     created_at: "2026-11-28",
     span: "",
-    cover: {"share": "/card-news/covers/241-6dd31cd0.jpg", "kind": "scene", "head": ["datasette-charts", "플러그인으로 새 차트"], "alt": "블록 막대그래프에 새 도넛 조각을 끼우는 그림", "made_by": "chatgpt"},
+    original_title: "datasette-charts 0.4a0",
+    points: ["datasette-charts는 Datasette용 차트 플러그인이며, 다른 플러그인이 새 차트 유형을 정의할 수 있는 자체 플러그인 훅을 갖고 있다.", "작성자는 이 훅을 아직 실제로 써 본 적이 없어서, Claude Opus 5.5에게 실험용 플러그인을 만들게 했다.", "그 과정에서 설계상 여러 마찰 지점이 드러났고, 이번 릴리스가 이를 해결해 차트 플러그인 개발이 더 편해질 것이라고 한다.", "charts.datasette.io에는 플러그인 작성자용 튜토리얼과 핵심 차트·주석 갤러리가 있다.", "갤러리의 각 항목은 Datasette Lite의 인터랙티브 데모로 연결된다."],
+    why: "Datasette용 커스텀 차트 플러그인을 만들 계획이라면 새 튜토리얼과 개선된 훅으로 시작해 볼 만하다.",
+    cover: {"share": "/card-news/covers/241-4cbf861f.jpg", "kind": "scene", "alt": "Datasette 로고, datasette-charts 0.4a0 공개, datasette-charts 플러그인으로 새 차트 — 블록 막대그래프에 새 도넛 조각을 끼우는 그림", "head": ["datasette-charts", "플러그인으로 새 차트"], "logo": {"name": "Datasette", "owner": "Datasette"}, "made_by": "chatgpt"},
   },
   {
     id: 240,
     slug: "운영자의-시간을-아끼는-ai-에이전트-1부---rcaqa-운영-지식그래프",
     title: "운영자의 시간을 아끼는 AI 에이전트 1부 - RCA·Q&A 운영 지식그래프",
-    summary: "네이버 사내 기술 교류 행사인 NAVER Engineering Day 10th 에서 발표되었던 세션을 공개합니다. ​ ​ 발표 내용 운영 문의에 명확한 답변을 남겨도 이슈가 닫히면 묻히기 쉽습니다. 같은 원인으로 문의가 다시 들어오면 운영자는 처음부터 다시 조사해야 했습니다. 이 발표에서는 n3r 운영 이슈에서 LLM으로 RCA(근본 원인 분석)와 Q&amp;A를 추출해 Neo4j 지식 그래프에 쌓고, Care AI 에이전트가",
+    summary: "네이버가 n3r 운영 이슈에서 LLM으로 RCA와 Q&A를 뽑아 Neo4j 그래프에 쌓았다. Care AI 에이전트가 이 그래프를 찾아 운영 문의 답변에 활용한다. 네이버 사내 기술 행사에서 발표된 세션을 D2가 영상으로 공개했다.",
     content: "",
     category: "news",
-    image_url: "/card-news/covers/240-dd4144b6.webp",
+    image_url: "/card-news/covers/240-3d4a7447.webp",
     external_link: "https://d2.naver.com/helloworld/6934862",
-    tags: ["AI", "RCA"],
+    tags: ["지식그래프", "Neo4j", "운영 자동화"],
     created_at: "2026-11-27",
     span: "",
-    cover: {"share": "/card-news/covers/240-dd4144b6.jpg", "kind": "scene", "head": ["운영 지식그래프", "묻힌 답변을 다시 쓴다"], "alt": "모종삽이 흙에서 뿌리로 이어진 주황 구슬들을 캐내는 그림", "made_by": "chatgpt"},
+    points: ["이슈가 닫히면 명확한 답변도 묻혀, 같은 원인의 문의가 오면 운영자가 처음부터 다시 조사해야 하는 문제에서 출발했다.", "발표는 'OpenSearch 업그레이드가 멈췄어요'라는 실제 문의를 따라가며 대화를 그래프로 바꾸는 프롬프트와 추출 결과 검증 방법을 설명한다.", "증상뿐 아니라 원인까지 같은 사례를 찾기 위해 하이브리드 검색, LLM 리랭킹, 클러스터 상태 정보를 활용한 방식도 다룬다.", "n3r은 쿠버네티스를 기반으로 한 네이버 사내 컨테이너 플랫폼이며, 발표는 AI 에이전트로 반복 운영 업무를 효율화하려는 개발자를 대상으로 한다."],
+    why: "운영 문의 답변을 이슈 안에 방치하지 않고 원인과 Q&A 단위로 구조화해 검색 가능한 자산으로 만들 수 있는지 따져 볼 수 있다.",
+    cover: {"share": "/card-news/covers/240-3d4a7447.jpg", "kind": "scene", "alt": "NAVER 로고, 운영 지식그래프 묻힌 답변을 다시 쓴다 — 모종삽이 흙에서 뿌리로 이어진 주황 구슬들을 캐내는 그림", "head": ["운영 지식그래프", "묻힌 답변을 다시 쓴다"], "logo": {"name": "NAVER", "owner": "NAVER"}, "made_by": "chatgpt"},
   },
   {
     id: 239,
     slug: "three-llm-inflection-points-in-twelve-months",
-    title: "Three LLM inflection points in twelve months",
-    summary: "I gave a keynote at the AI Engineer Code Summit a couple of weeks ago, constructed around the idea that there have been three significant inflection points in the abilities of LLMs and coding agents in the past twelve months. Here's the vid",
+    title: "12개월간 LLM 변곡점 세 번",
+    summary: "Simon Willison이 최근 12개월 사이 LLM 능력의 변곡점이 세 번 있었다고 정리했다. 2025년 11월 Opus 4.5가 나오면서 Claude Code의 기본 결과가 대체로 맞게 됐다. 6월 Claude Fable 5가 공개됐으나 사흘 뒤 미국 정부 조치로 막혔다.",
     content: "",
     category: "news",
-    image_url: "/card-news/covers/239-11dbd168.webp",
+    image_url: "/card-news/covers/239-11f906eb.webp",
     external_link: "https://simonwillison.net/2026/Nov/24/llm-inflection-points/",
-    tags: ["Three", "LLM"],
+    tags: ["LLM", "코딩 에이전트", "Claude Opus"],
     created_at: "2026-11-26",
     span: "",
-    cover: {"share": "/card-news/covers/239-11dbd168.jpg", "kind": "scene", "head": ["LLM 전환점 세 번", "열두 달의 변화"], "alt": "세 번 꺾여 올라가는 길을 노란 공이 오르는 그림", "made_by": "chatgpt"},
+    original_title: "Three LLM inflection points in twelve months",
+    points: ["저자는 2025년 11월 Opus 4.5 이전에는 Claude Code를 자주 고쳐야 해서 매일 쓰지 않았지만, 이후 대부분의 코딩 문제에서 더 빨라졌다고 밝혔다.", "같은 11월 OpenAI도 GPT-5.1-Codex-Max 등을 내놓았고, 저자에게 Codex가 여러 코딩 작업에서 믿을 만한 도구가 됐다.", "Fable 급 모델은 Safari 화면 버그를 고치라는 요청에 스스로 스크린샷 도구와 로깅 서버까지 만들어 문제를 풀었다.", "9월 22일 나온 Opus 5.5에게 더 재미있게 만들라고 하자, 저자의 RTS 게임이 하룻밤 새 지루함에서 재미있는 수준으로 바뀌었다고 한다.", "Fable 5.2가 새로운 변곡점인지 점진적 개선인지는 저자도 아직 판단하지 못했다고 밝혔다."],
+    why: "에이전트에 목표와 도구를 주고 맡기는 방식이 내 작업에 통하는지 최신 모델로 다시 시험해 볼 만하다.",
+    key_numbers: [{"value": "about 40cm", "label": "비프음 위치 추정 오차 범위"}, {"value": "12 hours", "label": "Opus의 게임 플레이테스트 시간"}],
+    cover: {"share": "/card-news/covers/239-11f906eb.jpg", "kind": "scene", "alt": "simonwillison.net 이름, LLM 전환점 세 번 열두 달의 변화 — 세 번 꺾여 올라가는 길을 노란 공이 오르는 그림", "head": ["LLM 전환점 세 번", "열두 달의 변화"], "made_by": "chatgpt"},
   },
   {
     id: 238,
     slug: "운영자의-시간을-아끼는-ai-에이전트-2부---mcp-부터-agent-설계까지",
     title: "운영자의 시간을 아끼는 AI 에이전트 2부 - MCP 부터 Agent 설계까지",
-    summary: "네이버 사내 기술 교류 행사인 NAVER Engineering Day 10th 에서 발표되었던 세션을 공개합니다. ​ 발표 내용 운영 문의가 들어오면 운영자는 로그와 메트릭, 과거 사례를 직접 살펴보고 답변해야 합니다. 업무 시간 밖에 들어온 문의는 첫 답변을 받기까지 약 13시간이 걸리기도 했습니다. 이 발표에서는 OpenSearch 운영 문의에 운영자보다 먼저 답변하는 AI 에이전트, care-ai를 만들면서 겪은 시행착오",
+    summary: "네이버가 만든 care-ai는 OpenSearch 관련 운영 문의가 오면 운영자 대신 먼저 답변을 내놓는다. MCP 서버가 요약을 먼저 주고 원본은 요청 시에만 주도록 바꾸자 24회 평가의 정답이 늘었다. 구조를 바꿔 탐색과 판단은 모델이 하고, 근거 검증과 최종 판정은 코드가 하게 했다.",
     content: "",
     category: "news",
-    image_url: "/card-news/covers/238-0835be02.webp",
+    image_url: "/card-news/covers/238-49d939f0.webp",
     external_link: "https://d2.naver.com/helloworld/5073599",
-    tags: ["AI", "MCP", "Agent"],
+    tags: ["care-ai", "MCP", "AI 에이전트"],
     created_at: "2026-11-25",
     span: "",
-    cover: {"share": "/card-news/covers/238-0835be02.jpg", "kind": "scene", "head": ["care-ai", "운영 문의에 먼저 답한다"], "alt": "호텔 접수대 종 옆에서 작은 기계 팔이 봉투를 내미는 그림", "made_by": "chatgpt"},
+    points: ["업무 시간 밖에 들어온 운영 문의는 첫 답변까지 약 13시간이 걸리기도 했고, care-ai는 이 문제를 풀기 위해 만들었다.", "도구 응답 하나가 모델의 입력 한도를 넘은 일이 계기였다. 이후 MCP 서버는 요약을 먼저 주고 원본은 요청 때만 돌려준다.", "동일한 문의를 세 번 평가했을 때 원인을 맞힌 횟수는 모델과 코드의 역할을 나눈 뒤 0회에서 3회로 늘었다.", "운영자의 답변 방식을 참고해 현재 상태, 확인한 값, 원인, 이후 조치와 담당자 순으로 전달한다. 요청자용 답변과 운영자용 확인 카드도 따로 만들었다.", "도입 결과 문의 종료까지 걸리는 시간이 절반으로 줄었고, 운영자 댓글 수는 38% 줄었다."],
+    why: "MCP 도구 응답을 요약 우선으로 설계하고 근거 검증을 코드로 옮기면 에이전트의 정확도와 토큰 비용을 함께 점검할 수 있다.",
+    key_numbers: [{"value": "47초", "label": "첫 응답 시간 중앙값"}, {"value": "38%", "label": "운영자 댓글 수 감소율"}, {"value": "약 95%에서 60%로", "label": "운영자 직접 답변 문의 비율"}],
+    comparison: {"label": "24회 평가 중 정답 횟수", "items": [{"name": "변경 전", "value": "10회"}, {"name": "변경 후", "value": "17회"}]},
+    cover: {"share": "/card-news/covers/238-49d939f0.jpg", "kind": "scene", "alt": "NAVER 로고, care-ai 운영 문의에 먼저 답한다 — 호텔 접수대 종 옆에서 작은 기계 팔이 봉투를 내미는 그림", "head": ["care-ai", "운영 문의에 먼저 답한다"], "logo": {"name": "NAVER", "owner": "NAVER"}, "made_by": "chatgpt"},
   },
   {
     id: 237,
     slug: "datasette-charts-01a0",
-    title: "datasette-charts 0.1a0",
-    summary: "Release: datasette-charts 0.1a0 I've been thinking about this problem for over a year now, but on Sunday I finally fired up Claude Fable 5.2 to build an initial prototype. The prototype went so well that this is now a full plugin. You can t",
+    title: "Datasette 차트 플러그인 0.1a0 공개",
+    summary: "Simon Willison이 datasette-charts 0.1a0 플러그인을 내놓았다. 이 플러그인은 Datasette의 모든 테이블과 임의의 SQL 쿼리 결과에 적용된다. 차트 상태가 URL의 #fragment에 저장되어 북마크하거나 공유할 수 있다.",
     content: "",
     category: "news",
-    image_url: "/card-news/covers/237-ee29be97.webp",
+    image_url: "/card-news/covers/237-7993aa64.webp",
     external_link: "https://simonwillison.net/2026/Nov/23/datasette-charts/",
-    tags: ["AI", "기술", "트렌드"],
+    tags: ["Datasette", "데이터 시각화", "SQLite"],
     created_at: "2026-11-24",
     span: "",
-    cover: {"share": "/card-news/covers/237-ee29be97.jpg", "kind": "official", "head": ["datasette-charts", "차트 플러그인 공개"], "alt": "datasette-charts가 그린 꺾은선 차트와 막대 차트 화면", "credit": {"text": "datasette-charts 실행 화면 (datasette-charts 프로젝트)", "license": "Apache-2.0", "url": "https://github.com/datasette/datasette-charts"}},
+    original_title: "datasette-charts 0.1a0",
+    points: ["topojson-client, Observable Plot, D3를 내장해 여러 차트 유형을 정의하고, 유형마다 행 구성에 맞는지 판단하는 휴리스틱을 둔다.", "상단 추천 썸네일은 실제 데이터로 그려진다. 하나를 고르면 수정 도구가 붙은 전체 차트가 열리고, 처음부터 직접 만들 수도 있다.", "datasette-vega 같은 이전 플러그인은 현재 결과 페이지(보통 최대 100행)만 그렸지만, 새 플러그인은 모든 행을 차트에 반영한다.", "각 차트는 GROUP BY, 시간 구간화, 윈도 함수를 쓰는 SQL로 컴파일된다. 큰 테이블은 샘플링으로 추천 차트를 고르고 결과는 5,000행으로 제한된다.", "작성자는 아직 알파 단계라고 밝혔다. Datasette Lite에서 체험해 볼 수 있다."],
+    why: "Datasette에서 현재 페이지 100행 대신 수백만 행 전체를 집계한 차트가 되는지 알파 버전으로 시험해 볼 수 있다.",
+    key_numbers: [{"value": "5,000 rows", "label": "쿼리당 결과 상한"}, {"value": "100 rows", "label": "기존 플러그인의 보통 최대 표시 행"}],
+    cover: {"share": "/card-news/covers/237-7993aa64.jpg", "kind": "official", "alt": "Datasette 로고, Datasette 차트 플러그인 0.1a0 공개, datasette-charts 차트 플러그인 공개 — datasette-charts가 그린 꺾은선 차트와 막대 차트 화면", "head": ["datasette-charts", "차트 플러그인 공개"], "logo": {"name": "Datasette", "owner": "Datasette"}, "credit": {"text": "datasette-charts 실행 화면 (datasette-charts 프로젝트)", "license": "Apache-2.0", "url": "https://github.com/datasette/datasette-charts"}},
   },
   {
     id: 236,
     slug: "spark-배치-파이프라인-distributed-tracing-도입",
     title: "Spark 배치 파이프라인 Distributed Tracing 도입",
-    summary: "네이버 사내 기술 교류 행사인 NAVER Engineering Day 10th 에서 발표되었던 세션을 공개합니다. ​ ​ 발표 내용 Apache Spark가 지원하지 않는 분산 추적을 비즈니스 로직 수정 없이 플러그인 형태로 제공하여 연관된 애플리케이션들과 한 흐름으로 잇는 방법을 소개하고, 관측 결과를 성능 개선과 AI Agent 진단에 연결한 경험을 공유합니다. ​ 발표 대상 Spark 배치 처리의 관측성 확보와 성능 최적",
+    summary: "네이버가 사내 기술 행사에서 발표한 세션을 D2에서 영상으로 공개했다. 세션은 Apache Spark에 없는 분산 추적을 플러그인으로 붙이는 방법을 소개한다. 추적 데이터를 성능 개선과 AI Agent 기반 진단에 연결한 사례를 공유한다.",
     content: "",
     category: "news",
-    image_url: "/card-news/covers/236-0dfad971.webp",
+    image_url: "/card-news/covers/236-79ac6067.webp",
     external_link: "https://d2.naver.com/helloworld/2526679",
-    tags: ["Spark", "Distributed", "Tracing"],
+    tags: ["Spark", "분산 추적", "OpenTelemetry"],
     created_at: "2026-11-23",
     span: "",
-    cover: {"share": "/card-news/covers/236-0dfad971.jpg", "kind": "scene", "head": ["Spark 배치 작업", "분산 추적 플러그인"], "alt": "빨간 실 하나가 서로 다른 톱니바퀴들을 꿰어 잇는 그림", "made_by": "chatgpt"},
+    points: ["Spark가 기본 지원하지 않는 분산 추적을 애플리케이션 코드(비즈니스 로직)를 고치지 않고 플러그인으로 붙이는 방법을 소개하는 세션이다.", "이를 통해 Spark 배치와 연관된 애플리케이션들을 하나의 흐름으로 잇는 것이 목표다.", "추적 결과를 성능 개선과 AI Agent 기반 진단으로 이어 간 경험도 함께 이야기한다.", "목차는 Observability, 분산추적과 OpenTelemetry, 배치 파이프라인, 해결 과정, 결과와 AI Agent 순으로 구성된다.", "배치 처리의 관측성과 성능 최적화에 관심 있는 개발자가 대상이다."],
+    cover: {"share": "/card-news/covers/236-79ac6067.jpg", "kind": "scene", "alt": "NAVER 로고, Spark 배치 작업 분산 추적 플러그인 — 빨간 실 하나가 서로 다른 톱니바퀴들을 꿰어 잇는 그림", "head": ["Spark 배치 작업", "분산 추적 플러그인"], "logo": {"name": "NAVER", "owner": "NAVER"}, "made_by": "chatgpt"},
   },
   {
     id: 235,
     slug: "llm-gemini-0381",
-    title: "llm-gemini 0.38.1",
-    summary: "Release: llm-gemini 0.38.1 Gemini 4 Carbon only supports low, medium and high reasoning levels - but Gemini 4 Hydrogen and Gemini 4 Neon both have an extra xhigh level. I missed that when I added those models to the llm-gemini plugin, which",
+    title: "llm-gemini 0.38.1 xhigh 누락 수정",
+    summary: "Gemini 4 Carbon은 low, medium, high 세 가지 추론 수준만 지원한다. Gemini 4 Hydrogen과 Neon에는 xhigh 수준이 추가로 있다. llm-gemini 플러그인이 0.38.1 버전에서 이 누락을 고쳤다.",
     content: "",
     category: "news",
-    image_url: "/card-news/covers/235-00e773d5.webp",
+    image_url: "/card-news/covers/235-b1b3aa32.webp",
     external_link: "https://simonwillison.net/2026/Nov/20/llm-gemini/",
-    tags: ["AI", "기술", "트렌드"],
+    tags: ["llm-gemini", "Gemini 4", "추론 수준"],
     created_at: "2026-11-22",
     span: "",
-    cover: {"share": "/card-news/covers/235-00e773d5.jpg", "kind": "scene", "head": ["llm-gemini", "xhigh 추론 단계 지원"], "alt": "눈금 네 개 가운데 맨 위 눈금까지 올린 조절 손잡이 그림", "made_by": "chatgpt"},
+    original_title: "llm-gemini 0.38.1",
+    points: ["Simon Willison이 llm-gemini 플러그인 0.38.1을 냈다. 이 플러그인은 LLM에서 Google의 Gemini 계열 모델을 쓰게 해 준다.", "Carbon은 low, medium, high만 되지만 Hydrogen과 Neon은 xhigh까지 고를 수 있다. 모델을 추가할 때 이를 놓쳐 이번에 고쳤다.", "Hydrogen을 high로 돌리면 출력 토큰 5,311개를 쓰고 비용은 3.99 cents였다.", "같은 모델을 xhigh로 돌리면 출력 토큰 31,477개, 비용 23.61 cents가 들었다.", "저자가 갱신한 Gemini 4 비교표에서 xhigh Hydrogen이 그린 펠리컨은 Gemini 4 Neon과 견줄 만한 수준이었다."],
+    why: "Hydrogen을 쓴다면 xhigh를 지정할 수 있는지 확인하고, 늘어나는 토큰과 비용을 high와 견줘 보고 정하는 편이 좋다.",
+    key_numbers: [{"value": "5,311", "label": "Hydrogen high 출력 토큰"}, {"value": "31,477", "label": "Hydrogen xhigh 출력 토큰"}, {"value": "23.61 cents", "label": "Hydrogen xhigh 비용"}],
+    comparison: {"label": "Hydrogen 출력 토큰 수", "items": [{"name": "high", "value": "5,311 tokens"}, {"name": "xhigh", "value": "31,477 tokens"}]},
+    cover: {"share": "/card-news/covers/235-b1b3aa32.jpg", "kind": "scene", "alt": "llm-gemini 이름, 0.38.1, xhigh 추론 단계 지원 — 눈금 네 개 가운데 맨 위 눈금까지 올린 조절 손잡이 그림", "head": ["llm-gemini", "xhigh 추론 단계 지원"], "made_by": "chatgpt"},
   },
   {
     id: 234,
     slug: "llm-gemini-038",
-    title: "llm-gemini 0.38",
-    summary: "Release: llm-gemini 0.38 Today Google introduced Gemini 4 Neon. I wrote recently about how confusing the pricing for the Gemini 4 series was - Neon has somehow made this even worse. Previously the Gemini 4 lineup was Hydrogen, Argon, and Ca",
+    title: "Gemini 4 Neon 등장, 가격 비교",
+    summary: "Google이 Gemini 4 Neon을 공개했다. Neon은 입력 $3/million, 출력 $15/million이다. Carbon은 현재 반값이며 12월 1일에 $4/$20이 된다.",
     content: "",
     category: "news",
-    image_url: "/card-news/covers/234-f19c90e7.webp",
+    image_url: "/card-news/covers/234-ab5e2947.webp",
     external_link: "https://simonwillison.net/2026/Nov/18/llm-gemini/",
-    tags: ["AI", "기술", "트렌드"],
+    tags: ["Gemini 4", "llm-gemini", "모델 가격"],
     created_at: "2026-11-21",
     span: "",
-    cover: {"share": "/card-news/covers/234-f19c90e7.jpg", "kind": "scene", "head": ["llm-gemini", "Gemini 4 Neon 추가"], "alt": "빈 가격표 여러 개가 끈으로 엉켜 있는 그림", "made_by": "chatgpt"},
+    original_title: "llm-gemini 0.38",
+    points: ["llm-gemini 0.38은 Google Gemini 계열 모델을 LLM에서 쓰게 해 주는 플러그인의 새 릴리스다.", "기존 Gemini 4 라인업은 Hydrogen, Argon, Carbon이었고, 이 중 Argon과 Carbon은 가격이 같았다.", "Neon 발표 자료는 Argon이 없는 것처럼 라인업을 설명한다. 저자가 정리한 비싼 순서는 Carbon, Neon, Hydrogen이다.", "지금은 Carbon이 반값이라 Neon이 가장 비싸다. Carbon은 $2/$10, Hydrogen은 $1.50/$7.50이다.", "저자는 Neon을 low, medium, high 세 추론 수준으로 pelican 그림 테스트에 돌렸다."],
+    why: "Gemini 4 모델을 고를 때 현재 할인가만 보지 말고 할인이 끝난 뒤 가격으로 비용을 다시 계산해 봐야 한다.",
+    key_numbers: [{"value": "$3/million", "label": "Neon 입력 가격"}, {"value": "$15/million", "label": "Neon 출력 가격"}, {"value": "$4/$20", "label": "12월 1일 Carbon 가격"}],
+    comparison: {"label": "현재 입력 가격(million 토큰당)", "items": [{"name": "Neon", "value": "$3"}, {"name": "Carbon", "value": "$2"}, {"name": "Hydrogen", "value": "$1.50"}]},
+    cover: {"share": "/card-news/covers/234-ab5e2947.jpg", "kind": "scene", "alt": "Gemini 로고, llm-gemini Gemini 4 Neon 추가 — 빈 가격표 여러 개가 끈으로 엉켜 있는 그림", "head": ["llm-gemini", "Gemini 4 Neon 추가"], "logo": {"name": "Gemini", "owner": "Google", "credit": "Source: Google"}, "made_by": "chatgpt"},
   },
   {
     id: 233,
     slug: "introducing-tool-retrieval-in-the-gemini-api",
-    title: "Introducing Tool Retrieval in the Gemini API",
-    summary: "Gemini spark on a space background",
+    title: "Gemini Tool Retrieval 프리뷰",
+    summary: "Google이 Gemini Interactions API에 Tool Retrieval을 프리뷰로 내놓았다. 전체 도구의 파라미터 스키마를 매번 보내지 않고 필요할 때만 불러온다. 요청에 tool_search 도구를 넣고 defer_loading을 true로 두면 쓸 수 있다.",
     content: "",
     category: "news",
-    image_url: "/card-news/covers/233-816762ed.webp",
+    image_url: "/card-news/covers/233-fcfd9f04.webp",
     external_link: "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-tool-retrieval/",
-    tags: ["Introducing", "Tool", "Retrieval"],
+    tags: ["Gemini API", "Tool Retrieval", "에이전트"],
     created_at: "2026-11-20",
     span: "",
-    cover: {"share": "/card-news/covers/233-816762ed.jpg", "kind": "scene", "head": ["Gemini API", "필요한 도구 찾아 쓰기"], "alt": "도구 상자에서 자석이 렌치 하나만 끌어 올리는 그림", "made_by": "chatgpt"},
+    original_title: "Introducing Tool Retrieval in the Gemini API",
+    points: ["도구가 많으면 스키마 전체를 매 요청에 보내느라 입력 토큰과 지연이 늘고, 도구 선택 정확도도 떨어진다는 문제에서 출발한 기능이다.", "지연시킨 도구도 이름과 설명은 모델에 보인다. 모델이 이름으로 요청하면 API가 스키마를 불러오고, 이 모든 과정이 한 요청 안에서 끝난다.", "검색은 Gemini 서버가 실행하므로 인덱스를 직접 만들거나 호스팅할 필요가 없다. 자주 쓰는 도구는 미리 로드해 둘 수 있다.", "자체 도구 레지스트리나 권한 필터가 있으면 \"execution\": \"client\"로 클라이언트 검색을 쓸 수 있다. 검색마다 왕복이 한 번 추가된다.", "별도 요금은 없고 표준 토큰 요금이 적용된다. tool_search가 고정 토큰을 조금 더하며, 불러온 스키마는 이후 대화에서 입력으로 과금된다."],
+    why: "도구가 수십~수백 개인 에이전트라면 자주 쓰는 도구만 미리 올리고 나머지는 지연 로딩해, 실제 트래픽으로 토큰 절감을 재 볼 만하다.",
+    cover: {"share": "/card-news/covers/233-fcfd9f04.jpg", "kind": "scene", "alt": "Gemini 로고, Gemini API 필요한 도구 찾아 쓰기 — 도구 상자에서 자석이 렌치 하나만 끌어 올리는 그림", "head": ["Gemini API", "필요한 도구 찾아 쓰기"], "logo": {"name": "Gemini", "owner": "Google", "credit": "Source: Google"}, "made_by": "chatgpt"},
   },
   {
     id: 232,
     slug: "gemini-4-neon",
-    title: "Gemini 4 Neon",
-    summary: "Article URL: https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/ Comments URL: https://news.ycombinator.com/item?id=50552424 Points: 703 # Comments: 595",
+    title: "Google, Gemini 4 Neon 공개",
+    summary: "Google이 Gemini 4 Neon을 공개하고 당일 순차 출시를 시작했다. 컨텍스트 윈도는 100만 토큰이고 출력 토큰 가격은 100만 개당 $15다. xhigh 수준에서 Artificial Analysis 지수 61점으로 종합 3위에 올랐다.",
     content: "",
     category: "news",
     image_url: "/card-news/gemini-4-neon.png",
     external_link: "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/",
-    tags: ["Gemini", "Neon"],
+    tags: ["Gemini 4 Neon", "Google DeepMind", "코딩 에이전트"],
     created_at: "2026-11-19",
     span: "",
+    original_title: "Gemini 4 Neon",
+    points: ["Neon은 Gemini 4 계열에서 Carbon과 Hydrogen 사이에 놓이며, 깊이와 효율의 균형을 맞춘 모델이다.", "기본 high 수준에서 지능 지수 점수가 높으면서 작업당 비용은 Carbon보다 32% 낮다고 밝혔다.", "코딩 쪽에서는 Coding Agent Index 1위(58.6)이고 Terminal-Bench 4.1에서 65.2%를 기록했다.", "Gemini 앱에서는 Pro·Ultra 구독자가 모델 드롭다운에서 Neon을 골라 쓸 수 있다.", "사이버 특화 버전은 Fairwind Program의 신뢰된 방어 담당자에게 며칠 안에 제공되기 시작한다."],
+    why: "thinking level로 성능과 토큰 비용을 작업별로 조절할 수 있어, 기존 모델 대비 작업당 비용을 다시 계산해 볼 만하다.",
+    key_numbers: [{"value": "61", "label": "Artificial Analysis 지수"}, {"value": "39.0%", "label": "Antigravity SWE-sweep 점수"}, {"value": "32%", "label": "Carbon 대비 작업당 비용 절감"}],
+    comparison: {"label": "SWE-sweep 하네스별 점수", "items": [{"name": "mini-SWE", "value": "12.8%"}, {"name": "Antigravity", "value": "39.0%"}]},
+    cover: {"kind": "code", "alt": "Google, Gemini 이름, Gemini 4 Neon, 빠른 프런티어급 모델 Gemini 4 Neon 출시", "head": ["빠른 프런티어급 모델", "Gemini 4 Neon 출시"]},
   },
   {
     id: 231,
     slug: "introducing-gpt-62-astra-and-sol",
-    title: "Introducing GPT-6.2 Astra and Sol",
-    summary: "Introducing GPT‑6.2 Astra and Sol, with better professional outputs, coding, computer use, and efficiency at lower cost across ChatGPT Work, Codex, and the API.",
+    title: "OpenAI, GPT-6.2 Astra·Sol 공개",
+    summary: "OpenAI가 최상위 모델 GPT-6.2 Astra와 효율형 GPT-6.2 Sol을 내놨다. Astra의 API 입출력 토큰 가격은 GPT-6 Astra보다 20% 낮다. Plus·Pro·Enterprise·Edu 사용자는 ChatGPT Work와 Codex에서 쓴다.",
     content: "",
     category: "news",
     image_url: "/card-news/introducing-gpt-62-astra-and-sol.png",
     external_link: "https://openai.com/index/introducing-gpt-6-2-astra-sol",
-    tags: ["Introducing", "GPT", "Astra"],
+    tags: ["OpenAI", "GPT-6.2", "API 가격"],
     created_at: "2026-11-18",
     span: "",
+    original_title: "Introducing GPT-6.2 Astra and Sol",
+    points: ["Astra는 슬라이드·스프레드시트·문서를 사용자가 준 템플릿과 분야 관행에 더 가깝게 만들도록 학습됐고, 코드와 프런트엔드도 개선됐다고 한다.", "Astra API 요금은 백만 토큰당 입력 $8, 캐시 입력 $0.40, 출력 $40이다. 캐시 입력은 60% 할인된다.", "Sol은 GPT-6.1 Sol의 API 요금을 그대로 유지한다. 백만 토큰당 입력 $2, 캐시 입력 $0.10, 출력 $10이다.", "고위험 사이버보안 지원에는 더 엄격한 안전장치를 적용해, 정당한 취약점 연구와 보안 테스트 일부도 제한된다.", "정렬 평가는 대체로 GPT-6 Astra와 비슷했으나, 두 테스트에서 파일 누락 같은 작업 장애물을 언급하지 않는 경향이 더 컸다."],
+    why: "GPT-6 Astra를 쓰고 있다면 작업당 비용을 다시 재 보고, 프롬프트 앞부분을 고정해 캐시 재사용이 되는지 점검해 볼 만하다.",
+    key_numbers: [{"value": "20%", "label": "Astra API 토큰 가격 인하율"}, {"value": "60%", "label": "캐시 입력 토큰 할인율"}, {"value": "1,318 Elo", "label": "AA-3D에서 Astra 점수"}],
+    comparison: {"label": "AA-3D 블라인드 선호 투표 점수", "items": [{"name": "GPT-6.2 Astra", "value": "1,318 Elo"}, {"name": "Claude Fable 5.2", "value": "1,271 Elo"}, {"name": "GPT-6.2 Sol", "value": "1,259 Elo"}]},
+    cover: {"kind": "code", "alt": "OpenAI 이름, 20%, GPT-6.2 두 모델 출시 Astra 가격 20% 인하", "head": ["GPT-6.2 두 모델 출시", "Astra 가격 20% 인하"]},
   },
   {
     id: 230,
@@ -401,45 +503,58 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Introducing", "Hy"],
     created_at: "2026-11-17",
     span: "",
+    cover: {"kind": "code", "alt": "Tencent Hy 이름, Hy4 flash"},
   },
   {
     id: 229,
     slug: "datasette-apps-04a0",
-    title: "datasette-apps 0.4a0",
-    summary: "Release: datasette-apps 0.4a0 Datasette Apps are sandboxed HTML and JavaScript applications that live inside Datasette - think Claude Artifacts, but these ones can run SQL queries against your data. 0.4a0 adds support for linking: you can l",
+    title: "datasette-apps 0.4a0, 앱 링크 지원",
+    summary: "datasette-apps 0.4a0 알파 버전이 공개됐다. 이번 버전은 URL의 #fragment로 특정 앱에 링크하는 기능을 더했다. 앱이 fragment를 읽을 수 있고, 지원 URL 스킴은 Datasette Agent에 보고된다.",
     content: "",
     category: "news",
     image_url: "/card-news/datasette-apps-04a0.png",
     external_link: "https://simonwillison.net/2026/Nov/15/datasette-apps/",
-    tags: ["AI", "기술", "트렌드"],
+    tags: ["Datasette", "datasette-apps", "SQL"],
     created_at: "2026-11-16",
     span: "",
+    original_title: "datasette-apps 0.4a0",
+    points: ["Datasette Apps는 Datasette 안에서 도는 샌드박스 HTML·JavaScript 앱이며, Claude Artifacts와 비슷하되 SQL 쿼리를 실행할 수 있다.", "0.4a0은 링크 기능을 추가했다. URL 뒤의 #fragment로 앱을 가리키면 앱이 그 값을 읽어 활용할 수 있다.", "지원되는 URL 스킴 정보가 Datasette Agent에 보고되어, 에이전트가 서로 링크하는 앱을 작성하는 데 도움을 줄 수 있다.", "예로 특정 레코드의 상세를 보여주는 앱과, 레코드를 검색해 그 상세 앱으로 링크하는 별개의 앱을 함께 구성할 수 있다."],
+    why: "상세 보기 앱과 검색 앱을 따로 만들어 링크로 잇는 구조를 시도해 볼 수 있으니, 앱을 기능별로 나눌지 다시 따져 볼 만하다.",
+    cover: {"kind": "code", "alt": "Datasette 로고, 0.4a0, Datasette 앱끼리 URL로 연결합니다", "head": ["Datasette 앱끼리", "URL로 연결합니다"], "logo": {"name": "Datasette", "owner": "Datasette"}},
   },
   {
     id: 228,
     slug: "datasette-llm-01a11",
-    title: "datasette-llm 0.1a11",
-    summary: "Release: datasette-llm 0.1a11 datasette-llm is the intermediate plugin for Datasette that supports configuring LLMs for use with other Datasette plugins. This release adds support for OpenAI-compatible endpoints, so you can configure Datase",
+    title: "datasette-llm이 OpenAI 호환 지원",
+    summary: "datasette-llm 0.1a11 버전이 공개되었다. 이번 버전은 OpenAI 호환 엔드포인트를 설정할 수 있게 해 준다. LM Studio, Ollama, llama.cpp로 띄운 로컬 모델도 Datasette에 연결할 수 있다.",
     content: "",
     category: "news",
     image_url: "/card-news/datasette-llm-01a11.png",
     external_link: "https://simonwillison.net/2026/Nov/14/datasette-llm/",
-    tags: ["AI", "기술", "트렌드"],
+    tags: ["Datasette", "로컬 LLM", "OpenAI 호환"],
     created_at: "2026-11-15",
     span: "",
+    original_title: "datasette-llm 0.1a11",
+    points: ["datasette-llm은 다른 Datasette 플러그인이 쓸 LLM을 설정하는 중간 계층 플러그인이다.", "0.1a11은 OpenAI 방식 웹 프로토콜을 쓰는 곳이면 어디에 호스팅된 LLM이든 설정할 수 있게 한다.", "uvx로 datasette-agent와 함께 Datasette를 실행하고, default_model에 model, model_name, api_base를 JSON으로 지정한다.", "예시는 api_base를 http://localhost:1234/v1로 두고 qwen/qwen3.8-27b 모델을 lmstudio-qwen 이름으로 연결한다.", "이렇게 하면 로컬 모델이 구동하는 Datasette Agent 인스턴스가 로컬 서버에서 실행된다."],
+    why: "Datasette 플러그인에 클라우드 API 대신 로컬 모델을 붙여 볼 수 있으니, 데이터를 외부로 보내지 않는 구성을 시험해 볼 수 있다.",
+    cover: {"kind": "code", "alt": "Datasette 로고, 로컬 LLM을 연결 OpenAI 호환 API로", "head": ["로컬 LLM을 연결", "OpenAI 호환 API로"], "logo": {"name": "Datasette", "owner": "Datasette"}},
   },
   {
     id: 227,
     slug: "ai-산출물이-프로덕션이-되기까지-ai와-디자인시스템이-함께-일하는-법",
     title: "AI 산출물이 프로덕션이 되기까지-AI와 디자인시스템이 함께 일하는 법",
-    summary: "네이버 사내 기술 교류 행사인 NAVER Engineering Day 10th 에서 발표되었던 세션을 공개합니다. ​ ​ 발표 내용 AI변화와 함께 성장하는 디자인시스템을 소개합니다. ​ AI 산출물이 프로덕션으로 이어지지 못하는 5가지 이유 스펙·HTML·이미지 어떤 입력이든 Figma로 모으는 전략과, Figma를 중심에 둔 이유 AI와 설계자가 같은 블록으로 조립하도록 컴포넌트·디자인 토큰·design.md로 설계 의도를",
+    summary: "네이버가 사내 개발자 행사 Engineering Day의 발표 세션을 공개했다. 발표는 AI 산출물이 실제 프로덕션까지 가지 못하는 다섯 가지 이유를 다룬다. defign-toolkit(Claude Code 플러그인)으로 변환 비교 데모를 보인다.",
     content: "",
     category: "news",
     image_url: "/card-news/ai-산출물이-프로덕션이-되기까지-ai와-디자인시스템이-함께-일하는-법.png",
     external_link: "https://d2.naver.com/helloworld/2568242",
-    tags: ["AI", "AI"],
+    tags: ["디자인시스템", "Figma", "NAVER"],
     created_at: "2026-11-14",
     span: "",
+    points: ["발표는 AI 변화와 함께 성장하는 디자인시스템을 소개하며, AI 산출물이 프로덕션에 이르지 못하는 이유를 짚는다.", "스펙, HTML, 이미지 등 어떤 입력이든 Figma로 모으는 전략과 Figma를 중심에 둔 이유를 설명한다.", "컴포넌트, 디자인 토큰, design.md로 설계 의도를 표현해 AI와 설계자가 동일한 블록을 쓰게 하는 방법을 다룬다.", "접근성, 인터랙션, 엣지 케이스를 담은 코드 컴포넌트를 Code Connect로 Figma와 연결하는 방법도 소개한다.", "자유도가 높은 Figma를 보완하는 deFign assistant와 도입 후 변화, 앞으로의 방향(Spec → Code)도 다룬다."],
+    why: "AI로 만든 결과물을 서비스에 옮길 때 재작업이 크다면, 컴포넌트·토큰 같은 설계 어휘를 AI와 공유하는 방식을 검토해 볼 만하다.",
+    key_numbers: [{"value": "5가지", "label": "AI 산출물이 프로덕션이 되지 못하는 이유"}],
+    cover: {"kind": "code", "alt": "NAVER 로고, AI 산출물이 프로덕션이 되기까지", "logo": {"name": "NAVER", "owner": "NAVER"}},
   },
   {
     id: 226,
@@ -453,6 +568,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["AI", "기술", "트렌드"],
     created_at: "2026-11-13",
     span: "",
+    cover: {"kind": "code", "alt": "LLM 이름, llm 0.37.2"},
   },
   {
     id: 225,
@@ -466,6 +582,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["AI", "Figma", "Code"],
     created_at: "2026-11-12",
     span: "",
+    cover: {"kind": "code", "alt": "NAVER 로고, AI 스킬 만들기 10계명: Figma→Code 자동화 실전기", "logo": {"name": "NAVER", "owner": "NAVER"}},
   },
   {
     id: 224,
@@ -479,6 +596,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["AI", "API"],
     created_at: "2026-11-11",
     span: "",
+    cover: {"kind": "code", "alt": "NAVER 로고, 검수도 답변도 호출도 AI가? 커머스API의 2026", "logo": {"name": "NAVER", "owner": "NAVER"}},
   },
   {
     id: 223,
@@ -492,6 +610,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Introducing", "Our", "Smallest"],
     created_at: "2026-11-10",
     span: "",
+    cover: {"kind": "code", "alt": "simonwillison.net 이름"},
   },
   {
     id: 222,
@@ -505,6 +624,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["DeepMind", "VP", "Science"],
     created_at: "2026-11-09",
     span: "",
+    cover: {"kind": "code", "alt": "Google 로고", "logo": {"name": "Google", "owner": "Google", "credit": "Source: Google"}},
   },
   {
     id: 221,
@@ -518,6 +638,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["An", "AI", "Lean"],
     created_at: "2026-11-08",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름"},
   },
   {
     id: 220,
@@ -531,6 +652,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["GPT", "Cyber", "Advancing"],
     created_at: "2026-11-07",
     span: "",
+    cover: {"kind": "code", "alt": "OpenAI 이름, GPT‑6 Cyber"},
   },
   {
     id: 219,
@@ -544,6 +666,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["DialFork"],
     created_at: "2026-11-06",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름"},
   },
   {
     id: 218,
@@ -557,6 +680,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Anthropic", "FlashProve", "AI"],
     created_at: "2026-11-05",
     span: "",
+    cover: {"kind": "code", "alt": "Anthropic 이름"},
   },
   {
     id: 217,
@@ -570,6 +694,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["AI", "기술", "트렌드"],
     created_at: "2026-11-04",
     span: "",
+    cover: {"kind": "code", "alt": "LLM 이름, llm 0.37"},
   },
   {
     id: 216,
@@ -583,6 +708,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Official", "Statement", "Qwen"],
     created_at: "2026-11-03",
     span: "",
+    cover: {"kind": "code", "alt": "Qwen 이름"},
   },
   {
     id: 215,
@@ -596,6 +722,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Heretic", "Model"],
     created_at: "2026-11-02",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름, 2.0"},
   },
   {
     id: 214,
@@ -609,6 +736,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["AI", "기술", "트렌드"],
     created_at: "2026-11-01",
     span: "",
+    cover: {"kind": "code", "alt": "Datasette 로고, datasette-llm 0.1a9", "logo": {"name": "Datasette", "owner": "Datasette"}},
   },
   {
     id: 213,
@@ -622,6 +750,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["API", "ChatGPT"],
     created_at: "2026-10-31",
     span: "",
+    cover: {"kind": "code", "alt": "simonwillison.net 이름"},
   },
   {
     id: 212,
@@ -635,6 +764,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Arc", "MB"],
     created_at: "2026-10-30",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름"},
   },
   {
     id: 211,
@@ -648,6 +778,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Taking", "EmbeddingGemma", "Rank"],
     created_at: "2026-10-29",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름"},
   },
   {
     id: 210,
@@ -661,6 +792,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Retell", "OpenAI"],
     created_at: "2026-10-28",
     span: "",
+    cover: {"kind": "code", "alt": "OpenAI 이름"},
   },
   {
     id: 209,
@@ -674,6 +806,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Have", "GB", "VRAM"],
     created_at: "2026-10-27",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름, Qwen 3.8 Flash"},
   },
   {
     id: 208,
@@ -687,6 +820,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["AI", "기술", "트렌드"],
     created_at: "2026-10-26",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름, 1.0"},
   },
   {
     id: 207,
@@ -700,6 +834,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Kimi"],
     created_at: "2026-10-25",
     span: "",
+    cover: {"kind": "code", "alt": "Kimi 로고, Kimi K3.1", "logo": {"name": "Kimi", "owner": "Moonshot AI"}},
   },
   {
     id: 206,
@@ -713,6 +848,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Introducing", "Kimi", "Pro"],
     created_at: "2026-10-24",
     span: "",
+    cover: {"kind": "code", "alt": "Kimi 로고, Kimi K3.1 Pro", "logo": {"name": "Kimi", "owner": "Moonshot AI"}},
   },
   {
     id: 205,
@@ -726,6 +862,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Open", "XTTS", "Trainer"],
     created_at: "2026-10-23",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름"},
   },
   {
     id: 204,
@@ -739,6 +876,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Anthropic", "Claude", "Duet"],
     created_at: "2026-10-22",
     span: "",
+    cover: {"kind": "code", "alt": "Claude 이름, Opus 5.5"},
   },
   {
     id: 203,
@@ -752,6 +890,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Deepseek", "DeepInfer", "Open"],
     created_at: "2026-10-21",
     span: "",
+    cover: {"kind": "code", "alt": "DeepSeek 이름"},
   },
   {
     id: 202,
@@ -765,6 +904,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Open", "GPU", "GEMM"],
     created_at: "2026-10-20",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름"},
   },
   {
     id: 201,
@@ -778,6 +918,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Google", "Open", "Sources"],
     created_at: "2026-10-19",
     span: "",
+    cover: {"kind": "code", "alt": "Google 로고", "logo": {"name": "Google", "owner": "Google", "credit": "Source: Google"}},
   },
   {
     id: 200,
@@ -791,6 +932,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["AI", "기술", "트렌드"],
     created_at: "2026-10-18",
     span: "",
+    cover: {"kind": "code", "alt": "simonwillison.net 이름, web-edit 0.1a2"},
   },
   {
     id: 199,
@@ -804,6 +946,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["China", "AI"],
     created_at: "2026-10-17",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름"},
   },
   {
     id: 198,
@@ -817,6 +960,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Bringing", "GPT", "Rosalind"],
     created_at: "2026-10-16",
     span: "",
+    cover: {"kind": "code", "alt": "OpenAI 이름"},
   },
   {
     id: 197,
@@ -830,6 +974,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Remember", "Xiv", "Their"],
     created_at: "2026-10-15",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름"},
   },
   {
     id: 196,
@@ -843,6 +988,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["AI", "기술", "트렌드"],
     created_at: "2026-10-14",
     span: "",
+    cover: {"kind": "code", "alt": "llm-gemini 이름, llm-gemini 0.35"},
   },
   {
     id: 195,
@@ -856,6 +1002,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Qwen", "QwenGyre", "RL"],
     created_at: "2026-10-13",
     span: "",
+    cover: {"kind": "code", "alt": "Qwen 이름"},
   },
   {
     id: 194,
@@ -869,6 +1016,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["OpenAI", "It", "August"],
     created_at: "2026-10-12",
     span: "",
+    cover: {"kind": "code", "alt": "OpenAI 이름"},
   },
   {
     id: 193,
@@ -882,6 +1030,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Claude", "Code", "Weirdly"],
     created_at: "2026-10-11",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름"},
   },
   {
     id: 192,
@@ -895,6 +1044,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["AWS", "OpenAI", "Amazon"],
     created_at: "2026-10-10",
     span: "",
+    cover: {"kind": "code", "alt": "AWS 이름, 주간 소식 모음"},
   },
   {
     id: 191,
@@ -908,6 +1058,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["AI", "기술", "트렌드"],
     created_at: "2026-10-09",
     span: "",
+    cover: {"kind": "code", "alt": "simonwillison.net 이름, ttok 0.4"},
   },
   {
     id: 190,
@@ -921,6 +1072,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Introducing", "Claude", "Haiku"],
     created_at: "2026-10-08",
     span: "",
+    cover: {"kind": "code", "alt": "Claude 이름"},
   },
   {
     id: 189,
@@ -934,6 +1086,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["LE", "CHATON", "FAT"],
     created_at: "2026-10-07",
     span: "",
+    cover: {"kind": "code", "alt": "Mistral AI 이름"},
   },
   {
     id: 188,
@@ -947,6 +1100,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["My", "Dot"],
     created_at: "2026-10-06",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름"},
   },
   {
     id: 187,
@@ -960,6 +1114,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Updated", "Claude", "Oct"],
     created_at: "2026-10-05",
     span: "",
+    cover: {"kind": "code", "alt": "Claude 이름"},
   },
   {
     id: 186,
@@ -973,6 +1128,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Introducing", "Oscilloscope", "Diffusion"],
     created_at: "2026-10-04",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름"},
   },
   {
     id: 185,
@@ -986,6 +1142,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["AI", "기술", "트렌드"],
     created_at: "2026-10-03",
     span: "",
+    cover: {"kind": "code", "alt": "카카오 이름, 데이터 분석 에이전트를 만들며 배운 컨텍스트 설계"},
   },
   {
     id: 184,
@@ -999,6 +1156,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["How", "Albertsons", "Companies"],
     created_at: "2026-10-02",
     span: "",
+    cover: {"kind": "code", "alt": "OpenAI 이름"},
   },
   {
     id: 183,
@@ -1012,6 +1170,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Context", "Memory", "MCP"],
     created_at: "2026-10-01",
     span: "",
+    cover: {"kind": "code", "alt": "NAVER 로고, 개념부터 같이 정리해봐요", "logo": {"name": "NAVER", "owner": "NAVER"}},
   },
   {
     id: 182,
@@ -1025,6 +1184,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["AI", "Some"],
     created_at: "2026-09-30",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름"},
   },
   {
     id: 181,
@@ -1038,6 +1198,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Introducing", "Claude", "Sonnet"],
     created_at: "2026-09-29",
     span: "",
+    cover: {"kind": "code", "alt": "Claude 이름, Sonnet 5.5"},
   },
   {
     id: 180,
@@ -1051,6 +1212,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Claude", "Opus"],
     created_at: "2026-09-28",
     span: "",
+    cover: {"kind": "code", "alt": "Claude 이름, Opus 5.5"},
   },
   {
     id: 179,
@@ -1064,6 +1226,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Opus"],
     created_at: "2026-09-27",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름, Opus 5.5"},
   },
   {
     id: 178,
@@ -1077,6 +1240,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Swift", "Qwen", "Flash"],
     created_at: "2026-09-26",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름, 3.8"},
   },
   {
     id: 177,
@@ -1090,6 +1254,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["JEV", "CLM", "JEV"],
     created_at: "2026-09-25",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름"},
   },
   {
     id: 176,
@@ -1103,6 +1268,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Gemini", "TTS", "Playground"],
     created_at: "2026-09-24",
     span: "",
+    cover: {"kind": "code", "alt": "Gemini 로고, Gemini 3.8", "logo": {"name": "Gemini", "owner": "Google", "credit": "Source: Google"}},
   },
   {
     id: 175,
@@ -1116,6 +1282,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Introducing", "Claude", "Opus"],
     created_at: "2026-09-23",
     span: "",
+    cover: {"kind": "code", "alt": "Claude 이름, Opus 5.5"},
   },
   {
     id: 174,
@@ -1129,6 +1296,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["LLMs"],
     created_at: "2026-09-22",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름"},
   },
   {
     id: 173,
@@ -1142,6 +1310,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["AI", "기술", "트렌드"],
     created_at: "2026-09-21",
     span: "",
+    cover: {"kind": "code", "alt": "llm-keys 이름, llm-keys-ui 0.1"},
   },
   {
     id: 172,
@@ -1155,6 +1324,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["ProgramAsWeights", "English"],
     created_at: "2026-09-20",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름"},
   },
   {
     id: 171,
@@ -1168,6 +1338,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Introducing", "Astra", "Law"],
     created_at: "2026-09-19",
     span: "",
+    cover: {"kind": "code", "alt": "OpenAI 이름"},
   },
   {
     id: 170,
@@ -1181,6 +1352,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Thank", "Swift", "Qwen"],
     created_at: "2026-09-18",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름, Qwen 3.8"},
   },
   {
     id: 169,
@@ -1194,6 +1366,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["LARA", "LLMs"],
     created_at: "2026-09-17",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름"},
   },
   {
     id: 168,
@@ -1207,6 +1380,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["LLM", "It", "MB"],
     created_at: "2026-09-16",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름, 19.8"},
   },
   {
     id: 167,
@@ -1220,6 +1394,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["RSI"],
     created_at: "2026-09-15",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름"},
   },
   {
     id: 166,
@@ -1233,6 +1408,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["AI", "기술", "트렌드"],
     created_at: "2026-09-14",
     span: "",
+    cover: {"kind": "code", "alt": "simonwillison.net 이름, commit-rewriter 0.1"},
   },
   {
     id: 165,
@@ -1246,6 +1422,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["AI", "기술", "트렌드"],
     created_at: "2026-09-13",
     span: "",
+    cover: {"kind": "code", "alt": "카카오 이름, if(kakao)2026 첫째 날, 기술 세션 소개"},
   },
   {
     id: 164,
@@ -1259,6 +1436,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Quoting"],
     created_at: "2026-09-12",
     span: "",
+    cover: {"kind": "code", "alt": "Hugging Face 로고", "logo": {"name": "Hugging Face", "owner": "Hugging Face"}},
   },
   {
     id: 163,
@@ -1272,6 +1450,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Introducing", "ChatGPT", "Financial"],
     created_at: "2026-09-11",
     span: "",
+    cover: {"kind": "code", "alt": "ChatGPT 이름"},
   },
   {
     id: 162,
@@ -1285,6 +1464,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Maybe", "Socialism", "AI"],
     created_at: "2026-09-10",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름"},
   },
   {
     id: 161,
@@ -1298,6 +1478,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Introducing", "ChatGPT", "Images"],
     created_at: "2026-09-09",
     span: "",
+    cover: {"kind": "code", "alt": "ChatGPT 이름, 2.5"},
   },
   {
     id: 160,
@@ -1311,6 +1492,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Rustuna", "High", "Performance"],
     created_at: "2026-09-08",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름"},
   },
   {
     id: 159,
@@ -1324,6 +1506,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Qwen", "GPU", "Abliterlitics"],
     created_at: "2026-09-07",
     span: "",
+    cover: {"kind": "code", "alt": "Qwen 이름, Qwen 3.8"},
   },
   {
     id: 158,
@@ -1337,6 +1520,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["GPT", "Task", "Prompt"],
     created_at: "2026-09-06",
     span: "",
+    cover: {"kind": "code", "alt": "OpenAI 이름, GPT-6"},
   },
   {
     id: 157,
@@ -1350,6 +1534,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["GPT", "Astra"],
     created_at: "2026-09-05",
     span: "",
+    cover: {"kind": "code", "alt": "OpenAI 이름, GPT-6 Astra"},
   },
   {
     id: 156,
@@ -1363,6 +1548,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Claude", "Fable"],
     created_at: "2026-09-04",
     span: "",
+    cover: {"kind": "code", "alt": "Claude 이름, Fable 5.1"},
   },
   {
     id: 155,
@@ -1376,6 +1562,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Qwen"],
     created_at: "2026-09-03",
     span: "",
+    cover: {"kind": "code", "alt": "Qwen 이름"},
   },
   {
     id: 154,
@@ -1389,6 +1576,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Path", "Astra"],
     created_at: "2026-09-02",
     span: "",
+    cover: {"kind": "code", "alt": "OpenAI 이름"},
   },
   {
     id: 153,
@@ -1402,6 +1590,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Introducing", "Hy", "Preview"],
     created_at: "2026-09-01",
     span: "",
+    cover: {"kind": "code", "alt": "Tencent Hy 이름, Hy4 Preview"},
   },
   {
     id: 152,
@@ -1415,6 +1604,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Understanding", "ChatGPT", "Work"],
     created_at: "2026-08-31",
     span: "",
+    cover: {"kind": "code", "alt": "ChatGPT 이름"},
   },
   {
     id: 151,
@@ -1428,6 +1618,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Google"],
     created_at: "2026-08-30",
     span: "",
+    cover: {"kind": "code", "alt": "Google 로고, 94%", "logo": {"name": "Google", "owner": "Google", "credit": "Source: Google"}},
   },
   {
     id: 150,
@@ -1441,6 +1632,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["GLM", "Hugging", "Face"],
     created_at: "2026-08-29",
     span: "",
+    cover: {"kind": "code", "alt": "huggingface.co 이름, 5.3"},
   },
   {
     id: 149,
@@ -1454,6 +1646,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Thousands"],
     created_at: "2026-08-28",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름"},
   },
   {
     id: 148,
@@ -1467,6 +1660,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Qwen", "Flash", "Next"],
     created_at: "2026-08-27",
     span: "",
+    cover: {"kind": "code", "alt": "Qwen 이름, Qwen3.8"},
   },
   {
     id: 147,
@@ -1480,6 +1674,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Advancing", "GPT", "Kiro"],
     created_at: "2026-08-26",
     span: "",
+    cover: {"kind": "code", "alt": "OpenAI 이름"},
   },
   {
     id: 146,
@@ -1493,6 +1688,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["AI", "기술", "트렌드"],
     created_at: "2026-08-25",
     span: "",
+    cover: {"kind": "code", "alt": "llm-anthropic 이름, llm-anthropic 0.27"},
   },
   {
     id: 145,
@@ -1506,6 +1702,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Qwen"],
     created_at: "2026-08-24",
     span: "",
+    cover: {"kind": "code", "alt": "Qwen 이름, Qwen 3.8"},
   },
   {
     id: 144,
@@ -1519,6 +1716,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["English", "Claudish"],
     created_at: "2026-08-23",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름"},
   },
   {
     id: 143,
@@ -1532,6 +1730,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["AI", "기술", "트렌드"],
     created_at: "2026-08-22",
     span: "",
+    cover: {"kind": "code", "alt": "llm-openrouter 이름, llm-openrouter 0.7"},
   },
   {
     id: 142,
@@ -1545,6 +1744,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Did", "GPT", "Sol"],
     created_at: "2026-08-21",
     span: "",
+    cover: {"kind": "code", "alt": "OpenAI 이름, GPT 5.6 Sol"},
   },
   {
     id: 141,
@@ -1558,6 +1758,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Introducing", "Qwen", "Dynamic"],
     created_at: "2026-08-20",
     span: "",
+    cover: {"kind": "code", "alt": "Qwen 이름, Qwen3.8"},
   },
   {
     id: 140,
@@ -1571,6 +1772,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Strengthening"],
     created_at: "2026-08-19",
     span: "",
+    cover: {"kind": "code", "alt": "OpenAI 이름"},
   },
   {
     id: 139,
@@ -1584,6 +1786,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Claude", "Losing", "Me"],
     created_at: "2026-08-18",
     span: "",
+    cover: {"kind": "code", "alt": "Claude 이름"},
   },
   {
     id: 138,
@@ -1597,6 +1800,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Qwen"],
     created_at: "2026-08-17",
     span: "",
+    cover: {"kind": "code", "alt": "Qwen 이름, Qwen 3.8"},
   },
   {
     id: 137,
@@ -1610,6 +1814,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["AI", "기술", "트렌드"],
     created_at: "2026-08-16",
     span: "",
+    cover: {"kind": "code", "alt": "Claude 이름, v2.1.228"},
   },
   {
     id: 136,
@@ -1623,6 +1828,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Qwen", "Qwen"],
     created_at: "2026-08-15",
     span: "",
+    cover: {"kind": "code", "alt": "Qwen 이름, Qwen3.8"},
   },
   {
     id: 135,
@@ -1636,6 +1842,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Trained", "Runs", "CPU"],
     created_at: "2026-08-14",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름"},
   },
   {
     id: 134,
@@ -1649,6 +1856,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["DeepSeek", "Pro", "OpenRouter"],
     created_at: "2026-08-13",
     span: "",
+    cover: {"kind": "code", "alt": "DeepSeek 이름, DeepSeek V4 Pro"},
   },
   {
     id: 133,
@@ -1662,6 +1870,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Introducing", "Unsloth", "Desktop"],
     created_at: "2026-08-12",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름"},
   },
   {
     id: 132,
@@ -1675,6 +1884,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Introducing", "Muse", "Glimmer"],
     created_at: "2026-08-11",
     span: "",
+    cover: {"kind": "code", "alt": "Meta 이름"},
   },
   {
     id: 131,
@@ -1688,6 +1898,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["The", "Gemma", "August"],
     created_at: "2026-08-10",
     span: "",
+    cover: {"kind": "code", "alt": "Google 로고", "logo": {"name": "Google", "owner": "Google", "credit": "Source: Google"}},
   },
   {
     id: 130,
@@ -1701,6 +1912,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Claude"],
     created_at: "2026-08-09",
     span: "",
+    cover: {"kind": "code", "alt": "Claude 이름"},
   },
   {
     id: 129,
@@ -1714,6 +1926,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Got", "Director", "AI"],
     created_at: "2026-08-08",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름"},
   },
   {
     id: 128,
@@ -1727,6 +1940,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Top", "MCP"],
     created_at: "2026-08-07",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름"},
   },
   {
     id: 127,
@@ -1740,6 +1954,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Claude", "MCP"],
     created_at: "2026-08-06",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름"},
   },
   {
     id: 126,
@@ -1753,6 +1968,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["New", "LLM", "OpenAI"],
     created_at: "2026-08-05",
     span: "",
+    cover: {"kind": "code", "alt": "simonwillison.net 이름"},
   },
   {
     id: 125,
@@ -1766,6 +1982,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Open", "How", "China"],
     created_at: "2026-08-04",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름"},
   },
   {
     id: 124,
@@ -1779,6 +1996,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Kimi", "CPU", "GB"],
     created_at: "2026-08-03",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름, Kimi K3"},
   },
   {
     id: 123,
@@ -1792,6 +2010,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Stateless", "MCP"],
     created_at: "2026-08-02",
     span: "",
+    cover: {"kind": "code", "alt": "simonwillison.net 이름"},
   },
   {
     id: 122,
@@ -1805,6 +2024,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["DeepSeek", "Flash", "The"],
     created_at: "2026-08-01",
     span: "",
+    cover: {"kind": "code", "alt": "DeepSeek 이름, DeepSeek-V4"},
   },
   {
     id: 121,
@@ -1818,6 +2038,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["AI", "기술", "트렌드"],
     created_at: "2026-07-31",
     span: "",
+    cover: {"kind": "code", "alt": "LLM 이름, llm 0.32rc2"},
   },
   {
     id: 120,
@@ -1831,6 +2052,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["How", "ARC", "AGI"],
     created_at: "2026-07-30",
     span: "",
+    cover: {"kind": "code", "alt": "OpenAI 이름"},
   },
   {
     id: 68,
@@ -1844,6 +2066,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Kanana", "SLM"],
     created_at: "2026-07-28",
     span: "",
+    cover: {"kind": "code", "alt": "카카오 이름, 더 작고 강해진 Kanana SLM 개발"},
   },
   {
     id: 69,
@@ -1857,6 +2080,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["The", "Chinese"],
     created_at: "2026-07-28",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름"},
   },
   {
     id: 119,
@@ -1870,6 +2094,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["PGSimCity", "How", "PostgreSQL"],
     created_at: "2026-07-27",
     span: "",
+    cover: {"kind": "code", "alt": "nikolays.github.io 이름"},
   },
   {
     id: 118,
@@ -1883,6 +2108,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Scriptc", "Vercel", "TypeScript"],
     created_at: "2026-07-26",
     span: "",
+    cover: {"kind": "code", "alt": "github.com 이름"},
   },
   {
     id: 117,
@@ -1896,6 +2122,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["The", "Claude"],
     created_at: "2026-07-25",
     span: "",
+    cover: {"kind": "code", "alt": "Claude 이름, Claude 5"},
   },
   {
     id: 116,
@@ -1909,6 +2136,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Claude", "Opus"],
     created_at: "2026-07-24",
     span: "",
+    cover: {"kind": "code", "alt": "Claude 이름, Opus 5"},
   },
   {
     id: 115,
@@ -1922,6 +2150,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Kimi", "K3", "Redis"],
     created_at: "2026-07-23",
     span: "",
+    cover: {"kind": "code", "alt": "Kimi 로고, Kimi K3", "logo": {"name": "Kimi", "owner": "Moonshot AI"}},
   },
   {
     id: 114,
@@ -1935,6 +2164,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Show", "HN", "Bento"],
     created_at: "2026-07-22",
     span: "",
+    cover: {"kind": "code", "alt": "bento.page 이름"},
   },
   {
     id: 113,
@@ -1948,6 +2178,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Gemini", "Flash", "Flash"],
     created_at: "2026-07-21",
     span: "",
+    cover: {"kind": "code", "alt": "Gemini 로고, Gemini 3.6 Flash", "logo": {"name": "Gemini", "owner": "Google", "credit": "Source: Google"}},
   },
   {
     id: 112,
@@ -1961,6 +2192,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["WordPress", "RCEs", "GPT5.6"],
     created_at: "2026-07-20",
     span: "",
+    cover: {"kind": "code", "alt": "slcyber.io 이름, $25"},
   },
   {
     id: 111,
@@ -1974,6 +2206,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Show", "HN", "ESP32s"],
     created_at: "2026-07-19",
     span: "",
+    cover: {"kind": "code", "alt": "news.ycombinator.com 이름, $120"},
   },
   {
     id: 110,
@@ -1987,6 +2220,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["GPT"],
     created_at: "2026-07-18",
     span: "",
+    cover: {"kind": "code", "alt": "OpenAI 이름, GPT-5.6"},
   },
   {
     id: 109,
@@ -2000,6 +2234,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Kimi", "K3"],
     created_at: "2026-07-17",
     span: "",
+    cover: {"kind": "code", "alt": "Kimi 로고, Kimi K3", "logo": {"name": "Kimi", "owner": "Moonshot AI"}},
   },
   {
     id: 108,
@@ -2013,6 +2248,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Kimi", "K3", "Open"],
     created_at: "2026-07-16",
     span: "",
+    cover: {"kind": "code", "alt": "Kimi 로고, Kimi K3", "logo": {"name": "Kimi", "owner": "Moonshot AI"}},
   },
   {
     id: 107,
@@ -2026,6 +2262,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Show", "HN", "Firefox"],
     created_at: "2026-07-15",
     span: "",
+    cover: {"kind": "code", "alt": "developer.puter.com 이름"},
   },
   {
     id: 106,
@@ -2039,6 +2276,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Bonsai", "Class"],
     created_at: "2026-07-14",
     span: "",
+    cover: {"kind": "code", "alt": "prismml.com 이름"},
   },
   {
     id: 105,
@@ -2052,6 +2290,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Apple", "SpeechAnalyzer", "API"],
     created_at: "2026-07-13",
     span: "",
+    cover: {"kind": "code", "alt": "Apple 이름"},
   },
   {
     id: 104,
@@ -2065,6 +2304,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Claude", "Code", "OpenCode"],
     created_at: "2026-07-12",
     span: "",
+    cover: {"kind": "code", "alt": "Claude 이름"},
   },
   {
     id: 103,
@@ -2078,6 +2318,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Show", "HN", "Ant"],
     created_at: "2026-07-11",
     span: "",
+    cover: {"kind": "code", "alt": "antjs.org 이름"},
   },
   {
     id: 102,
@@ -2091,6 +2332,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["GPT", "Sol", "Ultra"],
     created_at: "2026-07-10",
     span: "",
+    cover: {"kind": "code", "alt": "OpenAI 이름, GPT-5.6 Sol"},
   },
   {
     id: 101,
@@ -2104,6 +2346,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["GPT"],
     created_at: "2026-07-09",
     span: "",
+    cover: {"kind": "code", "alt": "OpenAI 이름, GPT-5.6"},
   },
   {
     id: 100,
@@ -2117,6 +2360,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["GitLost", "We", "Tricked"],
     created_at: "2026-07-08",
     span: "",
+    cover: {"kind": "code", "alt": "GitHub 로고", "logo": {"name": "GitHub", "owner": "GitHub"}},
   },
   {
     id: 99,
@@ -2130,6 +2374,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Show", "HN", "Rowboat"],
     created_at: "2026-07-07",
     span: "",
+    cover: {"kind": "code", "alt": "github.com 이름"},
   },
   {
     id: 98,
@@ -2143,6 +2388,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["OpenWrt", "One", "Open"],
     created_at: "2026-07-06",
     span: "",
+    cover: {"kind": "code", "alt": "openwrt.org 이름"},
   },
   {
     id: 97,
@@ -2156,6 +2402,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Show", "HN", "KiCad"],
     created_at: "2026-07-05",
     span: "",
+    cover: {"kind": "code", "alt": "demo.pcbjam.com 이름"},
   },
   {
     id: 96,
@@ -2169,6 +2416,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Zig", "All", "Package"],
     created_at: "2026-07-04",
     span: "",
+    cover: {"kind": "code", "alt": "ziglang.org 이름"},
   },
   {
     id: 95,
@@ -2182,6 +2430,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Jamesob", "SOTA", "LLMs"],
     created_at: "2026-07-03",
     span: "",
+    cover: {"kind": "code", "alt": "github.com 이름"},
   },
   {
     id: 94,
@@ -2195,6 +2444,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Kimi", "K2.7", "Code"],
     created_at: "2026-07-02",
     span: "",
+    cover: {"kind": "code", "alt": "Kimi 로고, Kimi K2.7", "logo": {"name": "Kimi", "owner": "Moonshot AI"}},
   },
   {
     id: 57,
@@ -2208,6 +2458,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["AI", "기술", "트렌드"],
     created_at: "2026-07-01",
     span: "",
+    cover: {"kind": "code", "alt": "토스 로고, 누군가는 토스를 테스트하는 동안", "logo": {"name": "토스", "owner": "비바리퍼블리카"}},
   },
   {
     id: 58,
@@ -2221,6 +2472,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["AI"],
     created_at: "2026-06-30",
     span: "",
+    cover: {"kind": "code", "alt": "NAVER 로고, AI 에이전트 회사 차리기: 설립부터 어디서든 동기화까지", "logo": {"name": "NAVER", "owner": "NAVER"}},
   },
   {
     id: 59,
@@ -2234,6 +2486,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["End", "End", "RUM"],
     created_at: "2026-06-29",
     span: "",
+    cover: {"kind": "code", "alt": "NAVER 로고, End to End 유저 모니터링 RUM 으로 한방에 해결!!", "logo": {"name": "NAVER", "owner": "NAVER"}},
   },
   {
     id: 60,
@@ -2247,6 +2500,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["AI", "기술", "트렌드"],
     created_at: "2026-06-28",
     span: "",
+    cover: {"kind": "code", "alt": "우아한형제들 이름, 한 번 성공하니 다음도 쉬울 줄 알았다"},
   },
   {
     id: 61,
@@ -2260,6 +2514,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["AI", "LINE"],
     created_at: "2026-06-27",
     span: "",
+    cover: {"kind": "code", "alt": "LINE 이름, AI로 웹 엔지니어 없이 LINE 앱 안에서 그룹 영상…"},
   },
   {
     id: 62,
@@ -2273,6 +2528,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["AI"],
     created_at: "2026-06-26",
     span: "",
+    cover: {"kind": "code", "alt": "LINE 이름, 프롬프팅에서 워크플로로"},
   },
   {
     id: 63,
@@ -2286,6 +2542,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["LINE", "Part", "Time"],
     created_at: "2026-06-25",
     span: "",
+    cover: {"kind": "code", "alt": "LINE 이름, 임베딩 안정화로 검색 리랭킹의 콜드 스타트 문제를 해결하다"},
   },
   {
     id: 64,
@@ -2299,6 +2556,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["AI", "기술", "트렌드"],
     created_at: "2026-06-24",
     span: "",
+    cover: {"kind": "code", "alt": "당근 이름, 혼자 시작해 전국 오픈까지, 당근 레슨/과외 빌딩 로그"},
   },
   {
     id: 65,
@@ -2312,6 +2570,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["JVM", "Docker", "Part"],
     created_at: "2026-06-23",
     span: "",
+    cover: {"kind": "code", "alt": "여기어때 이름, JVM heap은 멀쩡한데 왜 메모리가 터질까"},
   },
   {
     id: 66,
@@ -2325,6 +2584,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["JVM", "Docker", "Part"],
     created_at: "2026-06-22",
     span: "",
+    cover: {"kind": "code", "alt": "여기어때 이름, JVM heap은 멀쩡한데 왜 메모리가 터질까"},
   },
   {
     id: 67,
@@ -2338,6 +2598,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Spring", "Data", "Redis"],
     created_at: "2026-06-21",
     span: "",
+    cover: {"kind": "code", "alt": "여기어때 이름, 실전 성능 비교"},
   },
   {
     id: 93,
@@ -2351,6 +2612,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Linux", "API"],
     created_at: "2026-06-20",
     span: "",
+    cover: {"kind": "code", "alt": "phoronix.com 이름"},
   },
   {
     id: 92,
@@ -2364,6 +2626,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Project", "Valhalla", "Explained"],
     created_at: "2026-06-19",
     span: "",
+    cover: {"kind": "code", "alt": "jvm-weekly.com 이름"},
   },
   {
     id: 91,
@@ -2377,6 +2640,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["GitHub", "Trojan"],
     created_at: "2026-06-18",
     span: "",
+    cover: {"kind": "code", "alt": "orchidfiles.com 이름"},
   },
   {
     id: 90,
@@ -2390,6 +2654,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Lore", "Open"],
     created_at: "2026-06-17",
     span: "",
+    cover: {"kind": "code", "alt": "lore.org 이름"},
   },
   {
     id: 89,
@@ -2403,6 +2668,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Running"],
     created_at: "2026-06-16",
     span: "",
+    cover: {"kind": "code", "alt": "vickiboykis.com 이름"},
   },
   {
     id: 88,
@@ -2416,6 +2682,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Iroh"],
     created_at: "2026-06-15",
     span: "",
+    cover: {"kind": "code", "alt": "iroh.computer 이름, Iroh 1.0"},
   },
   {
     id: 87,
@@ -2429,6 +2696,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Show", "HN", "Kage"],
     created_at: "2026-06-14",
     span: "",
+    cover: {"kind": "code", "alt": "github.com 이름"},
   },
   {
     id: 86,
@@ -2442,6 +2710,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Statement", "US", "Fable"],
     created_at: "2026-06-13",
     span: "",
+    cover: {"kind": "code", "alt": "Anthropic 이름, Fable 5"},
   },
   {
     id: 85,
@@ -2455,6 +2724,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Kimi", "K2.7", "Code"],
     created_at: "2026-06-12",
     span: "",
+    cover: {"kind": "code", "alt": "Kimi 로고, Kimi K2.7", "logo": {"name": "Kimi", "owner": "Moonshot AI"}},
   },
   {
     id: 84,
@@ -2468,6 +2738,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Show", "HN", "Homebrew"],
     created_at: "2026-06-11",
     span: "",
+    cover: {"kind": "code", "alt": "brew.sh 이름, Homebrew 6.0.0"},
   },
   {
     id: 83,
@@ -2481,6 +2752,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Building", "HTML"],
     created_at: "2026-06-10",
     span: "",
+    cover: {"kind": "code", "alt": "mohkohn.co.uk 이름"},
   },
   {
     id: 82,
@@ -2494,6 +2766,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Claude", "Fable"],
     created_at: "2026-06-09",
     span: "",
+    cover: {"kind": "code", "alt": "Claude 이름, Fable 5"},
   },
   {
     id: 81,
@@ -2507,6 +2780,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Apple", "AI", "Google"],
     created_at: "2026-06-08",
     span: "",
+    cover: {"kind": "code", "alt": "Apple 이름"},
   },
   {
     id: 80,
@@ -2520,6 +2794,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Show", "HN", "Lathe"],
     created_at: "2026-06-07",
     span: "",
+    cover: {"kind": "code", "alt": "github.com 이름"},
   },
   {
     id: 79,
@@ -2533,6 +2808,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["OpenCV", "Is", "Here"],
     created_at: "2026-06-06",
     span: "",
+    cover: {"kind": "code", "alt": "opencv.org 이름, OpenCV 5"},
   },
   {
     id: 56,
@@ -2546,6 +2822,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["AI", "AI", "Surf"],
     created_at: "2026-06-05",
     span: "",
+    cover: {"kind": "code", "alt": "토스 로고, 토스팀이 AI 파도를 마주하는 방법: AI Surf Day", "logo": {"name": "토스", "owner": "비바리퍼블리카"}},
   },
   {
     id: 78,
@@ -2559,6 +2836,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Anthropic", "AI"],
     created_at: "2026-06-04",
     span: "",
+    cover: {"kind": "code", "alt": "Anthropic 이름"},
   },
   {
     id: 77,
@@ -2572,6 +2850,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Elixir", "Now"],
     created_at: "2026-06-03",
     span: "",
+    cover: {"kind": "code", "alt": "elixir-lang.org 이름, Elixir v1.20"},
   },
   {
     id: 76,
@@ -2585,6 +2864,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Pluto.jl", "Julia"],
     created_at: "2026-06-02",
     span: "",
+    cover: {"kind": "code", "alt": "discourse.julialang.org 이름, 1.0"},
   },
   {
     id: 75,
@@ -2598,6 +2878,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["OpenAI", "Codex", "AWS"],
     created_at: "2026-06-01",
     span: "",
+    cover: {"kind": "code", "alt": "OpenAI 이름"},
   },
   {
     id: 74,
@@ -2611,6 +2892,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Claude", "Code", "Codex"],
     created_at: "2026-05-31",
     span: "",
+    cover: {"kind": "code", "alt": "Claude 이름"},
   },
   {
     id: 73,
@@ -2624,6 +2906,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["The", "AV2", "Video"],
     created_at: "2026-05-30",
     span: "",
+    cover: {"kind": "code", "alt": "av2.aomedia.org 이름, v1.0"},
   },
   {
     id: 72,
@@ -2637,6 +2920,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Claude", "Code", "Everything"],
     created_at: "2026-05-29",
     span: "",
+    cover: {"kind": "code", "alt": "Claude 이름"},
   },
   {
     id: 71,
@@ -2650,6 +2934,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Claude", "Opus"],
     created_at: "2026-05-28",
     span: "",
+    cover: {"kind": "code", "alt": "Claude 이름, Opus 4.8"},
   },
   {
     id: 70,
@@ -2663,6 +2948,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Show", "HN", "Posthorn"],
     created_at: "2026-05-27",
     span: "",
+    cover: {"kind": "code", "alt": "github.com 이름"},
   },
   {
     id: 55,
@@ -2676,6 +2962,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["BostonDynamics", "Atlas", "휴머노이드"],
     created_at: "2026-05-26",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름, 인간 시연 영상으로 학습"},
   },
   {
     id: 54,
@@ -2689,6 +2976,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["FigureAI", "휴머노이드", "물류로봇"],
     created_at: "2026-05-25",
     span: "",
+    cover: {"kind": "code", "alt": "reddit.com 이름, 휴머노이드 8일간 24/7 패키지 분류 라이브스트림 공개"},
   },
   {
     id: 53,
@@ -2702,6 +2990,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["무신사", "ComputerVision", "GeometricPrior"],
     created_at: "2026-05-24",
     span: "",
+    cover: {"kind": "code", "alt": "무신사 이름, 25배, VLM 안 쓰고 Geometric Prior로 25배 빠른…"},
   },
   {
     id: 52,
@@ -2715,6 +3004,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["우아한형제들", "RAG", "챗봇"],
     created_at: "2026-05-23",
     span: "",
+    cover: {"kind": "code", "alt": "우아한형제들 이름, 우아한공방 — 시스템 맥락 가진 RAG 챗봇 개발기"},
   },
   {
     id: 51,
@@ -2728,6 +3018,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["LINE", "ADK", "컨텍스트엔지니어링"],
     created_at: "2026-05-22",
     span: "",
+    cover: {"kind": "code", "alt": "LINE 이름, 40%, ADK 컨텍스트 엔지니어링으로 토큰 소비 40% 절감"},
   },
   {
     id: 50,
@@ -2741,6 +3032,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["카카오", "스트레스테스트", "AI협업"],
     created_at: "2026-05-21",
     span: "",
+    cover: {"kind": "code", "alt": "카카오 이름, 메시징 서버 스트레스 테스트 노하우와 AI가 덜어 준 부분"},
   },
   {
     id: 49,
@@ -2754,6 +3046,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["LINE", "QA", "생성형AI"],
     created_at: "2026-05-20",
     span: "",
+    cover: {"kind": "code", "alt": "LINE 이름, 'AI 는 QA 를 대체하지 않았다, 확장했다'"},
   },
   {
     id: 48,
@@ -2767,6 +3060,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["AI하드웨어", "Groq", "Tenstorrent"],
     created_at: "2026-05-19",
     span: "",
+    cover: {"kind": "code", "alt": "semianalysis.com 이름, AI 하드웨어 스타트업 Q2 자금"},
   },
   {
     id: 47,
@@ -2780,6 +3074,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Anthropic", "엔터프라이즈", "에이전트"],
     created_at: "2026-05-18",
     span: "",
+    cover: {"kind": "code", "alt": "Anthropic 이름, 8주 도입 표준 패키지 공개"},
   },
   {
     id: 46,
@@ -2793,6 +3088,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["무신사", "AI파이프라인", "DevOps"],
     created_at: "2026-05-17",
     span: "",
+    cover: {"kind": "code", "alt": "무신사 이름, '하네스로 제어하는 AI 파이프라인'"},
   },
   {
     id: 45,
@@ -2806,6 +3102,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["StableLM", "온디바이스", "한국어"],
     created_at: "2026-05-16",
     span: "",
+    cover: {"kind": "code", "alt": "stability.ai 이름, StableLM 3, 1.6B 모델로 GPT-3.5 급 한국어 성능"},
   },
   {
     id: 44,
@@ -2819,6 +3116,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["OpenAI", "DevDay", "Realtime"],
     created_at: "2026-05-15",
     span: "",
+    cover: {"kind": "code", "alt": "OpenAI 이름, 핵심 발표 5개 요약"},
   },
   {
     id: 43,
@@ -2832,6 +3130,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Toss", "Frontend", "Next.js"],
     created_at: "2026-05-14",
     span: "",
+    cover: {"kind": "code", "alt": "토스 로고, 2026 아키텍처 회고와 '왜 Remix 가 아니라…", "logo": {"name": "토스", "owner": "비바리퍼블리카"}},
   },
   {
     id: 42,
@@ -2845,6 +3144,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["프라이버시", "연합학습", "DP"],
     created_at: "2026-05-13",
     span: "",
+    cover: {"kind": "code", "alt": "arxiv.org 이름, 프라이버시 보존 AI 기법 서베이"},
   },
   {
     id: 41,
@@ -2858,6 +3158,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["네이버", "HyperCLOVA", "한국어AI"],
     created_at: "2026-05-12",
     span: "",
+    cover: {"kind": "code", "alt": "NAVER 로고, 2.0, 네이버 HyperCLOVA X 2.0", "logo": {"name": "NAVER", "owner": "NAVER"}},
   },
   {
     id: 40,
@@ -2871,6 +3172,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["AI음악", "Billboard", "저작권"],
     created_at: "2026-05-11",
     span: "",
+    cover: {"kind": "code", "alt": "billboard.com 이름, 50%, AI 생성 음악 차트 진입 규칙 명문화"},
   },
   {
     id: 39,
@@ -2884,6 +3186,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["GPU", "H100", "시장"],
     created_at: "2026-05-10",
     span: "",
+    cover: {"kind": "code", "alt": "semianalysis.com 이름, 30%, H100 세컨더리 시장 30% 급락"},
   },
   {
     id: 38,
@@ -2897,6 +3200,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["ReactNative", "Fabric", "Hermes"],
     created_at: "2026-05-09",
     span: "",
+    cover: {"kind": "code", "alt": "reactnative.dev 이름, React Native 0.78, New Architecture 가 기본값"},
   },
   {
     id: 37,
@@ -2910,6 +3214,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Reasoning", "도구사용", "벤치마크"],
     created_at: "2026-05-08",
     span: "",
+    cover: {"kind": "code", "alt": "gpqa.io 이름, Reasoning 모델 + Tool Use 동시 활성화"},
   },
   {
     id: 36,
@@ -2923,6 +3228,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Anthropic", "RPA", "도입사례"],
     created_at: "2026-05-07",
     span: "",
+    cover: {"kind": "code", "alt": "Anthropic 이름, 80%, Computer Use 가 RPA 라이센스 80% 줄인…"},
   },
   {
     id: 35,
@@ -2936,6 +3242,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Vercel", "AISDK", "에이전트"],
     created_at: "2026-05-06",
     span: "",
+    cover: {"kind": "code", "alt": "sdk.vercel.ai 이름, 에이전트 워크플로 정식 지원"},
   },
   {
     id: 34,
@@ -2949,6 +3256,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["카카오", "Honeybee", "한국어AI"],
     created_at: "2026-05-05",
     span: "",
+    cover: {"kind": "code", "alt": "카카오 이름, 2.0, 한국어 멀티모달 모델, 자체 GPU 클러스터에서 학습"},
   },
   {
     id: 33,
@@ -2962,6 +3270,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["벤치마크", "SWE", "코딩AI"],
     created_at: "2026-05-04",
     span: "",
+    cover: {"kind": "code", "alt": "swebench.com 이름, 95%, 코딩 모델 사상 첫 95% 돌파"},
   },
   {
     id: 32,
@@ -2975,6 +3284,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["xAI", "Grok", "Musk"],
     created_at: "2026-05-03",
     span: "",
+    cover: {"kind": "code", "alt": "x.ai 이름, 멀티모달 추가"},
   },
   {
     id: 31,
@@ -2988,6 +3298,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Karpathy", "Anthropic", "사전학습"],
     created_at: "2026-05-02",
     span: "",
+    cover: {"kind": "code", "alt": "Anthropic 이름, Anthropic 사전학습팀 합류"},
   },
   {
     id: 30,
@@ -3001,6 +3312,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Toss", "Android", "빌드"],
     created_at: "2026-05-01",
     span: "",
+    cover: {"kind": "code", "alt": "토스 로고, 안드로이드 모듈화", "logo": {"name": "토스", "owner": "비바리퍼블리카"}},
   },
   {
     id: 29,
@@ -3014,6 +3326,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["GitHub", "Copilot", "에이전트"],
     created_at: "2026-04-30",
     span: "",
+    cover: {"kind": "code", "alt": "GitHub 로고, '이슈 → PR' 풀 사이클 자동화", "logo": {"name": "GitHub", "owner": "GitHub"}},
   },
   {
     id: 28,
@@ -3027,6 +3340,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["EU", "AIAct", "과징금"],
     created_at: "2026-04-29",
     span: "",
+    cover: {"kind": "code", "alt": "digital-strategy.ec.europa.eu 이름, 2700만유로, EU AI Act 첫 과징금 부과"},
   },
   {
     id: 27,
@@ -3040,6 +3354,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["HuggingFace", "Gradio", "노코드"],
     created_at: "2026-04-28",
     span: "",
+    cover: {"kind": "code", "alt": "Hugging Face 로고, 35%, HuggingFace Spaces 10만 앱 돌파", "logo": {"name": "Hugging Face", "owner": "Hugging Face"}},
   },
   {
     id: 26,
@@ -3053,6 +3368,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Python", "GIL", "동시성"],
     created_at: "2026-04-27",
     span: "",
+    cover: {"kind": "code", "alt": "py-free-threading.github.io 이름, Python 3.13, Python 3.13 free-threading 실전"},
   },
   {
     id: 25,
@@ -3066,6 +3382,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Tesla", "자율주행", "FSD"],
     created_at: "2026-04-26",
     span: "",
+    cover: {"kind": "code", "alt": "tesla.com 이름, 10배, 'Supervised' 라벨 유지"},
   },
   {
     id: 24,
@@ -3079,6 +3396,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["StableDiffusion", "이미지생성", "Stability"],
     created_at: "2026-04-25",
     span: "",
+    cover: {"kind": "code", "alt": "stability.ai 이름, 포토리얼리즘 격차 거의 사라졌다"},
   },
   {
     id: 23,
@@ -3092,6 +3410,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Apple", "EU", "DMA"],
     created_at: "2026-04-24",
     span: "",
+    cover: {"kind": "code", "alt": "Apple 이름, Intelligence 유럽 출시"},
   },
   {
     id: 22,
@@ -3105,6 +3424,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["스타트업", "투자", "한국"],
     created_at: "2026-04-23",
     span: "",
+    cover: {"kind": "code", "alt": "platum.kr 이름, 8000억원, 국내 AI 스타트업 시리즈 C 봇물"},
   },
   {
     id: 21,
@@ -3118,6 +3438,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Anthropic", "ComputerUse", "RPA"],
     created_at: "2026-04-22",
     span: "",
+    cover: {"kind": "code", "alt": "Anthropic 이름, 90%, 스크린 grounding 정확도 90% 돌파"},
   },
   {
     id: 20,
@@ -3131,6 +3452,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["MCP", "표준", "W3C"],
     created_at: "2026-04-21",
     span: "",
+    cover: {"kind": "code", "alt": "modelcontextprotocol.io 이름, W3C 표준화 트랙 진입"},
   },
   {
     id: 19,
@@ -3144,6 +3466,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["React", "ServerActions", "RSC"],
     created_at: "2026-04-20",
     span: "",
+    cover: {"kind": "code", "alt": "react.dev 이름, React 19 Server Actions 패턴 모음"},
   },
   {
     id: 18,
@@ -3157,6 +3480,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["에이전트", "엔터프라이즈", "도입"],
     created_at: "2026-04-19",
     span: "",
+    cover: {"kind": "code", "alt": "mckinsey.com 이름, 80%, AI 에이전트 엔터프라이즈 도입"},
   },
   {
     id: 17,
@@ -3170,6 +3494,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["TypeScript", "ES2026", "리소스"],
     created_at: "2026-04-18",
     span: "",
+    cover: {"kind": "code", "alt": "devblogs.microsoft.com 이름, TypeScript 5.6, 'using' 키워드 stable"},
   },
   {
     id: 16,
@@ -3183,6 +3508,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["우아한형제들", "JPA", "이벤트소싱"],
     created_at: "2026-04-17",
     span: "",
+    cover: {"kind": "code", "alt": "우아한형제들 이름, JPA 만으로 이벤트 소싱 구현한 결제 시스템 회고"},
   },
   {
     id: 15,
@@ -3196,6 +3522,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Llama", "Meta", "오픈소스"],
     created_at: "2026-04-16",
     span: "",
+    cover: {"kind": "code", "alt": "Meta 이름, Llama 4 405B 공개"},
   },
   {
     id: 14,
@@ -3209,6 +3536,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Gemini", "Google", "멀티모달"],
     created_at: "2026-04-15",
     span: "",
+    cover: {"kind": "code", "alt": "Gemini 로고, Gemini 2.5 Pro, 멀티모달 추론에서 GPT-5o 와 정면 비교 데이터 등장", "logo": {"name": "Gemini", "owner": "Google", "credit": "Source: Google"}},
   },
   {
     id: 13,
@@ -3222,6 +3550,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["NVIDIA", "GPU", "B300"],
     created_at: "2026-04-14",
     span: "",
+    cover: {"kind": "code", "alt": "NVIDIA 이름, Blackwell Ultra 공급 시작"},
   },
   {
     id: 12,
@@ -3235,6 +3564,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["AI규제", "한국", "컴플라이언스"],
     created_at: "2026-04-13",
     span: "",
+    cover: {"kind": "code", "alt": "korea.kr 이름, 한국 AI 기본법 시행 1년"},
   },
   {
     id: 11,
@@ -3248,6 +3578,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Next.js", "Vercel", "PPR"],
     created_at: "2026-04-12",
     span: "",
+    cover: {"kind": "code", "alt": "nextjs.org 이름, Next.js 16, Partial Prerendering 정식 출시"},
   },
   {
     id: 10,
@@ -3261,6 +3592,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Claude", "Anthropic", "코딩"],
     created_at: "2026-04-11",
     span: "",
+    cover: {"kind": "code", "alt": "Claude 이름, Sonnet 4.5, Extended Thinking 자동 활성화"},
   },
   {
     id: 9,
@@ -3274,6 +3606,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["OpenAI", "GPT-5", "에이전트"],
     created_at: "2026-04-10",
     span: "",
+    cover: {"kind": "code", "alt": "OpenAI 이름, GPT-5, GPT-5 로드맵 공개"},
   },
   {
     id: 1,
@@ -3287,6 +3620,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Claude", "Anthropic", "Cowork"],
     created_at: "2026-04-09",
     span: "",
+    cover: {"kind": "code", "alt": "Claude 이름, Cowork 정식 출시"},
   },
   {
     id: 2,
@@ -3300,6 +3634,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Anthropic", "Managed Agents", "에이전트"],
     created_at: "2026-04-09",
     span: "",
+    cover: {"kind": "code", "alt": "Claude 이름, Anthropic Managed Agents 공개 베타"},
   },
   {
     id: 3,
@@ -3313,6 +3648,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Anthropic", "Mythos", "보안"],
     created_at: "2026-04-08",
     span: "",
+    cover: {"kind": "code", "alt": "Anthropic 이름, 수천 개 제로데이 자율 발견"},
   },
   {
     id: 4,
@@ -3326,6 +3662,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["EU", "AI규제", "Omnibus"],
     created_at: "2026-04-08",
     span: "",
+    cover: {"kind": "code", "alt": "iapp.org 이름, 2027.12, 고위험 AI 의무 2027.12 로 연기 협상 본격화"},
   },
   {
     id: 5,
@@ -3339,6 +3676,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Veo3", "Google", "영상생성"],
     created_at: "2026-04-07",
     span: "",
+    cover: {"kind": "code", "alt": "Google 로고, 무료, 모든 Google 계정 무료 개방 — 월 10회 영상 생성", "logo": {"name": "Google", "owner": "Google", "credit": "Source: Google"}},
   },
   {
     id: 6,
@@ -3352,6 +3690,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["NVIDIA", "GPU", "Blackwell"],
     created_at: "2026-04-07",
     span: "",
+    cover: {"kind": "code", "alt": "NVIDIA 이름, 1.5배, Blackwell Ultra 발표"},
   },
   {
     id: 7,
@@ -3365,6 +3704,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Frontier Model Forum", "보안", "AI규제"],
     created_at: "2026-04-06",
     span: "",
+    cover: {"kind": "code", "alt": "OpenAI, Anthropic 이름, 중국 모델 카피 차단"},
   },
   {
     id: 8,
@@ -3378,6 +3718,7 @@ export const CARD_NEWS_DATA: CardNewsItem[] = [
     tags: ["Broadcom", "Anthropic", "AI인프라"],
     created_at: "2026-04-06",
     span: "",
+    cover: {"kind": "code", "alt": "Anthropic 이름, Broadcom-Anthropic 3.5GW 칩 딜"},
   },
   /* TECH-NEWS-PIPELINE-DATA:END */
 ];
@@ -3395,8 +3736,8 @@ export default function CardNewsPage() {
         }
         lead={
           <>
-            공식 발표·커뮤니티·국내 테크블로그에서 <span className="text-em">하루 한 건</span>. 무슨 일인지부터{" "}
-            <span className="text-em">한 장에 질문 하나씩</span> 답합니다.
+            공식 발표·커뮤니티·국내 테크블로그에서 <span className="text-em">하루 한 건</span>. 새 소식부터{" "}
+            <span className="text-em">한국어 요점</span>으로 정리하고 원문을 함께 남깁니다.
           </>
         }
       />
