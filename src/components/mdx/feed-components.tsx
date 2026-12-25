@@ -6,6 +6,8 @@ import type { FlowSteps } from "./flow-steps";
 import { FIX_COLUMNS, fixRows, TAKES } from "@/lib/asr-live";
 import { LIVE_NOTE, VOICE_CREDIT } from "@/lib/asr-takes";
 import { SCORE_COLUMNS, SCORE_NOTE, scoreRows } from "@/lib/asr-totals";
+import { explainRace, LAST_SECOND, RACE_COLUMNS, RACE_NOTE, raceRows, SERVERS } from "@/lib/bun-race";
+import { CASES, wayRow, WAYS_COLUMNS, WAYS_NOTE } from "@/lib/bun-ways";
 import { brokenName, connect, explain, FIRST_CARD_ALT, MODE_NAMES, STATES } from "@/lib/first-card";
 import { MIDDLE_FRAME_ALT, PLAN_NAMES, TABLE_SPOTS, tableCell } from "@/lib/middle-frame";
 import { stepsOf, WORDS } from "@/lib/font-rules";
@@ -98,6 +100,30 @@ function FeedScoreRules() {
       <table>
         <thead><tr>{SCORE_COLUMNS.map((name) => <th key={name}>{name}</th>)}</tr></thead>
         <tbody>{scoreRows().map(({ key, cells }) => <tr key={key}>{cells.map((cell, i) => <td key={SCORE_COLUMNS[i]}>{cell}</td>)}</tr>)}</tbody>
+    </>
+  );
+}
+
+function FeedCatchUp() {
+  return (
+    <>
+      <p><strong>서버를 켜고 나서 처리한 요청 수</strong> {RACE_NOTE}</p>
+      <table>
+        <thead><tr>{RACE_COLUMNS.map((name) => <th key={name}>{name}</th>)}</tr></thead>
+        <tbody>{raceRows().map(({ key, cells }) => <tr key={key}>{cells.map((cell, i) => <td key={RACE_COLUMNS[i]}>{cell}</td>)}</tr>)}</tbody>
+      </table>
+      <ul>{SERVERS.map((server) => <li key={server.id}><strong>{server.name}, 15초</strong>: {explainRace(server, LAST_SECOND, false)}</li>)}</ul>
+    </>
+  );
+}
+
+function FeedThreeWays() {
+  return (
+    <>
+      <p><strong>코드마다 세 방식의 결과</strong> {WAYS_NOTE}</p>
+      <table>
+        <thead><tr>{WAYS_COLUMNS.map((name) => <th key={name}>{name}</th>)}</tr></thead>
+        <tbody>{CASES.map((one) => <tr key={one.id}>{wayRow(one).map((cell, i) => <td key={WAYS_COLUMNS[i]}>{cell}</td>)}</tr>)}</tbody>
       </table>
     </>
   );
@@ -288,6 +314,8 @@ export function feedComponents(postUrl: string) {
     UnitBoard: FeedUnitBoard,
     HearAndFix: FeedHearAndFix,
     ScoreRules: FeedScoreRules,
+    CatchUp: FeedCatchUp,
+    ThreeWays: FeedThreeWays,
     ClipPair: FeedClipPair,
     MakingTime: FeedMakingTime,
     SkillTrials: FeedSkillTrials,
