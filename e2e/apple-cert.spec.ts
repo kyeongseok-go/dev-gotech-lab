@@ -161,7 +161,7 @@ test.describe("글", () => {
   test("공지와 원문, 버전이 있고 초안의 흔적은 없다", async ({ page }) => {
     await page.goto(POST);
     const prose = page.locator(".lab-prose");
-    for (const text of ["CVE-2026-114015", "27.3.1", "26.7.5", "수신 끔", "Claude로 썼어요", "직접 해 보지 않은 것"]) await expect(prose).toContainText(text);
+    for (const text of ["CVE-2026-114015", "27.3.1", "26.7.5", "수신 끔", "직접 재현해 보지는 않았어요", "직접 해 보지 않은 것"]) await expect(prose).toContainText(text);
     for (const href of ["https://support.apple.com/en-us/100100", "https://calif.io/research/airdrop"]) await expect(prose.locator(`a[href="${href}"]`).first()).toBeVisible();
     expect(await page.content()).not.toMatch(/글쓴이 확인 필요|도판 자리/);
     await expect(prose).not.toContainText("**");
