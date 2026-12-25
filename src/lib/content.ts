@@ -1,5 +1,5 @@
-import { blogs, projects, showcase } from "@/.velite";
-import type { Blog, Project, Showcase } from "@/.velite";
+import { blogs, notes, projects, showcase } from "@/.velite";
+import type { Blog, Note, Project, Showcase } from "@/.velite";
 import { SERIES, POST_PROJECT_LINKS, type SeriesDef } from "@/lib/series";
 
 /** 공개된 블로그 글을 최신순으로 반환 */
@@ -36,6 +36,16 @@ export function getPublishedShowcase(): Showcase[] {
 /** slug로 showcase 1개 검색 */
 export function getShowcaseBySlug(slug: string): Showcase | undefined {
   return showcase.find((s) => s.slug === slug);
+}
+
+/** 지식 그래프에서 여는 짧은 노트. 제목 순 */
+export function getNotes(): Note[] {
+  return [...notes].sort((a, b) => a.title.localeCompare(b.title, "ko"));
+}
+
+/** slug로 노트 1개 검색 */
+export function getNoteBySlug(slug: string): Note | undefined {
+  return notes.find((n) => n.slug === slug);
 }
 
 /** showcase status enum → 한국어 라벨 */

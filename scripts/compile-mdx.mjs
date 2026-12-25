@@ -10,7 +10,7 @@
  * 해법: 빌드 타임에 각 body 를 진짜 ESM 모듈(.mjs)로 변환해두고, 렌더 측은
  * 정적/동적 import 로 불러온다. 런타임 `new Function` 이 사라진다.
  *
- * 입력:  .velite/{blogs,projects,showcase}.json 의 각 엔트리 body
+ * 입력:  .velite/{blogs,projects,showcase,notes}.json 의 각 엔트리 body
  * 출력:  src/generated/mdx/{collection}/{slug}.mjs (ESM 모듈)
  *        src/generated/mdx/registry.ts (slug → dynamic import 매핑)
  */
@@ -23,7 +23,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const VELITE_DIR = join(ROOT, ".velite");
 const OUT_DIR = join(ROOT, "src", "generated", "mdx");
 
-const COLLECTIONS = ["blogs", "projects", "showcase"];
+const COLLECTIONS = ["blogs", "projects", "showcase", "notes"];
 
 // velite 는 minify 로 매번 변수명이 달라진다 (n/e/d, e/n/l ...).
 // 좌변 구조분해 내용을 그대로 캡처해 import 로 변환한다.

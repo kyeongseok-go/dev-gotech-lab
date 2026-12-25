@@ -1,0 +1,45 @@
+---
+title: "Claude Code Subagents"
+slug: claude-code-subagents
+summary: "일을 따로 맡길 전문 에이전트를 파일 하나로 정의합니다. 서브에이전트는 자기만의 컨텍스트에서 일하고, 본래 대화에는 마지막 보고만 돌려줍니다."
+tags: ["Claude Code", "에이전트"]
+updated: 2026-12-25
+related: ["post:my-ai-dev-environment", "note:claude-code-context-loading", "note:thin-wrapper-skill"]
+---
+
+서브에이전트를 쓰는 가장 큰 이유는 컨텍스트입니다. 파일을 수십 개 뒤지는 일을 맡기면 그 과정은 서브에이전트 쪽에 남고, 본래 대화에는 결론만 들어옵니다.
+
+## 파일 하나로 정의합니다
+
+프로젝트에서만 쓸 것은 `.claude/agents/`에, 모든 프로젝트에서 쓸 것은 `~/.claude/agents/`에 둡니다. 이름이 겹치면 프로젝트 쪽이 이깁니다.
+
+```markdown
+---
+name: api-reviewer
+description: API 라우트를 고친 뒤 입력 검증과 오류 처리를 검토할 때 사용
+tools: Read, Grep, Glob
+model: sonnet
+---
+
+바뀐 라우트를 읽고 입력 검증, 권한 확인, 오류 응답이 빠진 곳을 찾는다.
+파일과 줄 번호를 붙여 심각한 것부터 보고한다. 코드는 고치지 않는다.
+```
+
+| 항목 | 역할 |
+|---|---|
+| `name` | 이름. 필수 |
+| `description` | Claude가 언제 맡길지 판단하는 근거. 필수 |
+| `tools` | 쓸 수 있는 도구. 적지 않으면 서브에이전트가 쓸 수 있는 도구를 모두 물려받음 |
+| `model` | 쓸 모델. 적지 않으면 보통 본래 대화와 같은 모델 |
+| `mcpServers` | 추가로 연결할 MCP 서버 |
+| 본문 | 서브에이전트의 시스템 프롬프트 |
+
+## 헷갈리기 쉬운 점
+
+- **앞선 대화를 모릅니다.** 맡길 때 쓴 지시문과 CLAUDE.md 등은 받지만, 그때까지 나눈 대화나 읽은 파일은 받지 않습니다. 필요한 배경은 지시문에 적어야 합니다. 대화를 통째로 물려받는 fork는 예외입니다.
+- **서브에이전트도 서브에이전트를 부를 수 있습니다.** 기본값은 본래 대화 아래로 세 단계까지입니다.
+- **`claude --agent 이름`은 일을 맡기는 명령이 아닙니다.** 세션 전체를 그 에이전트로 실행합니다.
+
+## 확인한 자료
+
+[Claude Code 공식 문서, Subagents](https://code.claude.com/docs/en/sub-agents) (2026년 12월 25일 확인)

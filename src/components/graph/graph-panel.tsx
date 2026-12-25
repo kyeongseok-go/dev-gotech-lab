@@ -11,6 +11,7 @@ const OPEN_LABEL: Record<Exclude<NodeKind, "topic">, string> = {
   post: "글 읽기",
   project: "프로젝트 보기",
   showcase: "쇼케이스 보기",
+  note: "노트 읽기",
   card: "카드 보기",
 };
 

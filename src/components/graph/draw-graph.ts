@@ -19,7 +19,7 @@ export interface Scene {
   selected: number;
 }
 
-const RADIUS: Record<NodeKind, number> = { topic: 5, post: 5, project: 5.5, showcase: 4.5, card: 2 };
+const RADIUS: Record<NodeKind, number> = { topic: 5, post: 5, project: 5.5, showcase: 4.5, note: 5, card: 2 };
 const DIMMED = 0.13;
 
 const GLOBE_RADIUS = 1.06;
@@ -78,6 +78,14 @@ const depthAlpha = (scale: number) => Math.min(1, Math.max(0.25, (scale - 0.72) 
 function drawShape(ctx: CanvasRenderingContext2D, kind: NodeKind, x: number, y: number, r: number, c: Palette) {
   ctx.beginPath();
   if (kind === "project" || kind === "showcase") ctx.rect(x - r, y - r, r * 2, r * 2);
+  else if (kind === "note") {
+    // 마름모
+    ctx.moveTo(x, y - r);
+    ctx.lineTo(x + r, y);
+    ctx.lineTo(x, y + r);
+    ctx.lineTo(x - r, y);
+    ctx.closePath();
+  }
   else ctx.arc(x, y, r, 0, Math.PI * 2);
   if (kind === "topic" || kind === "showcase") {
     // 속이 빈 도형 뒤로 선이 비치지 않게 바탕색으로 먼저 채운다

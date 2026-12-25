@@ -1,0 +1,41 @@
+---
+title: "Claude Code 컨텍스트 로딩"
+slug: claude-code-context-loading
+summary: "지침 파일, 규칙, 스킬, MCP 도구가 언제 얼마나 컨텍스트에 실리는지 정리했습니다. 처음부터 실리는 것과 필요할 때 실리는 것을 먼저 나눠야 합니다."
+tags: ["Claude Code", "CLAUDE.md"]
+updated: 2026-12-25
+related: ["post:building-with-claude-day0-day1", "post:my-ai-dev-environment", "note:claude-code-subagents", "note:ccusage-statusline-overload", "note:safe-config-change"]
+---
+
+"스킬이 많으면 토큰을 낭비한다"는 말이 맞는지 따지려면, 무엇이 처음부터 실리고 무엇이 필요할 때만 실리는지부터 알아야 합니다.
+
+## 언제 실리나
+
+| 대상 | 실리는 때 | 알아 둘 점 |
+|---|---|---|
+| CLAUDE.md (작업 폴더와 그 위) | 세션 시작 때 전부 | 파일당 200줄 아래를 권장. 하위 폴더의 것은 필요할 때 |
+| `.claude/rules/`의 규칙 | 세션 시작 때 전부 | `paths`를 적은 규칙은 맞는 파일을 읽거나 쓰거나 고칠 때 |
+| 자동 메모리 `MEMORY.md` | 세션 시작 때 앞 200줄 또는 25KB까지 | 따로 나눈 메모 파일은 필요할 때 |
+| 스킬 목록 | 처음부터 이름과 설명 | 목록 예산은 컨텍스트의 1%. 넘치면 적게 쓴 스킬의 설명부터 빠짐 |
+| 스킬 본문 | 부를 때 | 대화를 압축하면 스킬마다 앞 5,000토큰, 합쳐서 25,000토큰까지 다시 붙음 |
+| MCP 도구 | 처음에는 이름과 서버 안내문만 | 자세한 정의는 필요할 때. 도구 검색을 끄면 처음부터 실림 |
+
+스킬 설명은 하나에 1,536자까지만 목록에 실립니다. 가장 중요한 쓰임새를 설명 맨 앞에 적는 편이 좋습니다.
+
+## 토큰보다 시간을 쓰는 것
+
+훅과 상태 표시줄은 컴퓨터에서 도는 별도 프로그램입니다. 훅은 결과를 컨텍스트에 넣을 수도 있지만, 느려지는 원인은 대개 실행 시간입니다. 조건에 맞는 훅은 함께 실행되고, 상태 표시줄은 몰려온 갱신을 묶었다가 0.3초 동안 잠잠해지면 한 번 실행합니다.
+
+2026년 9월에 제 환경을 재 보니 처음부터 실리는 양이 약 3만 3천 토큰이었습니다. 쓰지 않는 번역본 규칙을 빼자 14%가 줄었습니다. 그런데 체감 속도를 바꾼 것은 토큰이 아니라 훅과 상태 표시줄이었습니다.
+
+## 줄이기 전에 볼 것
+
+1. 목록만 실리는가, 본문까지 실리는가.
+2. 캐시로 읽히는가. 바뀌지 않는 앞부분은 두 번째 요청부터 캐시에서 읽습니다. 값은 모델에 따라 일반 입력의 2.5~10%입니다.
+3. 지침끼리 부딪치지 않는가. 두 지침이 서로 다르면 Claude가 그중 하나를 임의로 고를 수 있습니다. `/doctor prompt-audit`가 낡거나 충돌하는 지침을 찾아 줍니다.
+
+쓰지 않는 스킬은 설정의 `skillOverrides`로 숨길 수 있습니다. 마켓플레이스에서 설치한 플러그인의 스킬에는 이 설정이 듣지 않아 `/plugin`에서 관리합니다.
+
+## 확인한 자료
+
+Claude Code 공식 문서의 [Memory](https://code.claude.com/docs/en/memory), [Skills](https://code.claude.com/docs/en/skills), [MCP](https://code.claude.com/docs/en/mcp), [Hooks](https://code.claude.com/docs/en/hooks), [Status line](https://code.claude.com/docs/en/statusline)과 [Claude 요금표](https://platform.claude.com/docs/en/about-claude/pricing) (2026년 12월 25일 확인)

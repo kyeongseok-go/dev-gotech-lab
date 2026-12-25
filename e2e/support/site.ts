@@ -59,6 +59,17 @@ export interface ShowcaseDoc {
   repoUrl?: string;
 }
 
+/** 지식 그래프에서 여는 짧은 노트 */
+export interface NoteDoc {
+  title: string;
+  slug: string;
+  summary: string;
+  tags: string[];
+  updated: string;
+  /** 이어 읽을 기록. 그래프 노드 id (post:…, project:…, note:…) */
+  related: string[];
+}
+
 function readJson<T>(rel: string): T {
   const file = path.join(ROOT, rel);
   if (!fs.existsSync(file)) {
@@ -76,8 +87,9 @@ export const blogs = allBlogs.filter((b) => !b.draft).sort(byDateDesc);
 export const draftBlogs = allBlogs.filter((b) => b.draft);
 export const projects = readJson<ProjectDoc[]>(".velite/projects.json").filter((p) => !p.draft).sort(featuredFirst);
 export const showcase = readJson<ShowcaseDoc[]>(".velite/showcase.json").filter((s) => !s.draft).sort(featuredFirst);
+export const notes = readJson<NoteDoc[]>(".velite/notes.json");
 
-/** 카드뉴스 원본 — publish.py 가 관리하는 마커 구간을 merge_and_publish.py 와 같은 방식으로 파싱 */
+/** 카드뉴스 원본 —publish.py 가 관리하는 마커 구간을 merge_and_publish.py 와 같은 방식으로 파싱 */
 function readCards(): CardNewsItem[] {
   const src = fs.readFileSync(path.join(ROOT, "src/app/card-news/page.tsx"), "utf8");
   const m = src.match(/\/\* TECH-NEWS-PIPELINE-DATA:START \*\/([\s\S]*?)\/\* TECH-NEWS-PIPELINE-DATA:END \*\//);
@@ -107,13 +119,14 @@ export const STATIC_ROUTES = [
 export const blogRoutes = blogs.map((b) => `/blog/${b.slug}`);
 export const projectRoutes = projects.map((p) => `/projects/${p.slug}`);
 export const showcaseRoutes = showcase.map((s) => `/showcase/${s.slug}`);
+export const noteRoutes = notes.map((n) => `/graph/${n.slug}`);
 export const cardRoutes = cards.map((c) => `/card-news/${c.id}`);
 
 /** AI 도구 지도와, 자료가 있는 분야마다 한 페이지 */
 export const aiMapRoutes = ["/ai-map", ...loadMap().fields.map((f) => `/ai-map/${f.id}`)];
 
 /** 공개된 모든 페이지 */
-export const ALL_ROUTES: string[] = [...STATIC_ROUTES, ...aiMapRoutes, ...blogRoutes, ...projectRoutes, ...showcaseRoutes, ...cardRoutes];
+export const ALL_ROUTES: string[] = [...STATIC_ROUTES, ...aiMapRoutes, ...blogRoutes, ...projectRoutes, ...showcaseRoutes, ...noteRoutes, ...cardRoutes];
 
 /** 컴파일된 MDX 본문에 코드 블록(rehype-pretty-code)이 있는지 */
 export function hasCodeBlock(doc: { body: string }): boolean {
