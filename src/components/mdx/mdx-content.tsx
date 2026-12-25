@@ -15,6 +15,7 @@ import { PickleStage } from "./pickle-stage";
 import { ProductLineup } from "./product-lineup";
 import { ContractLab, CoverageLab } from "./rattle-labs";
 import { SeesLab } from "./sees-lab";
+import { SkillChain, SkillSpotter } from "./skill-labs";
 import { TrustLayers } from "./trust-layers";
 import { getMdxModule } from "@/generated/mdx/registry";
 
@@ -143,6 +144,8 @@ const defaultComponents = {
   CoverageLab,
   ContractLab,
   TrustLayers,
+  SkillChain,
+  SkillSpotter,
   ClipPair,
   MakingTime,
 };
