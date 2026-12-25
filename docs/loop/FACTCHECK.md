@@ -1,0 +1,32 @@
+# 공개 글 재확인 기록
+
+공개한 글을 1차 출처(원문, 저장소, 공식 문서)와 다시 맞춘다. 루프가 하루 두 편씩, 가장 오래 확인하지 않은 글부터 본다.
+틀린 곳은 PR로 고치고, 글 머리의 `changes`에 무엇을 바로잡았는지 한 줄로 남긴다.
+
+규칙
+- 인용은 원문에 그 문장이 있을 때만 따옴표를 쓴다. 요약이면 요약이라고 쓴다.
+- 내 프로젝트 글은 저장소의 코드와 커밋으로 확인한다. 설계만 한 것은 설계라고 쓴다.
+- 서비스의 약점은 글이나 PR에 적지 않고 경석님께 따로 알린다.
+
+## 2026-12-26 전체 재확인
+
+처음으로 공개 글과 프로젝트 소개를 모두 봤다. 고침은 `docs/fact-recheck` 브랜치에 있다.
+
+| 글 | 문제 | 비고 |
+|---|---|---|
+| apple-first-certificate, cinetic-vs-hyperframes, nomodem-esp32-lte, opus-5-6-3d-builds, claude-day1-recap | 0 | |
+| agent-skill-safety-checklist | 2 | 점검 명령이 여러 줄 자동 실행을 놓침 |
+| do-agent-skills-help, pickle-muse-bird-compare, rattle-tests-vs-proofs, skydive-computer-use | 각 1 | 모두 낮음 |
+| pickle-ai-agent | 2 | 끄는 방법을 공식 도움말끼리 다르게 적음 |
+| karpathy-wiki 1~5편 | 19 | 원문에 없는 문장을 인용으로 적은 곳 둘 |
+| my-ai-dev-environment | 11 | 훅이 도는 때 |
+| building-with-claude, hello-world, logo-debugging | 5 | 버전과 배포 방식 |
+| parkmate-dev-story | 11 | AI 비용이 10배 작게 적혀 있었음 |
+| projectb 1, 2편 | 10 | 권한 확인 설명 |
+| safeshare-dev-story, workmate-dev-story | 8 | |
+| youtube-shorts-automation-pipeline | 22 | 만들지 않은 업로드 자동화, 자동 더빙 언어 |
+| 프로젝트·쇼케이스 소개와 사례 숫자 | 66 | 쓰지 않는 기능을 쓴다고 적은 곳 |
+
+확인하지 못한 것: 글쓴이가 직접 잰 값과 느낌, 비공개 청구액, 링크가 없는 글 둘(LY Corp 아티클과 영상).
+
+다음 차례: font-that-reads-sentences, how-much-ai-code-to-review, do-more-agents-help, uv-content-addressed-cache(12월 25~26일 공개, 공개 전에 독립 검토를 거침)
