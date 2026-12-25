@@ -21,4 +21,6 @@ export const FIELDS: readonly FieldName[] = [
   { id: "knowledge", name: "검색·RAG·기억", intent: "내 자료로 답하게 하기" },
   { id: "framework", name: "에이전트 제작·연결", intent: "에이전트 직접 만들기" },
   { id: "benchmark", name: "벤치마크·평가", intent: "성능 견주어 보기" },
+  // 맞는 AI 분야가 없는 일반 도구를 모은다. 고르는 칸에서도 마지막이다
+  { id: "useful", name: "AI 아닌 유용한 도구", intent: "작업 환경 갖추기" },
 ];
