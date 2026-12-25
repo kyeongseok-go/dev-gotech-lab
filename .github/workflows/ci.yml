@@ -91,9 +91,18 @@ jobs:
     needs: [validate, runtime-cost]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    # 배포는 한 번에 하나만 돈다. 겹치면 늦게 끝난 옛 배포가 새 배포를 덮는다
+    # (2026-12-23 아침, 새 글이 32분 동안 404).
+    # 기다리는 배포가 여럿이면 GitHub이 마지막 하나만 남긴다. 그 하나가 최신 main을 올리므로 빠지는 내용은 없다.
+    concurrency:
+      group: cloudflare-production
+      cancel-in-progress: false
     steps:
+      # 차례를 기다리는 동안 main이 더 나아갈 수 있어, 이 실행의 커밋이 아니라 최신 main을 받는다.
       - name: 체크아웃
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: pnpm 설치
         uses: pnpm/action-setup@v4
