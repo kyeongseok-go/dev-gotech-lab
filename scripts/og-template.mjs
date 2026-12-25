@@ -105,8 +105,16 @@ function artPanel({ slug, cover, coverUrl }, theme) {
 /** coverUrl: 대표 그림을 data: 주소로 바꾼 것 */
 export function ogHtml({ slug, title, date, category, cover, coverUrl }) {
   const theme = THEMES[category] ?? THEMES.general;
-  const { main, sub } = splitTitle(title);
-  const art = artPanel({ slug, cover, coverUrl }, theme);
+  return frame({ ...splitTitle(title), label: theme.label, stamp: date.slice(0, 10).replaceAll("-", "."), art: artPanel({ slug, cover, coverUrl }, theme), panel: theme.panel });
+}
+
+/** 자기 그림이 없는 페이지가 함께 쓰는 사이트 공용 그림. 글의 대표 그림 몇 장을 위아래로 쌓는다 */
+export function siteHtml({ title, label, coverUrls }) {
+  const html = `<div class="stack">${coverUrls.map((url) => `<img src="${url}">`).join("")}</div>`;
+  return frame({ main: title, sub: "", label, stamp: "", art: { width: 560, html, credit: "AI로 그린 그림" }, panel: THEMES.general.panel });
+}
+
+function frame({ main, sub, label, stamp, art, panel }) {
   return `<!doctype html><html lang="ko"><meta charset="utf-8">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -119,12 +127,14 @@ export function ogHtml({ slug, title, date, category, cover, coverUrl }) {
   footer { margin-top: auto; font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
   footer::before { content: ""; display: inline-block; width: 20px; height: 20px; margin-right: 12px; background: ${RED}; }
   footer small { float: right; margin-top: 10px; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; color: #6A6659; }
-  svg { display: block; background: ${theme.panel}; }
+  svg { display: block; background: ${panel}; }
   .art { display: grid; align-items: center; height: 675px; background: #D9D3C4; }
   .art img { display: block; width: 100%; }
   .art.fill img { height: 675px; object-fit: cover; }
+  .stack { display: grid; grid-auto-rows: 1fr; gap: 4px; height: 675px; background: ${PAPER}; }
+  .stack img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
 </style>
-<main><header><span>${theme.label}</span><span>${date.slice(0, 10).replaceAll("-", ".")}</span></header>
+<main><header><span>${label}</span><span>${stamp}</span></header>
 <h1>${keepHyphens(escape(main))}</h1>${sub ? `<p>${escape(sub)}</p>` : ""}<footer>GoTechy${art.credit && `<small>${art.credit}</small>`}</footer></main>
 ${art.html}</html>`;
 }

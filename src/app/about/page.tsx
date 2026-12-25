@@ -9,12 +9,13 @@ import { SITE_URL } from "@/lib/constants";
 import { padNumber } from "@/lib/format";
 import portraitFront from "../../../public/images/portrait-front.webp";
 import avatar from "../../../public/images/avatar.webp";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "소개",
   description: "오피스 SW 엔진 5년 5개월 · AI 응용 풀스택 엔지니어 고경석의 소개·경력·기술 스택.",
-  alternates: { canonical: "/about" },
-};
+  path: "/about",
+});
 
 const PROFILE = {
   name: "고경석",

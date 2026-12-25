@@ -3,12 +3,13 @@ import CardNewsGallery, { type CardNewsItem } from "@/components/card-news/card-
 import { LeadCard } from "@/components/card-news/lead-card";
 import { PageHeading } from "@/components/section/page-heading";
 import { GALLERY_INITIAL_COUNT, countByCategory, getPopularTags, toCardView, toGalleryCard } from "@/lib/card-news";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "카드뉴스",
   description: "AI 회사 공식 발표, Hacker News·Reddit 커뮤니티, 국내 테크블로그에서 하루 한 건 고른 AI·개발 소식을 카드로 정리합니다. 한 장에 질문 하나씩, 무슨 일이고 숫자로는 어떤지 짧게 답합니다.",
-  alternates: { canonical: "/card-news" },
-};
+  path: "/card-news",
+});
 
 /* 카드뉴스 원본 데이터 — scripts/card-news-pipeline/lib/publish.py 가 아래 마커 사이를 통째로 갱신한다.
    상세 페이지·사이트맵·RSS 가 읽을 수 있도록 export 한다(데이터 위치는 그대로). */

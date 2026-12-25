@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import {
@@ -7,7 +8,10 @@ import {
   getSeriesLabel,
   STATUS_LABEL,
 } from "@/lib/content";
+import { HOME_TITLE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/constants";
 import { formatDateDot, padNumber } from "@/lib/format";
+import { pageMetadata } from "@/lib/page-metadata";
+import { JsonLd } from "@/components/seo/json-ld";
 import { HomeHero } from "@/components/home/home-hero";
 import { KnowledgeFigure } from "@/components/home/knowledge-figure";
 import { LabStats } from "@/components/home/lab-stats";
@@ -21,6 +25,22 @@ import { LOGO_NOTICE, toCardView } from "@/lib/card-news";
 import { CardCover } from "@/components/card-news/card-slides";
 import { CardThumb } from "@/components/card-news/card-thumb";
 import { TitleText } from "@/components/card-news/title-text";
+
+export const metadata: Metadata = {
+  ...pageMetadata({ title: HOME_TITLE, description: SITE_DESCRIPTION, path: "/" }),
+  // 레이아웃의 "| GoTechy" 틀은 같은 단계인 홈에는 붙지 않는다. 틀을 옮겨도 두 번 붙지 않게 못박는다
+  title: { absolute: HOME_TITLE },
+};
+
+/** 검색 결과에 나올 사이트 이름. 검색 기능이 없으므로 검색 상자 항목은 넣지 않는다 */
+const WEBSITE = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: SITE_NAME,
+  url: `${SITE_URL}/`,
+  description: SITE_DESCRIPTION,
+  inLanguage: "ko-KR",
+};
 
 /** 연구 노트 시작 이후 엔진 개발 경력 (5년 5개월) */
 const ENGINE_MONTHS = 65;
@@ -68,6 +88,7 @@ export default async function Home() {
 
   return (
     <main className="pt-24 md:pt-28 pb-24 px-[var(--gutter)] max-w-[84rem] mx-auto">
+      <JsonLd data={WEBSITE} />
       <HomeHero
         entryNumber={padNumber(allBlogs.length)}
         lastEntryDate={allBlogs[0] ? formatDateDot(allBlogs[0].date) : "—"}

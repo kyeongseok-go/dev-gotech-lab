@@ -12,6 +12,7 @@ import { relatedPosts, type RelatedPost } from "@/lib/ai-map/select";
 import type { AiMap, MapField, Tool } from "@/lib/ai-map/types";
 import { checkedRange, fieldHref, KIND_NAME, SHARE_IMAGE, toolHref } from "@/lib/ai-map/view";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
+import { pageMetadata } from "@/lib/page-metadata";
 import { getPublishedBlogs } from "@/lib/content";
 import { padNumber } from "@/lib/format";
 
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const field = getAiMap().fields.find((f) => f.id === id);
   if (!field) return {};
   const [title, description] = [titleOf(field), descriptionOf(field)];
-  return { title, description, alternates: { canonical: fieldHref(id) }, openGraph: { type: "article", title, description, images: [SHARE_IMAGE] } };
+  return pageMetadata({ title, description, path: fieldHref(id), image: SHARE_IMAGE, card: "summary", article: {} });
 }
 
 export default async function AiMapFieldPage({ params }: Props) {

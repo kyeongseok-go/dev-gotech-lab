@@ -10,6 +10,7 @@ import { getPublishedProjects, getProjectBySlug, getPostsForProject } from "@/li
 import { getCaseStudy, getShowcaseForProject } from "@/lib/case-studies";
 import { formatDateDot, padNumber } from "@/lib/format";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
+import { pageMetadata } from "@/lib/page-metadata";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -19,12 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const project = getProjectBySlug(slug);
   if (!project) return {};
-  return {
-    title: project.title,
-    description: project.summary,
-    alternates: { canonical: `/projects/${slug}` },
-    openGraph: { type: "article", title: project.title, description: project.summary },
-  };
+  return pageMetadata({ title: project.title, description: project.summary, path: `/projects/${slug}`, article: {} });
 }
 
 /** 빌드 때 만든 글만 연다 — 없는·초안 slug 는 런타임 렌더 없이 404 (open-next.config.ts 정적 자산 캐시 전제) */

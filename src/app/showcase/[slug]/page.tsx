@@ -9,6 +9,7 @@ import { padNumber } from "@/lib/format";
 import { getPublishedShowcase, getShowcaseBySlug, STATUS_LABEL } from "@/lib/content";
 import { SHOWCASE_PROJECT_LINKS } from "@/lib/case-studies";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
+import { pageMetadata } from "@/lib/page-metadata";
 
 const STATUS_BADGE: Record<string, string> = { live: "badge-live", wip: "badge-wip", archived: "badge-archived" };
 
@@ -20,11 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const item = getShowcaseBySlug(slug);
   if (!item) return {};
-  return {
-    title: item.title,
-    description: item.summary,
-    alternates: { canonical: `/showcase/${slug}` },
-  };
+  return pageMetadata({ title: item.title, description: item.summary, path: `/showcase/${slug}` });
 }
 
 /** 빌드 때 만든 글만 연다 — 없는·초안 slug 는 런타임 렌더 없이 404 (open-next.config.ts 정적 자산 캐시 전제) */
