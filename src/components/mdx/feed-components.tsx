@@ -2,6 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import type { Callout } from "./callout";
 import type { ClipPair } from "./clip-pair";
 import type { FlowSteps } from "./flow-steps";
+import { brokenName, connect, explain, FIRST_CARD_ALT, MODE_NAMES, STATES } from "@/lib/first-card";
 import { SIGN_IN } from "@/lib/nomodem";
 import { clipScene } from "@/lib/shorts-clips";
 import { SCENES, trialRows, TRIALS } from "@/lib/skill-effect";
@@ -119,6 +120,24 @@ function FeedSignInStage() {
   );
 }
 
+function FeedFirstCard() {
+  return (
+    <>
+      <p><strong>카드 한 장을 못 읽으면 열쇠와 이름의 주인이 어떻게 되나요?</strong> 이해를 돕는 모형이고, 실제 인증서나 에어드롭을 다루지 않아요.</p>
+      <p>{FIRST_CARD_ALT}</p>
+      <table>
+        <thead><tr><th>못 읽을 카드</th><th>코드</th><th>열쇠</th><th>이름</th><th>설명</th></tr></thead>
+        <tbody>
+          {STATES.map(({ mode, broken }) => {
+            const result = connect(mode, broken);
+            return <tr key={`${mode}-${broken}`}><td>{brokenName(broken)}</td><td>{MODE_NAMES[mode]}</td><td>{result?.key ?? "연결 끊음"}</td><td>{result?.name ?? "연결 끊음"}</td><td>{explain(mode, broken)}</td></tr>;
+          })}
+        </tbody>
+      </table>
+    </>
+  );
+}
+
 /**
  * RSS 본문에서 MDX 컴포넌트를 대신하는 글. 리더에서는 스크립트와 꾸밈이 동작하지 않는다.
  * mdx-content.tsx 에 컴포넌트를 더하면 여기에도 더한다. 공개 글이 여기 없는 컴포넌트를 쓰면 빌드가 실패한다.
@@ -160,5 +179,6 @@ export function feedComponents(postUrl: string) {
     IqLab: interactive("전파를 숫자로 읽을 때 점이 도는 모습"),
     DeadlineLab: interactive("부탁을 받고 4ms 뒤에 답하는 시간표"),
     SignInStage: FeedSignInStage,
+    FirstCard: FeedFirstCard,
   };
 }

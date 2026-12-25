@@ -1,5 +1,6 @@
 import { type ComponentPropsWithoutRef, type ComponentType, type ReactNode } from "react";
 import { notFound } from "next/navigation";
+import { FirstCard } from "./apple-cert-labs";
 import { ApprovalLab } from "./approval-lab";
 import { Callout } from "./callout";
 import { ClickStage } from "./click-stage";
@@ -155,6 +156,7 @@ const defaultComponents = {
   IqLab,
   DeadlineLab,
   SignInStage,
+  FirstCard,
 };
 
 interface MDXContentProps {
