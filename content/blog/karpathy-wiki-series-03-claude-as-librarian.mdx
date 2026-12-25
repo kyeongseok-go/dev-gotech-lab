@@ -2,6 +2,10 @@
 title: "3편: Claude를 Librarian으로 부리는 법"
 slug: karpathy-wiki-series-03-claude-as-librarian
 date: 2026-04-28
+updated: 2026-12-26
+changes:
+  - date: 2026-12-26
+    note: "하위 폴더 CLAUDE.md를 읽는 때를 정정하고 비유의 출처를 추가"
 description: "CLAUDE.md를 계층별로 쪼개 Librarian 역할을 박아두면 매 세션 Claude가 일관되게 일한다. 1주 운영 회고와 맥락 상수 설계 이야기."
 tldr:
   - "\"wiki 정리해줘\"라고만 하면 결과가 그때그때 달라요. Claude는 세션마다 앞선 맥락 없이 시작하거든요."
@@ -26,13 +30,13 @@ draft: false
 
 처음 며칠은 그냥 "이거 정리해서 wiki 만들어줘"라고 했어요. 결과물이 그때그때 달랐어요.
 
-어떤 날은 frontmatter 없이 만들고, 어떤 날은 sources 필드 빠트리고, 어떤 날은 raw/를 수정해버리고. Claude가 매 세션마다 "오늘 첫 대화"니까 context가 없으니까 당연한 거예요.
+어떤 날은 frontmatter 없이 만들고, 어떤 날은 sources 필드 빠트리고, 어떤 날은 raw/를 수정해버리고. Claude가 매 세션마다 "오늘 첫 대화"니까 context가 없으니까 당연한 거예요. (2026년 12월 덧붙임: 지금 Claude Code에는 Claude가 스스로 메모를 남겨 다음 세션에 읽는 자동 메모리가 기본으로 켜져 있어요. 그래도 꼭 지킬 규칙은 CLAUDE.md에 적는 게 맞아요.)
 
 해결책은 **CLAUDE.md에 역할을 명문화**하는 거예요. 폴더별로.
 
 ## CLAUDE.md 계층 구조
 
-Obsidian에서 Claude Code를 쓸 때, Claude는 현재 작업 디렉터리와 그 상위에 있는 CLAUDE.md를 자동으로 로드해요. 이 성질을 이용해서 폴더별 규칙을 격리할 수 있어요.
+Obsidian에서 Claude Code를 쓸 때, Claude는 시작할 때 현재 작업 디렉터리와 그 상위에 있는 CLAUDE.md를 로드하고, 하위 폴더의 CLAUDE.md는 그 폴더의 파일을 다룰 때 로드해요. 이 성질을 이용해서 폴더별 규칙을 격리할 수 있어요.
 
 저는 이렇게 구성했어요:
 
@@ -51,7 +55,7 @@ Obsidian에서 Claude Code를 쓸 때, Claude는 현재 작업 디렉터리와 �
 raw/CLAUDE.md에는 딱 한 가지: **절대 수정 금지**. 그리고 왜 금지인지.
 wiki/CLAUDE.md에는 type 분류 기준, frontmatter 필수 필드, wikilink 규칙.
 
-이렇게 해두면 Claude가 raw/ 안에서 작업할 때는 raw 규칙이 로드되고, wiki/에서 작업할 때는 wiki 규칙이 로드돼요. 컨텍스트 오염이 없어요.
+이렇게 해두면 Claude가 raw/ 안의 파일을 다룰 때 raw 규칙이 로드되고, wiki/ 파일을 다룰 때 wiki 규칙이 로드돼요. 처음부터 모든 규칙을 싣지 않으니 컨텍스트를 아낄 수 있어요. 두 폴더를 오가는 작업에서는 두 규칙이 함께 들어와요.
 
 ## Librarian 메타포
 
@@ -61,6 +65,8 @@ wiki/CLAUDE.md에는 type 분류 기준, frontmatter 필수 필드, wikilink 규
 >
 > "경석님이 프로그래머라면 Obsidian은 IDE, Claude는 프로그래머, wiki는 코드베이스다."
 
+(이 비유는 [Karpathy 원문](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)의 "Obsidian is the IDE; the LLM is the programmer; the wiki is the codebase"에서 왔어요.)
+
 이 메타포가 의외로 중요해요. "Claude는 저자·편집자"라고 박아두면 Claude가 저한테 "이건 어떻게 할까요?" 물어보는 대신 스스로 판단해서 파일링하거든요.
 
 반대로 "절대 하지 말아야 하는 것"도 명문화하면:
@@ -69,7 +75,7 @@ wiki/CLAUDE.md에는 type 분류 기준, frontmatter 필수 필드, wikilink 규
 - 허락 없이 기존 문서 대규모 재편 ← 금지
 - 출처 불명확한 정보 wiki에 삽입 ← 금지
 
-이게 없으면 Claude가 선의로 틀린 행동을 해요. "정리해줄게요~" 하면서 원본을 수정해버리는 것처럼요.
+이게 없으면 Claude가 선의로 틀린 행동을 해요. "정리해줄게요~" 하면서 원본을 수정해버리는 것처럼요. 적어 둬도 완전히 막히는 건 아니라서, 꼭 지켜야 하는 건 권한 설정이나 훅으로도 막아 두는 게 좋아요.
 
 ## 맥락 상수 (Decision Heuristics)
 

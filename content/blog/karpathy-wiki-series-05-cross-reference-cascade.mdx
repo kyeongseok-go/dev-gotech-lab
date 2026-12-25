@@ -2,8 +2,10 @@
 title: "5편: 한 번의 캡처가 N개 페이지를 자동 갱신하는 패턴"
 slug: karpathy-wiki-series-05-cross-reference-cascade
 date: 2026-05-05
-updated: 2026-12-25
+updated: 2026-12-26
 changes:
+  - date: 2026-12-26
+    note: "Karpathy 원문에 없는 인용을 실제 문장으로 정정"
   - date: 2026-12-25
     note: "시작 단계에 /ingest 스킬 만들기 추가, 새로 만든 것과 고친 것을 합친 페이지 수로 정정"
 description: "LY Corp 아티클 1개를 ingest했더니 10개 페이지가 동시에 만들어졌다. 크로스 레퍼런스가 복리로 쌓이는 LLM Wiki의 진짜 힘과 RAG와의 본질 차이."
@@ -94,7 +96,7 @@ wiki에 같은 질문을 하면, `wiki/Concepts/Enterprise MCP Governance.md`를
 
 ## 다른 디바이스·다른 세션에서 활용
 
-이 wiki는 GitHub에 private repo로 올라가 있어요. obsidian-git 플러그인이 10분마다 자동 sync를 해줘요.
+이 wiki는 GitHub에 private repo로 올라가 있어요. obsidian-git 플러그인이 10분마다 자동 sync를 해줘요. 기본은 꺼져 있어서 설정에서 간격을 직접 넣어야 해요.
 
 그래서:
 - 맥미니에서 ingest 돌리면 → 자동 push
@@ -102,7 +104,7 @@ wiki에 같은 질문을 하면, `wiki/Concepts/Enterprise MCP Governance.md`를
 
 Claude Code에서 다른 세션 열 때 vault 디렉터리를 추가 컨텍스트로 지정하면, 그 세션도 같은 지식 베이스로 질문에 답해줘요. 세션마다 처음부터 설명하는 비효율이 없어지는 거예요.
 
-이게 Karpathy가 말한 "LLM이 wiki를 컴파일러처럼 다룬다"는 것의 실전 구현이에요.
+Karpathy가 [원문](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)에 쓴 "지식은 한 번 컴파일해 두고 계속 최신으로 유지한다"를 제 vault에 옮겨 본 모습이에요.
 
 ## 한계도 솔직하게
 

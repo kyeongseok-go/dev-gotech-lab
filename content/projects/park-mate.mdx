@@ -2,7 +2,7 @@
 title: "ParkMate: 멀티소스 주차 검색 + AI 리뷰 분석"
 slug: park-mate
 summary: "목적지 검색 하나로 인근 주차장 정보, 실시간 잔여석, Claude AI 리뷰 분석을 한 번에 제공하는 PWA. 5개 외부 API + pgvector RAG + SSE 스트리밍."
-period: "2026.04 ~ 2026.05"
+period: "2026.03 ~ 2026.10"
 role: "기획 · 설계 · 개발 (1인)"
 techStack: ["Next.js 14", "FastAPI", "PostgreSQL", "PostGIS", "pgvector", "Supabase", "Redis", "Claude Haiku", "OpenAI Embeddings", "Vercel", "Railway"]
 repoUrl: "https://github.com/kyeongseok-go/park-mate"
@@ -25,7 +25,7 @@ Geocoding (3-레이어 폴백: 네이버 → 카카오 → 지역검색)
   → PostGIS ST_DWithin 반경 검색
     (결과 < 3개면 반경 2× 자동 확장)
   → 카카오 PK6 민영 주차장 병합
-  → Redis 실시간 잔여석 조회
+  → 실시간 잔여석 조회 (Postgres에 모아 둔 10분 이내 값)
   → 점수 랭킹
   → Claude Haiku 리뷰 분석 (timeout 15s + fallback)
   → Redis 캐싱
@@ -35,11 +35,11 @@ Geocoding (3-레이어 폴백: 네이버 → 카카오 → 지역검색)
 
 ### Claude Haiku 리뷰 분석
 
-네이버·카카오 리뷰에서 주차 관련 감성, 시설 특징, 추천 여부를 추출합니다. Haiku를 선택한 이유는 Sonnet 대비 비용이 5~10배 저렴하면서 구조화된 JSON 출력에 충분한 성능을 보이기 때문입니다.
+네이버 블로그 검색 결과의 제목과 요약에서 주차 관련 감성, 시설 특징, 추천 여부를 추출합니다. Haiku를 선택한 이유는 Sonnet의 3분의 1 가격이면서 구조화된 JSON 출력에 충분한 성능을 보이기 때문입니다.
 
 ### pgvector RAG
 
-OpenAI `text-embedding-3-small`(1536-dim)으로 리뷰를 임베딩해 Supabase pgvector에 저장합니다. `/ask` 엔드포인트에서 의미 기반 검색 후 Claude Haiku가 인용 카드를 포함한 답변을 생성합니다. retrieval sources를 SSE로 먼저 전송해 인용 카드를 선렌더합니다.
+AI가 만든 장소 요약과 트렌드 추천 이유를 OpenAI `text-embedding-3-large`(1536차원으로 줄여서)로 임베딩해 Supabase pgvector에 저장합니다. 처음에는 `text-embedding-3-small`을 썼습니다. `/ask` 엔드포인트에서 의미 기반 검색 후 Claude Haiku가 인용 카드를 포함한 답변을 생성합니다. retrieval sources를 SSE로 먼저 전송해 인용 카드를 선렌더합니다.
 
 ### SSE 스트리밍
 
@@ -49,7 +49,7 @@ OpenAI `text-embedding-3-small`(1536-dim)으로 리뷰를 임베딩해 Supabase 
 
 ### 3-레이어 폴백 Geocoding
 
-단일 API에 의존하지 않고 네이버 → 카카오 → 지역검색 mapx/mapy로 폴백 체인을 구성합니다. NCloud Geocoding 210 endpoint 폐지를 추적하다 실제 운영 중 발견한 교훈입니다.
+단일 API에 의존하지 않고 네이버 → 카카오 → 지역검색 mapx/mapy로 폴백 체인을 구성합니다. NCloud Geocoding이 210(Permission Denied) 오류를 내는 원인을 추적하다 얻은 교훈입니다.
 
 ### Redis graceful degradation
 
@@ -61,9 +61,9 @@ OpenAI `text-embedding-3-small`(1536-dim)으로 리뷰를 임베딩해 Supabase 
 
 ## 트러블슈팅
 
-- NCloud Geocoding endpoint 폐지 → 추적 후 카카오 폴백 전환
-- 공공데이터포털 HTTPS 차단 → HTTP 프록시 레이어 추가
-- asyncpg Decimal/time 직렬화 오류 → 커스텀 JSON encoder
+- NCloud Geocoding 210 오류 → 옛 API 주소를 새 주소(`maps.apigw.ntruss.com`)로 교체
+- 공공데이터포털 HTTPS 연결 문제 → HTTP 주소로 바꿨다가 나중에 HTTPS로 복귀
+- asyncpg Decimal/time 직렬화 오류 → 저장 전에 float·문자열로 변환
 - 트렌드 비장소 오추출 → EXCLUDE_WORDS 130+ 단어 관리
 
 ## 현재 상태

@@ -3,6 +3,10 @@ title: "핸드메이드 쇼핑몰 1인 개발기 Ch.2: Supabase DB + 관리자 �
 slug: projectb-dev-chapter2
 description: "더미 데이터에서 실제 DB로! Supabase 13개 테이블 설계, RLS 정책, 관리자 대시보드 레이아웃과 인증 가드까지 하루 만에 구축한 과정."
 date: 2026-04-04
+updated: 2026-12-26
+changes:
+  - date: 2026-12-26
+    note: "관리자 권한 확인 설명과 색 값을 정정"
 tldr:
   - "DB 테이블마다 누가 무엇을 볼지 정해 두면, 비공개 상품은 일반 사용자의 조회 결과에 아예 안 나와요."
   - "막힌 곳은 검색창이에요. 브라우저에서 도는 부품이 서버 전용 코드를 불러 빌드가 깨져서, 검색 API를 따로 뒀어요."
@@ -73,7 +77,7 @@ pb_banners           — 마케팅 배너
 
 ### RLS (Row Level Security) 설계
 
-이 부분이 Supabase의 꽃이에요. 테이블마다 "누가 뭘 할 수 있는지" 정책을 걸어놓으면, API 레벨에서 따로 체크할 필요가 없거든요.
+이 부분이 Supabase의 꽃이에요. 테이블마다 "누가 뭘 할 수 있는지" 정책을 걸어놓으면, 로그인한 사용자 권한으로 보내는 쿼리는 DB가 알아서 걸러 줘요. 다만 관리자 API처럼 service_role 키를 쓰는 곳은 RLS를 통째로 건너뛰니까, 거기서는 API마다 관리자인지 꼭 확인해야 해요.
 
 ```sql
 -- 공개된 상품만 일반 사용자에게 보이게
@@ -89,6 +93,8 @@ CREATE POLICY "Admin can read all products" ON pb_products
 ```
 
 이렇게 하면 `is_published = false`인 상품은 일반 사용자 쿼리에 아예 안 나와요. 관리자만 볼 수 있죠. 쉽죠?
+
+(2026년 12월 덧붙임: 같은 관리자 정책을 `pb_users_profile` 테이블 자체에도 걸었다가, 정책이 자기 테이블을 다시 읽는 재귀 문제가 생겼어요. 저는 역할 확인을 service_role 클라이언트로 옮겨서 풀었어요. Supabase 문서는 SECURITY DEFINER 함수로 역할을 확인하는 방법을 안내해요.)
 
 ### updated_at 자동 갱신 트리거
 
@@ -120,7 +126,7 @@ CREATE TRIGGER set_updated_at BEFORE UPDATE ON pb_products
 1. /admin 접근 → 미들웨어에서 세션 쿠키 확인
 2. 세션 없음 → /auth?redirect=/admin 리다이렉트
 3. 세션 있음 → AdminLayout에서 pb_users_profile.role 확인
-4. role !== "admin" → 403
+4. role !== "admin" → 페이지는 로그인 화면으로 리다이렉트, API는 401
 5. role === "admin" → 통과!
 ```
 
@@ -130,7 +136,7 @@ CREATE TRIGGER set_updated_at BEFORE UPDATE ON pb_products
 
 ## 관리자 대시보드 레이아웃
 
-디자인 컨셉은 **하이브리드**예요. 메인 사이트의 브랜드 톤(Archivo 폰트, 모노크롬, 각진 모서리)은 유지하면서, 레이아웃은 관리자에게 익숙한 사이드바 + 테이블 형태로.
+디자인 컨셉은 **하이브리드**예요. 메인 사이트의 브랜드 톤(Archivo 폰트, 브라운과 베이지 색)은 유지하면서, 레이아웃은 관리자에게 익숙한 사이드바 + 테이블 형태로.
 
 ### 구조
 
@@ -151,8 +157,8 @@ CREATE TRIGGER set_updated_at BEFORE UPDATE ON pb_products
 └──────────┴──────────────────────────────┘
 ```
 
-- 사이드바: `#0A0A0A` (Jet Black), 메인 사이트 헤더와 동일
-- 배경: `#FAFAFA` (Snow)
+- 사이드바: `#3B2820` (변수 이름은 Jet Black), 메인 사이트와 같은 색
+- 배경: `#FAF7F2` (Snow)
 - 모바일: 사이드바 → 햄버거 메뉴 (매장에서 스마트폰으로 관리해야 하니까!)
 
 ---

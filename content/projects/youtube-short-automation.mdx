@@ -30,7 +30,7 @@ S1 메타데이터 (yt-dlp + 댓글)
   → S11 CapCut 프로젝트
 ```
 
-각 Stage 완료 시 PostgreSQL JSONB 체크포인트를 기록하여 실패한 Stage부터 재개 가능합니다.
+각 Stage 완료 시 PostgreSQL JSONB 체크포인트를 기록해, 처음부터가 아니라 저장된 지점부터 재개합니다. 단계를 늘린 뒤 번호가 어긋나 한두 단계를 다시 도는 경우가 남아 있습니다.
 
 ## AI 모델 오케스트레이션
 
@@ -38,7 +38,7 @@ S1 메타데이터 (yt-dlp + 댓글)
 |------|------|
 | Claude Sonnet 4 | 스크립트 3단계 생성 + 검수 |
 | Gemini Pro + Search | 실시간 트렌드 기반 카테고리 처리 |
-| Gemini Flash Image | 비주얼 이미지 생성 (500/일 무료 쿼터) |
+| Gemini Flash Image | 비주얼 이미지 생성 (하루 500장으로 직접 제한) |
 | Veo 3.1 | 시네마틱 영상 생성 |
 | ElevenLabs Voice Clone | 한국어 나레이션 |
 | faster-whisper | 워드레벨 자막 추출 |
@@ -49,7 +49,7 @@ S1 메타데이터 (yt-dlp + 댓글)
 
 ### DB 체크포인트 복구
 
-Celery 태스크 실패 시 처음부터 다시 돌리지 않고 PostgreSQL JSONB에 저장된 체크포인트에서 해당 Stage만 재실행합니다.
+Celery 태스크 실패 시 처음부터 다시 돌리지 않고 PostgreSQL JSONB에 저장된 체크포인트 다음 Stage부터 끝까지 이어서 실행합니다.
 
 ### actual_duration 타이밍 앵커
 
@@ -61,12 +61,12 @@ S5에서 실제 음성 길이를 확정하면 이후 자막·타임라인·렌�
 
 ### Veo 수동 개입 설계
 
-Veo는 10 RPM 한계가 있어 완전 자동화 대신 `STAGE_6_WAITING` 상태로 일시중단 → 수동 업로드 → resume 흐름으로 실용성을 우선했습니다.
+Veo는 비용이 들어 API 생성을 기본으로 꺼 두고(켜도 영상당 최대 2개), 완전 자동화 대신 `STAGE_6_WAITING` 상태로 일시중단 → 수동 업로드 → resume 흐름으로 실용성을 우선했습니다.
 
 ## 트러블슈팅
 
 - TTS 무음 구간 압축(`compress_silence()`) 후 actual_duration 재측정 로직
-- Claude JSON 실패 시 assistant prefix 주입 후 1회 재요청
+- Claude JSON 실패 시 앞선 답과 함께 "JSON만 달라"고 1회 재요청
 - `google-genai 1.67.0` 버그 감지 → `1.66.0` 핀닝
 - Celery 재개 시 `load_checkpoint()`로 JSONB flat dict 복원
 

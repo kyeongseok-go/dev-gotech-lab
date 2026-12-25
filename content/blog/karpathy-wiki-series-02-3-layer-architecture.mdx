@@ -2,6 +2,10 @@
 title: "2편: 3-layer 아키텍처, raw / wiki / Output 분리하기"
 slug: karpathy-wiki-series-02-3-layer-architecture
 date: 2026-04-24
+updated: 2026-12-26
+changes:
+  - date: 2026-12-26
+    note: "Dataview 예제 오류를 고치고, 규칙 문서로 막을 수 있는 범위를 정정"
 description: "한 폴더에 다 두면 어떻게 망하는가. raw(불변 원본) → wiki(AI 컴파일) → Output(결과물) 한 방향 흐름의 실제 구조와 삽질 포인트."
 tldr:
   - "원본(raw), AI가 정리한 지식(wiki), 결과물(Output)을 폴더로 나눠야 무엇이 어디서 왔는지 섞이지 않아요."
@@ -28,7 +32,7 @@ draft: false
 
 출처가 섞이면 무너져요. 특히 Claude가 "이 내용은 어디서 왔어?"라고 물어봤을 때 대답 못 하면 자산화가 안 되는 거예요. 결국 신뢰할 수 없는 데이터 더미가 돼요.
 
-그래서 나온 게 3-layer예요.
+그래서 나온 게 3-layer예요. [Karpathy 원문](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)의 세 층은 원본 자료, wiki, 그리고 CLAUDE.md 같은 규칙 문서예요. 저는 규칙 문서를 폴더마다 두고, 결과물을 쌓을 Output을 세 번째 층으로 잡았어요.
 
 ## Layer 1: raw/, 불변 원본
 
@@ -60,6 +64,7 @@ wiki_status: pending   # ← 이게 핵심
 `wiki_status`가 `pending`이면 "아직 wiki로 소화 안 됨", `processed`면 "완료". 이게 처리 큐 역할을 해요. Obsidian Dataview로 pending 파일만 뽑아볼 수 있어요.
 
 ```
+LIST
 FROM "raw"
 WHERE wiki_status = "pending"
 ```
@@ -112,7 +117,7 @@ related:
 
 `sources`와 `related`가 wiki의 신경망이에요. 이게 빠지면 그냥 고립된 메모예요.
 
-내부 참조는 wikilink `[[...]]`만 써야 해요. `[텍스트](경로)` 형식 절대 금지. 파일이 이동하면 마크다운 링크는 깨지거든요. wikilink는 파일명 기반이라 폴더 이동해도 안 깨져요.
+내부 참조는 wikilink `[[...]]`만 써야 해요. `[텍스트](경로)` 형식 절대 금지. Obsidian에는 파일 이름을 바꿀 때 링크를 알아서 고쳐 주는 설정이 있지만, Claude Code나 터미널로 옮기면 그 기능이 돌지 않아서 경로를 적은 마크다운 링크가 깨지거든요. 파일명만 적은 wikilink는 같은 이름이 없으면 폴더를 옮겨도 이어져요.
 
 ## Layer 3: Output/, 결과물 계층
 
@@ -148,7 +153,7 @@ Output/
 
 이 구조를 만들고 나서 Claude한테 "raw/를 절대 수정하지 마"라고 CLAUDE.md에 못 박을 수 있게 됐어요. 폴더 자체에 의미가 생겼으니까요.
 
-규칙이 명확하면 Claude가 실수해도 raw/에는 영향이 없어요. wiki/를 잘못 만들어도 raw/만 보면 원본으로 돌아갈 수 있고요.
+다만 CLAUDE.md는 지켜 달라는 부탁이지 잠금장치는 아니에요. raw/ 수정을 확실히 막으려면 Claude Code의 권한 설정이나 훅으로 막아 두는 게 안전해요. 원본만 지키면 wiki/를 잘못 만들어도 raw/만 보면 원본으로 돌아갈 수 있고요.
 
 개발로 치면 **불변 원본 + 파생 아티팩트 분리**예요. 소스코드와 빌드 아티팩트를 같은 폴더에 두지 않는 것처럼요. 쉽죠?
 
