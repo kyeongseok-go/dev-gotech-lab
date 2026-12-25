@@ -19,6 +19,8 @@ permissions:
 jobs:
   daily:
     runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.changes.outputs.changed }}
     env:
       TZ: Asia/Seoul
       REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
@@ -107,8 +109,40 @@ jobs:
           git commit -m "chore(card-news): ${TODAY} 자동 업데이트 — ${TITLE}"
           git push origin main
 
+  # 배포만 따로 떼어 CI 배포와 같은 줄에 세운다. 겹치면 늦게 끝난 옛 배포가 새 배포를 덮는다.
+  # 카드 만들기까지 한 줄에 세우면, 기다리는 사이 다른 배포가 들어왔을 때 GitHub이 그날 카드를 통째로 취소할 수 있다.
+  # 이 배포가 밀려나도 뒤의 배포가 최신 main(오늘 카드 포함)을 올린다.
+  deploy:
+    name: Cloudflare 배포
+    needs: daily
+    if: needs.daily.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    concurrency:
+      group: cloudflare-production
+      cancel-in-progress: false
+    steps:
+      - name: 체크아웃 (방금 올린 카드까지 담긴 최신 main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: pnpm 설치
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Node 설치
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: 의존성 설치
+        run: pnpm install --frozen-lockfile
+
       - name: Cloudflare 빌드 + 배포
-        if: steps.changes.outputs.changed == 'true'
         run: pnpm run deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
