@@ -1,0 +1,60 @@
+/* 애플 인증서 해설 글 도판(FirstCard): 받은 카드 세 장 · 정리한 목록 · 열쇠와 이름의 주인
+   카드는 왼쪽으로 한 칸 밀리는 모습이 핵심이라 좁은 화면에서도 세로로 쌓지 않는다. */
+.first-card-scene { --gap: 0.625rem; max-width: 34rem; margin-inline: auto; padding: 1rem 1rem 1.25rem; }
+.first-card-head { display: flex; align-items: end; justify-content: space-between; gap: 0.5rem; font-size: 0.875rem; color: var(--do-on-surface-variant); }
+.first-card-pin { font-weight: 700; color: var(--do-on-surface); }
+/* 읽는 자리를 가리키는 화살표 */
+.first-card-pin::after { content: ""; display: block; width: 0; margin: 0.25rem 0 0.375rem 0.875rem; border: 0.4375rem solid transparent; border-top-color: var(--do-primary); border-bottom: 0; }
+.first-card-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+.first-card-row + .first-card-head { margin-top: 1.25rem; }
+
+.first-card { position: relative; display: grid; grid-template-rows: auto auto 2.625rem 2.375rem; justify-items: center; align-items: center; height: 100%; padding: 0.625rem 0.25rem 0.375rem; text-align: center; }
+.first-card > * { position: relative; }
+.first-card > .first-card-paper { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.first-card-paper path { fill: var(--do-page); stroke: var(--do-on-surface); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.first-card-face { width: 2rem; height: 2rem; }
+.first-card-key { width: 2.25rem; height: 1.125rem; margin-block: 0.375rem 0.25rem; }
+.first-card-owner { max-width: 3.5rem; font-size: 0.875rem; font-weight: 600; line-height: 1.3; color: var(--do-on-surface); word-break: keep-all; }
+.first-card-note { display: grid; font-size: 0.8125rem; line-height: 1.35; color: var(--do-on-surface-variant); white-space: nowrap; }
+.first-card-note strong { font-weight: 700; color: var(--do-primary); }
+
+/* 못 읽는 카드: 찢긴 모서리, 빗금, 글자를 함께 쓴다 */
+.first-card[data-torn]::before { content: ""; position: absolute; inset: 0; z-index: 0; clip-path: polygon(0 0, 50% 0, 56% 9%, 50% 17%, 64% 21%, 61% 31%, 77% 33%, 76% 43%, 100% 47%, 100% 100%, 0 100%); background: repeating-linear-gradient(135deg, var(--do-outline) 0 1px, transparent 1px 7px); }
+.first-card[data-torn] .first-card-paper { z-index: -1; }
+.first-card[data-torn] { isolation: isolate; }
+.first-card[data-torn] .first-card-face { justify-self: start; margin-left: 8%; }
+.first-card[data-torn] :is(.first-card-owner, .first-card-note) { padding: 0 0.25rem; background: var(--do-page); }
+
+/* 정리한 목록: 빈칸 위로 카드가 옮겨 다닌다 */
+.first-card-sorted { position: relative; }
+.first-card-sorted > * { grid-row: 1; }
+.first-card-slot { display: grid; place-items: center; font-size: 0.8125rem; color: var(--do-on-surface-muted); border: 1.5px dashed var(--do-outline); }
+.first-card-move { transform: translateX(calc(var(--back) * (-100% - var(--gap)))); transition: transform 0.3s var(--ease-out-expo), opacity 0.15s; }
+.first-card-move[data-gone] { opacity: 0; }
+.first-card-sorted[data-stopped] .first-card-move { transition: none; }
+.first-card-stop { grid-column: 1 / -1; place-self: center; padding: 0.5rem 1rem; font-size: 1rem; color: var(--do-page); background: var(--do-on-surface); z-index: 1; }
+
+/* 열쇠와 이름 */
+.first-card-result { display: grid; align-content: center; min-height: 11.5rem; border-block: 1px solid var(--do-hairline); background: var(--do-surface-container-low); }
+.first-card-result > p { display: flex; align-items: center; justify-content: center; gap: 0.75rem; padding: 0.75rem 1rem; font-size: 0.9375rem; color: var(--do-on-surface-variant); }
+.first-card-result strong { font-size: 1.125rem; color: var(--do-on-surface); }
+.first-card-verdict { font-weight: 600; }
+.first-card-verdict > span { font-size: 1.75rem; line-height: 1; }
+.first-card-result > .first-card-verdict[data-mixed] { color: var(--do-primary); }
+.first-card-result[data-late] { animation: first-card-show 0.2s 0.3s backwards; }
+@keyframes first-card-show { from { opacity: 0; } }
+@media (min-width: 640px) {
+	.first-card-result { grid-template-columns: 1fr auto 1fr; min-height: 5.5rem; }
+	.first-card-verdict { flex-direction: column; }
+	.first-card-result > .first-card-verdict { gap: 0.125rem; }
+	.first-card-cut { grid-column: 1 / -1; }
+}
+
+/* 설명이 긴 마지막 칸은 줄을 바꾼다 */
+.first-card-all :is(th, td):last-child { min-width: 14rem; text-align: left; white-space: normal; }
+.first-card-all td { white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+	.first-card-move { transition: none; }
+	.first-card-result[data-late] { animation: none; }
+}

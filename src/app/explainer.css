@@ -6,6 +6,7 @@
 @import "./explainer-skill.css";
 @import "./explainer-skill-effect.css";
 @import "./explainer-nomodem.css";
+@import "./explainer-apple-cert.css";
 
 /* 그림 공통 */
 .ink-line { fill: none; stroke: var(--do-on-surface); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
