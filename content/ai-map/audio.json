@@ -55,7 +55,7 @@
       "situation": "앱에 실시간 음성 대화를 붙일 때",
       "pick": "gemini-live",
       "why": "한국어를 지원하고 API 무료 등급이 있다",
-      "alternative": null,
+      "alternative": "gpt-live",
       "source": "https://aistudio.google.com/docs/live-api/capabilities"
     }
   ],
@@ -111,7 +111,7 @@
         }
       ],
       "claim": "회사 주장: 가려 듣는 비교에서 약 75%가 Eleven v4를 골랐다",
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-25"
     },
     {
       "id": "typecast",
@@ -156,7 +156,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-25"
     },
     {
       "id": "gemini-tts",
@@ -198,7 +198,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-25"
     },
     {
       "id": "voicestudio",
@@ -228,8 +228,8 @@
       },
       "released": null,
       "latest": {
-        "label": "v0.6.2",
-        "date": "2026-12-22"
+        "label": "v0.6.3. 윈도우에서 업데이트나 삭제 때 목소리와 프로젝트가 지워질 수 있던 문제를 고쳤다",
+        "date": "2026-12-24"
       },
       "korea": "한국어 README가 있다. 음성은 주인의 허락을 받고 복제하라고 안내한다",
       "also": [
@@ -248,10 +248,14 @@
         {
           "title": "VoiceStudio Pro 요금",
           "url": "https://voicestudio.sh/pro"
+        },
+        {
+          "title": "v0.6.3 변경 내용",
+          "url": "https://github.com/debpalash/VoiceStudio/releases/tag/v0.6.3"
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-25"
     },
     {
       "id": "fish-audio-drama",
@@ -297,7 +301,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-25"
     },
     {
       "id": "qwen3-tts",
@@ -333,7 +337,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-25"
     },
     {
       "id": "gemini-transcribe",
@@ -375,7 +379,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-25"
     },
     {
       "id": "cohere-transcribe",
@@ -411,7 +415,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-25"
     },
     {
       "id": "openai-audio",
@@ -449,7 +453,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-25"
     },
     {
       "id": "rtzr",
@@ -491,7 +495,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-25"
     },
     {
       "id": "suno",
@@ -506,7 +510,7 @@
       "avoidWhen": "한 달에 많은 곡을 상업용으로 쓸 때. 유료도 내려받기가 월 20~120곡으로 묶인다",
       "price": {
         "tier": "freemium",
-        "note": "무료 하루 50크레딧(상업 이용 불가), Pro $8, Premier $24, Platinum $100(월, 연 결제 기준)"
+        "note": "무료 하루 50크레딧(상업 이용 불가, 내려받기 평생 7곡), Pro $8, Premier $24, Platinum $100(월, 연 결제 기준)"
       },
       "license": null,
       "terms": {
@@ -517,8 +521,8 @@
       },
       "released": null,
       "latest": {
-        "label": "v6.1 공개(유료). 9월 3일부터 유료도 내려받은 곡만 상업 이용 가능",
-        "date": "2026-12-14"
+        "label": "Studio 2.1 공개(영상 트랙, 보컬 음정 보정). 모델은 12월 14일에 나온 v6.1",
+        "date": "2026-12-21"
       },
       "korea": null,
       "also": [],
@@ -539,10 +543,14 @@
         {
           "title": "v6.1 안내",
           "url": "https://suno.com/release-notes/v6-1-based-on-your-feedback"
+        },
+        {
+          "title": "Suno 변경 기록",
+          "url": "https://suno.com/release-notes"
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-25"
     },
     {
       "id": "lyria",
@@ -587,7 +595,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-25"
     },
     {
       "id": "ace-music",
@@ -610,8 +618,8 @@
       },
       "released": "2026-12-11",
       "latest": {
-        "label": "v0.4.0",
-        "date": "2026-12-23"
+        "label": "v0.4.1. 만든 노래의 일부만 고칠 수 있다",
+        "date": "2026-12-25"
       },
       "korea": "한국어 가사를 포함해 30개 언어를 지원한다",
       "also": [
@@ -630,10 +638,14 @@
         {
           "title": "모델 카드",
           "url": "https://huggingface.co/ACE-Music/ACE-Music-V1-Flash"
+        },
+        {
+          "title": "가중치 라이선스 원문",
+          "url": "https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/raw/main/LICENSE"
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-25"
     },
     {
       "id": "gemini-live",
@@ -682,7 +694,105 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-24"
+      "verifiedAt": "2026-12-25"
+    },
+    {
+      "id": "gpt-live",
+      "name": "GPT-Live 1.2",
+      "aliases": [
+        "지피티 라이브",
+        "GPT 라이브"
+      ],
+      "maker": "OpenAI",
+      "kind": "model",
+      "oneLine": "들으면서 동시에 말하는 실시간 음성 대화 모델",
+      "useWhen": "카메라 화면을 함께 보며 말로 안내하는 앱이나 전화 응대를 만들 때",
+      "avoidWhen": "비용을 미리 묶어 둬야 할 때. 대화 시간 요금에 뒤에서 부르는 모델과 도구 값이 따로 붙는다",
+      "price": {
+        "tier": "usage",
+        "note": "대화 1분에 음성 $0.05, 영상을 함께 쓰면 $0.07, 대기 $0.02. 뒤에서 부르는 모델과 도구 값은 별도"
+      },
+      "license": null,
+      "terms": null,
+      "released": "2026-12-18",
+      "latest": {
+        "label": "1.2 공개. 대화 중 카메라 영상을 받는다",
+        "date": "2026-12-18"
+      },
+      "korea": "한국어용 기본 목소리로 sandeul이 있다",
+      "also": [
+        "model"
+      ],
+      "links": {
+        "site": "https://developers.openai.com/api/docs/models/gpt-live-1.2",
+        "docs": "https://developers.openai.com/api/docs/guides/live",
+        "repo": null
+      },
+      "sources": [
+        {
+          "title": "GPT-Live 1.2 모델 문서",
+          "url": "https://developers.openai.com/api/docs/models/gpt-live-1.2"
+        },
+        {
+          "title": "OpenAI API 요금",
+          "url": "https://developers.openai.com/api/docs/pricing"
+        },
+        {
+          "title": "OpenAI API 변경 기록",
+          "url": "https://developers.openai.com/api/docs/changelog"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-25"
+    },
+    {
+      "id": "yovoice",
+      "name": "yovoice",
+      "aliases": [
+        "요보이스"
+      ],
+      "maker": "leemysw(오픈소스)",
+      "kind": "opensource",
+      "oneLine": "목소리 복제, 이야기 더빙, 자막, 노래를 내 컴퓨터에서 만드는 앱",
+      "useWhen": "인물별로 목소리를 나눠 대본을 읽히고, 쓸 음성 모델을 직접 고르고 싶을 때",
+      "avoidWhen": "모델 조건을 따로 살피기 어려울 때. 앱은 Apache-2.0이지만 받아 쓰는 모델 여럿이 비상업용이다",
+      "price": {
+        "tier": "open",
+        "note": "앱은 무료. 모델은 따로 내려받는다"
+      },
+      "license": "Apache-2.0",
+      "terms": {
+        "limits": [
+          "commercial"
+        ],
+        "note": "모델마다 조건이 다르다. Qwen3-TTS는 Apache-2.0이고 OmniVoice, YuE2 등은 비상업용이다"
+      },
+      "released": "2026-09-16",
+      "latest": {
+        "label": "v1.1.0",
+        "date": "2026-12-24"
+      },
+      "korea": "한국어 화면이 있고 Qwen3-TTS 같은 한국어 지원 모델을 고를 수 있다",
+      "also": [
+        "local"
+      ],
+      "links": {
+        "site": "https://github.com/leemysw/yovoice",
+        "docs": "https://github.com/leemysw/yovoice/blob/main/docs/models.md",
+        "repo": "https://github.com/leemysw/yovoice"
+      },
+      "sources": [
+        {
+          "title": "yovoice 저장소",
+          "url": "https://github.com/leemysw/yovoice"
+        },
+        {
+          "title": "모델별 언어와 라이선스",
+          "url": "https://github.com/leemysw/yovoice/blob/main/docs/models.md"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-25"
     }
   ]
 }

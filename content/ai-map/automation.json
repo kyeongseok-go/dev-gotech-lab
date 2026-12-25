@@ -224,8 +224,8 @@
       },
       "released": null,
       "latest": {
-        "label": "1.21.0",
-        "date": "2026-12-11"
+        "label": "1.21.1. Claude Code와 Codex에서 앱을 만들고 시험할 수 있다",
+        "date": "2026-12-25"
       },
       "korea": null,
       "also": [
@@ -248,7 +248,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-24"
+      "verifiedAt": "2026-12-25"
     },
     {
       "id": "activepieces",
@@ -310,8 +310,8 @@
       },
       "released": null,
       "latest": {
-        "label": "v1.919.1",
-        "date": "2026-12-24"
+        "label": "v1.920.0",
+        "date": "2026-12-25"
       },
       "korea": null,
       "also": [],

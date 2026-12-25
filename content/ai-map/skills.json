@@ -36,6 +36,13 @@
    "why": "외부 보안 검사 세 곳의 결과를 모아 보여 준다. 다만 2026년 12월에 악성 스킬을 많이 놓쳤으니 스킬 파일도 직접 읽는다",
    "alternative": null,
    "source": "https://www.skills.sh/audits"
+  },
+  {
+   "situation": "새 주제를 에이전트와 공부하고 싶을 때",
+   "pick": "socratic-tutor",
+   "why": "답을 주는 대신 진단하고 한 번에 하나씩 물으며 복습까지 이끈다",
+   "alternative": null,
+   "source": "https://github.com/janestreet/agent_skills"
   }
  ],
  "tools": [
@@ -78,7 +85,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-25"
   },
   {
    "id": "skills-sh",
@@ -175,7 +182,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-25"
   },
   {
    "id": "mattpocock-skills",
@@ -218,7 +225,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-25"
   },
   {
    "id": "superpowers",
@@ -232,7 +239,7 @@
    "kind": "skill",
    "oneLine": "설계, 계획, 테스트, 하위 에이전트 실행을 자동으로 거치게 하는 묶음",
    "useWhen": "에이전트가 바로 코드를 쓰지 않고 설계 확인부터 받게 하고 싶을 때",
-   "avoidWhen": "한 줄 수정처럼 작은 일이 많을 때. 자동으로 켜져 단계와 토큰이 늘 수 있다",
+   "avoidWhen": "정해진 순서 없이 바로 손대고 싶을 때. 스킬이 자동으로 켜져 단계와 토큰이 늘 수 있다",
    "price": {
     "tier": "open",
     "note": "오픈소스, 무료(모델 사용료 별도)"
@@ -240,7 +247,7 @@
    "license": "MIT",
    "released": "2025-10-09",
    "latest": {
-    "label": "v7.1.0",
+    "label": "v7.1.0. 작은 수정은 설계 문서와 계획을 건너뛸 수 있다",
     "date": "2026-12-12"
    },
    "korea": null,
@@ -259,7 +266,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-25"
   },
   {
    "id": "gstack",
@@ -342,7 +349,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-25"
   },
   {
    "id": "addyosmani-agent-skills",
@@ -382,7 +389,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-25"
   },
   {
    "id": "google-skills",
@@ -403,7 +410,7 @@
    "released": "2026-03-31",
    "latest": {
     "label": "최근 커밋",
-    "date": "2026-12-23"
+    "date": "2026-12-24"
    },
    "korea": null,
    "also": [
@@ -421,7 +428,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-25"
   },
   {
    "id": "vercel-agent-skills",
@@ -461,7 +468,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-25"
   },
   {
    "id": "k-skill",
@@ -474,7 +481,7 @@
    "kind": "skill",
    "oneLine": "KTX, 쿠팡, 정부24처럼 한국 서비스를 다루는 스킬 모음",
    "useWhen": "국내 교통, 쇼핑, 공공 서비스 조회를 에이전트에게 맡기고 싶을 때",
-   "avoidWhen": "로그인이나 개인정보가 드는 일일 때. 일부는 중계 서버를 거치니 스킬별 설명을 먼저 읽는다",
+   "avoidWhen": "로그인, 결제, 개인정보가 드는 일일 때. KTX는 시간표만 조회하고 예매는 하지 않는다. 일부는 중계 서버를 거치니 스킬별 설명을 먼저 읽는다",
    "price": {
     "tier": "open",
     "note": "오픈소스, 무료"
@@ -502,7 +509,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-25"
   },
   {
    "id": "im-not-ai",
@@ -541,7 +548,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-23"
+   "verifiedAt": "2026-12-25"
   },
   {
    "id": "pstack",
@@ -594,7 +601,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-24"
+   "verifiedAt": "2026-12-25"
   },
   {
    "id": "karpathy-skills",
@@ -636,7 +643,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-24"
+   "verifiedAt": "2026-12-25"
   },
   {
    "id": "ponytail",
@@ -675,7 +682,7 @@
     }
    ],
    "claim": "제작자 측정: Opus 5.5로 39개 과제를 5번씩 돌려 코드 53%, 비용 26%가 줄었다",
-   "verifiedAt": "2026-12-24"
+   "verifiedAt": "2026-12-25"
   },
   {
    "id": "caveman",
@@ -715,7 +722,7 @@
     }
    ],
    "claim": "제작자 측정: Sonnet 5.5로 32개 과제에서 Claude Code 비용이 42.9% 줄었다",
-   "verifiedAt": "2026-12-24"
+   "verifiedAt": "2026-12-25"
   },
   {
    "id": "ui-ux-pro-max",
@@ -756,7 +763,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-24"
+   "verifiedAt": "2026-12-25"
   },
   {
    "id": "taste-skill",
@@ -796,7 +803,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-24"
+   "verifiedAt": "2026-12-25"
   },
   {
    "id": "impeccable",
@@ -835,7 +842,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-24"
+   "verifiedAt": "2026-12-25"
   },
   {
    "id": "archify",
@@ -875,7 +882,88 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-24"
+   "verifiedAt": "2026-12-25"
+  },
+  {
+   "id": "socratic-tutor",
+   "name": "janestreet/agent_skills",
+   "aliases": [
+    "socratic-tutor",
+    "소크라테스 튜터",
+    "제인 스트리트",
+    "제인스트리트"
+   ],
+   "maker": "Jane Street",
+   "kind": "skill",
+   "oneLine": "답을 바로 주지 않고 한 번에 하나씩 물으며 가르치는 과외 스킬",
+   "useWhen": "새 주제를 진단부터 복습, 마지막 평가까지 차근차근 배우고 싶을 때",
+   "avoidWhen": "답만 빨리 필요할 때. 질문에 답하며 단계를 밟는 방식이다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료(모델 사용료 별도)"
+   },
+   "license": "MIT",
+   "terms": null,
+   "released": "2026-11-03",
+   "latest": {
+    "label": "최근 커밋",
+    "date": "2026-11-30"
+   },
+   "korea": null,
+   "also": [],
+   "links": {
+    "site": "https://github.com/janestreet/agent_skills",
+    "docs": null,
+    "repo": "https://github.com/janestreet/agent_skills"
+   },
+   "sources": [
+    {
+     "title": "janestreet/agent_skills 저장소",
+     "url": "https://github.com/janestreet/agent_skills"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-25"
+  },
+  {
+   "id": "answer-me-with-html",
+   "name": "Answer me with HTML",
+   "aliases": [
+    "앤서 미 위드 HTML"
+   ],
+   "maker": "QingYunA",
+   "kind": "skill",
+   "oneLine": "어려운 답을 도해가 든 HTML 한 쪽으로 바꿔 주는 스킬",
+   "useWhen": "구조 설명이나 비교를 긴 글 대신 그림이 있는 화면으로 읽고 싶을 때",
+   "avoidWhen": "짧은 답이면 충분할 때. Node.js 20 이상이 필요하다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료(모델 사용료 별도)"
+   },
+   "license": "MIT",
+   "terms": null,
+   "released": "2026-10-02",
+   "latest": {
+    "label": "v0.6.6",
+    "date": "2026-12-24"
+   },
+   "korea": null,
+   "also": [
+    "design"
+   ],
+   "links": {
+    "site": "https://answer-me-with-html.com",
+    "docs": "https://github.com/QingYunA/answer-me-with-html/blob/main/docs/reference.md",
+    "repo": "https://github.com/QingYunA/answer-me-with-html"
+   },
+   "sources": [
+    {
+     "title": "Answer me with HTML 저장소",
+     "url": "https://github.com/QingYunA/answer-me-with-html"
+    }
+   ],
+   "claim": "제작자 측정: 모델이 쓰는 토큰은 HTML을 직접 쓸 때의 약 1/8, 비용은 약 15% 줄었다(Sonnet 5.5, 주제 3개를 3번씩)",
+   "verifiedAt": "2026-12-25"
   }
  ]
 }

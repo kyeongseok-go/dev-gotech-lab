@@ -57,8 +57,8 @@
    "license": "MIT",
    "released": "2023-07-08",
    "latest": {
-    "label": "v0.40.25",
-    "date": "2026-12-19"
+    "label": "v0.40.26",
+    "date": "2026-12-24"
    },
    "korea": null,
    "also": [
@@ -84,7 +84,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-24"
+   "verifiedAt": "2026-12-25"
   },
   {
    "id": "llama-cpp",

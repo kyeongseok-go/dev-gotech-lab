@@ -129,8 +129,8 @@
    "terms": null,
    "released": null,
    "latest": {
-    "label": "v2026.12.16",
-    "date": "2026-12-23"
+    "label": "v2026.12.17",
+    "date": "2026-12-24"
    },
    "korea": null,
    "also": [
@@ -257,7 +257,7 @@
    "kind": "app",
    "oneLine": "맥에서 도커 컨테이너와 리눅스를 돌리는 앱",
    "useWhen": "맥에서 도커로 데이터베이스나 서버를 띄워 개발할 때. Docker Desktop 대신 쓸 수 있다",
-   "avoidWhen": "윈도우나 리눅스 컴퓨터일 때. macOS 14 이상만 된다. 일에 쓰면 유료다",
+   "avoidWhen": "윈도우나 리눅스 컴퓨터일 때. macOS 15 이상만 된다(14는 2.2.5까지). 일에 쓰면 유료다",
    "price": {
     "tier": "freemium",
     "note": "개인의 비상업 사용은 무료. Pro는 한 사람 월 $8"
@@ -271,8 +271,8 @@
    },
    "released": "2023-09-21",
    "latest": {
-    "label": "v2.2.5, 보안 수정",
-    "date": "2026-10-23"
+    "label": "v2.3.1. 2.3.0부터 리눅스 화면 앱을 맥 앱과 나란히 쓴다",
+    "date": "2026-12-24"
    },
    "korea": null,
    "also": [],

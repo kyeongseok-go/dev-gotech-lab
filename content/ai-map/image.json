@@ -170,8 +170,8 @@
       },
       "released": null,
       "latest": {
-        "label": "FLUX 3.1 Video 정식 출시. 소리까지 함께 만든다",
-        "date": "2026-12-09"
+        "label": "Video Upscale V2 공개. FLUX 3.1 Video는 12월 9일 정식 출시",
+        "date": "2026-12-22"
       },
       "korea": null,
       "also": [
@@ -206,7 +206,7 @@
         }
       ],
       "claim": "회사 주장: 최상위급 이미지 모델 가운데 속도가 가장 빠르다",
-      "verifiedAt": "2026-12-24"
+      "verifiedAt": "2026-12-25"
     },
     {
       "id": "ideogram",
