@@ -88,14 +88,44 @@ export default async function Home() {
     <main className="pt-28 pb-24 px-6 md:px-10 max-w-7xl mx-auto">
       {/* ════════ HERO ════════ */}
       <section className="hero-shell relative mb-32 md:mb-44 min-h-[80vh] md:min-h-[88vh]">
-        {/* 누끼 인물 — 우측 배치, 얼굴 또렷, 부드러운 부유 애니메이션 */}
-        <div className="hero-backdrop">
+        {/* 누끼 인물 — 데스크탑 */}
+        <div className="hero-backdrop hidden md:block">
           <Image
             src="/images/hero-nobg.png"
             alt="고경석"
             fill
             priority
-            sizes="(max-width: 768px) 75vw, 56vw"
+            sizes="56vw"
+          />
+        </div>
+
+        {/* 누끼 인물 — 모바일 전용
+            top: 42vh - 112px(pt-28) = 화면 42% 지점에서 시작
+            height: 55vh = 뷰포트 55% 높이 (얼굴이 화면 ~50%에 위치)
+            min-height 부모에서 % 가 auto로 풀리는 문제를 vh로 회피 */}
+        <div
+          className="md:hidden absolute"
+          style={{
+            top: "calc(42vh - 112px)",
+            height: "55vh",
+            width: "62%",
+            right: "0",
+            zIndex: 0,
+            pointerEvents: "none",
+            opacity: 0.9,
+            WebkitMaskImage:
+              "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 18%, black 38%)",
+            maskImage:
+              "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 18%, black 38%)",
+          }}
+        >
+          <Image
+            src="/images/hero-nobg.png"
+            alt="고경석"
+            fill
+            priority
+            sizes="62vw"
+            style={{ objectFit: "contain", objectPosition: "center bottom" }}
           />
         </div>
 
@@ -111,10 +141,10 @@ export default async function Home() {
             <ArrowDownRight className="corner-arrow hidden md:block" strokeWidth={1} />
           </div>
 
-          {/* 헤드라인 — 우측 인물 자리 비워두기 (얼굴 가리지 않게), 3줄 의도 유지 */}
+          {/* 헤드라인 */}
           <h1
-            className="col-span-12 md:col-span-8 type-display-xl text-on-surface rise-in relative"
-            style={{ fontSize: "clamp(2.75rem, 0.5rem + 9.5vw, 8rem)", lineHeight: 0.95 }}
+            className="col-span-12 md:col-span-8 self-start type-display-xl text-on-surface rise-in relative"
+            style={{ fontSize: "clamp(2rem, 0.5rem + 9.5vw, 8rem)", lineHeight: 0.95 }}
           >
             <span className="block whitespace-nowrap">
               <span className="text-em-soft">Go</span> Build the
@@ -169,17 +199,17 @@ export default async function Home() {
             </div>
 
             {/* 우측 빈 공간에 핀 + 회전 배지 */}
-            <div className="col-span-12 md:col-span-6 relative min-h-[200px] md:min-h-[260px]">
-              <span className="pill-tag pill-green absolute -top-4 right-12 md:right-20 rise-in" style={{ animationDelay: "200ms" }}>
+            <div className="col-span-12 md:col-span-6 relative min-h-[160px] md:min-h-[260px]">
+              <span className="pill-tag pill-green absolute top-2 md:-top-4 right-12 md:right-20 rise-in" style={{ animationDelay: "200ms" }}>
                 ✦ Office Engine 5y 5m
               </span>
               <span className="pill-tag pill-coral absolute top-16 right-2 rise-in" style={{ animationDelay: "260ms" }}>
                 ⚡ Claude pair-coding
               </span>
-              <span className="pill-tag pill-violet absolute right-24 md:right-40 top-32 rise-in" style={{ animationDelay: "340ms" }}>
+              <span className="pill-tag pill-violet absolute hidden sm:inline-flex right-24 md:right-40 top-32 rise-in" style={{ animationDelay: "340ms" }}>
                 ✦ HWPX · OOXML parser
               </span>
-              <span className="pill-tag pill-surface absolute right-0 bottom-20 rise-in" style={{ animationDelay: "420ms" }}>
+              <span className="pill-tag pill-surface absolute right-0 bottom-8 md:bottom-20 rise-in" style={{ animationDelay: "420ms" }}>
                 <span className="text-do-primary">●</span> Next.js 16 + Cloudflare
               </span>
               {/* 회전 배지 */}
