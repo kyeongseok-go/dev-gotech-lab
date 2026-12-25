@@ -21,7 +21,7 @@ draft: false
 결론부터 말하면요, **순위와 이름은 안전하다는 근거가 못 돼요.** 어디서 온 스킬인지 보고, 깔기 전에 안에 적힌 글을 읽어야 해요. 이미 깔았다면 지금 출처를 확인해 보세요. 명령 한 줄이면 돼요.
 
 <Callout type="warning">
-**2026년 12월 25일 기준이에요.** 두 원문은 [JFrog의 분석](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/)(12월 21일 공개, 23일까지 갱신)과 [Vercel의 보안 공지](https://vercel.com/kb/bulletin/security-bulletin-malicious-agent-skills-listed-on-skills-sh)(12월 21일)예요. JFrog는 공격이 아직 이어지고 있다고 적었어요. 급하다면 [내 스킬 확인하기](#내가-깐-스킬부터-확인해요)로 바로 가세요.
+**2026년 12월 25일 기준이에요.** 두 원문은 [JFrog의 분석](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/)(12월 21일 공개, 24일까지 갱신)과 [Vercel의 보안 공지](https://vercel.com/kb/bulletin/security-bulletin-malicious-agent-skills-listed-on-skills-sh)(12월 21일)예요. JFrog는 12월 24일에 공격이 일단 끝난 것으로 보인다고 적었어요. skills.sh에 새 악성 스킬이 더 보이지 않아서예요. 그래도 전에 깔았다면 컴퓨터가 아직 감염돼 있을 수 있다고 해요. 급하다면 [내 스킬 확인하기](#내가-깐-스킬부터-확인해요)로 바로 가세요.
 </Callout>
 
 ## 무슨 일이 있었나요?
@@ -51,14 +51,14 @@ Vercel도 [깔려 있다는 것만으로 스크립트가 돌았다고 볼 수는
 
 ## 맥은 괜찮을까요? 두 문서가 달라요
 
-윈도우에서는 브라우저에 저장된 비밀번호와 쿠키, 암호화폐 지갑 정보, Steam과 Roblox의 로그인을 훔친다고 해요. 맥과 일반 리눅스는 두 문서의 설명이 달라요.
+윈도우에서는 브라우저에 저장된 비밀번호와 쿠키, 암호화폐 지갑 정보, Steam과 Roblox의 로그인을 훔친다고 해요. 12월 22일에 나온 판은 바로 훔치는 대신, 공격자가 나중에 명령을 보낼 수 있는 뒷문을 심었어요. 맥과 일반 리눅스는 두 문서의 설명이 달라요.
 
 | 문서 | 악성 코드가 하는 일 | 할 일 |
 |---|---|---|
 | JFrog, 12월 22일 갱신 | 새 판은 파일을 훔치지 않지만 **컴퓨터 이름, 사용자 이름, 운영체제, CPU 종류 등을 보내요** | 스킬을 지우고, 그만큼은 새어 나갔다고 봐요 |
 | Vercel, 12월 21일 | 윈도우용 악성 코드를 돌리지 않고 끝나요 | 스킬을 지워요. 그 밖의 안내는 없어요 |
 
-JFrog 쪽이 더 새로운 내용이에요. 12월 21일 오후 8시 57분(한국 시간) 무렵부터 올라온 판에서 동작이 바뀌었다고 해요. 그러니 맥을 쓴다면 "비밀번호까지 털렸다는 증거는 없지만, 아무 일도 없었던 것은 아니다"로 읽는 편이 맞아요.
+JFrog 쪽이 더 새로운 내용이에요. 12월 21일 오후 8시 57분(한국 시간) 무렵부터 올라온 판에서 동작이 바뀌었다고 해요. 12월 22일에 나온 다른 판은 다시 윈도우에서만 움직였지만, 어느 판을 깔았는지 알기 어려워요. 그러니 맥을 쓴다면 "비밀번호까지 털렸다는 증거는 없지만, 아무 일도 없었던 것은 아니다"로 읽는 편이 맞아요.
 
 윈도우 드라이브를 연결해 둔 리눅스는 윈도우와 똑같이 봐야 해요. 윈도우 안에서 쓰는 리눅스인 WSL이 여기에 들어가요.
 
@@ -134,11 +134,11 @@ find ~/.claude/skills ~/.agents/skills -type d -name node_modules -prune
 5. 그 컴퓨터에 있던 API 키와 토큰을 모두 새로 발급해요.
 6. 스킬을 지우고 **윈도우를 다시 설치해요.** JFrog는 손으로 치우는 것은 위험을 감수할 만한 일이 아니라고 했어요.
 
-`%LOCALAPPDATA%` 폴더 아래에 `dxgibudget.exe`나 `icmhost.exe`가 있는지도 찾아보세요. JFrog가 확인하라고 꼽은 파일이에요. 없다고 안심할 수는 없어요. 다른 파일을 쓰는 변형도 나왔거든요.
+`%LOCALAPPDATA%` 폴더 아래에 `dxgibudget.exe`나 `icmhost.exe`가 있는지도 찾아보세요. JFrog가 확인하라고 꼽은 파일이에요. 없다고 안심할 수는 없어요. 12월 22일에 나온 판은 `C:\ProgramData\Windows\Microsoft` 폴더에 `RuntimeBroker.exe`라는 숨김 파일을 만들어요. 이름이 같은 정상 파일이 `C:\Windows\System32`에 있으니 폴더까지 보세요.
 
 **맥, 또는 일반 리눅스**
 
-스킬을 지우고, 컴퓨터 이름과 사용자 이름 등은 나갔다고 보세요. 두 문서 모두 맥에서 비밀번호까지 바꾸라고 하지는 않아요. 다만 공격이 바뀌고 있으니 JFrog 글의 갱신 내용을 다시 확인하세요.
+스킬을 지우고, 컴퓨터 이름과 사용자 이름 등은 나갔다고 보세요. 두 문서 모두 맥에서 비밀번호까지 바꾸라고 하지는 않아요. 다만 악성 코드가 판마다 하는 일이 달랐으니, JFrog 글에 새 갱신이 있는지 한 번 더 확인하세요.
 
 지울 때는 설치 도구를 써도 되고 폴더를 직접 지워도 돼요.
 
@@ -175,7 +175,7 @@ skills.sh에는 보안 회사들의 검사 결과가 붙어요. 이번에는 구
 - **검사는 누군가 처음 깐 뒤에 돌아요.** [API 문서](https://skills.sh/docs/api)에 그렇게 적혀 있어요. 막 올라온 스킬은 결과가 없을 수 있어요.
 - **설치 도구는 GitHub의 공개 저장소만 검사 결과를 물어봐요.** [문서에 적힌 조건](https://github.com/vercel-labs/skills/blob/v1.12.2/docs/troubleshooting.md#telemetry)이에요. 다른 사이트에서 깔 때 경고가 없는 것은 안전하다는 뜻이 아니에요.
 - **사용 기록 보내기를 끄면 검사 확인도 함께 꺼져요.** `DISABLE_TELEMETRY`나 `DO_NOT_TRACK`을 켜 둔 분은 알고 계세요.
-- **통과한 뒤에 내용이 바뀔 수 있어요.** 12월 22일에는 깨끗한 스킬 17개를 먼저 올리고 약 2시간 뒤 악성 코드를 넣은 저장소가 나왔어요. 바뀐 뒤 2시간 반이 지나도 검사 셋은 통과로 보였어요.
+- **통과한 뒤에 내용이 바뀔 수 있어요.** 12월 22일에는 깨끗한 스킬 17개를 먼저 올리고 약 2시간 뒤 악성 코드를 넣은 저장소가 나왔어요. 바뀐 뒤 2시간 반이 지나도 그중 한 스킬은 검사 셋을 모두 통과한 것으로 보였어요.
 
 Vercel은 검사하지 않은 스킬에 경고 띠를 달았고, 검사 범위를 넓히는 중이라고 했어요. skills.sh도 [모든 스킬의 품질이나 안전을 보증할 수 없으니](https://skills.sh/docs) 깔기 전에 직접 검토하라고 안내해요.
 
@@ -185,7 +185,7 @@ Vercel은 검사하지 않은 스킬에 경고 띠를 달았고, 검사 범위�
 2. **깔지 않고 목록만 봐요.** `npx skills add vercel-labs/agent-skills --list`처럼 끝에 `--list`를 붙이면 저장소에 든 스킬의 이름과 설명만 보여 줘요. 돌려 보니 폴더에 남는 파일이 없었어요.
 3. **GitHub에서 `SKILL.md`를 끝까지 읽어요.** 바로 실행하라는 말, 알리지 말라는 말, `allowed-tools`, 느낌표 명령을 찾아요.
 4. **딸린 파일을 열어요.** 스크립트가 무엇을 하는지 모르겠거나, 글자가 뭉쳐 있어 읽을 수 없거나, `node_modules`가 들어 있으면 멈춰요.
-5. **읽은 그 판을 깔아요.** `npx skills add 이름/저장소@커밋번호 --skill 스킬이름`처럼 커밋 번호를 붙이면 [그 시점의 내용으로 고정돼요](https://github.com/vercel-labs/skills/blob/v1.12.2/docs/commands.md#source-formats). 공식 스킬로 해 보니 기록 파일에도 그 번호가 남았어요.
+5. **읽은 그 판을 깔아요.** `npx skills add 이름/저장소@커밋번호 --skill 스킬이름`처럼 커밋 번호 전체를 붙이면 [그 시점의 내용으로 고정돼요](https://github.com/vercel-labs/skills/blob/v1.12.2/docs/commands.md#source-formats). 공식 스킬로 해 보니 기록 파일에도 그 번호가 남았어요.
 6. **업데이트도 새로 까는 일로 봐요.** 어제 읽은 스킬이 오늘도 같다는 보장은 없어요. `npx skills update`를 습관처럼 돌리기 전에 바뀐 곳을 읽어요.
 
 에이전트에게 "좋은 스킬 찾아서 깔아 줘"라고 맡길 때는 더 조심하세요. 시험해 보니 사람이 명령을 치면 어디에 깔지부터 물었는데, Claude Code가 부르자 알아채고 **확인 질문 없이** 설치했어요. 찾는 것까지만 맡기고, 설치는 읽어 본 뒤에 하는 편이 나아요.
@@ -204,7 +204,7 @@ Claude Code를 쓴다면 느낌표 명령을 막는 설정도 있어요. 설정 
 
 ## 확인한 자료
 
-- JFrog, [LeaderboardCoup 분석](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/)(12월 21일 공개, 12월 23일 갱신까지 확인)
+- JFrog, [LeaderboardCoup 분석](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/)(12월 21일 공개, 12월 24일 갱신까지 확인)
 - Vercel, [악성 스킬에 관한 보안 공지](https://vercel.com/kb/bulletin/security-bulletin-malicious-agent-skills-listed-on-skills-sh)(12월 21일)
 - skills.sh의 [문서](https://skills.sh/docs)와 [API 문서](https://skills.sh/docs/api), 설치 도구 `skills` [1.12.2의 소스와 문서](https://github.com/vercel-labs/skills/tree/v1.12.2)
 - Claude Code의 [스킬 문서](https://code.claude.com/docs/en/skills)

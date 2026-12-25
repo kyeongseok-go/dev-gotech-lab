@@ -57,7 +57,7 @@ export function SkillSpotter() {
         </ul>
       </noscript>
       <p className="border-t border-hairline px-4 py-3 text-sm leading-relaxed text-on-surface-muted">
-        이 글을 위해 지어낸 설명서예요. 실제 악성 스킬에서 옮긴 줄은 없어요. 수상한 줄이 없다고 안전하다는 뜻도 아니에요. 딸린 스크립트까지 읽어야 해요.
+        이 글을 위해 지어낸 설명서예요. 다만 Bash(node *) 허락과 느낌표 명령은 JFrog가 분석한 악성 스킬에도 있었어요. 수상한 줄이 없다고 안전하다는 뜻도 아니에요. 딸린 스크립트까지 읽어야 해요.
       </p>
     </figure>
   );
