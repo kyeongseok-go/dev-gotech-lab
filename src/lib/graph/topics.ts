@@ -28,7 +28,7 @@ export const TOPICS: readonly TopicDef[] = [
   { id: "cloudflare", label: "Cloudflare", aliases: ["cloudflare", "cloudflare workers", "cloudflare pages", "cloudflare d1", "cloudflare r2", "workers", "d1", "r2", "opennext"], blurb: "Workers, D1, R2로 서버비 0원 서비스를 운영합니다." },
   { id: "serverless", label: "엣지 · 서버리스", aliases: ["edge runtime", "서버리스", "serverless", "hono", "vercel", "railway"], blurb: "서버를 직접 두지 않고 요청이 올 때만 코드를 돌립니다." },
   { id: "database", label: "Postgres · Supabase", aliases: ["supabase", "postgresql", "postgres", "postgis", "rls", "drizzle orm", "sqlite", "redis", "database", "datasette"], blurb: "데이터 모델링과 행 단위 권한을 다룬 기록입니다." },
-  { id: "python", label: "Python · FastAPI", aliases: ["python", "fastapi"], blurb: "AI 백엔드와 데이터 파이프라인에 씁니다." },
+  { id: "python", label: "Python · FastAPI", aliases: ["python", "파이썬", "fastapi", "uv"], blurb: "AI 백엔드와 데이터 파이프라인에 씁니다." },
   { id: "commerce", label: "커머스 · CMS", aliases: ["쇼핑몰", "portone v2", "주문관리", "cms", "관리자 대시보드", "project b", "@dnd-kit"], blurb: "핸드메이드 쇼핑몰을 혼자 만들며 푼 결제와 콘텐츠 편집 문제입니다." },
   { id: "location", label: "지도 · 위치", aliases: ["naver maps", "postgis", "parkmate"], blurb: "목적지 주변 주차장을 찾는 위치 검색을 만들었습니다." },
   { id: "video", label: "영상 생성", aliases: ["youtube", "ffmpeg", "veo", "elevenlabs", "sora", "video", "영상"], blurb: "대본부터 음성, 자막, 렌더링까지 영상 제작을 자동화합니다." },
