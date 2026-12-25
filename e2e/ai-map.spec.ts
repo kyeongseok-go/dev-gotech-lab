@@ -45,6 +45,15 @@ test.describe("AI 도구 지도", () => {
     diag.assertClean();
   });
 
+  test("AI가 아닌 도구도 있다고 첫머리에서 알리고, 그 분야로 바로 갈 수 있다", async ({ page, diag }) => {
+    await gotoReady(page, "/ai-map");
+    await expect(page.locator("h1")).not.toContainText("AI로");
+    await page.locator("main header").getByRole("link", { name: "AI가 아니어도 유용한 도구" }).click();
+    await expect(page).toHaveURL(/\/ai-map\/useful$/);
+    await expect(page.locator("h1")).toContainText("AI 아닌 유용한 도구");
+    diag.assertClean();
+  });
+
   test("지도의 이름표로 분야를 옮기면 추천과 고르는 칸이 따라 바뀐다", async ({ page, diag }) => {
     await gotoReady(page, "/ai-map");
     await page.locator('.kmap-label[aria-checked="true"]').focus();
