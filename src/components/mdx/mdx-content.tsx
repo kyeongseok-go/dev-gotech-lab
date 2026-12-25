@@ -24,6 +24,7 @@ import { SeesLab } from "./sees-lab";
 import { SkillChain, SkillSpotter } from "./skill-labs";
 import { SkillPath, SkillTrials } from "./skill-effect-labs";
 import { TrustLayers } from "./trust-layers";
+import { EditRipple, SharedShelf } from "./uv-cache-labs";
 import { getMdxModule } from "@/generated/mdx/registry";
 
 /** children에서 텍스트만 추출하여 id용 slug 생성 */
@@ -166,6 +167,8 @@ const defaultComponents = {
   GlyphStage,
   ReviewGates,
   AgentSplit,
+  SharedShelf,
+  EditRipple,
 };
 
 interface MDXContentProps {

@@ -11,6 +11,8 @@ import { SIGN_IN } from "@/lib/nomodem";
 import { clipScene } from "@/lib/shorts-clips";
 import { SCENES, trialRows, TRIALS } from "@/lib/skill-effect";
 import { FILMS, STAGES, TIME_CAVEAT, TIME_SUMMARY, inMinutes, minutes, totalMinutes } from "@/lib/shorts-time";
+import { explainRipple, PLACE_WORDS, RECOVERIES, RECOVERY_NOTE, RIPPLE_NOTE, rippleScene, UV_VERSIONS, WAYS } from "@/lib/uv-ripple";
+import { PACKAGES, SHELF_COLUMNS, SHELF_NOTE, shelfRow } from "@/lib/uv-shelf";
 
 type CalloutProps = ComponentProps<typeof Callout>;
 const CALLOUT_LABEL: Record<NonNullable<CalloutProps["type"]>, string> = { info: "정보", warning: "주의", tip: "팁" };
@@ -170,6 +172,41 @@ function FeedGlyphStage() {
   );
 }
 
+function FeedSharedShelf() {
+  return (
+    <>
+      <p><strong>버전을 하나 올리면 창고에 무엇이 더 쌓이나요?</strong> {SHELF_NOTE}</p>
+      <table>
+        <thead><tr>{SHELF_COLUMNS.map((name) => <th key={name}>{name}</th>)}</tr></thead>
+        <tbody>{PACKAGES.map((pack) => <tr key={pack.name}>{shelfRow(pack).map((cell, i) => <td key={SHELF_COLUMNS[i]}>{cell}</td>)}</tr>)}</tbody>
+      </table>
+    </>
+  );
+}
+
+/** 방식별로 번지는 범위는 본문 표에 있으므로 하드링크의 까닭과 되돌리기만 싣는다 */
+function FeedEditRipple() {
+  const edited = { method: "hardlink", way: "in-place", isEdited: true, recovery: null } as const;
+  const outcome = (version: (typeof UV_VERSIONS)[number], recovery: (typeof RECOVERIES)[number]["value"]) =>
+    rippleScene({ ...edited, version, recovery }).places.filter(({ id }) => id.startsWith("new"))
+      .map(({ pkg, isChanged }) => `${pkg} ${isChanged ? PLACE_WORDS.stillChanged : PLACE_WORDS.restored}`).join(", ");
+  return (
+    <>
+      <p><strong>하드링크로 깔고 alpha의 파일 하나를 고치면 어디까지 번지나요?</strong> {RIPPLE_NOTE}</p>
+      <ul>
+        {UV_VERSIONS.flatMap((version) => WAYS.map(({ value, name }) => (
+          <li key={`${version}-${value}`}><strong>{version}, {name}</strong>: {explainRipple({ ...edited, version, way: value })}</li>
+        )))}
+      </ul>
+      <p>제자리에서 고친 뒤 되돌려 본 결과예요. {RECOVERY_NOTE}</p>
+      <table>
+        <thead><tr><th>되돌리는 방법</th>{UV_VERSIONS.map((version) => <th key={version}>{version}</th>)}</tr></thead>
+        <tbody>{RECOVERIES.map(({ value, name }) => <tr key={value}><td>{name}</td>{UV_VERSIONS.map((version) => <td key={version}>{outcome(version, value)}</td>)}</tr>)}</tbody>
+      </table>
+    </>
+  );
+}
+
 /**
  * RSS 본문에서 MDX 컴포넌트를 대신하는 글. 리더에서는 스크립트와 꾸밈이 동작하지 않는다.
  * mdx-content.tsx 에 컴포넌트를 더하면 여기에도 더한다. 공개 글이 여기 없는 컴포넌트를 쓰면 빌드가 실패한다.
@@ -217,5 +254,7 @@ export function feedComponents(postUrl: string) {
     GlyphStage: FeedGlyphStage,
     ReviewGates: FeedReviewGates,
     AgentSplit: FeedAgentSplit,
+    SharedShelf: FeedSharedShelf,
+    EditRipple: FeedEditRipple,
   };
 }
