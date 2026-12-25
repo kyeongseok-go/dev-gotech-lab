@@ -139,9 +139,9 @@ async function callWithFallback(prompt: string) {
 
 대화 요약 기능을 테스트하다가 87개 메시지짜리 채팅방에서 JSON이 잘리는 현상을 발견했어요.
 
-근본 원인은 AI가 한 번에 쓸 수 있는 길이(`max_tokens`)를 2048로 묶어 둔 것이었어요. 메시지가 많은 방은 요약도 길어져서 중간에 끊긴 거예요. 4096으로 늘려 잘리는 일을 줄였어요.
+근본 원인은 AI가 한 번에 쓸 수 있는 길이(`max_tokens`)를 2048로 묶어 둔 것이었어요. 메시지가 많은 방은 요약도 길어져서 중간에 끊긴 거예요. 그런데 4096으로 늘려도 여전히 잘렸어요.
 
-그래도 잘릴 때를 대비해 `repairTruncatedJson()`을 만들었어요:
+그래서 잘린 뒤에도 쓸 수 있게 `repairTruncatedJson()`을 만들었어요:
 
 ```typescript
 function repairTruncatedJson(raw: string): unknown {
