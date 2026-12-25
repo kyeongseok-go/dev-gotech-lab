@@ -8,7 +8,7 @@ import {
   type CardView,
 } from "../../lib/card-news";
 import { isHedged, isRetracted } from "./number-kind";
-import { comparableAmounts, findNumbers, type NumberFact } from "./numbers";
+import { comparableAmounts, findNumbers, koreanValue, type NumberFact } from "./numbers";
 
 export interface NumberRow {
   value: string;
@@ -121,10 +121,10 @@ function storedFigure(card: CardView): Figure | null {
     return {
       kind: "bars",
       caption: card.comparison.label,
-      rows: items.map((item, i) => ({ name: item.name, value: item.value, ratio: amounts[i] / max })),
+      rows: items.map((item, i) => ({ name: item.name, value: koreanValue(item.value), ratio: amounts[i] / max })),
     };
   }
-  const rows = (card.key_numbers ?? []).slice(0, MAX_ROWS).map((n) => ({ value: n.value, before: "", after: n.label }));
+  const rows = (card.key_numbers ?? []).slice(0, MAX_ROWS).map((n) => ({ value: koreanValue(n.value), before: "", after: n.label }));
   return rows.length > 0 ? { kind: "numbers", rows } : null;
 }
 
@@ -168,7 +168,8 @@ export function buildStory(card: CardView): StorySlide[] {
   const numbers = numbersSlide(card, findNumbers(sentences, card.title));
   // 숫자 장에 통째로 나오는 문장은 "더 알아 둘 점"에서 되풀이하지 않는다
   const shown = new Set((numbers?.used ?? []).filter((f) => f.whole).map((f) => f.sentence));
-  const points = rest.filter((_, i) => !shown.has(i + 1)).slice(0, MAX_POINTS);
+  // 요점이 있는 카드는 요약 전체와 요점이 슬라이드 위에 나오므로 여기서 되풀이하지 않는다
+  const points = card.points.length > 0 ? [] : rest.filter((_, i) => !shown.has(i + 1)).slice(0, MAX_POINTS);
   const why = cleanText(card.why ?? "") || cleanText(card.content);
   const flowOf = (sentence: string) => (isRetracted(`${card.title} ${card.body}`) ? null : findFlow(sentence));
   const english = !HANGUL.test(card.body || card.title);
@@ -181,8 +182,7 @@ export function buildStory(card: CardView): StorySlide[] {
     note: english ? "영어 원문을 그대로 옮긴 문장이에요." : undefined,
   };
   const moreFlow = points.map(flowOf).find(Boolean) ?? undefined;
-  return [
-    what,
+  const others: StorySlide[] = [
     ...(why ? [{ key: "why" as const, question: QUESTION.why, text: why, note: "원문을 바탕으로 덧붙인 해석이에요." }] : []),
     ...(points.length > 0
       ? [{ key: "more" as const, question: QUESTION.more, points: points.map((p) => shorten(p, POINT_MAX)), figure: moreFlow }]
@@ -190,4 +190,6 @@ export function buildStory(card: CardView): StorySlide[] {
     ...(numbers ? [numbers.slide] : []),
     sourceSlide(card),
   ];
+  // 요점이 있는 카드는 무슨 일인지를 바로 위 문단에서 이미 읽었다. 넘길 장이 두 장은 남을 때만 뺀다
+  return card.points.length > 0 && others.length >= 2 ? others : [what, ...others];
 }

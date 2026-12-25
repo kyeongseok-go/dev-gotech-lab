@@ -4,6 +4,7 @@ import type { ClipPair } from "./clip-pair";
 import type { FlowSteps } from "./flow-steps";
 import { SIGN_IN } from "@/lib/nomodem";
 import { clipScene } from "@/lib/shorts-clips";
+import { SCENES, trialRows, TRIALS } from "@/lib/skill-effect";
 import { FILMS, STAGES, TIME_CAVEAT, TIME_SUMMARY, inMinutes, minutes, totalMinutes } from "@/lib/shorts-time";
 
 type CalloutProps = ComponentProps<typeof Callout>;
@@ -81,6 +82,34 @@ function FeedMakingTime() {
   );
 }
 
+/** 골라 보던 조건을 한 표에 편다. 실험마다 조건이 다르므로 설명을 먼저 둔다 */
+function FeedSkillTrials() {
+  return (
+    <>
+      <p><strong>세 실험의 조건과 모든 숫자</strong></p>
+      <ul>{TRIALS.map(({ id, name, setup }) => <li key={id}><strong>{name}</strong>: {setup}</li>)}</ul>
+      <table>
+        <thead><tr><th>실험</th><th>무엇을</th><th>조건</th><th>값</th></tr></thead>
+        <tbody>
+          {trialRows().map(({ trial, view, label, text }) => (
+            <tr key={`${trial}-${view}-${label}`}><td>{trial}</td><td>{view}</td><td>{label}</td><td>{text}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <p>세 실험은 과제, 모델, 채점이 모두 달라서 같은 실험 안에서만 견줘야 해요.</p>
+    </>
+  );
+}
+
+function FeedSkillPath() {
+  return (
+    <>
+      <p><strong>내 스킬은 어디서 막혔나요?</strong></p>
+      <ul>{SCENES.map(({ pick, title, evidence, todo }) => <li key={pick}><strong>{title}</strong> {evidence} 해 볼 일: {todo}</li>)}</ul>
+    </>
+  );
+}
+
 function FeedSignInStage() {
   return (
     <>
@@ -111,6 +140,8 @@ export function feedComponents(postUrl: string) {
     FlowSteps: FeedFlowSteps,
     ClipPair: FeedClipPair,
     MakingTime: FeedMakingTime,
+    SkillTrials: FeedSkillTrials,
+    SkillPath: FeedSkillPath,
     ClickStage: interactive("클릭 한 번을 그림으로 보기"),
     ProductLineup: interactive("프로그램마다 내 화면이 가는 길"),
     GlanceLab: interactive("화면을 보는 간격과 놓치는 알림"),
@@ -124,6 +155,8 @@ export function feedComponents(postUrl: string) {
     CoverageLab: interactive("테스트가 확인한 칸과 확인하지 않은 칸"),
     ContractLab: interactive("계약을 바꾸면 어떤 구현이 통과하는지 확인하기"),
     TrustLayers: interactive("Rattle의 증명이 닿는 층과 믿어야 하는 층"),
+    SkillChain: interactive("스킬 하나를 깔면 이어지는 일"),
+    SkillSpotter: interactive("지어낸 스킬 설명서에서 수상한 줄 찾기"),
     IqLab: interactive("전파를 숫자로 읽을 때 점이 도는 모습"),
     DeadlineLab: interactive("부탁을 받고 4ms 뒤에 답하는 시간표"),
     SignInStage: FeedSignInStage,

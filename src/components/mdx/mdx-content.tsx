@@ -16,6 +16,8 @@ import { DeadlineLab, IqLab, SignInStage } from "./nomodem-labs";
 import { ProductLineup } from "./product-lineup";
 import { ContractLab, CoverageLab } from "./rattle-labs";
 import { SeesLab } from "./sees-lab";
+import { SkillChain, SkillSpotter } from "./skill-labs";
+import { SkillPath, SkillTrials } from "./skill-effect-labs";
 import { TrustLayers } from "./trust-layers";
 import { getMdxModule } from "@/generated/mdx/registry";
 
@@ -144,6 +146,10 @@ const defaultComponents = {
   CoverageLab,
   ContractLab,
   TrustLayers,
+  SkillChain,
+  SkillSpotter,
+  SkillTrials,
+  SkillPath,
   ClipPair,
   MakingTime,
   IqLab,

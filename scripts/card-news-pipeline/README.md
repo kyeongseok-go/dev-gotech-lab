@@ -28,6 +28,27 @@ python3 scripts/card-news-pipeline/lib/merge_and_publish.py entries_done.json al
 uv run scripts/card-news-pipeline/lib/publish.py --entries all.json
 ```
 
+## 카드 그림 (`lib/cardart`)
+
+매일 붙는 그림은 그림 도구나 외부 서비스 없이 코드로 조판한다. 회사 이름(또는 공식 로고), 짧은 한국어 제목, 핵심 숫자나 주제 그림이 들어가고
+결과는 `public/card-news/<slug>.png` 한 장(800px)이다. 화면과 공유 미리보기가 같은 파일을 쓴다.
+
+| 파일 | 하는 일 |
+|---|---|
+| `subject.py` | 소식의 주인공을 고른다. 제목 앞부분 → 원문 제목 → 공식 주소 순서로 보고, 확실하지 않으면 회사를 붙이지 않고 출처 도메인을 쓴다 |
+| `news.py` | 소식 종류(출시·가격·연구·보안·도구·회사 소식)와 크게 보여 줄 숫자·버전을 고른다. 종류마다 구도가 다르다 |
+| `layouts.py`, `ink.py`, `glyphs.py` | 구도, 글자, 주제 그림 |
+| `logos.py` | 공식 로고 파일을 읽는다. 받지 못하면 이름을 글자로 적는다 |
+| `render.py` | 위를 묶어 PNG 와 `cover` 자료를 만든다 |
+
+**회사 자료는 `config/brands.yaml` 한 곳에 있다.** 로고마다 받은 주소(`source`), 사용 규정(`rule.url`), 확인일(`rule.checked`)을 적는다.
+- `use: lead` 로고를 크게, `small` 작게(가장 눈에 띄는 요소로 쓰지 말라는 규정), `text` 이름을 글자로(허락이 필요하거나 규정을 확인하지 못한 회사).
+- 로고를 새로 넣을 때는 공식 브랜드 페이지나 공식 저장소의 파일만 쓰고, 색과 비율을 바꾸지 않는다. 뉴스 보도용 사용을 막는 규정이면 `text` 로 둔다.
+- NAVER 로고는 파일을 다시 나눠 주는 것이 금지라 저장소에 없다. 실행할 때 공식 주소에서 받아 sha256 을 맞춰 보고, 다르거나 못 받으면 글자로 적는다.
+- 주인공을 잘못 고른 카드는 `corrections` 에 카드 번호로 바로잡는다.
+
+그림을 만들지 못해도 카드는 그림 없이 게시된다. 글이나 조판이 바뀌면 `scripts/card-images/recompose.py` 로 다시 그린다.
+
 ## Reddit OAuth 설정 (403 해결)
 
 Reddit 은 2023년 API 정책 변경 이후 비인증 공개 `.json` 접근을 403 으로 차단한다.
@@ -78,6 +99,7 @@ OAuth 토큰을 발급받아 `oauth.reddit.com` 으로 수집하면 정상 동�
 |---|---|---|---|
 | ① 표지 | 한국어 헤드라인 | `title_ko`, `hook` | 제목 30자, 표지 2줄·줄당 16자 |
 | ② 무슨 일인가 | 사실 3줄 | `facts[3]` (`text` + 원문 근거 `evidence`) | 줄당 60자 |
+| 요점 (선택) | 카드 글만 읽어도 소식을 알 수 있는 요점 3~5개. 상세 맨 위에 크게 나온다 | `points[3~5]` (`text`, `evidence`) | 하나에 110자 |
 | ③ 왜 중요한가 (선택) | 개발자가 무엇을 다르게 할 수 있는지 한 문장 — 의견은 여기에만 | `why_it_matters[0~1]` | 80자 |
 | ④ 핵심 숫자 (선택) | 원문에 있는 숫자만 | `numbers[0~3]` (`value`, `label`, `evidence`) | — |
 | ④ 비교 (선택) | 원문이 견준 같은 단위 값, 화면에서 막대로 그린다 | `comparison` (`label`, `items[2~4]` = `name`, `value`, `evidence`) | 이름 16자 |
@@ -92,15 +114,17 @@ OAuth 토큰을 발급받아 `oauth.reddit.com` 으로 수집하면 정상 동�
 
 | 저장 이름 | 원래 필드 | 형식 |
 |---|---|---|
+| `points` | `points` | `[문장]` 3~5개. 3개를 못 채우거나 원문 본문을 읽지 못했으면 필드 전체를 뺀다 |
+| `original_title` | (피드의 원문 제목) | 제목을 우리말로 새로 쓴 카드에만 |
 | `why` | `why_it_matters` | 문장 |
 | `key_numbers` | `numbers` | `[{value, label}]` |
 | `comparison` | `comparison` | `{label, items: [{name, value}]}` |
 
 ### 단계
 1. **원문 확보** (`lib/caption/source_text.py`) — 원문 URL 을 urllib 로 받아 `html.parser` 로 본문 추출(article → main → body).
-   NAVER D2 는 본문을 JS 로 그려서 공개 콘텐츠 API(`/api/v1/contents/<id>`)의 `postHtml` 을 쓴다.
+   NAVER D2 도 글 페이지에서 읽는다(2026-12 에 본문을 페이지에 싣도록 바뀌며 예전 콘텐츠 API 는 404). 페이지에 본문이 없으면 API 를 한 번 더 본다.
    실패(403·짧은 본문·네트워크 오류)하면 RSS 요약만 쓰고 `confidence: "low"` 로 기록한다.
-2. **생성 — 호출 1** (`prompts.py`) — 구조화 출력(JSON 스키마)으로 `title_ko, hook, facts, why_it_matters, numbers, comparison, tags, category, source_name` 을 받는다.
+2. **생성 — 호출 1** (`prompts.py`) — 구조화 출력(JSON 스키마)으로 `title_ko, hook, facts, points, why_it_matters, numbers, comparison, tags, category, source_name` 을 받는다.
    규칙: 원문에 없는 주장·숫자 금지 / 과장어 금지 / 원문 문장 재사용 금지(다시 쓰기) / 영문 고유명사 원어 유지 / 의견은 `why_it_matters` 에만.
 3. **코드 검사** (`checks.py`, Claude 없이 동작) — ① `evidence` 가 원문에 실제로 있는지(따옴표·공백·엔티티 정규화)
    ② 생성문의 모든 숫자가 원문에 있는지(쉼표·소수점·% 정규화, `만·억` 은 원문 값과 환산값이 같을 때만)
@@ -143,15 +167,28 @@ uv run scripts/card-news-pipeline/auto_daily.py --claude-caption [--caption-out-
 - 모델: 환경변수 `CARD_NEWS_CAPTION_MODEL` > `config/caption.yaml` 의 `model` > 기본값 `claude-sonnet-5-5`.
   그 밖에 `effort`, `max_tokens`, `timeout_seconds`(기본 180초), `fetch.*`, `limits.*`, `judge_even_if_checks_fail` 을 같은 파일에서 바꾼다.
 
+### 지난 카드에 요점 채우기
+```bash
+uv run scripts/card-news-pipeline/points_backfill.py --recent 30 --dry-run   # 대상만 보기
+uv run scripts/card-news-pipeline/points_backfill.py --ids 227 226           # 고른 카드만
+uv run scripts/card-news-pipeline/points_backfill.py --recent 999 --limit 20 # 옛 카드를 스무 장씩
+uv run scripts/card-images/recompose.py --ids 227 226                        # 새 제목을 그림에 반영
+```
+매일 게시와 같은 생성 → 검사 → 판정을 `claude` CLI(구독)로 한 장씩 돌린다. API 키는 빼고 실행한다. 한 장에 2~4번 호출한다.
+통과한 카드만 `page.tsx` 에 쓰고, 못 읽었거나 통과하지 못한 카드는 그대로 둔 채 이유를 보여 준다. 요점이 있는 카드는 건너뛴다.
+
+### 호출 횟수와 비용
+요점은 같은 생성·판정 호출에 얹었다. 후보 하나에 생성 1, 고쳐쓰기 최대 2, 판정 1 이고 하루 후보는 최대 3개라 상한은 하루 12번으로 전과 같다.
+구독 토큰으로 돌아 API 요금은 없다. 요점이 검사나 대조에 걸리면 요점만 빼고 게시하며, 이유는 실행 로그와 `dropped_fields` 에 남는다.
+
 ### 테스트
 ```bash
-uv run --python 3.12 --with pytest --with pyyaml --with requests pytest scripts/card-news-pipeline/tests -q
+uv run --python 3.12 --with pytest --with pyyaml --with requests --with pillow pytest scripts/card-news-pipeline/tests -q
 ```
 코드 검사, 선택 필드만 빼기, `page.tsx` 256장 왕복(바이트 단위로 같음), Reddit 제외·연속 실패 차단, HTML 엔티티·본문 추출·폴백, 가짜 클라이언트로 생성→검사→판정 흐름,
 클라이언트 선택(키 있음 / CLI 만 / 둘 다 없음), `auto_daily.py` 플래그 기본값과 `build_entry` 불변을 검증한다. 실제 API 는 호출하지 않는다.
 
 ### 알려진 한계
-- 승인된 파일을 page.tsx 에 반영하는 단계는 아직 없다(사람이 `proposed_entry_patch` 를 보고 반영).
 - 25자 겹침 검사는 고유명사 나열(예: 브랜드 이름 목록)도 위반으로 잡는다 — 고쳐쓰기 단계가 줄이고, 남으면 게시하지 않는다.
 - 단위 검사는 %·%p·배·통화만 본다. `명·개` 처럼 언어마다 다르게 적는 단위와, 두 비교 항목이 같은 `evidence` 문장을 쓰는 경우의 이름·값 엇갈림은 판정 호출이 맡는다.
 - `만·억` 외의 단위 환산, 날짜 표기 변환(예: "10월 1일" ↔ "October 1")은 숫자 값만 비교한다.
@@ -166,13 +203,15 @@ scripts/card-news-pipeline/
 ├── auto_daily.py            # 원클릭 데일리 추가 (--claude-caption 옵트인)
 ├── caption_review.py        # Claude 문구 생성·검수 수동 실행(승인 대기 파일만)
 ├── lib/
-│   ├── pipeline.py          # collect / backfill / generate 오케스트레이터
+│   ├── pipeline.py          # collect / backfill 오케스트레이터
 │   ├── publish.py           # entries JSON → page.tsx 마커 블록 갱신
 │   ├── merge_and_publish.py # 기존 page.tsx 의 엔트리와 신규 엔트리 머지
 │   ├── caption/             # Claude 문구 파이프라인(원문 확보·생성·검사·판정·보고)
 │   ├── sources/             # reddit / rss 수집
-│   └── illustrate/          # entity_detector / pollinations / compositor
-├── config/                  # rss_feeds.yaml / entity_assets.yaml / caption.yaml
+│   ├── cardart/             # 카드 그림 조판(주인공·소식 종류·구도·로고)
+│   └── illustrate/          # 예전 그림 방식. 2026-12 부터 쓰지 않는다
+├── points_backfill.py       # 지난 카드에 요점 채우기
+├── config/                  # rss_feeds.yaml / brands.yaml / caption.yaml (entity_assets.yaml 은 쓰지 않는다)
 ├── tests/                   # pytest (caption 파이프라인 + auto_daily 플래그)
-└── assets/                  # 로고 PNG + 테마 bg 캐시
+└── assets/                  # brand-logos(공식 로고) · fonts(Pretendard, OFL)
 ```

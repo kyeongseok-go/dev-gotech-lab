@@ -3,6 +3,8 @@
    · 짧은 영상(ClipPair) · 만든 시간(MakingTime)
    그림은 잉크 선과 주홍 표시 두 가지로만 그린다. 움직임은 transform 과 opacity 만 쓴다. */
 @import "./explainer-rattle.css";
+@import "./explainer-skill.css";
+@import "./explainer-skill-effect.css";
 @import "./explainer-nomodem.css";
 
 /* 그림 공통 */

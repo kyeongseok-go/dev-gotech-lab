@@ -1,0 +1,25 @@
+/* 스킬 안전 해설 글 도판: 깔면 이어지는 일(SkillChain) · 수상한 줄 찾기(SkillSpotter)
+   쪽지의 움직임과 바탕은 피클 무대(errand-*)의 것을 함께 쓴다. */
+
+/* 지금 쓰는 곳만 진하다 */
+.chain-place { opacity: 0.4; transition: opacity var(--dur-normal); }
+.chain-place[data-active] { opacity: 1; }
+.chain-gate { stroke: none; }
+/* 마우스가 올라가 있어도 눌린 색이 이긴다 */
+.stage-control.chain-stop[aria-pressed="true"] { background: var(--do-on-surface); color: var(--do-page); }
+
+/* 설명서 — 누른 줄은 왼쪽 선의 모양으로도 갈린다: 이어진 주홍(수상함), 끊어진 잉크(괜찮음) */
+.spot-file { display: flex; justify-content: space-between; gap: 1rem; padding: 0.625rem 1rem; font-family: var(--font-code); font-size: 0.875rem; color: var(--do-on-surface); background: var(--do-surface-container-low); border-bottom: 1px solid var(--do-hairline); }
+.spot-file span { font-family: var(--font-body); font-weight: 600; color: var(--do-primary); }
+.spot-line { border-bottom: 1px solid var(--do-hairline); border-left: 5px solid transparent; }
+.spot-line:last-child { border-bottom: 0; }
+.spot-line[data-verdict="suspect"] { border-left-color: var(--do-primary); background: var(--do-surface-container-low); }
+.spot-line[data-verdict="fine"] { border-left: 5px dashed var(--do-on-surface); }
+.spot-button { display: block; width: 100%; min-height: 2.75rem; padding: 0.5rem 0.75rem; text-align: left; font-family: var(--font-code); font-size: 0.875rem; line-height: 1.65; color: var(--do-on-surface); word-break: keep-all; overflow-wrap: anywhere; cursor: pointer; transition: background-color var(--dur-fast); }
+.spot-button:hover { background: var(--do-surface-container); }
+.spot-button:focus-visible { outline: 2px solid var(--do-primary); outline-offset: -2px; }
+.spot-why { padding: 0 0.75rem 0.75rem; font-size: 0.9375rem; line-height: 1.7; color: var(--do-on-surface-variant); }
+
+@media (prefers-reduced-motion: reduce) {
+	.chain-place, .spot-button { transition: none; }
+}

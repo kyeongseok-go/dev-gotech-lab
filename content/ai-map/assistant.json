@@ -441,8 +441,8 @@
       "license": "MIT",
       "released": null,
       "latest": {
-        "label": "v1.0.8. 1.0은 12월 8일 공개",
-        "date": "2026-12-20"
+        "label": "v1.1.0. 1.0은 12월 8일 공개",
+        "date": "2026-12-23"
       },
       "korea": null,
       "also": [
@@ -468,7 +468,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-25"
     },
     {
       "id": "openclaw",
@@ -493,8 +493,8 @@
       "license": "MIT",
       "released": "2025-11-24",
       "latest": {
-        "label": "v2026.12.18",
-        "date": "2026-12-22"
+        "label": "v2026.12.20",
+        "date": "2026-12-24"
       },
       "korea": "한국어 문서가 있다",
       "also": [
@@ -520,7 +520,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-25"
     },
     {
       "id": "nanoclaw",

@@ -1,9 +1,10 @@
 /**
  * 카드 대표 이미지 — 이미지가 있는 카드는 목록에서 이미지가 보인다.
  * 목록을 고치다가 그림이 통째로 빠진 적이 있어(2026-12) 자리마다 고정한다.
+ * 회사 로고가 든 그림이 나오는 화면에는 상표 표기가 함께 있어야 한다.
  */
 import type { Locator, Page } from "@playwright/test";
-import { CARD_INDEX_URL, toGalleryCard } from "../src/lib/card-news";
+import { CARD_INDEX_URL, LOGO_NOTICE, toGalleryCard } from "../src/lib/card-news";
 import { cardViews, cards } from "./support/site";
 import { expect, test, gotoReady } from "./support/fixtures";
 
@@ -103,4 +104,26 @@ test("줄인 이미지를 못 받으면 원본으로, 원본도 없으면 글자
   expect(decodeURIComponent(new URL(src).pathname)).toBe(target.image_url);
   await rows(page).nth(1).scrollIntoViewIfNeeded();
   await expect(rows(page).nth(1).locator(".cn-thumb")).toContainText(cardViews[LEAD + 1].serial);
+});
+
+test("로고가 든 카드는 상세에 상표 주인을, 목록에는 상표 표기를 보여 준다", async ({ page, diag }) => {
+  await gotoReady(page, "/card-news");
+  await expect(page.locator("main").getByText(LOGO_NOTICE)).toBeVisible();
+  const card = cardViews.find((c) => c.cover?.logo)!;
+  expect(card, "로고를 쓴 카드가 있어야 한다").toBeTruthy();
+  await gotoReady(page, `/card-news/${card.id}`);
+  await expect(page.locator("main")).toContainText(LOGO_NOTICE);
+  await expect(page.locator("dl.spec-table")).toContainText(`${card.cover!.logo!.owner}의 상표`);
+  const plain = cardViews.find((c) => c.cover && !c.cover.logo)!;
+  await gotoReady(page, `/card-news/${plain.id}`);
+  await expect(page.locator("main")).not.toContainText(LOGO_NOTICE);
+  diag.assertClean();
+});
+
+test("Google 로고가 든 카드는 출처 문구를 함께 적는다", async ({ page, diag }) => {
+  const card = cardViews.find((c) => c.cover?.logo?.credit);
+  test.skip(!card, "출처 문구가 필요한 로고를 쓴 카드가 없음");
+  await gotoReady(page, `/card-news/${card!.id}`);
+  await expect(page.locator("main")).toContainText(card!.cover!.logo!.credit!);
+  diag.assertClean();
 });

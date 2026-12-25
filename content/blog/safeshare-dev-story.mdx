@@ -2,7 +2,15 @@
 title: "SafeShare 개발기 — Cloudflare 풀스택으로 서버비 0원 문서 공유 서비스"
 slug: safeshare-dev-story
 date: 2026-04-11
+updated: 2026-12-25
+changes:
+  - date: 2026-12-25
+    note: "공유 주소의 조합 수를 실제 코드에 맞게 정정"
 description: "가입 없이 PDF를 공유하는 SafeShare를 Cloudflare Pages + R2 + D1 + Workers로 만들었어요. 서버비 0원으로 운영하는 방법."
+tldr:
+  - "PDF를 끌어다 놓으면 만료되는 공유 링크가 바로 생겨요. 받는 사람도 가입 없이 열어 볼 수 있어요."
+  - "Cloudflare를 고른 핵심은 파일 저장소 R2예요. 파일을 아무리 내려받아도 전송 비용이 0원이에요."
+  - "개인정보가 담길 수 있는 문서라면 저장소를 비공개로 두고, 만료를 확인한 뒤 보여 주고, 기한이 지나면 지우세요."
 cover:
   src: /images/covers/safeshare-dev-story.webp
   alt: "모래시계가 달린 빨간 고리에 꿰인 문서 한 장이 학교에서 휴대전화로 건너가는 모습"
@@ -50,7 +58,7 @@ AWS나 Vercel 써도 되는데, 왜 Cloudflare로 올인했냐면요:
 - **이중 파일 검증** — Content-Type + PDF 매직바이트(%PDF, 0x25504446) 확인
 - **자동 만료** — 1일/7일/30일/90일 선택, 만료 후 자동 삭제
 - **Rate Limiting** — IP당 시간당 10건, 일 50건
-- **nanoid(8) URL** — ~2조 가지 조합으로 URL 추측 불가
+- **nanoid(8) URL** — 영문 대소문자와 숫자 62개로 만든 8자리, 약 218조 가지 조합이라 URL을 추측하기 어려움
 - **R2 비공개** — 파일은 API를 통해서만 접근, 만료 체크 후 서빙
 
 소프트 삭제 후 30일 뒤 하드 삭제하는 2단계 정리 로직도 넣었어요. 혹시 모르니까요.
@@ -74,7 +82,7 @@ AWS나 Vercel 써도 되는데, 왜 Cloudflare로 올인했냐면요:
 
 ---
 
-Cloudflare 풀스택에 관심 있으시면 댓글로 물어보세요!
+Cloudflare 풀스택에 관심 있으시면 [이메일](/about#contact-title)로 물어보세요!
 다음에도 이지하게 돌아올게요, 고!! 🚀
 
 기술을 만들고, 더 쉽게 삽시다! 🚀
