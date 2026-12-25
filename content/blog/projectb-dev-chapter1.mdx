@@ -3,10 +3,18 @@ title: "핸드메이드 쇼핑몰 1인 개발기 — Ch.1 기획부터 18페이�
 slug: projectb-dev-chapter1
 description: "Claude Code와 함께 핸드메이드 소품샵 쇼핑몰을 1인 개발하는 과정. 기획, 디자인 시스템, 18개 페이지 UI를 더미 데이터로 완성하기까지의 여정."
 date: 2026-04-04
+tldr:
+  - "Claude Code는 맥락을 잘 줘야 결과가 좋아요. CLAUDE.md에 디자인 규칙과 화면 구성을 자세히 적고 작업했어요."
+  - "1장에서 만든 건 더미 데이터로 움직이는 18개 페이지 화면이에요. DB와 결제, 관리자 화면은 아직 없어요."
+  - "비개발자 의뢰인에게는 직접 시연하며 의견을 받아 보세요. 리뷰를 상품 상세로 옮긴 것도 그 덕분이에요."
 cover:
   src: /images/covers/projectb-dev-chapter1.webp
   alt: "흑백 칸마다 수공예 귀걸이, 브로치, 반지를 쇼핑몰 화면처럼 늘어놓고 가운데 칸을 채우는 손"
   kind: generated
+updated: 2026-12-25
+changes:
+  - date: 2026-12-25
+    note: "완성된 페이지 표에 빠진 주문 완료 페이지 추가"
 category: devlog
 tags: ["Project B", "Next.js", "쇼핑몰", "1인 개발", "Claude Code", "Tailwind CSS", "devlog"]
 draft: false
@@ -111,6 +119,7 @@ Claude Code한테 CLAUDE.md에 디자인 시스템과 와이어프레임을 상�
 | Notice | 공지/이벤트 아코디언 |
 | Terms/Privacy | 약관/개인정보처리방침 |
 | Checkout Success/Fail | 결제 결과 페이지 |
+| Order Complete | 주문 완료 안내 페이지 |
 
 18개 페이지를 더미 데이터로 전부 동작하게 만들었어요. Zustand로 장바구니, 위시리스트, 최근 본 상품까지 로컬 상태 관리 완료.
 
@@ -145,7 +154,7 @@ Claude Code한테 CLAUDE.md에 디자인 시스템과 와이어프레임을 상�
 ---
 
 여기까지 읽어주셔서 감사해요! 해보니까 이지~하잖아~ (거짓말... 18페이지는 많았어요 ㅋㅋ)
-궁금한 점 있으면 편하게 댓글 남겨주세요.
+궁금한 점 있으면 편하게 [이메일](/about#contact-title) 남겨주세요.
 다음에는 **Supabase 13개 테이블 설계부터 관리자 대시보드까지** 한방에 다루는 [Ch.2](/blog/projectb-dev-chapter2)로 돌아올게요. 오늘도 이지하게, 고!! 🚀
 
 #고텍이 #Gotekie #ProjectB #쇼핑몰개발 #1인개발 #NextJS #ClaudeCode #닥고 #이지이지

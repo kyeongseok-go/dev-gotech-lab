@@ -3,6 +3,10 @@ title: "2편: 3-layer 아키텍처 — raw / wiki / Output 분리하기"
 slug: karpathy-wiki-series-02-3-layer-architecture
 date: 2026-04-24
 description: "한 폴더에 다 두면 어떻게 망하는가. raw(불변 원본) → wiki(AI 컴파일) → Output(결과물) 한 방향 흐름의 실제 구조와 삽질 포인트."
+tldr:
+  - "원본(raw), AI가 정리한 지식(wiki), 결과물(Output)을 폴더로 나눠야 무엇이 어디서 왔는지 섞이지 않아요."
+  - "원본은 처리 상태 표시만 바꾸고 오타도 고치지 않아요. 그래야 위키가 잘못돼도 원본으로 돌아갈 수 있어요."
+  - "파일명 규칙은 처음에 정하세요. 저는 한글 이름을 막 쓰다 링크가 제각각이 돼서 영문을 기본으로 정했어요."
 cover:
   src: /images/covers/karpathy-wiki-series-02-3-layer-architecture.webp
   alt: "3층 건물 단면. 맨 위는 원본을 잠가 둔 유리 금고, 가운데는 종이를 다시 쓰고 묶는 작업실, 아래는 완성된 책자를 싣는 출하장"
