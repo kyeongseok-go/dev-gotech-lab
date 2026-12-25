@@ -12,11 +12,12 @@ import { read } from "./gh.mjs";
 const CARD_WORKFLOW = "card-news-daily.yml";
 const CARD_BOT_EMAIL = "41898282+github-actions[bot]@users.noreply.github.com";
 
-/** 배포 단계가 건너뛰어졌는가. 단계 이름이 바뀌어 못 찾으면 배포한 것으로 보고 확인한다 */
+/** 배포 작업이나 단계가 건너뛰어졌는가. 이름이 바뀌어 못 찾으면 배포한 것으로 보고 확인한다 */
 function skippedDeploy(runId) {
-  const steps = read(`actions/runs/${runId}/jobs`).jobs.flatMap((job) => job.steps ?? []);
-  const deploys = steps.filter((step) => step.name.includes("배포"));
-  return deploys.length > 0 && deploys.every((step) => step.conclusion === "skipped");
+  // 작업째 건너뛰면 단계 목록이 비므로 작업 이름도 함께 본다
+  const parts = read(`actions/runs/${runId}/jobs`).jobs.flatMap((job) => [job, ...(job.steps ?? [])]);
+  const deploys = parts.filter((part) => part.name?.includes("배포"));
+  return deploys.length > 0 && deploys.every((part) => part.conclusion === "skipped");
 }
 
 const lastSuccess = (workflow, query = {}) =>

@@ -152,6 +152,17 @@ test("카드가 없어 배포를 건너뛴 날은 확인하지 않는다", async
   assert.equal(gh.output(), "deployed=false\n");
 });
 
+test("배포 작업이 통째로 건너뛰어진 날도 확인하지 않는다", async (t) => {
+  const jobs = [
+    { name: "daily", conclusion: "success", steps: [{ name: "커밋", conclusion: "skipped" }] },
+    { name: "Cloudflare 배포", conclusion: "skipped", steps: [] },
+  ];
+  const gh = fakeGh(t, [["actions/runs/5/jobs", { jobs }]]);
+  const done = await run("target.mjs", [], { ...gh.env, ...CARD_RUN });
+  assert.equal(done.status, 0, done.text);
+  assert.equal(gh.output(), "deployed=false\n");
+});
+
 test("끝난 배포 가운데 가장 새로운 커밋을 기준으로 삼는다", async (t) => {
   for (const [status, sha] of [["ahead", B], ["behind", A]]) {
     const gh = fakeGh(t, [deployStep("success"), ...history(status)]);
