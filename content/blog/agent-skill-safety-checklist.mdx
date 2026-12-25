@@ -2,6 +2,10 @@
 title: "AI 에이전트 스킬, 깔기 전에 볼 것: 인기 순위에 오른 악성 스킬"
 slug: agent-skill-safety-checklist
 date: 2026-12-25
+updated: 2026-12-26
+changes:
+  - date: 2026-12-26
+    note: "여러 줄 자동 실행 명령도 찾도록 점검 명령을 수정"
 description: "12월에 skills.sh 인기 순위를 악성 스킬이 차지했어요. 내 컴퓨터에 깔린 스킬을 확인하는 명령, 의심될 때 할 일, 새로 깔기 전에 볼 순서를 두 보안 문서와 공식 문서로 정리했어요."
 tldr:
   - "악성 사본은 정상 스킬과 이름이 같았어요. 이름과 순위 대신 어느 저장소에서 왔는지를 보세요."
@@ -47,7 +51,7 @@ JFrog는 약 1만 개로 추정했어요. 다만 1만 개를 모두 열어 본 �
 
 Vercel도 [깔려 있다는 것만으로 스크립트가 돌았다고 볼 수는 없다](https://vercel.com/kb/bulletin/security-bulletin-malicious-agent-skills-listed-on-skills-sh)고 했어요. 그래서 깔고 나서 한 번도 부르지 않았다면 지우는 것으로 끝날 수도 있어요. 문제는 돌았는지 알기 어렵다는 점이에요. 에이전트가 알아서 스킬을 부르기도 하니까요.
 
-허락 창만 믿기도 어려워요. Claude Code의 스킬은 [`allowed-tools`](https://code.claude.com/docs/en/skills#pre-approve-tools-for-a-skill)라는 줄로 **묻지 않고 쓸 도구를 스스로 적어 올 수 있어요.** 스킬을 부른 동안에는 그 도구를 허락 창 없이 쓸 수 있어요. 또 느낌표와 역따옴표로 적은 명령은 [에이전트가 내용을 보기 전에](https://code.claude.com/docs/en/skills#inject-dynamic-context) 돌아요. 둘 다 정상 스킬도 쓰는 기능이라, 있다고 바로 악성은 아니에요.
+허락 창만 믿기도 어려워요. Claude Code의 스킬은 [`allowed-tools`](https://code.claude.com/docs/en/skills#pre-approve-tools-for-a-skill)라는 줄로 **묻지 않고 쓸 도구를 스스로 적어 올 수 있어요.** 스킬을 부른 동안에는 그 도구를 허락 창 없이 쓸 수 있어요. 또 느낌표와 역따옴표로 적은 명령은 [에이전트가 내용을 보기 전에](https://code.claude.com/docs/en/skills#inject-dynamic-context) 돌아요. 이때는 허락 창이 뜨지 않아요. 내 허락 규칙이나 `allowed-tools`로 이미 허락된 명령이면 그대로 돌고, 아니면 보통 스킬 부르기가 멈춰요. 둘 다 정상 스킬도 쓰는 기능이라, 있다고 바로 악성은 아니에요.
 
 ## 맥은 괜찮을까요? 두 문서가 달라요
 
@@ -111,7 +115,7 @@ ls -l ~/.claude/skills ~/.agents/skills
 
 ```bash
 # 묻지 않고 쓰겠다는 도구와, 읽는 순간 도는 명령
-grep -rnE '!`|^allowed-tools:' --include=SKILL.md ~/.claude/skills/ ~/.agents/skills/
+grep -rnE '!`|```!|^allowed-tools:' --include=SKILL.md ~/.claude/skills/ ~/.agents/skills/
 
 # 스킬에 딸려 온 node_modules 폴더
 find ~/.claude/skills ~/.agents/skills -type d -name node_modules -prune

@@ -1,10 +1,10 @@
 ---
 title: "PROJECT B: 핸드메이드 쇼핑몰 풀스택"
 slug: project-b
-summary: "블록형 CMS 상세페이지 편집기, PortOne V2 결제 서버 검증, Supabase RLS 2-role 인증을 갖춘 1인 풀스택 이커머스. 비개발자도 드래그 앤 드롭으로 상품 페이지를 구성합니다."
-period: "2026.03 ~ 2026.04"
+summary: "블록형 CMS 상세페이지 편집기, PortOne V2 결제 상태 서버 확인, 고객·관리자 2-role 권한을 갖춘 1인 풀스택 이커머스. 비개발자도 드래그 앤 드롭으로 상품 페이지를 구성합니다."
+period: "2026.03 ~ 2026.08"
 role: "기획 · 설계 · 개발 (1인)"
-techStack: ["Next.js 14", "TypeScript", "Supabase", "PostgreSQL", "PortOne V2", "Tailwind CSS", "shadcn/ui", "@dnd-kit", "Zod", "Vercel"]
+techStack: ["Next.js 14", "TypeScript", "Supabase", "PostgreSQL", "PortOne V2", "Tailwind CSS", "@dnd-kit", "Zod", "Vercel"]
 repoUrl: "https://github.com/projectb-studio/projectB-web"
 featured: true
 draft: false
@@ -20,25 +20,25 @@ draft: false
 
 ### 블록형 CMS 상세페이지 편집기
 
-`@dnd-kit` 기반 드래그 앤 드롭으로 텍스트·이미지·영상·구분선 블록을 자유롭게 조합합니다. Zod discriminated union + JSONB로 블록 타입을 타입 안전하게 저장합니다.
+`@dnd-kit` 기반 드래그 앤 드롭으로 이미지·갤러리·텍스트·2단·스펙·케어·배너·유튜브 8가지 블록을 자유롭게 조합합니다. Zod discriminated union + JSONB로 블록 타입을 타입 안전하게 저장합니다.
 
 ### Supabase RLS 2-role 인증
 
-고객(customer)과 관리자(admin) 역할을 Row Level Security 정책으로 DB 레벨에서 분리합니다. SQL 정책 하나로 API 우회 시도를 차단합니다.
+고객(customer)과 관리자(admin) 역할을 Row Level Security 정책으로 DB 레벨에서 분리합니다. 관리자 API는 RLS를 우회하는 service_role을 쓰므로, 요청마다 서버에서 관리자 역할을 따로 확인합니다.
 
-### PortOne V2 서버사이드 결제 검증
+### PortOne V2 결제 상태 서버 확인
 
-클라이언트 결제 완료 후 서버에서 PortOne API를 직접 호출해 금액·상태를 재검증합니다. 클라이언트 조작으로 결제 금액을 바꿔치기하는 공격을 서버에서 차단합니다.
+클라이언트 결제 완료 후 서버에서 PortOne API를 직접 호출해 결제 상태가 완료인지 확인하고, 실제 결제된 금액을 주문에 기록합니다.
 
 ### SECURITY DEFINER RPC 통계
 
-Supabase 함수에 `SECURITY DEFINER`를 적용해 집계 쿼리를 DB 내부에서 실행합니다. 클라이언트에 집계 로직을 노출하지 않으면서 권한 에스컬레이션도 방지합니다.
+Supabase 함수에 `SECURITY DEFINER`를 적용해 집계 쿼리를 DB 내부에서 실행합니다. 함수 실행 권한을 서버용 service_role에만 줘서 클라이언트가 직접 부르지 못하게 합니다.
 
 ## 기술 결정
 
 ### XSS 방어
 
-운영자 입력 HTML을 `DOMPurify` + URL allowlist로 정제합니다. 상세페이지는 운영자가 직접 HTML을 넣는 구조여서 서버 저장 전 한 번, 렌더링 전 한 번 총 2단계로 검증합니다.
+운영자 입력 HTML을 `DOMPurify` + URL allowlist로 정제합니다. 상세페이지는 운영자가 직접 HTML을 넣는 구조여서 서버에 저장하기 전에 블록 형식(Zod), HTML(DOMPurify), 이미지 주소를 함께 검사합니다.
 
 ### localStorage draft 자동저장
 
@@ -51,11 +51,11 @@ Supabase의 타임존 기본값이 UTC이기 때문에 주문 생성일·통계 
 ## 주요 파일
 
 - `src/lib/detail-blocks/schema.ts`: 블록 타입 Zod 스키마
-- `src/lib/detail-blocks/sanitize.ts`: DOMPurify + URL allowlist
+- `src/lib/detail-blocks/sanitize.ts`: DOMPurify (이미지 주소 허용 목록은 저장 API에 있음)
 - `src/components/admin/detail-editor/EditorShell.tsx`: 편집기 진입점
-- `src/lib/admin-auth.ts`: RLS 2-role 인증
-- `src/app/api/checkout/route.ts`: 결제 서버 검증
+- `src/lib/admin-auth.ts`: 서버에서 관리자 역할 확인
+- `src/app/api/checkout/route.ts`: 결제 상태 서버 확인
 
 ## 현재 상태
 
-기본 쇼핑몰 플로우(상품 목록 → 상세 → 결제 → 주문 관리) 완성. AI 상세페이지 자동 생성은 Phase 2 예정.
+기본 쇼핑몰 플로우(상품 목록 → 상세 → 결제 → 주문 관리) 완성. AI 상세페이지 초안 생성은 별도 브랜치에서 만들었고 아직 운영에 넣지 않았습니다.

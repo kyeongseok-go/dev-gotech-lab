@@ -2,8 +2,10 @@
 title: "4편: /ingest /query /lint, 슬래시 커맨드로 자동화하기"
 slug: karpathy-wiki-series-04-slash-commands
 date: 2026-05-01
-updated: 2026-12-25
+updated: 2026-12-26
 changes:
+  - date: 2026-12-26
+    note: "검색 명령을 어느 셸에서나 같은 결과가 나오게 바꾸고 조건을 보충"
   - date: 2026-12-25
     note: "따옴표 없는 wiki_status 도 찾도록 검색 명령 수정"
 description: "MCP 없이, 복잡한 서버 없이. .claude/skills/ 폴더에 SKILL.md 몇 개 두면 끝. /ingest 4단계와 3가지 질문 패턴이 왜 핵심인지 코드 워크스루."
@@ -39,7 +41,7 @@ draft: false
 
 Claude Code에서 `/ingest`라고 치면 Claude가 `ingest/SKILL.md`를 자동으로 로드해요. MCP 서버 따로 안 만들어도 되고, API 따로 안 뚫어도 돼요. 파일이에요. 그냥 마크다운 파일. 베리 이지이지~
 
-이게 중요한 이유: `git pull`만 하면 어떤 디바이스·어떤 Claude 세션에서도 즉시 쓸 수 있어요. 설치 없음, 환경 설정 없음. 코딩할 때 쓰는 스킬과 훅은 [내 AI 개발 환경 전부 공개](/blog/my-ai-dev-environment)에서 따로 다뤘어요.
+이게 중요한 이유: `git pull`만 하면 어떤 디바이스·어떤 Claude 세션에서도 즉시 쓸 수 있어요. Claude Code만 깔려 있으면 따로 설치하거나 설정할 게 없어요. 코딩할 때 쓰는 스킬과 훅은 [내 AI 개발 환경 전부 공개](/blog/my-ai-dev-environment)에서 따로 다뤘어요.
 
 ## /ingest는 4단계예요
 
@@ -52,11 +54,9 @@ Claude Code에서 `/ingest`라고 치면 Claude가 `ingest/SKILL.md`를 자동�
 grep -rlE '^wiki_status: *"?pending' raw --include='*.md'
 
 # wiki_status 필드 자체 없는 구 스키마
-for f in raw/**/*.md; do
-  grep -q "wiki_status:" "$f" || echo "$f"
-done
+grep -rL "wiki_status:" raw --include='*.md'
 
-# 최신 mtime 순 (fallback)
+# 최신 mtime 순 (fallback, macOS용. 리눅스는 stat 옵션이 달라요)
 find raw -type f -name "*.md" -exec stat -f "%m %N" {} \; | sort -rn | head -5
 ```
 
@@ -147,7 +147,7 @@ index 갱신 까먹기: 새 페이지 만들고 index.md 업데이트를 빠뜨�
 
 ## 다른 디바이스에서도 즉시 쓸 수 있어요
 
-이 스킬들은 vault와 함께 GitHub에 올라가 있어요. obsidian-git 플러그인이 10분마다 자동 sync를 해줘요.
+이 스킬들은 vault와 함께 GitHub에 올라가 있어요. obsidian-git 플러그인이 10분마다 자동 sync를 해줘요. 기본은 꺼져 있어서 설정에서 간격을 직접 넣어야 해요.
 
 다른 맥에서 열어도 `git pull`만 하면 `.claude/skills/` 폴더가 그대로 있어서 `/ingest`, `/query`, `/lint` 바로 쓸 수 있어요. 다른 Claude 세션에서도 동일한 스킬로 일관되게 작동해요.
 

@@ -2,7 +2,7 @@
 title: "타임트래킹 앱: 함수형 아키텍처 학습"
 slug: time-record
 summary: "오픈소스 타임트래킹 앱을 분석하며 Result 타입, Branded Types, 순수 도메인 레이어 분리 등 함수형 아키텍처 패턴을 직접 배포하며 학습한 코드 탐구 프로젝트."
-period: "2026.03"
+period: "2026.03 ~ 2026.04"
 role: "코드 분석 · 배포 설정 · 패턴 학습"
 techStack: ["React", "Vite", "Hono", "Cloudflare Workers", "D1", "Drizzle ORM", "TypeScript"]
 featured: false
@@ -33,7 +33,7 @@ type Result<T, E> =
   | { _tag: 'Err'; error: E }
 ```
 
-`throw` 대신 `Result`를 반환하면 호출부에서 exhaustive check를 강제할 수 있습니다. 에러 케이스를 타입 시스템이 알려주니 런타임 깜짝 오류가 없어집니다.
+`throw` 대신 `Result`를 반환하면 호출부에서 exhaustive check를 강제할 수 있습니다. 에러 케이스를 타입 시스템이 알려주니 빠뜨린 처리로 생기는 런타임 오류가 줄어듭니다.
 
 ### Branded Types
 
@@ -51,6 +51,7 @@ type SlotHour = number & { readonly _brand: 'SlotHour' }
 ### DI via deps 객체
 
 ```typescript
+// 구조만 보이게 줄인 예시. 실제 함수는 비동기라 Promise<Result<...>>를 돌려줍니다
 function createTimeRecord(
   deps: { db: DB; clock: Clock },
   input: Input
@@ -61,7 +62,7 @@ function createTimeRecord(
 
 ## 배포 경험
 
-Cloudflare Workers + D1 바인딩 설정, wrangler.toml 구성, Vite + Hono 번들링 최적화를 직접 해봤습니다. 이 경험이 이후 PDF 링크공유기(옛 이름 SafeShare)와 gotech.lab의 Cloudflare 풀스택 프로젝트에 직접 연결됩니다.
+Cloudflare Workers + D1 바인딩을 제 계정에 맞게 바꾸고, 프론트엔드가 부를 API 주소를 연결해 배포했습니다. PDF 링크공유기(옛 이름 SafeShare)와 gotech.lab도 Cloudflare 위에서 D1을 쓰는 프로젝트입니다.
 
 ## 적용한 것들
 

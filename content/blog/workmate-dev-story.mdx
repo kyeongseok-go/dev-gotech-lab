@@ -2,8 +2,10 @@
 title: "그룹웨어에 AI를 붙이면 어떨까? Workmate AI Lab 개발기"
 slug: workmate-dev-story
 date: 2026-05-15
-updated: 2026-12-25
+updated: 2026-12-26
 changes:
+  - date: 2026-12-26
+    note: "과부하 오류의 원인과 기능 설명을 진단 기록과 코드에 맞게 정정"
   - date: 2026-12-25
     note: "Edge Runtime의 SDK 지원 여부, JSON 잘림의 원인, 폴백 예제 코드를 실제 코드와 공식 문서에 맞게 정정"
 description: "요즘 AI 기술이 빠르게 발전하는데, 그룹웨어 메신저에 붙이면 어떤 기능이 실질적인 가치를 줄 수 있을까? Claude API + Edge Runtime으로 8가지 AI 토글을 직접 만들어봤어요."
@@ -65,11 +67,11 @@ AI가 유용한지 아닌지는 말만으로는 모르잖아요. 그래서 **AI 
 | 기능 | 동작 |
 |------|------|
 | 대화 요약 | 안읽은 메시지 → 핵심 결정사항 + 액션아이템 |
-| 메시지 분류 | P0(긴급) ~ P3(참고) 자동 태깅 |
+| 알림 분류 | P0(긴급) ~ P3(참고) 자동 태깅 |
 | 미팅 노트 | 회의 채팅 → 회의록 자동 생성 |
 | 답변 초안 | 수신 메시지 → 답변 초안 제안 |
 | 의미 기반 검색 | 키워드가 아닌 의미로 대화 검색 |
-| 워크-라이프 모드 | 업무/사생활 메시지 자동 분류 |
+| 워크-라이프 모드 | 근무 시간 밖 알림을 심각도로 걸러 급한 것만 통과 |
 | 우선순위 학습 | 개인 패턴 기반 알림 우선순위 (시뮬레이션) |
 | 데일리 다이제스트 | 전체 채팅방 종합 브리핑 에이전트 |
 
@@ -108,7 +110,7 @@ SDK 없이 직접 구현하니까 retry, 폴백, 에러 파싱을 완전히 제�
 
 개발하다가 갑자기 `haiku-4-5`에서 persistent 529가 쏟아졌어요. 처음엔 "일시적인 거겠지" 했는데 계속되더라고요.
 
-원인을 분석해보니 특정 요청 패턴에서 haiku-4-5가 지속적으로 과부하 응답을 보냈어요. 그래서 폴백 체인을 설계했어요:
+원인을 분석해보니 요청 내용과는 상관이 없었어요. 제 API 키로는 1토큰짜리 요청에도 haiku-4-5가 계속 과부하(529) 응답을 보냈고, sonnet-4-5는 정상이었어요. 다시 불러도 소용이 없어서 다른 모델로 넘기는 폴백 체인을 설계했어요:
 
 ```typescript
 const PRIMARY_MODEL = process.env.ANTHROPIC_MODEL ?? 'claude-sonnet-4-5'
@@ -174,18 +176,18 @@ function repairTruncatedJson(raw: string): unknown {
 
 ## 화이트라벨 구조
 
-`config/brand.ts` 파일 하나로 서비스명, 로고, 컬러 팔레트를 바꿀 수 있게 설계했어요:
+`config/brand.ts`에는 서비스명과 로고 글자 같은 문자열을, `globals.css`에는 색을 모아 뒀어요:
 
 ```typescript
-// config/brand.ts
-export const brand = {
-  name: 'Workmate AI Lab',
-  tagline: '그룹웨어 AI 기능 탐구',
-  primaryColor: '#0070f3',
+// config/brand.ts (일부)
+export const BRAND = {
+  appName: 'Workmate AI Lab',
+  appNameShort: 'W',
+  tagline: '그룹웨어 메신저에 AI를 입히다',
 }
 ```
 
-`globals.css`의 CSS 변수도 바꾸면 완전히 다른 브랜드 버전으로 재구성할 수 있어요. 이 구조는 다양한 그룹웨어 환경에 맞게 빠르게 커스터마이징할 수 있게 해줘요.
+두 파일만 바꾸면 다른 브랜드 버전으로 재구성할 수 있어요. 이 구조는 다양한 그룹웨어 환경에 맞게 빠르게 커스터마이징할 수 있게 해줘요.
 
 ## 배운 것들
 

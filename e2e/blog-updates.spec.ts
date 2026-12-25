@@ -83,12 +83,14 @@ const toReact = (node: unknown): ReactNode => {
   return createElement(type, { ...props, key }, ...[children].flat().map(toReact));
 };
 
-// 아직 고친 글이 없어 실제 부품에 예시 값을 넣어 글 페이지 안에서 확인한다
+// 기록이 여러 줄인 글이 아직 없어, 고친 기록이 없는 글에 예시 값을 넣어 확인한다
 test("고친 날짜를 누르면 고친 기록으로 가고, 기록은 최신순으로 모두 나온다", async ({ page }) => {
   const changes = [{ date: day("2026-05-01"), note: "비용 표 갱신" }, { date: day("2026-12-20"), note: "버전 정정" }];
   const html = renderToStaticMarkup(createElement("div", null, toReact(UpdatedLink({ date: day("2026-12-20") })), toReact(ChangeLog({ changes }))));
   await page.setViewportSize({ width: 320, height: 700 });
-  await gotoReady(page, `/blog/${blogs[0].slug}`);
+  const untouched = blogs.find((b) => b.changes.length === 0);
+  if (!untouched) throw new Error("고친 기록이 없는 글이 없습니다");
+  await gotoReady(page, `/blog/${untouched.slug}`);
   await page.locator("#article-body").evaluate((el, markup) => el.insertAdjacentHTML("afterend", markup), html);
 
   const log = page.getByRole("region", { name: "고친 기록" });

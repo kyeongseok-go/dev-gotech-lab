@@ -2,10 +2,14 @@
 title: "내 AI 개발 환경 전부 공개: Everything Claude Code 활용기"
 slug: my-ai-dev-environment
 date: 2026-04-11
+updated: 2026-12-26
+changes:
+  - date: 2026-12-26
+    note: "훅이 도는 때와 기본으로 켜져 있는지를 실제 설정에 맞게 정정"
 description: "47개 에이전트, 180+ 스킬, 이벤트 훅, 계층형 룰까지. Everything Claude Code를 실전에서 어떻게 쓰고 있는지 전부 공개합니다."
 tldr:
   - "AI 코딩 도구는 그냥 설치해서 쓰면 채팅 도구 수준에 머물러요. 나에게 맞게 세팅하는 데 시간을 써야 해요."
-  - "들인 품에 비해 가장 크게 돌아온 건 훅이에요. 파일을 고치면 코드 정리와 타입 검사가 저절로 돌아가요."
+  - "들인 품에 비해 가장 크게 돌아온 건 훅이에요. 파일을 고치면 응답이 끝날 때 코드 정리와 타입 검사가 저절로 돌아가요."
   - "반복하는 일은 SKILL.md로 적어 두세요. 저는 글마다 말투가 달라지는 게 싫어서 블로그 글쓰기 스킬을 만들었어요."
 cover:
   src: /images/covers/my-ai-dev-environment.webp
@@ -68,8 +72,8 @@ RED → GREEN → REFACTOR 사이클을 강제해요. 테스트 먼저 쓰고, �
 
 ECC에 내장된 스킬들:
 - TDD workflow: 테스트 먼저 쓰는 개발 사이클
-- Security scan: OWASP Top 10 취약점 스캔
-- E2E runner: Playwright 기반 E2E 테스트 자동화
+- Security scan: AgentShield로 `.claude/` 설정의 취약점 점검 (OWASP Top 10 점검은 security-reviewer 에이전트가 해요)
+- E2E testing: Playwright 기반 E2E 테스트 자동화
 - Continuous learning: 세션에서 패턴을 추출해서 재사용 가능한 스킬로 변환
 
 ## 훅: 실수는 자동으로 잡기
@@ -77,21 +81,21 @@ ECC에 내장된 스킬들:
 저한테는 이게 제일 컸어요. 도구 실행 전후에 자동으로 트리거되는 검증 로직이에요.
 
 ### PreToolUse 훅 (실행 전 차단)
-- `console.log` 감지 → 경고
-- 800줄 초과 파일 작성 차단
-- `git push` 전 리마인더
+- 커밋 전 검사: `console.log`는 경고, 린트 오류는 커밋 차단 (strict 프로필)
+- `git push` 전 리마인더 (strict 프로필)
+- 800줄 초과 파일 작성 차단 (기본으로 켜져 있지 않고, 훅 문서에 있는 예제를 직접 넣어야 해요)
 
 ### PostToolUse 훅 (실행 후 자동화)
-- 파일 수정 후 Prettier 자동 포맷
-- `.ts/.tsx` 수정 후 TypeScript 타입체크
-- 빌드 결과 분석
+- 고친 파일 목록 기록 (포맷과 타입체크는 아래 Stop 훅이 모아서 해요)
+- 수정한 파일에 `console.log`가 있으면 경고
+- 빌드 결과 분석 (예제 훅)
 
 ### 라이프사이클 훅
 - SessionStart: 이전 세션 컨텍스트 로드
-- SessionEnd: 세션 상태 저장
-- Stop: 패턴 추출, 비용 추적
+- Stop: 응답이 끝날 때 포맷과 타입체크, `console.log` 확인, 세션 상태 저장, 패턴 추출, 비용 추적
+- SessionEnd: 세션 종료 표시
 
-`console.log` 하나 실수로 남겨도 훅이 잡아주니까, 프로덕션에 디버그 코드가 배포되는 사고를 예방할 수 있어요.
+`console.log` 하나 실수로 남겨도 훅이 잡아주니까, 프로덕션에 디버그 코드가 배포되는 사고를 줄일 수 있어요. 막아 주는 게 아니라 알려 주는 거라, 지우는 건 제 몫이에요.
 
 ## 룰: 항상 지킬 것
 
@@ -109,19 +113,19 @@ rules/
 └── web/             # 웹 프론트엔드 전용
 ```
 
-예를 들어 `common/coding-style.md`는 "불변성 우선"을 권장하는데, `golang/coding-style.md`에서는 "Go에서는 포인터 리시버로 변경하는 게 관용적"이라고 오버라이드해요. 언어 특성을 존중하면서도 공통 원칙을 유지하는 구조예요. 언어가 아니라 폴더별로 규칙을 나누는 방법은 [Claude를 Librarian으로 부리는 법](/blog/karpathy-wiki-series-03-claude-as-librarian)에서 볼 수 있어요.
+룰 README가 드는 예로는, `common/coding-style.md`가 "불변성 우선"을 권장해도 `golang/coding-style.md`에서 "Go에서는 포인터 리시버로 변경하는 게 관용적"이라고 오버라이드할 수 있어요. 언어 특성을 존중하면서도 공통 원칙을 유지하는 구조예요. 언어가 아니라 폴더별로 규칙을 나누는 방법은 [Claude를 Librarian으로 부리는 법](/blog/karpathy-wiki-series-03-claude-as-librarian)에서 볼 수 있어요.
 
 ## 실제로는 이렇게 써요
 
 새 기능을 구현할 때 제 워크플로우예요:
 
 1. planner 에이전트 → 구현 계획 수립
-2. tdd-guide 스킬 → 테스트 먼저 작성
-3. 구현 → PostToolUse 훅이 자동 포맷 + 타입체크
+2. tdd-guide 에이전트 → 테스트 먼저 작성
+3. 구현 → 응답이 끝나면 Stop 훅이 자동 포맷 + 타입체크
 4. code-reviewer 에이전트 → 즉시 코드 리뷰
 5. CRITICAL/HIGH 이슈 수정
 6. security-reviewer 에이전트 → 보안 취약점 체크
-7. 커밋 → PreToolUse 훅이 최종 검증
+7. 커밋 → PreToolUse 훅이 최종 검증 (strict 프로필일 때)
 
 이 7단계가 거의 자동으로 흘러가요. 제가 직접 하는 건 구현과 판단뿐이고, 나머지 검증은 시스템이 해줘요.
 

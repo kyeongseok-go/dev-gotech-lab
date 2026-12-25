@@ -39,7 +39,7 @@ export const CASE_STUDIES: Readonly<Record<string, CaseStudy>> = {
   "youtube-short-automation": {
     problem: "YouTube 영상의 인사이트만 뽑아 스크립트·음성·비주얼을 새로 만든 오리지널 쇼츠를 자동으로 만들고 싶다.",
     approach: [
-      "Celery 단계별 실행 + PostgreSQL JSONB 체크포인트로 실패한 단계부터 재개",
+      "Celery 단계별 실행 + PostgreSQL JSONB 체크포인트로 저장된 지점부터 재개",
       "키워드 스코어링으로 카테고리를 감지해 Claude(창작)·Gemini(실시간) 라우팅",
       "실제 음성 길이(actual_duration)를 자막·타임라인·렌더의 기준값으로 고정",
     ],
@@ -61,7 +61,7 @@ export const CASE_STUDIES: Readonly<Record<string, CaseStudy>> = {
     outcomes: [
       { label: "서버비", value: "$0/월", note: "글 첫머리" },
       { label: "업로드 제한", value: "10/시 · 50/일", note: "핵심 플로우" },
-      { label: "하드 삭제 유예", value: "30일", note: "핵심 플로우" },
+      { label: "삭제 기록 보관", value: "30일", note: "핵심 플로우" },
     ],
     status: "서비스 운영 중. 비밀번호 잠금, 문서함, 신고 기능은 아직 없음",
   },
@@ -80,18 +80,18 @@ export const CASE_STUDIES: Readonly<Record<string, CaseStudy>> = {
     ],
     status: "8가지 기능 구현 완료, 라이브 데모 운영 중",
   },
-  // project-b.mdx: 프로젝트 소개 / 주요 기능 / XSS 2단계 검증 / 현재 상태, 테이블 수는 블로그 projectb-dev-chapter2 "13개 테이블"
+  // project-b.mdx: 프로젝트 소개 / 주요 기능 / 상세페이지 블록 8종 / 현재 상태, 테이블 수는 블로그 projectb-dev-chapter2 "13개 테이블"
   "project-b": {
     problem: "핸드메이드 소품샵에서 상품 상세페이지 만들기가 가장 노동집약적인 작업이다.",
     approach: [
       "@dnd-kit 블록형 CMS 상세페이지 편집기 (Zod discriminated union + JSONB)",
-      "Supabase RLS 로 고객·관리자 2-role 을 DB 레벨에서 분리",
-      "PortOne V2 결제 금액·상태를 서버에서 재검증",
+      "고객은 Supabase RLS 로, 관리자는 서버의 역할 확인으로 나눈 2-role 권한",
+      "PortOne V2 결제 상태를 서버에서 다시 확인",
     ],
     outcomes: [
       { label: "Supabase 테이블", value: "13개", note: "블로그 개발기 2편" },
       { label: "RLS 역할", value: "2-role", note: "글 첫머리" },
-      { label: "XSS 검증", value: "2단계", note: "기술 결정" },
+      { label: "상세페이지 블록", value: "8종", note: "주요 기능" },
     ],
     status: "기본 쇼핑몰 플로우(목록 → 상세 → 결제 → 주문 관리) 완성",
   },
@@ -101,22 +101,22 @@ export const CASE_STUDIES: Readonly<Record<string, CaseStudy>> = {
     approach: [
       "Velite 빌드타임 MDX 컴파일 + Zod 스키마 검증",
       "OpenNext 어댑터로 Next.js App Router 를 Cloudflare Workers 에서 실행",
-      "서비스 데이터·캐시는 D1, 파일은 R2 로 분리",
+      "서비스 데이터·캐시는 D1, 파일은 R2 로 나눈 설계",
     ],
     outcomes: [{ label: "첫 배포까지", value: "1주일", note: "글 첫머리, MVP 스프린트" }],
     status: "프로덕션 배포 중, 구독 백엔드·뉴스 크롤러는 Phase 2",
   },
-  // eco-devassist.mdx: 프로젝트 소개(4가지 작업) / 6탭 워크플로우 / Mock 데이터(SW 모듈 11개)
+  // eco-devassist.mdx: 프로젝트 소개(4가지 작업) / 7탭 워크플로우 / Mock 데이터(SW 모듈 11개)
   "eco-devassist": {
     problem: "R&D 현장에서 ECO 가 생기면 영향 분석·코드 수정·테스트 작성·보고서를 개발자가 수작업으로 처리한다.",
     approach: [
-      "작업별로 특화한 Claude Sonnet 프롬프트 4종",
+      "작업별로 특화한 Claude Sonnet 프롬프트 6종",
       "BOM(자재명세서) 트리로 형상변경 영향 시각화",
-      "6탭 UI 에서 ECO 선택 컨텍스트를 공유하는 useReducer 상태 관리",
+      "7탭 UI 에서 ECO 선택 컨텍스트를 공유하는 useReducer 상태 관리",
     ],
     outcomes: [
       { label: "자동화한 작업", value: "4가지", note: "프로젝트 소개" },
-      { label: "워크플로우 탭", value: "6탭", note: "프로젝트 소개" },
+      { label: "워크플로우 탭", value: "7탭", note: "프로젝트 소개" },
       { label: "Mock SW 모듈", value: "11개", note: "기술 하이라이트" },
     ],
     status: "실무면접 시연용 데모",

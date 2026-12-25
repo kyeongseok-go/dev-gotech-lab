@@ -4,14 +4,14 @@ slug: projectb-shop
 summary: "인더스트리얼 미니멀 디자인의 핸드메이드 액세서리 쇼핑몰. Supabase + PortOne V2 결제 연동."
 type: "E-Commerce"
 status: "live"
-stack: ["Next.js 14", "Supabase", "Cloudflare R2", "PortOne V2", "Zustand", "Tailwind CSS"]
+stack: ["Next.js 14", "Supabase", "PortOne V2", "Zustand", "Tailwind CSS"]
 featured: false
 draft: false
 ---
 
 ## 소개
 
-Project B는 핸드메이드 액세서리를 판매하는 소규모 쇼핑몰입니다. 비개발자 사장님의 의뢰로 1인 개발하였으며, "인더스트리얼 미니멀" 디자인 컨셉을 엄격히 적용했습니다. 모든 요소에 border-radius 0, 모노크롬 팔레트, 와이드 레터스페이싱을 썼습니다.
+Project B는 핸드메이드 액세서리를 판매하는 소규모 쇼핑몰입니다. 비개발자 사장님의 의뢰로 1인 개발하였으며, "인더스트리얼 미니멀" 디자인 컨셉을 엄격히 적용했습니다. 브라운과 베이지 팔레트, 와이드 레터스페이싱을 썼습니다.
 
 ## 핵심 기능
 
@@ -27,8 +27,8 @@ Project B는 핸드메이드 액세서리를 판매하는 소규모 쇼핑몰입
 
 | 요소 | 규칙 |
 |------|------|
-| 모서리 | border-radius: 0 (예외 없음) |
-| 컬러 | Jet Black (#0A0A0A) ↔ Snow (#FAFAFA) |
+| 모서리 | 버튼과 입력칸 4px |
+| 컬러 | 브라운 (#3B2820) ↔ Snow (#FAF7F2) |
 | 헤딩 폰트 | Archivo (uppercase, wide tracking) |
 | 본문 폰트 | Pretendard (한국어 최적화) |
 | 상품 이미지 | 1:1 정사각형 비율 고정 |
@@ -37,6 +37,6 @@ Project B는 핸드메이드 액세서리를 판매하는 소규모 쇼핑몰입
 
 - 인증: Supabase Auth (소셜 로그인 4종 + 이메일)
 - DB: Supabase PostgreSQL (`pb_` 접두사 테이블)
-- 파일: Cloudflare R2 (상품 이미지)
+- 파일: Supabase Storage (상품 이미지)
 - 상태관리: Zustand (클라이언트), RSC (서버)
 - 배포: Vercel (main/develop 자동 배포)
