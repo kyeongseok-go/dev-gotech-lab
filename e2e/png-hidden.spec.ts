@@ -72,10 +72,21 @@ test("결과를 옮긴 말: 몫을 뭉개지 않고, 못 본 자료와 버린 �
   expect(shareText(1, 100_000)).toBe("0.1% 미만");
   expect(shareText(99_999, 100_000)).toBe("99.9% 이상");
   expect(shareText(5, 5)).toBe("100%");
-  const found = { total: 9, clear: 4, coloured: 3, colours: 2, faint: 0, extras: ["iCCP", "eXIf"], tail: 7 };
+  const found = { total: 9, clear: 4, coloured: 3, isFlat: false, faint: 0, extras: ["iCCP", "eXIf"], tail: 7 };
   expect(reportOf(found).body).toContain("4개 가운데 3개(75%)");
-  expect(reportOf({ ...found, coloured: 0, faint: 2 })).toEqual({ title: "투명한 점에 남은 색이 없어요", body: "투명한 점 4개의 색이 모두 0이에요. 거의 안 보이지만 완전히 투명하지는 않은 점도 2개 있어요." });
-  expect(extrasText(found)).toBe("이 파일에는 그림 말고 iCCP, eXIf 묶음도 들어 있어요. 지운 파일에도 그대로 옮겨요. eXIf에는 촬영 위치가 적혀 있을 수 있는데, 이 도구는 그 안을 보지도 지우지도 않아요. 그림이 끝난 뒤에 덧붙은 7바이트는 지운 파일에 옮기지 않아요.");
+  expect(reportOf({ ...found, coloured: 0 })).toEqual({ title: "투명한 점에 남은 색이 없어요", body: "투명한 점 4개의 색이 모두 0이에요." });
+  // 거의 안 보이는 점이 있으면 제목부터 깨끗하다고 읽히지 않는다
+  for (const some of [{ clear: 0, coloured: 0 }, { coloured: 0 }, { isFlat: true }]) {
+    const { title, body } = reportOf({ ...found, ...some, faint: 2 });
+    expect(title).toMatch(/거의 안 보이는 점이 있어요$/);
+    expect(body).toContain("거의 안 보이는 점 2개에는");
+    expect(body).toContain("알파를 모두 올린 그림");
+  }
+  expect(reportOf({ ...found, faint: 2 }).body).toContain("거의 안 보이는 점 2개에는");
+  expect(extrasText(found, true)).toBe("이 파일에는 그림 말고 iCCP, eXIf 묶음도 들어 있어요. 지운 파일에도 그대로 옮겨요. eXIf에는 촬영 위치가 적혀 있을 수 있는데, 이 도구는 그 안을 보지도 지우지도 않아요. 그림이 끝난 뒤에 덧붙은 7바이트는 지운 파일에 옮기지 않아요.");
+  // 지울 것이 없는 파일이어도 보지 않은 자료가 있다고 말한다
+  expect(extrasText(found, false)).toBe("이 파일에는 그림 말고 iCCP, eXIf 묶음도 들어 있어요. 이 도구는 그 안을 보지 않아요. eXIf에는 촬영 위치가 적혀 있을 수 있어요. 그림이 끝난 뒤에는 7바이트가 덧붙어 있는데, 무엇인지는 이 도구로 알 수 없어요.");
+  expect(extrasText({ ...found, extras: [], tail: 0 }, false)).toBe("");
   expect(cleanName("내 사진.PNG")).toBe("내 사진-clean.png");
   expect(savedText(2_281_380, 460_522)).toBe("2.3MB → 461KB, 원본보다 80% 작아요.");
   expect(savedText(100_000, 104_000)).toContain("4% 커요");
@@ -188,6 +199,20 @@ test.describe("내 PNG 확인", () => {
     const { bytes } = await download(page, lab);
     expect(await inspectPng(await open(bytes))).toMatchObject({ coloured: 0, faint: 0, clear: 364_501 + 16_556 });
     expect(wrongPixels(await open(sampleBytes()), await open(bytes), 13)).toBe(0);
+  });
+
+  test("투명한 점이 비어 있어도 옅은 점과 덧붙은 자료가 있으면 알린다", async ({ page }) => {
+    const lab = await openChecker(page);
+    // 배경이 알파 1로 통째로 남은 그림
+    await pick(lab, "faint.png", leakyPng(40, 30, { at: (x, y) => [x * 5, y * 7, 90, x < 20 ? 255 : 1] }));
+    await expect(lab.getByRole("status")).toContainText("거의 안 보이는 점이 있어요");
+    await expect(lab.getByRole("status")).not.toContainText("숨은 색도 없어요");
+    await expect(lab.getByRole("checkbox", { name: /거의 안 보이는 점/ })).toBeVisible();
+    // 그림은 깨끗하지만 뒤에 다른 자료가 붙은 파일
+    await pick(lab, "tail.png", leakyPng(40, 30, { at: (x) => (x < 20 ? [9, 9, 9, 255] : [0, 0, 0, 0]), tail: new Uint8Array(500) }));
+    await expect(lab.getByRole("status")).toContainText("투명한 점에 남은 색이 없어요");
+    await expect(lab).toContainText("500바이트가 덧붙어 있는데");
+    await expect(lab.getByRole("button", { name: CLEAN })).toHaveCount(0);
   });
 
   test("끌어다 놓아도 된다", async ({ page }) => {

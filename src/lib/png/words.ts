@@ -23,15 +23,25 @@ export interface Report {
   body: string;
 }
 
+/** 거의 안 보이는 점은 배경이 옅게 남은 것일 수 있다. 제목만 읽어도 깨끗하다고 여기지 않게 제목부터 달리한다 */
 export function reportOf(found: Findings): Report {
-  const faint = found.faint > 0 ? ` 거의 안 보이지만 완전히 투명하지는 않은 점도 ${count(found.faint)}개 있어요.` : "";
+  const hasFaint = found.faint > 0;
+  const faint = hasFaint ? ` 거의 안 보이는 점 ${count(found.faint)}개에는 배경이 옅게 남아 있을 수 있어요. 부드러운 가장자리인지 배경인지, 알파를 모두 올린 그림에서 확인하세요.` : "";
   switch (verdictOf(found)) {
     case "opaque":
-      return { title: "완전히 투명한 점이 없어요", body: `그러니 투명한 점 뒤에 숨은 색도 없어요.${faint}` };
+      return hasFaint
+        ? { title: "완전히 투명한 점은 없지만, 거의 안 보이는 점이 있어요", body: faint.trim() }
+        : { title: "완전히 투명한 점이 없어요", body: "그러니 투명한 점 뒤에 숨은 색도 없어요." };
     case "clean":
-      return { title: "투명한 점에 남은 색이 없어요", body: `투명한 점 ${count(found.clear)}개의 색이 모두 0이에요.${faint}` };
+      return {
+        title: hasFaint ? "완전히 투명한 점에는 색이 없지만, 거의 안 보이는 점이 있어요" : "투명한 점에 남은 색이 없어요",
+        body: `투명한 점 ${count(found.clear)}개의 색이 모두 0이에요.${faint}`,
+      };
     case "flat":
-      return { title: "한 가지 색만 남아 있어요", body: `투명한 점 ${count(found.clear)}개가 모두 같은 색이라, 거기서 배경 그림을 되살릴 수는 없어요.${faint}` };
+      return {
+        title: hasFaint ? "투명한 점에는 한 가지 색뿐이지만, 거의 안 보이는 점이 있어요" : "한 가지 색만 남아 있어요",
+        body: `투명한 점 ${count(found.clear)}개가 모두 같은 색이라, 거기서 배경 그림을 되살릴 수는 없어요.${faint}`,
+      };
     case "left":
       return {
         title: "투명한 점에 색이 남아 있어요",
@@ -40,12 +50,20 @@ export function reportOf(found: Findings): Report {
   }
 }
 
-/** 그림 말고 함께 든 자료를 어떻게 다루는지 */
-export function extrasText({ extras, tail }: Findings): string {
-  const kept = extras.length > 0 ? `이 파일에는 그림 말고 ${extras.join(", ")} 묶음도 들어 있어요. 지운 파일에도 그대로 옮겨요.` : "";
-  const place = extras.includes("eXIf") ? " eXIf에는 촬영 위치가 적혀 있을 수 있는데, 이 도구는 그 안을 보지도 지우지도 않아요." : "";
-  const after = tail > 0 ? ` 그림이 끝난 뒤에 덧붙은 ${count(tail)}바이트는 지운 파일에 옮기지 않아요.` : "";
-  return `${kept}${place}${after}`.trim();
+/** 그림 말고 함께 든 자료를 어떻게 다루는지. 지울 것이 없는 파일(canClean 이 거짓)이면 보지 않았다는 말만 한다 */
+export function extrasText({ extras, tail }: Findings, canClean: boolean): string {
+  const names = extras.length > 0 ? `이 파일에는 그림 말고 ${extras.join(", ")} 묶음도 들어 있어요.` : "";
+  const hasPlace = extras.includes("eXIf");
+  if (!canClean) return [
+    names && `${names} 이 도구는 그 안을 보지 않아요.`,
+    hasPlace && "eXIf에는 촬영 위치가 적혀 있을 수 있어요.",
+    tail > 0 && `그림이 끝난 뒤에는 ${count(tail)}바이트가 덧붙어 있는데, 무엇인지는 이 도구로 알 수 없어요.`,
+  ].filter(Boolean).join(" ");
+  return [
+    names && `${names} 지운 파일에도 그대로 옮겨요.`,
+    hasPlace && "eXIf에는 촬영 위치가 적혀 있을 수 있는데, 이 도구는 그 안을 보지도 지우지도 않아요.",
+    tail > 0 && `그림이 끝난 뒤에 덧붙은 ${count(tail)}바이트는 지운 파일에 옮기지 않아요.`,
+  ].filter(Boolean).join(" ");
 }
 
 /** 지운 뒤에 할 말. 거의 안 보이는 점을 남겼으면 거기서 배경이 보일 수 있다고 밝힌다 */

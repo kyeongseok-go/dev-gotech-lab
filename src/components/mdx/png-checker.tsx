@@ -77,7 +77,9 @@ function Cleaner({ looked, done, isBusy, onClean }: { looked: Looked; done: Done
   const [faintToo, setFaintToo] = useState(false);
   const isSingleColour = file.header.colour === 0 || file.header.colour === 2;
   const hasLeft = ["left", "flat"].includes(verdictOf(found));
-  if (isSingleColour || (!hasLeft && found.faint === 0)) return null;
+  const canClean = !isSingleColour && (hasLeft || found.faint > 0);
+  const extras = extrasText(found, canClean);
+  if (!canClean) return extras && <p className="border-t border-hairline p-4 text-[15px] leading-relaxed text-on-surface-variant">{extras}</p>;
   const canStart = hasLeft || faintToo;
   return (
     <div className="grid gap-3 border-t border-hairline p-4">
@@ -92,7 +94,7 @@ function Cleaner({ looked, done, isBusy, onClean }: { looked: Looked; done: Done
         {done && <a className="stage-control" href={done.url} download={cleanName(name)}>지운 파일 내려받기</a>}
       </div>
       {done && <p className="text-[15px] leading-relaxed text-on-surface-variant">{savedText(size, done.size)} 만든 파일을 다시 풀어 보니, {done.faintToo ? "거의 안 보이던 점을 뺀 나머지 점이" : "보이는 점이"} 원본과 모두 같았어요.</p>}
-      {extrasText(found) && <p className="text-[15px] leading-relaxed text-on-surface-variant">{extrasText(found)}</p>}
+      {extras && <p className="text-[15px] leading-relaxed text-on-surface-variant">{extras}</p>}
     </div>
   );
 }

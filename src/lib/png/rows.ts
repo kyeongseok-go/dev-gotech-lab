@@ -1,5 +1,5 @@
 /** 그림 자료(IDAT)를 풀어 줄마다 필터를 되돌리고, 다시 필터를 걸어 싼다. */
-import { bitsPerPixel, type Bytes, MAX_RAW_MB, PngError, type PngFile, type PngHeader } from "./file";
+import { bitsPerPixel, type Bytes, MAX_PIXELS, MAX_RAW_MB, PngError, type PngFile, type PngHeader } from "./file";
 
 /** 한 벌의 줄들. 인터레이스가 아니면 하나, 맞으면 일곱까지다 */
 export interface Pass {
@@ -104,8 +104,10 @@ export async function unpackRows({ header, chunks }: PngFile): Promise<Bytes> {
   const passes = passesOf(header);
   const last = passes.at(-1)!;
   const size = last.at + (last.stride + 1) * last.height;
+  const measure = `${header.width.toLocaleString("ko-KR")}×${header.height.toLocaleString("ko-KR")}점`;
+  if (header.width * header.height > MAX_PIXELS) throw new PngError(`그림이 ${measure}이라 점이 너무 많아요. 브라우저가 멈출 수 있어 읽지 않았어요.`);
   if (size > MAX_RAW_MB * 1024 * 1024) {
-    throw new PngError(`그림이 ${header.width.toLocaleString("ko-KR")}×${header.height.toLocaleString("ko-KR")}점이라 압축을 풀면 ${MAX_RAW_MB}MB를 넘어요. 브라우저가 멈출 수 있어 읽지 않았어요.`);
+    throw new PngError(`그림이 ${measure}이라 압축을 풀면 ${MAX_RAW_MB}MB를 넘어요. 브라우저가 멈출 수 있어 읽지 않았어요.`);
   }
   const raw = await inflate(chunks.filter(({ type }) => type === "IDAT").map(({ data }) => data), size);
   await unfilter(raw, passes, stepOf(header));

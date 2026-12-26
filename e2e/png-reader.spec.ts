@@ -66,7 +66,7 @@ for (const depth of [1, 2, 4, 8] as const) for (const interlaced of [false, true
 
 test("투명한 색을 하나 정해 둔 그림(tRNS)은 한 가지 색뿐이라고 말한다", async () => {
   const grey = await open(makePng({ width: 8, height: 8, depth: 4, colour: 0, at: (x) => [x], before: [["tRNS", Uint8Array.of(0, 3)]] }));
-  expect(await inspectPng(grey)).toMatchObject({ clear: 8, coloured: 8, colours: 1 });
+  expect(await inspectPng(grey)).toMatchObject({ clear: 8, coloured: 8, isFlat: true });
   const rgb = await open(makePng({ width: 8, height: 8, depth: 8, colour: 2, at: (x) => [x, 9, 9], before: [["tRNS", Uint8Array.of(0, 5, 0, 9, 0, 9)]] }));
   expect(verdictOf(await inspectPng(rgb))).toBe("flat");
   await expect(cleanPng(rgb)).rejects.toThrow(PngError);
@@ -79,6 +79,12 @@ test("투명한 점이 없는 그림, 이미 깨끗한 그림, 한 가지 색만
   expect(await of((x) => (x < 4 ? [9, 9, 9, 255] : [255, 255, 255, 0]))).toBe("flat");
   // 흰색과 검은색(0)만으로도 그림이 된다
   expect(await of((x, y) => [y % 2 ? 255 : 0, y % 2 ? 255 : 0, y % 2 ? 255 : 0, 0])).toBe("left");
+});
+
+test("16비트의 아랫자리에만 남은 그림도 한 가지 색이라고 하지 않는다", async () => {
+  // 8비트로 줄여 보면 모두 같은 색이지만 파일에는 무늬가 적혀 있다
+  const file = await open(makePng({ width: 12, height: 9, depth: 16, colour: 6, at: (x, y) => [40000 + x * y, 40000, 40000, x < 4 ? 65535 : 0] }));
+  expect(verdictOf(await inspectPng(file))).toBe("left");
 });
 
 test("거의 안 보이는 점은 따로 세고 지우지 않는다", async () => {
@@ -168,6 +174,19 @@ test.describe("못 읽은 파일은 까닭을 말하고 안전하다고 하지 �
     await refuse(new Uint8Array(30 * 1024 * 1024 + 1), /30MB보다 커요/);
     const huge = readPng(good);
     await expect(openPng({ ...huge, header: { ...huge.header, width: 5000, height: 5000 } })).rejects.toThrow(/64MB를 넘어요/);
+  });
+  test("압축은 작아도 점이 너무 많은 그림", async () => {
+    const file = readPng(good);
+    await expect(openPng({ ...file, header: { ...file.header, depth: 1, colour: 0, width: 20_000, height: 20_000 } })).rejects.toThrow(/점이 너무 많아/);
+  });
+  test("보는 프로그램마다 다르게 읽는 파일: 묶음이 겹치거나 차례가 뒤바뀐 것", async () => {
+    // Pillow 와 ffmpeg 는 뒤에 나온 tRNS 를 쓴다. 앞의 것만 믿으면 숨은 색을 없다고 말하게 된다
+    const palette: [string, Uint8Array] = ["PLTE", Uint8Array.of(1, 2, 3, 4, 5, 6)];
+    const [solid, clear]: [string, Uint8Array][] = [["tRNS", Uint8Array.of(255, 255)], ["tRNS", Uint8Array.of(0, 0)]];
+    const table = (before: [string, Uint8Array][], after: [string, Uint8Array][] = []) => makePng({ width: 4, height: 4, depth: 8, colour: 3, at: (x) => [x % 2], before, after });
+    await open(table([palette, clear]));
+    for (const bytes of [table([palette, solid, clear]), table([palette, palette, clear]), table([clear, palette]), table([palette], [clear])]) await refuse(bytes, /규격과 달라/);
+    await refuse(new Uint8Array(Buffer.concat([good.subarray(0, 33), good.subarray(8)])), /규격과 달라/);
   });
   test("색 표에 없는 번호", async () => {
     const file = await open(makePng({ width: 4, height: 4, depth: 8, colour: 3, at: (x) => [x], before: [["PLTE", new Uint8Array(6)]] }));

@@ -9,8 +9,8 @@ export interface Findings {
   clear: number;
   /** 알파가 0인데 빨강·초록·파랑 가운데 하나라도 0이 아닌 점 */
   coloured: number;
-  /** 알파가 0인 점들의 서로 다른 색(8비트로 센 것) */
-  colours: number;
+  /** 알파가 0인 점들이 모두 같은 색인지. 16비트 그림도 줄이지 않고 견준다 */
+  isFlat: boolean;
   /** 불투명도가 5%보다 낮지만 0은 아닌 점. 눈에는 거의 안 보인다 */
   faint: number;
   /** 그림 말고 함께 든 묶음의 이름 */
@@ -27,33 +27,30 @@ export async function inspectPng(file: OpenedPng): Promise<Findings> {
   const pixel = blank();
   const read = readerOf(file, pixel);
   const max = maxOf(file);
-  /** 24비트 색마다 한 비트 */
-  const seen = new Uint8Array(1 << 21);
-  let [clear, coloured, colours, faint] = [0, 0, 0, 0];
+  const first = blank();
+  let [clear, coloured, faint] = [0, 0, 0];
+  let isFlat = true;
   await eachPixel(file, (row, x) => {
     read(row, x);
     if (pixel.a > 0) {
       if (pixel.a < max * FAINT_SHARE) faint++;
       return;
     }
-    clear++;
+    if (clear++ === 0) Object.assign(first, pixel);
+    else if (pixel.r !== first.r || pixel.g !== first.g || pixel.b !== first.b) isFlat = false;
     if (pixel.r || pixel.g || pixel.b) coloured++;
-    const colour = (Math.round((pixel.r / max) * 255) << 16) | (Math.round((pixel.g / max) * 255) << 8) | Math.round((pixel.b / max) * 255);
-    if (seen[colour >> 3] & (1 << (colour & 7))) return;
-    seen[colour >> 3] |= 1 << (colour & 7);
-    colours++;
   });
   const extras = [...new Set(file.chunks.map(({ type }) => type).filter((type) => !PICTURE_CHUNKS.includes(type)))];
-  return { total: file.header.width * file.header.height, clear, coloured, colours, faint, extras, tail: file.tail };
+  return { total: file.header.width * file.header.height, clear, coloured, isFlat, faint, extras, tail: file.tail };
 }
 
 export type Verdict = "opaque" | "clean" | "flat" | "left";
 
 /** 투명한 점의 색이 한 가지뿐이면 그림이 숨을 수 없다. 두 가지부터는 사람이 보고 정한다 */
-export function verdictOf({ clear, coloured, colours }: Findings): Verdict {
+export function verdictOf({ clear, coloured, isFlat }: Findings): Verdict {
   if (clear === 0) return "opaque";
   if (coloured === 0) return "clean";
-  return colours === 1 ? "flat" : "left";
+  return isFlat ? "flat" : "left";
 }
 
 /** 색 번호를 쓰는 그림: 지울 번호를 하나로 모으고 그 색과 알파를 0으로 바꾼다. 알파가 cut 보다 작으면 지운다 */

@@ -25,6 +25,8 @@ export class PngError extends Error {}
 export const MAX_FILE_MB = 30;
 /** 압축을 푼 그림 자료의 상한. 8비트 RGBA 로 1,600만 점쯤이다 */
 export const MAX_RAW_MB = 64;
+/** 점의 상한. 1비트 그림은 자료가 작아도 점이 5억 개를 넘을 수 있어 따로 막는다 */
+export const MAX_PIXELS = 100_000_000;
 const MB = 1024 * 1024;
 const SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10];
 const CHANNELS: Record<ColourType, number> = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 };
@@ -66,6 +68,16 @@ function readHeader(data: Bytes): PngHeader {
   return header;
 }
 
+/**
+ * 한 번만 나와야 하는 묶음이 겹치거나 차례가 뒤바뀌면 프로그램마다 투명한 점을 다르게 읽는다.
+ * 겹친 tRNS 를 이 도구는 앞의 것으로, Pillow 와 ffmpeg 는 뒤의 것으로 읽었다
+ */
+function isInOrder(types: readonly string[]): boolean {
+  const [palette, clear, picture] = ["PLTE", "tRNS", "IDAT"].map((name) => types.indexOf(name));
+  const isSingle = ["IHDR", "PLTE", "tRNS"].every((name) => types.indexOf(name) === types.lastIndexOf(name));
+  return isSingle && palette < picture && clear < picture && (clear < 0 || palette < clear);
+}
+
 export function readPng(bytes: Bytes): PngFile {
   if (bytes.length > MAX_FILE_MB * MB) throw new PngError(`파일이 ${MAX_FILE_MB}MB보다 커요. 브라우저가 멈출 수 있어 읽지 않았어요.`);
   if (SIGNATURE.some((value, i) => bytes[i] !== value)) throw new PngError(explainOther(bytes));
@@ -83,6 +95,7 @@ export function readPng(bytes: Bytes): PngFile {
   if (types.at(-1) !== "IEND" || types[0] !== "IHDR" || !types.includes("IDAT")) throw new PngError(BROKEN);
   if (types.includes("acTL")) throw new PngError("움직이는 PNG(APNG)예요. 이 형식은 아직 못 읽습니다. 숨은 색이 있는지 알 수 없어요.");
   if (types.some((type) => /^[A-Z]/.test(type) && !KNOWN_CRITICAL.includes(type))) throw new PngError("이 도구가 모르는 필수 묶음이 든 PNG라 읽지 못했어요. 숨은 색이 있는지 알 수 없어요.");
+  if (!isInOrder(types)) throw new PngError("묶음의 수나 차례가 규격과 달라, 보는 프로그램마다 다르게 보일 수 있는 PNG예요. 숨은 색이 있는지 알 수 없어요.");
   return { header: readHeader(chunks[0].data), chunks, tail: bytes.length - at };
 }
 
