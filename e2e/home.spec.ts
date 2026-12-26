@@ -443,6 +443,23 @@ test.describe("Fig. 02 지식 모형", () => {
     diag.assertClean();
   });
 
+  test("보임 소식이 '밖'과 '안'으로 묶여 와도 모형이 켜지고 돈다", async ({ page }) => {
+    // 브라우저가 바쁘면 감시기의 소식이 한 번에 묶여 온다. 늘 그렇게 오게 만들어 마지막 소식을 따르는지 본다
+    await page.addInitScript(() => {
+      const Native = window.IntersectionObserver;
+      window.IntersectionObserver = class extends Native {
+        constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+          super((entries, observer) => {
+            const outside = { target: entries[0].target, isIntersecting: false, intersectionRatio: 0 } as IntersectionObserverEntry;
+            callback([outside, ...entries], observer);
+          }, options);
+        }
+      };
+    });
+    await openMap(page);
+    await expect.poll(() => isMoving(page), "모형이 스스로 돈다").toBe(true);
+  });
+
   test("엔진을 받지 못하면 멈춘 그림으로 알리고, 숨어 있던 분야도 고르면 이름표가 보인다", async ({ page }) => {
     // 엔진 묶음만 골라 막는다
     await page.route("**/_next/static/chunks/**", async (route) => {

@@ -70,8 +70,9 @@ export function MapStage({ model, labels, firstPillar, pillar, point, noun, onPi
     const [stage, canvas, tag, readout] = [stageRef.current, canvasRef.current, tagRef.current, readoutRef.current];
     if (!stage || !canvas || !tag || !readout) return;
     let isGone = false;
-    const near = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
+    // 바쁠 때는 "밖"과 "안"이 한 번에 묶여 온다. 첫 소식만 보면 영영 켜지지 않으므로 마지막 것을 본다
+    const near = new IntersectionObserver((entries) => {
+      if (!entries.at(-1)?.isIntersecting) return;
       near.disconnect();
       import("./map-engine").then(({ startEngine }) => {
         // 다른 페이지로 넘어가는 순간에는 정리보다 먼저 이름표 ref 가 비므로, 무대가 붙어 있는지도 본다

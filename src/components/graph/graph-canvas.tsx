@@ -88,8 +88,8 @@ export function GraphCanvas({ graph, neighbors, hidden, selected, spinning, onSe
       start();
     });
     resize.observe(canvas);
-    const onScreen = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+    const onScreen = new IntersectionObserver((entries) => {
+      visible = entries[entries.length - 1].isIntersecting;
       start();
     });
     onScreen.observe(canvas);

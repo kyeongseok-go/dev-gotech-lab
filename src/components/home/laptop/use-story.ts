@@ -207,7 +207,7 @@ function runStory({ root, stage, canvas, options }: Host, engineRef: RefObject<E
     wakeRef.current = () => undefined;
   }
 
-  const watcher = new IntersectionObserver(([entry]) => { isVisible = entry.isIntersecting; wake(); });
+  const watcher = new IntersectionObserver((entries) => { isVisible = entries.at(-1)?.isIntersecting ?? isVisible; wake(); });
   watcher.observe(root);
   window.addEventListener("scroll", wake, { passive: true, signal });
   window.addEventListener("resize", () => { engineRef.current?.resize(); wake(); }, { signal });
