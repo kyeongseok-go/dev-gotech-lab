@@ -1,5 +1,5 @@
 /**
- * 홈 — FIG.01 사진, 이 페이지 목차(§), CTA, 숫자 티커 최종값, 섹션 링크, 최신 카드 미리보기.
+ * 홈 — 첫 화면 노트북 그림, 이 페이지 목차(§), CTA, 숫자 티커 최종값, 섹션 링크, 최신 카드 미리보기.
  */
 import AxeBuilder from "@axe-core/playwright";
 import { FIELDS } from "../src/lib/ai-map/fields";
@@ -27,26 +27,24 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
 test.describe("홈 (데스크톱)", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test("FIG.01 인물 사진이 실제로 로드되고 4:5 비율·대체 텍스트를 가진다", async ({ page, diag }) => {
+  test("첫 화면 그림은 노트북이고, 얼굴 사진은 따로 걸지 않는다", async ({ page, diag }) => {
     await gotoReady(page, "/");
-    const img = page.getByRole("img", { name: /고경석 — 검은 재킷/ });
+    const img = page.getByRole("img", { name: /G 무늬를 새긴 노트북/ });
     await expect(img).toBeVisible();
     await expect(img).toHaveAttribute("fetchpriority", "high");
     const info = await img.evaluate((el: HTMLImageElement) => ({
       complete: el.complete,
-      naturalWidth: el.naturalWidth,
-      naturalHeight: el.naturalHeight,
+      natural: el.naturalWidth / el.naturalHeight,
+      shown: el.getBoundingClientRect().width / el.getBoundingClientRect().height,
       w: el.getBoundingClientRect().width,
-      h: el.getBoundingClientRect().height,
-      src: el.currentSrc,
     }));
     expect(info.complete).toBe(true);
-    expect(info.naturalWidth).toBeGreaterThan(300);
-    expect(info.naturalWidth / info.naturalHeight).toBeCloseTo(0.8, 1);
-    expect(info.w / info.h).toBeCloseTo(0.8, 1);
-    expect(info.w).toBeGreaterThan(300);
-    expect(info.src).toContain("/_next/image");
-    await expect(page.locator("figcaption").first()).toContainText("Fig. 01");
+    expect(info.natural).toBeCloseTo(1.3, 2);
+    expect(info.shown).toBeCloseTo(1.3, 1);
+    expect(info.w).toBeGreaterThan(600);
+    // 얼굴은 노트북 화면에 뜨는 홈페이지 그림 안에만 있다. 이름과 하는 일은 바로 아래 글로 남긴다
+    await expect(page.locator('img[src*="portrait"], img[srcset*="portrait"]')).toHaveCount(0);
+    await expect(page.locator("#after-laptop")).toContainText("고경석, 풀스택 엔지니어");
     diag.assertClean();
   });
 
@@ -139,15 +137,15 @@ test.describe("홈 (데스크톱)", () => {
 });
 
 test.describe("홈 (모바일·태블릿)", () => {
-  test("모바일에서는 제목 → 사진 → 리드 순서로 보이고 페이지 목차는 숨는다", async ({ page, diag }) => {
+  test("모바일에서는 노트북 → 제목 → 단추 순서로 보이고 페이지 목차는 숨는다", async ({ page, diag }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await gotoReady(page, "/");
     await expect(page.getByRole("navigation", { name: "이 페이지 목차" })).toBeHidden();
     const h1 = await page.locator("#hero-title").boundingBox();
-    const fig = await page.getByRole("img", { name: /고경석 — 검은 재킷/ }).boundingBox();
+    const fig = await page.getByRole("img", { name: /G 무늬를 새긴 노트북/ }).boundingBox();
     const cta = await page.getByRole("link", { name: /^프로젝트 보기/ }).boundingBox();
-    expect(h1!.y).toBeLessThan(fig!.y);
-    expect(fig!.y).toBeLessThan(cta!.y);
+    expect(fig!.y).toBeLessThan(h1!.y);
+    expect(h1!.y).toBeLessThan(cta!.y);
     diag.assertClean();
   });
 
@@ -430,7 +428,7 @@ test.describe("Fig. 02 지식 모형", () => {
     const name = (await other.textContent())!;
     await other.focus();
     await page.keyboard.press("Enter");
-    await expect(page.getByRole("radio", { checked: true })).toHaveText(name);
+    await expect(page.getByRole("radiogroup", { name: "분야 고르기" }).getByRole("radio", { checked: true })).toHaveText(name);
   });
 
   test("다른 페이지에 갔다가 돌아와도 다시 그려지고 오류가 없다", async ({ page, diag }) => {

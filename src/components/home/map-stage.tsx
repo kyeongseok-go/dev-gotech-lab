@@ -74,7 +74,8 @@ export function MapStage({ model, labels, firstPillar, pillar, point, noun, onPi
       if (!entry.isIntersecting) return;
       near.disconnect();
       import("./map-engine").then(({ startEngine }) => {
-        if (isGone) return;
+        // 다른 페이지로 넘어가는 순간에는 정리보다 먼저 이름표 ref 가 비므로, 무대가 붙어 있는지도 본다
+        if (isGone || !stage.isConnected) return;
         engine.current = startEngine({
           stage, canvas, tag, readout, model,
           labels: buttons.current.filter((b) => b !== null),
