@@ -9,7 +9,7 @@ import { FIELDS } from "../src/lib/ai-map/fields";
 import { loadMap } from "../src/lib/ai-map/load";
 import { unpackMap } from "../src/lib/ai-map/pack";
 import { EMPTY_QUERY, matchTool, parseQuery, toSearch } from "../src/lib/ai-map/query";
-import { byRecent, limitOf, picksForHome, relatedPosts } from "../src/lib/ai-map/select";
+import { byRecent, limitOf, picksForHome } from "../src/lib/ai-map/select";
 import { briefsOf, checkedRange } from "../src/lib/ai-map/view";
 import { expect, test } from "./support/fixtures";
 
@@ -169,11 +169,6 @@ test.describe("AI 도구 지도 거르기", () => {
     expect(limitOf(site, coding.f, coding.p.source)).toMatchObject({ id: "terminal-bench", misses: expect.stringMatching(/작은 차이/) });
     // 같은 사이트의 다른 문서는 벤치마크가 아니다
     expect(limitOf(site, coding.f, "https://huggingface.co/deepseek-ai/DeepSeek")).toBeNull();
-  });
-
-  test("관련 글은 공개된 것만 잇는다", () => {
-    expect(relatedPosts("assistant", [])).toEqual([]);
-    expect(relatedPosts("assistant", [{ slug: "pickle-ai-agent-explained", title: "피클" }])).toEqual([{ href: "/blog/pickle-ai-agent-explained", title: "피클", tools: ["pickle"] }]);
   });
 });
 

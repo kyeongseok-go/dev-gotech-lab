@@ -46,6 +46,8 @@ export const briefsOf = (field: MapField): ToolBrief[] =>
     limits: t.terms?.limits ?? [], limitNote: t.terms?.note ?? null,
   }));
 
+/** 분야 페이지의 제목. 글 끝의 링크도 같은 말을 쓴다 */
+export const fieldTitle = ({ name }: { name: string }) => `${name} 고르는 법`;
 export const fieldHref = (field: string) => `/ai-map/${field}`;
 export const toolHref = (field: string, id: string) => `/ai-map/${field}#${id}`;
 export const checkedLabel = (day: string) => `${formatDateDot(day)} 확인`;

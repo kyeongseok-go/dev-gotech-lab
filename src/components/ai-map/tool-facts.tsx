@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { formatDateDot } from "@/lib/format";
 import { FIELDS } from "@/lib/ai-map/fields";
-import type { RelatedPost } from "@/lib/ai-map/select";
+import type { RelatedPost } from "@/lib/ai-map/post-links";
 import type { Limit, Tool } from "@/lib/ai-map/types";
 import { checkedLabel, fieldHref, LIMIT_NAME, TIER_NAME } from "@/lib/ai-map/view";
 
