@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { getPublishedShowcase, STATUS_LABEL } from "@/lib/content";
-import { SHOWCASE_PROJECT_LINKS } from "@/lib/case-studies";
+import { SHOWCASE_PROJECT_LINKS, showcaseHref } from "@/lib/case-studies";
 import { PageHeading } from "@/components/section/page-heading";
 import { padNumber } from "@/lib/format";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -18,7 +18,7 @@ const STATUS_ORDER: Record<string, number> = { live: 0, wip: 1, archived: 2 };
 
 /**
  * 쇼케이스 = 써 볼 수 있는 결과물. 데모 링크가 있는 운영 중 항목을 위로.
- * 프로젝트와 겹치는 항목은 케이스 스터디 링크만 건다.
+ * 프로젝트와 겹치는 항목은 상세 없이 바로 프로젝트로 보낸다.
  */
 export default function ShowcasePage() {
   const published = getPublishedShowcase();
@@ -56,7 +56,7 @@ export default function ShowcasePage() {
             const projectSlug = SHOWCASE_PROJECT_LINKS[item.slug];
             return (
               <li key={item.slug} className="flex flex-col border-r border-b border-hairline">
-                <Link href={`/showcase/${item.slug}`} className="group flex flex-1 flex-col gap-6 p-6 md:p-7 transition-colors hover:bg-surface-container-low active:bg-surface-container focus-visible:outline-offset-[-2px]">
+                <Link href={showcaseHref(item.slug)} className="group flex flex-1 flex-col gap-6 p-6 md:p-7 transition-colors hover:bg-surface-container-low active:bg-surface-container focus-visible:outline-offset-[-2px]">
                   <div className="flex items-center justify-between gap-3">
                     <span className="font-code text-xs tabular text-on-surface-muted">
                       <span className="font-bold text-on-surface">S-{padNumber(numberOf(item.slug), 2)}</span>

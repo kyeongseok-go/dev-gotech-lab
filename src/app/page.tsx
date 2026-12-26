@@ -9,6 +9,7 @@ import {
   STATUS_LABEL,
 } from "@/lib/content";
 import { HOME_TITLE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/constants";
+import { showcaseHref } from "@/lib/case-studies";
 import { formatDateDot, padNumber } from "@/lib/format";
 import { pageMetadata } from "@/lib/page-metadata";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -215,7 +216,7 @@ export default async function Home() {
             {showcaseItems.map((item, i) => (
               <li key={item.slug} className="bg-page">
                 <Link
-                  href={`/showcase/${item.slug}`}
+                  href={showcaseHref(item.slug)}
                   className="group flex h-full flex-col gap-8 p-6 md:p-7 hover:bg-surface-container-low transition-colors"
                 >
                   <div className="flex items-center justify-between">

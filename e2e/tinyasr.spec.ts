@@ -189,7 +189,10 @@ test.describe("고치는 순간 도판", () => {
     await lab.getByRole("button", { name: "멈추기" }).press("Enter");
     const stopped = parseFloat(await lab.locator(".ear-clock").innerText());
     await expect(status).toContainText(`${inSeconds(stopped)}까지 들은 글자`);
-    await expect(status).toContainText(fixAt(TAKES[0], stopped)!.before);
+    const spoken = (await status.innerText()).split("까지 들은 글자")[1];
+    // 시계는 0.1초까지만 보이므로(3.64초 → 3.6초), 그 숫자로 보일 수 있는 동안의 말 가운데 하나면 맞다
+    const heard = [-0.05, 0, 0.05].map((gap) => explainHeard(TAKES[0], stopped + gap).split("까지 들은 글자")[1]);
+    expect(heard.some((words) => words === spoken)).toBe(true);
     expect(await said.jsonValue()).toHaveLength(1);
     // 끝까지 틀면 마지막 글자를 알린다
     await play.press("Enter");

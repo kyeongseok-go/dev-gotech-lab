@@ -10,7 +10,8 @@ import { guessLabelSize, placeLabels } from "../src/lib/graph/home-labels";
 import { buildMapModel, type MapModel, type PillarInput, type PointInput } from "../src/lib/graph/home-model";
 import { assembly } from "../src/lib/graph/home-scene";
 import { renderStaticModel } from "../src/lib/graph/home-svg";
-import { blogs, cards, projects, showcase } from "./support/site";
+import { showcaseHref } from "../src/lib/case-studies";
+import { blogs, cards, projects, showcaseAll } from "./support/site";
 import { expect, gotoReady, headerBottom, horizontalOverflow, presetTheme, test } from "./support/fixtures";
 import type { Page } from "@playwright/test";
 
@@ -18,7 +19,7 @@ import type { Page } from "@playwright/test";
 const STATS = [
   { label: "개발 기록", value: blogs.length },
   { label: "프로젝트", value: projects.length },
-  { label: "AI 쇼케이스", value: showcase.length },
+  { label: "AI 쇼케이스", value: showcaseAll.length },
   { label: "엔진 개발", value: 65 },
 ];
 const pad2 = (n: number) => String(n).padStart(2, "0");
@@ -91,7 +92,7 @@ test.describe("홈 (데스크톱)", () => {
       { name: /^프로젝트 상의하기$/, url: /\/about$/ },
       { name: new RegExp(`^전체 ${pad2(projects.length)}`), url: /\/projects$/ },
       { name: new RegExp(`^전체 ${String(blogs.length).padStart(3, "0")}`), url: /\/blog$/ },
-      { name: new RegExp(`^전체 ${pad2(showcase.length)}`), url: /\/showcase$/ },
+      { name: new RegExp(`^전체 ${pad2(showcaseAll.length)}`), url: /\/showcase$/ },
     ];
     for (const c of cases) {
       await gotoReady(page, "/");
@@ -112,8 +113,8 @@ test.describe("홈 (데스크톱)", () => {
     expect(postHrefs).toEqual(blogs.slice(0, 4).map((b) => `/blog/${b.slug}`));
 
     const sc = page.locator("section", { has: page.locator("#showcase-title") });
-    const scHrefs = await sc.locator('a[href^="/showcase/"]').evaluateAll((els) => els.map((e) => e.getAttribute("href")));
-    expect(scHrefs).toEqual(showcase.slice(0, 3).map((s) => `/showcase/${s.slug}`));
+    const scHrefs = await sc.locator("li > a").evaluateAll((els) => els.map((e) => e.getAttribute("href")));
+    expect(scHrefs).toEqual(showcaseAll.slice(0, 3).map((s) => showcaseHref(s.slug)));
 
     await works.locator(`a[href="/projects/${projects[0].slug}"]`).click();
     await expect(page.locator("h1")).toHaveText(projects[0].title);

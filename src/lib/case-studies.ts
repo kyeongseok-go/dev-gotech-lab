@@ -134,7 +134,10 @@ export const CASE_STUDIES: Readonly<Record<string, CaseStudy>> = {
   },
 };
 
-/** 쇼케이스 ↔ 프로젝트 중복 연결 (내용은 프로젝트 케이스 스터디에 두고 서로 링크만) */
+/**
+ * 프로젝트와 같은 결과물인 쇼케이스 → 프로젝트.
+ * 이 항목들은 상세를 따로 만들지 않는다: 목록에서 누르면 프로젝트로 가고, 옛 상세 주소는 영구 이동한다(next.config.ts).
+ */
 export const SHOWCASE_PROJECT_LINKS: Readonly<Record<string, string>> = {
   parkmate: "park-mate",
   safeshare: "safe-share",
@@ -145,6 +148,19 @@ export function getCaseStudy(slug: string): CaseStudy | null {
   return CASE_STUDIES[slug] ?? null;
 }
 
-export function getShowcaseForProject(projectSlug: string): string | null {
-  return Object.entries(SHOWCASE_PROJECT_LINKS).find(([, p]) => p === projectSlug)?.[0] ?? null;
+export function hasShowcaseDetail(slug: string): boolean {
+  return !Object.hasOwn(SHOWCASE_PROJECT_LINKS, slug);
+}
+
+/** 쇼케이스 항목을 눌렀을 때 갈 곳 */
+export function showcaseHref(slug: string): string {
+  return hasShowcaseDetail(slug) ? `/showcase/${slug}` : `/projects/${SHOWCASE_PROJECT_LINKS[slug]}`;
+}
+
+export function showcaseRedirects(): { source: string; destination: string; permanent: true }[] {
+  return Object.keys(SHOWCASE_PROJECT_LINKS).map((slug) => ({
+    source: `/showcase/${slug}`,
+    destination: showcaseHref(slug),
+    permanent: true,
+  }));
 }

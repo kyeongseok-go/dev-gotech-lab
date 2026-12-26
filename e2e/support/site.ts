@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { loadMap } from "../../src/lib/ai-map/load";
 import { toCardView, type CardNewsItem } from "../../src/lib/card-news";
+import { hasShowcaseDetail } from "../../src/lib/case-studies";
 
 const ROOT = path.resolve(__dirname, "..", "..");
 
@@ -86,7 +87,9 @@ const allBlogs = readJson<BlogDoc[]>(".velite/blogs.json");
 export const blogs = allBlogs.filter((b) => !b.draft).sort(byDateDesc);
 export const draftBlogs = allBlogs.filter((b) => b.draft);
 export const projects = readJson<ProjectDoc[]>(".velite/projects.json").filter((p) => !p.draft).sort(featuredFirst);
-export const showcase = readJson<ShowcaseDoc[]>(".velite/showcase.json").filter((s) => !s.draft).sort(featuredFirst);
+export const showcaseAll = readJson<ShowcaseDoc[]>(".velite/showcase.json").filter((s) => !s.draft).sort(featuredFirst);
+/** 상세 페이지가 있는 것만. 프로젝트와 같은 결과물은 상세가 없고 프로젝트로 옮겨 간다 */
+export const showcase = showcaseAll.filter((s) => hasShowcaseDetail(s.slug));
 export const notes = readJson<NoteDoc[]>(".velite/notes.json");
 
 /** 카드뉴스 원본 — publish.py 가 관리하는 마커 구간을 merge_and_publish.py 와 같은 방식으로 파싱 */

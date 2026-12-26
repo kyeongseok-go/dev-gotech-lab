@@ -7,6 +7,7 @@ import {
 } from "@/lib/content";
 import { getAiMap } from "@/lib/ai-map/load";
 import { fieldHref } from "@/lib/ai-map/view";
+import { hasShowcaseDetail } from "@/lib/case-studies";
 import { SITE_URL } from "@/lib/constants";
 import { lastModified } from "@/lib/post-updates";
 
@@ -35,7 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }));
 
-  const showcasePages: MetadataRoute.Sitemap = getPublishedShowcase().map((item) => ({
+  const showcasePages: MetadataRoute.Sitemap = getPublishedShowcase().filter((item) => hasShowcaseDetail(item.slug)).map((item) => ({
     url: `${SITE_URL}/showcase/${item.slug}`,
     changeFrequency: "monthly",
     priority: 0.6,
