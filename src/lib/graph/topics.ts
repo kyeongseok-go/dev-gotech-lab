@@ -16,7 +16,7 @@ export const TOPICS: readonly TopicDef[] = [
   { id: "claude", label: "Claude", aliases: ["claude", "claude api", "claude haiku", "claude sonnet", "claude opus", "anthropic"], blurb: "Anthropic의 모델과 API. 리뷰 분석, 요약, 코드 수정에 써 온 기록입니다." },
   { id: "openai", label: "OpenAI · GPT", aliases: ["openai", "gpt", "chatgpt", "codex"], blurb: "GPT 계열 모델과 제품 소식입니다." },
   { id: "gemini", label: "Gemini", aliases: ["gemini", "gemini pro", "deepmind"], blurb: "Google의 모델. 쇼츠 파이프라인에서 실시간 정보 처리를 맡겼습니다." },
-  { id: "open-models", label: "오픈 모델", aliases: ["qwen", "llama", "deepseek", "mistral", "kimi", "gemma", "glm", "hugging face", "llama.cpp"], blurb: "가중치가 공개돼 직접 내려받아 돌릴 수 있는 모델들입니다." },
+  { id: "open-models", label: "오픈 모델", aliases: ["qwen", "llama", "deepseek", "mistral", "kimi", "gemma", "glm", "hugging face", "llama.cpp", "음성 인식"], blurb: "가중치가 공개돼 직접 내려받아 돌릴 수 있는 모델들입니다." },
   { id: "llm", label: "AI · LLM", aliases: ["llm", "llms", "ai", "ai 개발", "언어모델"], blurb: "대규모 언어 모델을 제품에 붙일 때 생기는 공통 문제를 다룹니다." },
   { id: "agents", label: "에이전트", aliases: ["agent", "agents", "agentic", "에이전트"], blurb: "모델이 도구를 골라 여러 단계를 스스로 이어 가는 방식입니다." },
   { id: "mcp", label: "MCP", aliases: ["mcp"], blurb: "모델과 외부 도구를 같은 규격으로 잇는 프로토콜입니다." },
