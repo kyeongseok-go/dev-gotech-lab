@@ -94,8 +94,6 @@ node scripts/channel-kit/build.mjs <글 slug> --home <작업 폴더> --draft   #
 
 막대의 길이와 세는 개수는 적힌 값에서 계산합니다. 이 값은 저장된 출력이 아니라 글의 근거 문장과 견줍니다.
 
-`stories/apple-first-certificate-explained.json`은 옛 형식을 시험하던 원본입니다. 문장의 근거만 검사하고, 이 원본으로는 묶음을 만들지 못합니다.
-
 ## 검사하는 것
 
 - 근거 문장이 원문에 글자 그대로 있는지, 문장의 숫자와 영문 이름이 근거에 있는지
