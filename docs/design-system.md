@@ -106,6 +106,7 @@ san.framer 풍 **에디토리얼 디자이너 포트폴리오**. 다크는 웜 �
 - `.process-row` — 행 패널, hover 시 translateX
 - `.process-row--active` — 1개만 틸 채움 (san "Design" 활성)
 - `.idx` — 행 좌측 인덱스 (이탤릭 모노)
+- 글과 AI 도구 지도 잇기: 짝은 `src/lib/ai-map/post-links.ts` 한 곳에 적는다. 분야 페이지는 제목과 읽을 까닭을 헤어라인 줄로, 글 끝은 상자 없는 한 줄(`<MapFields>`)로 보여 준다. 없는 글, 초안, 없는 분야나 도구를 적으면 빌드가 멈춘다.
 
 ### Section primitives
 - `<PageHeading eyebrow title lead count size>` — 거대 페이지 타이틀 (히어로 = `size="xl"`)
