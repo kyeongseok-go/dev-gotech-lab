@@ -96,7 +96,7 @@ alpha channel diff: 0 pixels
 
 제가 "옛 버전이 계속 보이는 것 같은데?"라고 했을 때 AI가 한 행동은 **`.next/cache/images` 파일만 삭제**. 그리고 "캐시 비웠으니 hard refresh 해주세요" 안내.
 
-근데 Next.js 16 + Turbopack 개발 서버는 메모리에도 빌드 결과를 들고 있어요. 이미지 캐시 파일을 지운다고 메모리가 비워지는 게 아니에요. dev 서버 자체를 재시작했어야 했어요. 재시작해도 그대로면 서버를 끄고 `.next` 폴더를 지워 보세요. Turbopack은 디스크에도 캐시를 남기거든요.
+근데 Next.js 16 + Turbopack 개발 서버는 [메모리에도 빌드 결과를 들고 있어요](https://nextjs.org/blog/turbopack-incremental-computation#file-system-caching). 이미지 캐시 파일을 지운다고 메모리가 비워지는 게 아니에요. dev 서버 자체를 재시작했어야 했어요. 재시작해도 그대로면 서버를 끄고 `.next` 폴더를 지워 보세요. Turbopack은 [디스크에도 캐시를 남기거든요](https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopackFileSystemCache).
 
 이 단순한 조치를 가장 마지막에 한 거예요. 진단의 우선순위가 거꾸로였어요.
 
