@@ -15,6 +15,7 @@
 @import "./explainer-uv-cache.css";
 @import "./explainer-ts-mapper.css";
 @import "./explainer-tinyasr.css";
+@import "./explainer-png.css";
 
 /* 그림 공통 */
 .ink-line { fill: none; stroke: var(--do-on-surface); stroke-width: 1.5; vector-effect: non-scaling-stroke; }

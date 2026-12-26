@@ -29,6 +29,7 @@
   "safeshare-dev-story": "SafeShare 개발기: Cloudflare 풀스택으로 서버비 0원 문서 공유 서비스 | 2026-04-11 | devlog | generated | 0cea1370139e",
   "skydive-computer-use-explained": "Skydive는 내 컴퓨터를 어떻게 조작할까? 오픈소스 3종과 비교 | 2026-12-23 | explainer | generated | 108195bd0677",
   "tinyasr-korean-in-browser-explained": "인터넷을 끊어도 한국어를 받아쓰는 38MB: TinyASR에 150문장을 들려줬어요 | 2026-12-26 | explainer | generated | fdd5e1c7080b",
+  "transparent-png-hidden-background-explained": "누끼 딴 투명 PNG에 배경이 남아 있을 수 있어요: 내 파일 확인하고 지우기 | 2026-12-26 | explainer | generated | 0f0bede2b1e2",
   "typescript-content-mapper-explained": "한글 네 글자에 밀린 오류 위치: TypeScript 7.1로 .toml까지 타입 검사하기 | 2026-12-26 | explainer | generated | 0872f3611812",
   "uv-content-addressed-cache-explained": "uv 0.14는 같은 파일을 한 번만 저장해요: 줄어든 용량, 새로 조심할 것 | 2026-12-25 | explainer | generated | 04c69c8dadff",
   "workmate-dev-story": "그룹웨어에 AI를 붙이면 어떨까? Workmate AI Lab 개발기 | 2026-05-15 | devlog | Workmate AI Lab | 7eaa74596de4",
