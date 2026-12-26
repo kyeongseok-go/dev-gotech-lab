@@ -211,11 +211,16 @@
       "has_ai_image": true,
       "colors": {
         "base": "#047F4C",
-        "alert": "#D4332E"
+        "alert": "#D4332E",
+        "cover": "#028E56"
       },
       "cards": [
         {
           "image": "cover",
+          "place": {
+            "width": 1080,
+            "top": -385
+          },
           "title": {
             "text": "하나만 고쳤는데\n옆 패키지도 바뀌었어요",
             "from": [
@@ -230,14 +235,20 @@
           }
         },
         {
+          "label": {
+            "text": "같은 것을 깔고 잰 캐시 크기",
+            "from": [
+              "size"
+            ]
+          },
           "title": {
-            "text": "같은 파일은\n이제 하나만 둬요",
+            "text": "같은 파일은 하나로 합쳐요",
             "from": [
               "one"
             ]
           },
           "body": {
-            "text": "uv 0.14부터는 내용이 같은 파일을 캐시에 한 번만 저장해요. 아주 작은 파일은 빼고요.",
+            "text": "uv 0.14부터 내용이 같은 파일은\n캐시에 하나만 저장해요.\n아주 작은 파일은 빼고요.",
             "from": [
               "one"
             ]
@@ -245,7 +256,7 @@
           "evidence": {
             "kind": "bars",
             "env": {
-              "text": "맥, 패키지 여덟 개, 이웃한 두 버전씩 설치",
+              "text": "맥, 패키지 여덟 개를 이웃한 두 버전씩 설치",
               "from": [
                 "mac",
                 "size"
@@ -291,28 +302,33 @@
           }
         },
         {
-          "alert": true,
+          "stain": "start",
+          "character": {
+            "image": "bug",
+            "left": 690,
+            "width": 330
+          },
+          "label": {
+            "text": "alpha만 고쳤는데 beta를 보면",
+            "from": [
+              "alpha"
+            ]
+          },
           "title": {
-            "text": "그래서 하나를 고치면\n같이 바뀌어요",
+            "text": "하나 고치면 옆도 바뀌어요",
             "from": [
               "ripple"
             ]
           },
           "body": {
-            "text": "시험용 패키지 alpha의 파일을 고치자 같은 파일을 가진 beta도 바뀌었어요.",
+            "text": "시험용 패키지 alpha의 파일을 고쳤더니\n같은 파일을 가진 beta도 바뀌었어요.\n캐시 속 파일을 함께 쓰고 있어서요.",
             "from": [
-              "alpha"
+              "alpha",
+              "links"
             ]
           },
           "evidence": {
             "kind": "terminal",
-            "env": {
-              "text": "리눅스 컨테이너, 기본 설정, uv 0.14.0",
-              "from": [
-                "linux",
-                "versions"
-              ]
-            },
             "output": "run",
             "show": [
               "$ tail -1 beta/notes.txt",
@@ -321,70 +337,38 @@
               "$ tail -1 beta/notes.txt",
               "changed"
             ],
-            "hot": "changed"
-          }
-        },
-        {
-          "title": {
-            "text": "내 환경은 어떤지\n한 줄로 물어보세요",
-            "from": [
-              "links"
-            ]
-          },
-          "body": {
-            "text": "1이면 이 환경만 쓰는 파일이고,\n2 이상이면 캐시와 함께 쓰는 파일이에요.",
-            "from": [
-              "links"
-            ]
-          },
-          "evidence": {
-            "kind": "terminal",
+            "hot": "changed",
             "env": {
               "text": "리눅스 컨테이너, 기본 설정, uv 0.14.0",
               "from": [
                 "linux",
                 "versions"
               ]
-            },
-            "output": "run",
-            "show": [
-              "$ uv run --no-sync python -c 'import idna.core as m, os; print(os.stat(m.__file__).st_nlink)'",
-              "3"
-            ],
-            "hot": "3",
-            "alert": true
-          },
-          "note": {
-            "text": "제 맥의 기본 설정은 1이었어요.\n윈도우에서는 돌려 보지 않았어요.",
-            "from": [
-              "defaults",
-              "windows"
-            ]
+            }
           }
         },
         {
-          "alert": true,
+          "stain": "full",
+          "label": {
+            "text": "고친 뒤 idna만 지우고 다시 깔면",
+            "from": [
+              "stays"
+            ]
+          },
           "title": {
-            "text": "그 패키지만 지우면\n돌아오지 않아요",
+            "text": "그것만 지워선 안 돌아와요",
             "from": [
               "stays"
             ]
           },
           "body": {
-            "text": "캐시에서 idna를 지우고 다시 깔아도 고친 줄이 그대로 남았어요.",
+            "text": "설치된 idna의 파일을 고친 뒤\n캐시에서 idna만 지우고 다시 깔았어요.\n고친 줄이 그대로 남았어요.",
             "from": [
               "stays"
             ]
           },
           "evidence": {
             "kind": "terminal",
-            "env": {
-              "text": "리눅스 컨테이너, 기본 설정, uv 0.14.0",
-              "from": [
-                "linux",
-                "versions"
-              ]
-            },
             "output": "run",
             "show": [
               "$ echo '# changed' >> idna/core.py",
@@ -395,31 +379,41 @@
               "$ tail -1 idna/core.py",
               "# changed"
             ],
-            "hot": "# changed"
-          }
-        },
-        {
-          "title": {
-            "text": "전부 비우고\n다시 깔면 돌아와요",
-            "from": [
-              "back"
-            ]
-          },
-          "body": {
-            "text": "대신 다음 설치 때 모두 다시 받아요. 파일을 함께 쓰던 다른 환경도 다시 깔아야 해요.",
-            "from": [
-              "cost"
-            ]
-          },
-          "evidence": {
-            "kind": "terminal",
+            "hot": "# changed",
             "env": {
               "text": "리눅스 컨테이너, 기본 설정, uv 0.14.0",
               "from": [
                 "linux",
                 "versions"
               ]
-            },
+            }
+          }
+        },
+        {
+          "stain": "end",
+          "label": {
+            "text": "캐시를 전부 비우고 다시 깔면",
+            "from": [
+              "back"
+            ]
+          },
+          "title": {
+            "text": "전부 비워야 돌아와요",
+            "from": [
+              "back",
+              "stays"
+            ]
+          },
+          "body": {
+            "text": "고친 줄이 사라지고 원래대로 돌아왔어요.\n대신 다음 설치 때 다시 받아야 해요.\nsymlink로 쓰고 있다면 비우지 마세요.",
+            "from": [
+              "back",
+              "cost",
+              "symlink"
+            ]
+          },
+          "evidence": {
+            "kind": "terminal",
             "output": "run",
             "show": [
               "$ uv cache clean",
@@ -429,20 +423,66 @@
               "$ tail -1 idna/core.py",
               "    return \".\".join(result)"
             ],
-            "hot": "    return \".\".join(result)"
+            "hot": "    return \".\".join(result)",
+            "isClean": true,
+            "env": {
+              "text": "리눅스 컨테이너, 기본 설정, uv 0.14.0",
+              "from": [
+                "linux",
+                "versions"
+              ]
+            }
+          }
+        },
+        {
+          "label": {
+            "text": "파일 하나의 연결 수 물어보기",
+            "from": [
+              "links"
+            ]
+          },
+          "title": {
+            "text": "내 환경도 확인해 보세요",
+            "from": [
+              "links"
+            ]
+          },
+          "body": {
+            "text": "1이면 이 환경만 쓰는 파일이고,\n2 이상이면 캐시와 함께 쓰는 파일이에요.\n제 맥의 기본 설정은 1이었어요.",
+            "from": [
+              "links",
+              "defaults"
+            ]
+          },
+          "evidence": {
+            "kind": "terminal",
+            "output": "run",
+            "show": [
+              "$ uv run --no-sync python -c 'import idna.core as m, os; print(os.stat(m.__file__).st_nlink)'",
+              "3"
+            ],
+            "hot": "3",
+            "env": {
+              "text": "리눅스 컨테이너, 기본 설정, uv 0.14.0",
+              "from": [
+                "linux",
+                "versions"
+              ]
+            }
           }
         },
         {
           "title": {
-            "text": "설치된 파일을\n자주 고쳐 본다면",
+            "text": "고칠 거면 복사로 두세요",
             "from": [
               "copy"
             ]
           },
           "body": {
-            "text": "처음부터 따로 복사하게 두세요. 환경마다 디스크를 더 쓰는 대신 옆으로 번지지 않아요.",
+            "text": "그러면 고쳐도 옆으로 번지지 않아요.\n대신 환경마다 디스크를 따로 써요.\n고친 적이 있다면 uv cache clean부터요.",
             "from": [
-              "copy"
+              "copy",
+              "apply"
             ]
           },
           "evidence": {
@@ -459,18 +499,15 @@
             "show": [
               "…",
               "[tool.uv]",
-              "link-mode = \"copy\""
+              "link-mode = \"copy\"",
+              "$ uv sync --reinstall",
+              "…"
             ],
-            "hot": "link-mode = \"copy\""
-          },
-          "note": {
-            "text": "이미 고친 적이 있다면 uv cache clean부터 하고,\n적은 뒤에는 uv sync --reinstall까지 하세요.",
-            "from": [
-              "apply"
-            ]
+            "hot": "link-mode = \"copy\"",
+            "isClean": true
           },
           "end": {
-            "text": "재 본 방법과 전체 표는 프로필 링크의 글에 있어요",
+            "text": "재 본 방법은 프로필 링크의 글에 있어요",
             "guide": true
           }
         }
@@ -505,6 +542,12 @@
               "stays",
               "back"
             ]
+          },
+          {
+            "text": "비우면 다음 설치 때 다시 받고, 같은 파일을 쓰던 다른 환경도 각각 다시 깔아야 해요.",
+            "from": [
+              "cost"
+            ]
           }
         ],
         [
@@ -523,7 +566,7 @@
         ],
         [
           {
-            "text": "재 본 방법과 전체 표는 프로필 링크의 글에 있어요. 표지 그림은 AI로 만들었어요.",
+            "text": "재 본 방법과 전체 표는 프로필 링크의 글에 있어요. 표지와 캐릭터 그림은 AI로 만들었어요.",
             "guide": true
           }
         ]
@@ -534,7 +577,8 @@
         "캐시",
         "오픈소스",
         "고텍이"
-      ]
+      ],
+      "look": "parcel"
     }
   ]
 }

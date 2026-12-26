@@ -19,7 +19,7 @@ import { plainFigure, plainScene, plainScreen, plainSheet } from "./draw/plain.m
 import { sceneCard } from "./draw/scene.mjs";
 import { screenCard } from "./draw/screen.mjs";
 import { compareSheet, mythSheet } from "./draw/threads.mjs";
-import { EVIDENCE } from "./evidence.mjs";
+import { claimsOf, EVIDENCE } from "./evidence.mjs";
 import { naverHtml, naverText } from "./naver-post.mjs";
 import { writePages } from "./pages.mjs";
 import { instagramProblems, naverProblems, threadsProblems, youtubeProblems } from "./rules.mjs";
@@ -40,7 +40,7 @@ const sheetsOf = ({ sheets, compare, myths }) => (sheets ? sheets.map((s) => [s,
 const hashtags = (tags) => tags.map((t) => `#${t}`).join(" ");
 const number = (i) => `${String(i + 1).padStart(2, "0")}.jpg`;
 /** 색을 못 보는 사람에게 글꼴 카드에서 물든 낱말을 말로 알려 준다 */
-const marksOf = ({ evidence }) => (evidence?.kind === "font" ? [`물든 낱말: ${evidence.rows.flatMap((row) => row.marks).join(", ") || "없음"}`] : []);
+const marksOf = ({ evidence, letters }) => (evidence?.kind === "font" || letters ? [`물든 낱말: ${(letters ? [letters] : evidence.rows).flatMap((row) => row.marks).join(", ") || "없음"}`] : []);
 const altOf = (card) => [...linesOf(card).map((l) => l.text.replace(/\n/g, " ")), ...(card.evidence?.show ?? []).filter(Boolean), ...marksOf(card)].join(" ");
 const FOLDERS = { instagram: (sets) => sets.map((s) => `instagram/${s.id}`), threads: () => ["threads/link", "threads/images"], naver: () => ["naver"], youtube: () => ["youtube"] };
 
@@ -72,7 +72,7 @@ function textsOf({ story, url }) {
 function jobsOf({ story, postCover }, out, assets) {
   const { instagram = [], threads, naver } = story;
   return [
-    ...instagram.flatMap((set) => set.cards.map((card, index) => ({ ...TALL, name: `인스타그램 ${set.id} ${index + 1}`, file: path.join(out, "instagram", set.id, number(index)), html: DRAW[set.id](card, { index, assets, count: set.cards.length, colors: set.colors, postCover }), safe: index === 0 || set.id === EVIDENCE ? SQUARE_CUT : undefined }))),
+    ...instagram.flatMap((set) => set.cards.map((card, index) => ({ ...TALL, name: `인스타그램 ${set.id} ${index + 1}`, file: path.join(out, "instagram", set.id, number(index)), html: DRAW[set.id](card, { index, assets, count: set.cards.length, colors: set.colors, look: set.look, postCover }), safe: index === 0 || set.id === EVIDENCE ? SQUARE_CUT : undefined }))),
     ...(threads ? sheetsOf(threads.images) : []).map(([sheet, draw]) => draw(sheet)).map((html, i) => ({ ...TALL, name: `쓰레드 ${i + 1}`, file: path.join(out, "threads/images", number(i)), html })),
     ...(naver?.sections ?? []).map(({ figure: id }, i) => ({ ...NAVER_SIZE, name: `네이버 ${i + 1}`, file: path.join(out, "naver", number(i)), html: naver.figures[id].points ? plainFigure(naver.figures[id]) : naverFigure(id, naver.figures[id]) })),
   ];
@@ -114,7 +114,7 @@ async function build(slug, home, isDraft) {
   const draft = path.join(kit, `.${id}-만드는중`);
   const assets = path.join(home, "assets", id);
   const cards = (loaded.story.instagram ?? []).flatMap((s) => s.cards);
-  const missing = [...cards.filter((c) => c.image).map((c) => path.join(assets, `${c.image}.png`)), ...(cards.some((c) => c.post_cover) ? [loaded.postCover] : [])].filter((file) => !existsSync(file));
+  const missing = [...cards.flatMap((c) => [c.image, c.character?.image]).filter(Boolean).map((name) => path.join(assets, `${name}.png`)), ...(cards.some((c) => c.post_cover) ? [loaded.postCover] : [])].filter((file) => !existsSync(file));
   if (missing.length) throw new KitError(missing.map((file) => `그림이 없습니다: ${file}`));
   const channels = channelsOf(loaded.story);
   rmSync(draft, { recursive: true, force: true });
@@ -145,7 +145,8 @@ async function build(slug, home, isDraft) {
 /** 문장의 근거만 빠르게 본다. 글자 수와 그림 규격은 build 가 본다 */
 function check(slug) {
   const loaded = load(slug);
-  return `문장 ${sourcesOf(loaded.story, loaded.url).lines.length}개의 근거를 확인했습니다`;
+  const claims = claimsOf(loaded.story);
+  return [`문장 ${sourcesOf(loaded.story, loaded.url).lines.length}개의 근거를 확인했습니다`, ...(claims.length ? ["카드의 주장만 읽기:", ...claims] : [])].join("\n");
 }
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { home: { type: "string" }, check: { type: "boolean" }, draft: { type: "boolean" } } });

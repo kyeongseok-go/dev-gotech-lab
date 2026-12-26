@@ -54,16 +54,28 @@ node scripts/channel-kit/build.mjs <글 slug> --home <작업 폴더> --draft   #
 
 ## 증거 카드
 
-직접 돌린 결과가 있는 글을 위한 6~8장 묶음입니다. 인스타그램과 유튜브 게시물에 같은 그림을 씁니다. `instagram`에 `id`가 `evidence`인 묶음을 두면 `draw/evidence.mjs`가 그립니다. 보여 줄 화면이 없거나, 있는 출력이 설명하려고 만든 모형의 글뿐인 글에는 쓰지 않습니다. 보기: `stories/uv-content-addressed-cache-explained.json`(터미널), `stories/font-that-reads-sentences-explained.json`(글꼴), `stories/apple-first-certificate-explained.json`(틀 시험용)
+직접 돌린 결과가 있는 글을 위한 묶음입니다. 표지 한 장과 안쪽 5~7장이고, 인스타그램과 유튜브 게시물에 같은 그림을 씁니다. `instagram`에 `id`가 `evidence`인 묶음을 두면 `draw/evidence.mjs`가 그립니다. 보여 줄 화면이 없거나, 있는 출력이 설명하려고 만든 모형의 글뿐인 글에는 쓰지 않습니다. 보기: `stories/uv-content-addressed-cache-explained.json`(터미널), `stories/font-that-reads-sentences-explained.json`(글꼴)
+
+**주장부터 씁니다.** 한 장에 한 줄, 열한 글자까지입니다. 그 줄만 차례로 읽어도 이야기가 되면 카드를 만듭니다. `--check`가 주장만 모아 보여 줍니다.
+
+- 안쪽 장은 위 절반이 증거, 아래 절반이 주장과 말하듯 끊은 세 줄입니다. 번호, 주장, 글, 보내는 사람의 자리와 크기는 모든 장에서 같고 증거만 바뀝니다.
+- 표지는 큰 그림 하나, 두 줄 주장, 근거를 밝히는 한 줄입니다. 캐릭터가 나오면 주장과 이어지는 일을 하고 있어야 합니다.
+- 마지막 장은 그대로 쓸 수 있는 말이나 할 일입니다.
+- 바탕, 색, 재료는 주제에서 가져옵니다. 새 주제에는 `draw/evidence-looks.mjs`에 재료를 새로 만들고, 있는 것에 색만 바꿔 쓰지 않습니다.
+- 증거에는 보여 줄 줄만 40px 이상으로 둡니다. 작은 회색 글은 두지 않습니다.
+
+크기는 1080x1350(4:5)입니다. 배운 형식은 3:4지만, 인스타그램 API 의 [공식 문서](https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media)가 받는 비율을 4:5~1.91:1 로 적고 있어(2026-12-26 확인) 4:5 로 줄였습니다. 3:4가 문서에 오르면 `TALL`과 `LIMITS.instagram`, `draw/evidence.mjs`의 자리를 함께 바꿉니다.
 
 | 자리 | 내용 |
 |---|---|
 | `outputs.<이름>` | `lines`는 저장된 출력을 고치지 않고 통째로 옮긴 줄 목록, `labels`는 그 가운데 명령이 아니라 스크립트가 찍은 구분 줄 |
-| `colors` | `base`(바탕)와 `alert`(조심할 장) 두 색. 흰 글씨가 읽히는 색을 고릅니다. 표지 그림의 바탕과 이으려면 `cover`도 적습니다 |
-| 첫 카드 | `image`(`<작업 폴더>/assets/<id>/`의 PNG, 위쪽을 비운 세로 그림) 또는 `post_cover: true`(글의 대표 그림을 아래에 놓음) |
-| 안쪽 카드 | `title`, `body`, `evidence`와 선택인 `note`. `alert: true`면 바탕이 조심하는 색으로 바뀝니다 |
-| `evidence` | `kind`는 `terminal`, `config`(`file`도 적음), `bars`(`rows`의 `label`과 `value`, 선택인 `foot`), `font`(아래). 모두 `env`(어디서 돌린 무엇인지)가 있어야 하고, `font`가 아니면 `hot`(색으로 표시할 줄 하나)도 적습니다. `terminal`과 `config`는 `output`과 `show`(보일 줄)도 적습니다 |
-| 마지막 카드 | `end`(글에만 있는 것)를 꼭 적습니다. 증거 대신 `kind: "steps"`로 순서를 둘 수 있습니다 |
+| `look` | 재료. `parcel`(짐 상자를 묶은 밧줄과 물감, 터미널), `type`(교정지와 납 활자) |
+| `colors` | `base`(아래 절반의 바탕)와 `alert`(강조). 흰 글씨가 읽히는 색을 고릅니다. 표지 그림의 바탕이 다르면 `cover`도 적습니다 |
+| 첫 카드 | `title`(두 줄), `body`(한 줄), `image`(`<작업 폴더>/assets/<id>/`의 PNG)와 놓을 자리 `place`(`width`, `top`). 그림 대신 `post_cover: true`면 글의 대표 그림을 씁니다. `letters`는 그림 속 빈 활자에 글꼴로 글자를 얹습니다 |
+| 안쪽 카드 | `label`(무엇을 보여 주는 증거인지), `title`(한 줄), `body`(세 줄), `evidence` |
+| 선택 | `character`(`image`, `left`, `width`)는 경계에 발을 딛는 작은 캐릭터. 글을 가리면 멈춥니다. `stain`(parcel: `start`, `full`, `end`)은 밧줄에 물감이 묻은 구간, `inked`(type)는 붉게 칠할 활자의 차례 |
+| `evidence` | `kind`는 `terminal`, `config`(`file`도 적음), `bars`(`rows`의 `label`과 `value`, 선택인 `foot`), `count`(`rows`의 `label`, `total`, `hit`. 하나씩 그려 셉니다. 하나도 없으면 "없음"), `font`(아래). 모두 `env`(어디서 돌린 무엇인지)를 적습니다. `terminal`, `config`, `bars`는 `hot`(표시할 줄 하나)도 적고, 원래대로 돌아온 줄처럼 조심할 것이 아니면 `isClean: true`로 흰 표시를 씁니다. `terminal`과 `config`는 `output`과 `show`(보일 줄)도 적습니다 |
+| 마지막 카드 | `end`(글에만 있는 것)를 꼭 적습니다. 아래 줄에 `env` 대신 `end`가 놓이고 `env`는 증거의 이름 자리로 갑니다. 증거 대신 `kind: "steps"`로 할 일을 둘 수 있습니다 |
 
 `font`는 글꼴이 스스로 한 일을 보여 줍니다. `font`에 `public/fonts/` 아래의 파일을, `rows`에 그릴 줄(`line`), 물들 낱말(`marks`, 없으면 빈 목록), 좁은 칸에서 줄을 바꿀지(`isNarrow`)를 적습니다. 카드는 그 글꼴 파일로 글자를 그리기만 하고 색은 더하지 않습니다.
 
@@ -71,14 +83,18 @@ node scripts/channel-kit/build.mjs <글 slug> --home <작업 폴더> --draft   #
 
 이럴 때 멈춥니다.
 
+- 주장이 열한 글자를 넘거나, 안쪽 장의 글이 세 줄이 아니거나, 증거의 이름이 없을 때
 - 보이는 줄이 저장된 출력에 글자 그대로 없을 때. 어느 줄인지 알려 줍니다. 글의 코드 블록은 증거로 치지 않습니다.
 - 건너뛴 줄, 앞뒤로 잘린 결과를 `…`로 표시하지 않았거나, `…` 때문에 다른 명령의 결과가 앞 명령의 것처럼 보일 때
 - `env`가 없거나, 출력에 기록이 없는 버전을 적었을 때
 - 출력에 개인 경로나 내부 주소가 들어 있을 때
 - 찍은 그림에서 색이 있는 글자가 `marks`에 적은 것과 다르거나, 글꼴로 그린 줄이 판을 넘칠 때
-- 어느 장이든 위아래 135px 안에 글이 들어갔을 때. 유튜브 목록은 가운데 정사각으로 자릅니다.
+- 증거가 자리를 넘치거나, 증거 속 글자가 40px 보다 작거나, 캐릭터가 글을 가릴 때
+- 주장, 글, 증거가 위아래 135px 안에 들어갔을 때. 유튜브 목록은 가운데 정사각으로 자릅니다. 번호, 증거의 이름, 맨 아래 줄은 거기에 두되 경계에 걸쳐 반만 남으면 멈춥니다.
 
-막대의 길이는 적힌 값에서 계산합니다. 막대의 값은 저장된 출력이 아니라 글의 근거 문장과 견줍니다.
+막대의 길이와 세는 개수는 적힌 값에서 계산합니다. 이 값은 저장된 출력이 아니라 글의 근거 문장과 견줍니다.
+
+`stories/apple-first-certificate-explained.json`은 옛 형식을 시험하던 원본입니다. 문장의 근거만 검사하고, 이 원본으로는 묶음을 만들지 못합니다.
 
 ## 검사하는 것
 
@@ -92,6 +108,6 @@ node scripts/channel-kit/build.mjs <글 slug> --home <작업 폴더> --draft   #
 ## 그림
 
 - `draw/scene.mjs`(인스타그램 가안)는 카드마다 새로 만든 그림을 씁니다. 그림에는 글자를 넣지 않고 HTML로 얹습니다.
-- `draw/evidence.mjs`(증거 카드)는 표지만 그림을 쓰고 안쪽은 코드로 그립니다.
+- `draw/evidence.mjs`(증거 카드)는 표지와 작은 캐릭터만 그림을 쓰고 나머지는 코드로 그립니다. 재료는 `draw/evidence-looks.mjs`에 있습니다.
 - `draw/screen.mjs`(인스타그램 나안), `draw/threads.mjs`, `draw/naver.mjs`는 코드로 그립니다. 나안과 네이버 그림의 장면은 이 글에 맞춘 것이라 다른 글에는 새로 그려야 합니다.
 - 로고는 `public/images/blog/` 아래에 출처와 함께 있는 것만 씁니다.

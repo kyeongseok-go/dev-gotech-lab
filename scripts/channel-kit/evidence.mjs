@@ -1,10 +1,16 @@
-/** 증거 카드의 규칙. 터미널과 설정에 보이는 줄은 원본 JSON 의 outputs 에 저장된 실제 출력에 있어야 한다. */
+/** 증거 카드의 규칙. 위에는 증거, 아래에는 주장 한 줄과 말하듯 끊은 세 줄. 터미널과 설정에 보이는 줄은 원본 JSON 의 outputs 에 저장된 실제 출력에 있어야 한다. */
 
 export const EVIDENCE = "evidence";
 export const CUT = "…";
 const COUNT = { min: 6, max: 8 };
 const BARS = { min: 2, max: 3 };
 const FONT_ROWS = 4;
+/** 활자로 하나씩 그려 셀 수 있는 만큼 */
+const COUNT_MAX = 60;
+/** 주장 한 줄의 글자 수. 빈칸과 부호는 세지 않는다 */
+const CLAIM = 11;
+/** 바탕과 재료. draw/evidence-looks.mjs 에 같은 이름으로 있다 */
+const LOOKS = ["parcel", "type"];
 /** public/fonts 아래의 글꼴 파일만 쓴다 */
 const FONT_FILE = /^[\w-]+\/[\w-]+\.woff2$/;
 /** 공개 저장소에 올라가는 파일이라, 출력에 딸려 온 개인 경로와 내부 주소를 막는다. /tmp/lab/home 처럼 중간에 든 home 은 둔다 */
@@ -18,6 +24,26 @@ const versions = (text) => text.match(/\d+(?:\.\d+)+/g) ?? [];
 export function amountOf(text) {
   const [, digits, unit] = text.match(/^(\d[\d,]*(?:\.\d+)?)\s*(\D+)$/) ?? [];
   return digits ? { value: Number(digits.replaceAll(",", "")), unit: unit.trim() } : null;
+}
+
+/** "43개" 가운데 "22개" 를 수로 바꾼다. 하나도 없으면 "없음" 이라고 적는다 */
+export function shareOf({ total, hit }) {
+  const all = amountOf(total?.text ?? "");
+  const some = hit?.text === "없음" ? { ...all, value: 0 } : amountOf(hit?.text ?? "");
+  const isRight = all && some && all.unit === some.unit && [all, some].every((a) => Number.isInteger(a.value)) && some.value <= all.value && all.value <= COUNT_MAX;
+  return isRight ? { total: all.value, hit: some.value } : null;
+}
+
+const syllables = (text) => (text.match(/[\p{L}\p{N}]/gu) ?? []).length;
+
+function textProblems({ title, body }, { lines, sentences }) {
+  const claim = (title?.text ?? "").split("\n");
+  const count = (body?.text ?? "").split("\n").length;
+  return [
+    ...(claim.length === lines ? [] : [`주장이 ${claim.length}줄입니다. ${lines}줄이어야 합니다`]),
+    ...claim.filter((line) => syllables(line) > CLAIM).map((line) => `주장이 ${syllables(line)}글자입니다. ${CLAIM}글자까지입니다: ${line}`),
+    ...(count === sentences ? [] : [`글이 ${count}줄입니다. ${sentences}줄이어야 합니다`]),
+  ];
 }
 
 /**
@@ -80,6 +106,8 @@ function barsProblems({ rows = [], hot }) {
   ];
 }
 
+const countProblems = ({ rows = [] }) => (rows.length && rows.length <= BARS.max && rows.every(shareOf) ? [] : [`몇 개 가운데 몇 개인지를 같은 단위로, ${COUNT_MAX}개까지 적습니다. 하나도 없으면 "없음"입니다`]);
+
 /** 어느 글자가 물드는지는 사람이 marks 에 적고, 정말 그런지는 shoot.mjs 가 찍은 그림에서 확인한다 */
 function fontProblems({ font = "", rows = [] }) {
   return [
@@ -89,14 +117,19 @@ function fontProblems({ font = "", rows = [] }) {
   ];
 }
 
-const CHECKS = { terminal: screenProblems, config: screenProblems, bars: barsProblems, font: fontProblems };
+const CHECKS = { terminal: screenProblems, config: screenProblems, bars: barsProblems, count: countProblems, font: fontProblems };
 
-function cardProblems({ evidence, end }, outputs, isLast) {
-  const ending = isLast && !end ? ["마지막 장에는 글에만 있는 것을 알려 주는 end 가 있어야 합니다"] : [];
-  if (!evidence) return [...ending, "증거가 없습니다"];
-  if (evidence.kind === "steps") return [...ending, ...(isLast ? [] : ["순서(steps)는 증거가 아니라서 마지막 장에만 둡니다"]), ...(evidence.steps?.length ? [] : ["순서가 비어 있습니다"])];
-  if (!Object.hasOwn(CHECKS, evidence.kind)) return [...ending, `모르는 증거입니다: ${evidence.kind}`];
-  return [...ending, ...(evidence.env?.text?.trim() ? [] : ["어디서 돌린 무엇인지(env)가 없습니다"]), ...CHECKS[evidence.kind](evidence, outputs)];
+function cardProblems(card, outputs, isLast) {
+  const { evidence, end, label } = card;
+  const basic = [
+    ...textProblems(card, { lines: 1, sentences: 3 }),
+    ...(label?.text?.trim() || (end && evidence?.env) ? [] : ["무엇을 보여 주는지 알리는 증거의 이름(label)이 없습니다"]),
+    ...(isLast && !end ? ["마지막 장에는 글에만 있는 것을 알려 주는 end 가 있어야 합니다"] : []),
+  ];
+  if (!evidence) return [...basic, "증거가 없습니다"];
+  if (evidence.kind === "steps") return [...basic, ...(isLast ? [] : ["순서(steps)는 증거가 아니라서 마지막 장에만 둡니다"]), ...(evidence.steps?.length ? [] : ["순서가 비어 있습니다"])];
+  if (!Object.hasOwn(CHECKS, evidence.kind)) return [...basic, `모르는 증거입니다: ${evidence.kind}`];
+  return [...basic, ...(evidence.env?.text?.trim() ? [] : ["어디서 돌린 무엇인지(env)가 없습니다"]), ...CHECKS[evidence.kind](evidence, outputs)];
 }
 
 const outputProblems = ([id, { lines, labels = [] }]) => [
@@ -104,12 +137,15 @@ const outputProblems = ([id, { lines, labels = [] }]) => [
   ...labels.filter((line) => !lines.includes(line)).map((line) => `출력 ${id}: 출력에 없는 안내 줄입니다: ${line}`),
 ];
 
-function setProblems({ cards, colors }, outputs) {
+function setProblems({ cards, colors, look }, outputs) {
   const [cover, ...inner] = cards;
   return [
     ...(cards.length < COUNT.min || cards.length > COUNT.max ? [`${cards.length}장입니다. ${COUNT.min}~${COUNT.max}장이어야 합니다`] : []),
-    ...([colors?.base, colors?.alert, colors?.cover ?? "#000000"].every((c) => COLOR.test(c)) ? [] : ["바탕과 경고의 색은 #RRGGBB 로 적습니다"]),
+    ...(LOOKS.includes(look) ? [] : [`모르는 재료입니다: ${look}`]),
+    ...([colors?.base, colors?.alert, colors?.cover ?? "#000000"].every((c) => COLOR.test(c)) ? [] : ["바탕과 강조의 색은 #RRGGBB 로 적습니다"]),
     ...(cover?.image || cover?.post_cover ? [] : ["1번 카드: 표지 그림(image 나 post_cover)이 없습니다"]),
+    ...textProblems(cover ?? {}, { lines: 2, sentences: 1 }).map((p) => `1번 카드: ${p}`),
+    ...(cover?.letters ? fontProblems({ font: cover.letters.font, rows: [cover.letters] }).map((p) => `1번 카드: ${p}`) : []),
     ...inner.flatMap((card, i) => cardProblems(card, outputs, i === inner.length - 1).map((p) => `${i + 2}번 카드: ${p}`)),
   ];
 }
@@ -120,3 +156,6 @@ export function evidenceProblems({ instagram = [], outputs = {} }) {
   if (!sets.length) return [];
   return [...Object.entries(outputs).flatMap(outputProblems), ...sets.flatMap((set) => setProblems(set, outputs))].map((p) => `증거 카드 ${p}`);
 }
+
+/** 주장만 차례로. 카드를 보지 않고 이 줄들만 읽어도 이야기가 이어져야 한다 */
+export const claimsOf = ({ instagram = [] }) => instagram.filter((set) => set.id === EVIDENCE).flatMap((set) => set.cards.map((card, i) => `${i + 1}. ${card.title.text.replace(/\n/g, " ")}`));

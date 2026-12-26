@@ -111,12 +111,12 @@ function checked({ checks, instagram: sets }) {
 }
 
 const INTRO = "가안은 내 화면이 어디로 가는지를 3D 장면으로, 나안은 클릭 한 번이 지나가는 아홉 단계를 메일 화면으로 보여 줘요.";
-const EVIDENCE_INTRO = "한 장에 한 가지 말과 저장된 실제 출력 하나를 보여 줘요. 같은 그림을 유튜브 게시물에도 써요.";
+const EVIDENCE_INTRO = "위에는 증거, 아래에는 주장 한 줄과 세 줄이에요. 주장만 이어 읽어도 이야기가 돼요. 같은 그림을 유튜브 게시물에도 써요.";
 const PLAIN_INTRO = "아직 그림을 그리지 않은 글자 카드예요. 가안은 핵심을 하나씩, 나안은 차례를 따라가며 보여 줘요.";
 
 const hasEvidence = (sets = []) => sets.some((set) => set.id === EVIDENCE);
 /** 증거 카드에 쓴 그림의 출처. 표지가 글의 대표 그림인지, 새로 만든 그림인지 적는다 */
-const evidenceArt = (sets, row) => sets.filter((set) => set.id === EVIDENCE).map(({ cards: [cover], has_ai_image }) => row("표지 그림", `${cover.post_cover ? "글의 대표 그림을 자리만 맞춰 썼어요." : "이 카드에 쓰려고 만든 그림이에요."}${has_ai_image ? " AI로 만들었어요." : ""}`) + row("안쪽 카드", "코드로 그렸어요. 터미널과 설정에 보이는 줄은 저장된 출력에서 그대로 옮겼고, 줄인 곳은 …로 표시했어요.")).join("");
+const evidenceArt = (sets, row) => sets.filter((set) => set.id === EVIDENCE).map(({ cards: [cover, ...inner], has_ai_image }) => row(inner.some((card) => card.character) ? "표지와 캐릭터 그림" : "표지 그림", `${cover.post_cover ? "글의 대표 그림을 자리만 맞춰 썼어요." : "이 카드에 쓰려고 만든 그림이에요."}${has_ai_image ? " AI로 만들었어요." : ""}`) + row("안쪽 카드", "코드로 그렸어요. 터미널과 설정에 보이는 줄은 저장된 출력에서 그대로 옮겼고, 줄인 곳은 …로 표시했어요.")).join("");
 
 function instagram(sets, root, isAuto) {
   const one = (set) => {
