@@ -6,7 +6,7 @@ import json
 from types import SimpleNamespace
 
 import pytest
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, PngImagePlugin
 
 import headline
 import make
@@ -67,6 +67,25 @@ def test_quota_gives_code_picture_and_next_run_tries_again(sandbox):
     assert stored()["cover"]["kind"] == "scene"
     assert make.pick([stored()], 1) == []
     assert len(list((sandbox / "covers").iterdir())) == 2      # 코드 그림 파일은 치웠다
+
+
+@pytest.mark.parametrize("plan, waiting", [
+    ({"word": "", "motion": "up", "figures": [{"kind": "number"}]}, []),       # 원문과 대조한 숫자 그림
+    ({"word": "번들", "motion": "add", "figures": []}, []),                    # 큰 말을 고른 A 그림
+    ({"word": "", "motion": "", "figures": []}, [9001]),                       # 고르기가 실패한 날
+    (None, [9001]),                                                            # 예전 코드 그림
+])
+def test_daily_figure_is_not_replaced_by_a_scene(tmp_path, monkeypatch, card, plan, waiting):
+    from cardart import aplus
+
+    monkeypatch.setattr(make, "REPO_ROOT", tmp_path)
+    note = PngImagePlugin.PngInfo()
+    if plan is not None:
+        note.add_text(aplus.PLAN_KEY, json.dumps(plan))
+    (tmp_path / "public" / "card-news").mkdir(parents=True)
+    Image.new("RGB", (8, 8)).save(tmp_path / "public" / "card-news" / "old.png", pnginfo=note)
+    assert [c["id"] for c in make.pick([card], 1)] == waiting
+    assert [c["id"] for c in make.pick([card], 1, [9001])] == [9001]            # 번호를 주면 사람이 고른 것이다
 
 
 def test_two_quota_errors_in_a_row_stop_asking(sandbox, capsys):
