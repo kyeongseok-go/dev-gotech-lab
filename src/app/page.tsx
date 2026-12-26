@@ -13,7 +13,9 @@ import { showcaseHref } from "@/lib/case-studies";
 import { formatDateDot, padNumber } from "@/lib/format";
 import { pageMetadata } from "@/lib/page-metadata";
 import { JsonLd } from "@/components/seo/json-ld";
-import { HomeHero } from "@/components/home/home-hero";
+import { HeroCopy, HomeIntro } from "@/components/home/home-hero";
+import { HomeLaptop } from "@/components/home/laptop/home-laptop";
+import { CastSection } from "@/components/home/cast/cast-section";
 import { KnowledgeFigure } from "@/components/home/knowledge-figure";
 import { LabStats } from "@/components/home/lab-stats";
 import { StackTicker } from "@/components/home/stack-ticker";
@@ -88,9 +90,12 @@ export default async function Home() {
   ];
 
   return (
-    <main className="pt-24 md:pt-28 pb-24 px-[var(--gutter)] max-w-[84rem] mx-auto">
+    <main className="home-main pb-24">
       <JsonLd data={WEBSITE} />
-      <HomeHero
+      <HomeLaptop cards={latestCards} posts={allBlogs} projects={allProjects} engineMonths={ENGINE_MONTHS}>
+        <HeroCopy />
+      </HomeLaptop>
+      <HomeIntro
         entryNumber={padNumber(allBlogs.length)}
         lastEntryDate={allBlogs[0] ? formatDateDot(allBlogs[0].date) : "—"}
         lastCardDate={lastCardDate ? formatDateDot(lastCardDate) : "—"}
@@ -172,6 +177,9 @@ export default async function Home() {
       <div className="mt-24 md:mt-32">
         <MethodSection />
       </div>
+
+      {/* Fig. 03 — 글에 나오는 캐릭터. 저마다 맡은 주제의 글로 이어지고, 바로 아래가 최신 기록이다 */}
+      <CastSection posts={allBlogs} />
 
       {/* §03 — 최신 기록: 잡지 목차 */}
       <section aria-labelledby="insights-title" className="mt-24 md:mt-32">

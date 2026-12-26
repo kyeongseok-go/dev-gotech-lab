@@ -17,10 +17,11 @@
       "htmlKB": 130,
       "rscKB": 45
     },
+    "$comment-home": "홈 첫 장면(노트북)과 캐릭터 절을 더하며 html 235KB→261KB, rsc 111KB→125KB 가 됐다(2026-12-26 실측). 늘어난 몫은 다섯 층의 글과 링크, 캐릭터 여덟의 글이고 도구 목록 전체는 싣지 않는다. 상한은 실측에 5%쯤 여유를 뒀다.",
     "$comment-ai-map": "홈은 분야마다 대표 도구만, /ai-map 은 도구마다 짧은 정보만 싣는다. 자세한 설명은 분야 페이지와 data.json 에만 있다(/ai-map 의 정지 도판은 클라이언트 경계 안에서 그려 한 번만 싣고, 도구는 src/lib/ai-map/pack.ts 로 줄여 보낸다. 실측 / html 231KB·rsc 106KB, /ai-map html 304KB·rsc 107KB, 가장 긴 분야(useful) html 196KB, 도구 217개와 뜨는 오픈소스 29개, 2026-12-25).",
     "/": {
-      "htmlKB": 260,
-      "rscKB": 125
+      "htmlKB": 275,
+      "rscKB": 132
     },
     "/ai-map": {
       "htmlKB": 420,

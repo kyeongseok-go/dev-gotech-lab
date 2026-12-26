@@ -1,0 +1,130 @@
+/* 고텍이와 친구들. 두 테마 모두 밝은 종이(--plate-bg) 위에 세워 검은 옷의 고텍이가 묻히지 않는다.
+   --x 발 가운데, --b 발 높이, --w 폭. 모두 무대 크기에 대한 비율이다. */
+.cast { margin-top: 6rem; }
+.cast-stage {
+	position: relative;
+	aspect-ratio: 1264 / 700;
+	background: linear-gradient(transparent 70%, color-mix(in srgb, var(--plate-ink) 9%, transparent) 70%), var(--plate-bg);
+	color: var(--plate-ink);
+	overflow: hidden;
+}
+.cast-stage h2 { position: absolute; left: 3%; top: 6%; font-size: clamp(1.6rem, 3.1vw, 2.75rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1.16; }
+.cast-lead { position: absolute; right: 3%; top: 7.5%; font-size: 1rem; color: var(--plate-ink); }
+
+.cast-one[data-id="gotechy"] { --x: 50%; --b: 13%; --w: 15.4%; --z: 3; }
+.cast-one[data-id="weight"] { --x: 13%; --b: 19%; --w: 21%; --z: 1; }
+.cast-one[data-id="kid"] { --x: 28%; --b: 21%; --w: 12.5%; --z: 2; }
+.cast-one[data-id="agent"] { --x: 23%; --b: 8%; --w: 14%; --z: 5; }
+.cast-one[data-id="token"] { --x: 38%; --b: 8%; --w: 11.5%; --z: 6; }
+.cast-one[data-id="spirit"] { --x: 63.5%; --b: 21%; --w: 14%; --z: 2; }
+.cast-one[data-id="open"] { --x: 74.5%; --b: 8%; --w: 15%; --z: 5; }
+.cast-one[data-id="bug"] { --x: 90%; --b: 12%; --w: 14%; --z: 4; }
+
+.cast-one { position: absolute; left: var(--x); bottom: var(--b); width: var(--w); z-index: var(--z); translate: -50% 0; }
+.cast-pick { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.cast-one label { display: block; cursor: pointer; }
+.cast-one img { display: block; width: 100%; height: auto; transform-origin: 50% 100%; transition: transform var(--dur-normal) var(--ease-out-expo); }
+/* 발밑 그림자 */
+.cast-one label::before {
+	content: "";
+	position: absolute;
+	inset: auto 6% -2.5%;
+	height: 7%;
+	z-index: -1;
+	border-radius: 50%;
+	background: radial-gradient(closest-side, color-mix(in srgb, var(--plate-ink) 34%, transparent), transparent);
+}
+.cast-name {
+	position: absolute;
+	left: 50%;
+	top: calc(100% + 0.3rem);
+	translate: -50% 0;
+	display: inline-flex;
+	align-items: baseline;
+	gap: 0.4rem;
+	min-height: 28px;
+	padding: 0.15rem 0.6rem;
+	border-radius: 1rem;
+	background: var(--plate-bg);
+	color: var(--plate-ink);
+	font-size: 15px;
+	font-weight: 750;
+	white-space: nowrap;
+}
+/* 뒷줄은 앞줄에 발밑이 가려져 이름을 머리 위에 단다 */
+.cast-one:is([data-id="weight"], [data-id="kid"], [data-id="spirit"]) .cast-name { top: auto; bottom: calc(100% + 0.3rem); }
+.cast-name small { font-size: 13px; font-weight: 500; }
+.cast-one label:hover img { transform: scale(1.04); }
+.cast-pick:checked + label img { transform: scale(1.06); }
+.cast-pick:checked + label .cast-name { background: var(--plate-ink); color: var(--plate-bg); }
+.cast-pick:focus-visible + label .cast-name { outline: 3px solid var(--plate-ink); outline-offset: 3px; }
+
+/* 고른 캐릭터의 말. 꼬리가 그 캐릭터 발밑을 가리킨다 */
+.cast-notes { position: relative; background: var(--do-on-surface); color: var(--do-page); }
+.cast-notes::before {
+	content: "";
+	position: absolute;
+	left: var(--at, 50%);
+	bottom: calc(100% - 1px);
+	width: 1.75rem;
+	height: 0.9rem;
+	translate: -50% 0;
+	background: inherit;
+	clip-path: polygon(50% 0, 100% 100%, 0 100%);
+	transition: left var(--dur-normal) var(--ease-out-expo);
+}
+.cast-note { display: none; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: 1rem 3rem; min-height: 7.5rem; padding: 1.4rem 3%; }
+.cast-note p { font-size: 1.0625rem; line-height: 1.6; text-wrap: pretty; }
+.cast-note strong { display: block; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+.cast-note a { justify-self: start; padding: 0.7rem 0; font-weight: 700; line-height: 1.45; text-decoration: underline; text-underline-offset: 5px; }
+.cast-note a::after { content: "→" / ""; display: inline-block; margin-left: 0.5rem; transition: translate var(--dur-fast) var(--ease-out-expo); }
+.cast-note a:hover::after { translate: 3px 0; }
+.cast-note a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+.cast:has(#cast-gotechy:checked) .cast-note[data-id="gotechy"],
+.cast:has(#cast-agent:checked) .cast-note[data-id="agent"],
+.cast:has(#cast-token:checked) .cast-note[data-id="token"],
+.cast:has(#cast-bug:checked) .cast-note[data-id="bug"],
+.cast:has(#cast-weight:checked) .cast-note[data-id="weight"],
+.cast:has(#cast-open:checked) .cast-note[data-id="open"],
+.cast:has(#cast-spirit:checked) .cast-note[data-id="spirit"],
+.cast:has(#cast-kid:checked) .cast-note[data-id="kid"] { display: grid; }
+.cast:has(#cast-weight:checked) { --at: 13%; }
+.cast:has(#cast-kid:checked) { --at: 28%; }
+.cast:has(#cast-agent:checked) { --at: 23%; }
+.cast:has(#cast-token:checked) { --at: 38%; }
+.cast:has(#cast-spirit:checked) { --at: 63.5%; }
+.cast:has(#cast-open:checked) { --at: 74.5%; }
+.cast:has(#cast-bug:checked) { --at: 90%; }
+/* :has 를 모르는 브라우저에서는 모두 펼쳐 둔다 */
+@supports not selector(:has(a)) { .cast-note { display: grid; } }
+.cast-cap { margin-top: 0.9rem; font-family: var(--font-code); font-size: 0.75rem; color: var(--do-on-surface-muted); }
+.cast-cap span { margin-right: 0.5rem; color: var(--do-on-surface); }
+
+@media (max-width: 1000px) {
+	.cast-name small { display: none; }
+	.cast-one:is([data-id="agent"], [data-id="token"], [data-id="open"]) { --b: 11%; }
+}
+@media (max-width: 640px) {
+	.cast { margin-top: 5rem; }
+	.cast-stage { aspect-ratio: 358 / 640; background: linear-gradient(transparent 52%, color-mix(in srgb, var(--plate-ink) 9%, transparent) 52%), var(--plate-bg); }
+	.cast-stage h2 { left: 4%; top: 3.5%; font-size: clamp(1.45rem, 7.4vw, 2.2rem); }
+	.cast-lead { left: 4%; right: auto; top: 15.5%; font-size: 0.9375rem; }
+	.cast-one[data-id="gotechy"] { --b: 36%; --w: 26%; }
+	.cast-one[data-id="weight"] { --x: 18%; --b: 46%; --w: 31%; }
+	.cast-one[data-id="spirit"] { --x: 82%; --b: 45%; --w: 25%; }
+	.cast-one[data-id="kid"] { --x: 14%; --b: 25%; --w: 19%; }
+	.cast-one[data-id="open"] { --x: 84%; --b: 25%; --w: 26%; }
+	.cast-one[data-id="agent"] { --x: 24%; --b: 5.5%; --w: 28%; }
+	.cast-one[data-id="token"] { --x: 52%; --b: 11%; --w: 22%; }
+	.cast-one[data-id="bug"] { --x: 80%; --b: 5.5%; --w: 21%; }
+	.cast-one[data-id="kid"] .cast-name { top: calc(100% + 0.2rem); bottom: auto; }
+	.cast-name { top: calc(100% + 0.2rem); min-height: 24px; font-size: 14px; }
+	.cast-note { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; min-height: 12.5rem; align-content: center; padding: 1.2rem 5%; }
+	.cast:has(#cast-weight:checked) { --at: 18%; }
+	.cast:has(#cast-spirit:checked) { --at: 82%; }
+	.cast:has(#cast-kid:checked) { --at: 14%; }
+	.cast:has(#cast-open:checked) { --at: 84%; }
+	.cast:has(#cast-agent:checked) { --at: 24%; }
+	.cast:has(#cast-token:checked) { --at: 52%; }
+	.cast:has(#cast-bug:checked) { --at: 80%; }
+}

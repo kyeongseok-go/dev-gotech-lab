@@ -124,6 +124,17 @@ san.framer 풍 **에디토리얼 디자이너 포트폴리오**. 다크는 웜 �
 - 그림은 글이 다루는 도구나 장면이 보이게, 글마다 색과 표현을 다르게 고른다. 사이트 색에 맞추지 않는다.
 - `.post-cover` 상세 머리 · `.lead-post` 목록 맨 위 글 · `.list-row` 목록 한 줄 · `.cover-frame` 16:9 그림 칸
 
+### 홈 첫 장면 (뜯어보는 노트북)
+- `src/components/home/laptop/`. 스크롤하면 노트북이 돌아서 홈페이지를 보여 주고, 닫혔다가 다섯 층(화면·키보드·칩·배터리·바닥판)으로 벌어진다. 시간표는 `src/lib/laptop-timeline.ts` 한 곳에서만 고친다.
+- 무대색은 물건을 비추는 조명이라 **두 테마가 같다**: `--lap-0` `#101116` · `--lap-1` `#EAE5D8` · `--lap-2` `#06251F` · `--lap-3` `#23207A` · `--lap-4`/`--lap-hot` `#F2693C`, 글자는 `--lap-ink` `#14130F` · `--lap-chalk` `#F1EFE8`. `.lap` 안에서만 쓰고, 처음과 끝 장면은 `--do-page` 를 따른다.
+- 기본은 정지 그림을 차례로 읽는 배치다. `prefers-reduced-motion: no-preference` 이고 스크립트가 켜진 창에서만 움직인다. 3D(`three`)는 방문자가 화면을 건드린 뒤에 받는다.
+- 모형이나 카메라를 고치면 `node scripts/laptop-stills.mjs <주소>` 로 정지 그림을 다시 만든다.
+- **로고는 언제나 원본 파일과 원본 색.** 필터로 검거나 희게 바꾸지 않는다. 뚜껑의 흰 G 는 로고가 아니라 노트북에 새긴 무늬다.
+
+### 고텍이와 친구들
+- `src/components/home/cast/`. 배역·연결할 글은 `src/lib/cast.ts`, 자리(`--x`·`--b`·`--w`)는 `cast.css`. 바탕은 두 테마 모두 밝은 종이 `--plate-bg`.
+- 같은 크기 카드로 늘어놓지 않는다. 고텍이가 가운데 서고 친구들은 저마다의 자세로 둘러선다. 캐릭터 하나는 늘 한 가지 주제만 맡는다.
+
 ### Decorative
 - `.pill-tag` + `.pill-{green/coral/violet/surface}` — 떠다니는 주석 핀
 - `.cta-atmos` — 그라데이션 분위기 CTA (radial teal+lavender wash)
