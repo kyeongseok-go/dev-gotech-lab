@@ -352,8 +352,8 @@
       "license": "Apache-2.0",
       "released": "2026-06-16",
       "latest": {
-        "label": "1.27.0. 1.0은 11월 15일 공개",
-        "date": "2026-12-23"
+        "label": "1.28.0. 1.0은 11월 15일 공개",
+        "date": "2026-12-25"
       },
       "korea": null,
       "also": [],
@@ -373,7 +373,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-25"
+      "verifiedAt": "2026-12-27"
     },
     {
       "id": "mastra",
@@ -574,6 +574,54 @@
       ],
       "claim": null,
       "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "langfuse",
+      "name": "Langfuse",
+      "aliases": [
+        "랭퓨즈",
+        "추적",
+        "관측"
+      ],
+      "maker": "Langfuse (ClickHouse)",
+      "kind": "opensource",
+      "oneLine": "AI 앱의 모델 호출, 비용, 답의 품질을 기록하고 살피는 도구",
+      "useWhen": "만든 에이전트가 어느 단계에서 틀렸고 얼마를 썼는지 기록으로 따라가고 싶을 때",
+      "avoidWhen": "혼자 가끔 돌리는 스크립트일 때. 앱에 기록 코드를 넣고 서버나 클라우드 계정을 마련해야 한다",
+      "price": {
+        "tier": "freemium",
+        "note": "직접 설치하면 핵심 기능 무료(일부는 유료 키). 클라우드는 무료 월 5만 유닛, Core $29, Pro $199(월)"
+      },
+      "license": "MIT(ee 폴더 제외)",
+      "terms": null,
+      "released": "2023-05",
+      "latest": {
+        "label": "v4.105.0",
+        "date": "2026-12-24"
+      },
+      "korea": null,
+      "also": [],
+      "links": {
+        "site": "https://langfuse.com",
+        "docs": "https://langfuse.com/self-hosting",
+        "repo": "https://github.com/langfuse/langfuse"
+      },
+      "sources": [
+        {
+          "title": "Langfuse 저장소",
+          "url": "https://github.com/langfuse/langfuse"
+        },
+        {
+          "title": "Langfuse 요금",
+          "url": "https://langfuse.com/pricing"
+        },
+        {
+          "title": "Langfuse 이용 조건 원문",
+          "url": "https://github.com/langfuse/langfuse/blob/main/LICENSE"
+        }
+      ],
+      "claim": null,
+      "verifiedAt": "2026-12-27"
     }
   ]
 }

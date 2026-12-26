@@ -78,8 +78,8 @@
       "license": null,
       "released": null,
       "latest": {
-        "label": "iOS 1.1.24",
-        "date": "2026-12-20"
+        "label": "iOS 1.1.25",
+        "date": "2026-12-23"
       },
       "korea": "한국어 지원. 만 16세부터 쓰고 19세 미만은 법정대리인 동의가 필요하다",
       "also": [
@@ -114,10 +114,14 @@
         {
           "title": "블로터: 네이버·쿠팡의 접근 제한",
           "url": "https://www.bloter.net/news/articleView.html?idxno=681004"
+        },
+        {
+          "title": "피클 이용약관",
+          "url": "https://pickle.com/ko/terms-of-service"
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-27"
     },
     {
       "id": "muse",
@@ -134,10 +138,10 @@
       "license": null,
       "released": "2026-09-08",
       "latest": {
-        "label": "카카오페이 결제 연동. 한국 출시는 12월 10일",
+        "label": "카카오페이 결제 연동 발표. 한국 출시는 12월 10일",
         "date": "2026-12-15"
       },
-      "korea": "2026년 12월 10일 한국 출시. 카카오페이로 결제하고 구매마다 승인한다",
+      "korea": "2026년 12월 10일 한국 출시. 카카오페이 결제는 12월 15일에 발표했고, 구매마다 승인한다",
       "also": [
         "computer"
       ],
@@ -178,8 +182,8 @@
       "license": null,
       "released": "2026-12-16",
       "latest": {
-        "label": "iOS·Android 출시",
-        "date": "2026-12-16"
+        "label": "iOS 1.0.6. 출시는 12월 16일",
+        "date": "2026-12-22"
       },
       "korea": "만 19세 이상 네이버 회원, 본인인증 필요. 결제와 예약 확정은 승인을 받는다",
       "also": [],
@@ -192,10 +196,14 @@
         {
           "title": "네이버 보도자료: 버드 출시",
           "url": "https://navercorp.com/media/pressReleasesDetail?seq=10035002"
+        },
+        {
+          "title": "버드 한국 App Store",
+          "url": "https://apps.apple.com/kr/app/id6838129845"
         }
       ],
       "claim": "회사 주장: 일부 작업에서 다른 에이전트보다 최대 8배 빠르다",
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-27"
     },
     {
       "id": "gemini-agent",
@@ -246,7 +254,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-27"
     },
     {
       "id": "openai-dots",
@@ -255,15 +263,15 @@
       "kind": "agent",
       "oneLine": "자기 클라우드 컴퓨터를 갖고 계속 일하는 OpenAI의 비서",
       "useWhen": "ChatGPT 유료 요금제를 쓰면서 Slack이나 Teams에서도 일을 맡기고 싶을 때",
-      "avoidWhen": "무료 요금제만 쓸 때. 대상은 Plus, Pro, Business다",
+      "avoidWhen": "무료 요금제만 쓸 때. 대상은 Plus, Pro, Business, Enterprise다",
       "price": {
         "tier": "paid",
-        "note": "첫 dot은 ChatGPT Plus·Pro·Business 요금제에 포함"
+        "note": "첫 dot은 ChatGPT Plus·Pro·Business·Enterprise 요금제에 포함"
       },
       "license": null,
       "released": "2026-09-29",
       "latest": {
-        "label": "Plus, Pro, 모든 Business로 전 세계 확대",
+        "label": "Plus, Pro, 모든 Business로 전 세계 확대. Enterprise는 기본으로 켜짐",
         "date": "2026-12-14"
       },
       "korea": "대상 요금제면 전 세계에서 쓴다고 안내한다. 한국어 지원 범위는 확인 못 함",
@@ -282,7 +290,7 @@
         }
       ],
       "claim": "회사 주장: 4,000개가 넘는 앱과 연결된다",
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-27"
     },
     {
       "id": "grok-bot",
@@ -329,7 +337,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-27"
     },
     {
       "id": "claude-cowork",
@@ -344,7 +352,7 @@
       "avoidWhen": "무료 요금제로 쓰려 할 때. 유료 요금제에서 쓴다",
       "price": {
         "tier": "paid",
-        "note": "Claude Pro 월 $20부터 포함"
+        "note": "Claude Pro 월 $20(연간 결제는 월 $17꼴)부터 포함"
       },
       "license": null,
       "released": null,
@@ -373,7 +381,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-27"
     },
     {
       "id": "manus",
@@ -388,7 +396,7 @@
       "avoidWhen": "한 달 비용을 미리 정해야 할 때. 작업마다 크레딧을 쓴다",
       "price": {
         "tier": "freemium",
-        "note": "무료 하루 300크레딧. Pro 월 4,000, Max 월 40,000크레딧. 달러 금액은 확인 못 함"
+        "note": "무료 하루 300크레딧. Pro 월 $20에 4,000크레딧, Max 월 $200에 40,000크레딧"
       },
       "license": null,
       "released": null,
@@ -419,8 +427,8 @@
           "url": "https://manus.im/ko/blog/manus-resumes-independent-operations"
         }
       ],
-      "claim": "회사 주장: 2.0은 토큰을 23.2% 적게 쓴다",
-      "verifiedAt": "2026-12-23"
+      "claim": "회사 주장: 2.0은 시험한 한 구성에서 토큰을 23.2% 적게 쓴다",
+      "verifiedAt": "2026-12-27"
     },
     {
       "id": "hermes-agent",
@@ -493,8 +501,8 @@
       "license": "MIT",
       "released": "2025-11-24",
       "latest": {
-        "label": "v2026.12.20",
-        "date": "2026-12-24"
+        "label": "v2026.12.21",
+        "date": "2026-12-25"
       },
       "korea": "한국어 문서가 있다",
       "also": [
@@ -520,7 +528,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-25"
+      "verifiedAt": "2026-12-27"
     },
     {
       "id": "nanoclaw",
@@ -563,7 +571,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-27"
     },
     {
       "id": "modu-ai",
