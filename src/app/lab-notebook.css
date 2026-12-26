@@ -373,6 +373,9 @@ a.fn-ref:hover { color: var(--do-primary); }
 	color: var(--do-primary);
 }
 
+/* 본문 표: 좁은 화면에서 낱말을 글자 중간에서 자르지 않는다("Age/nts"). 자리가 모자라면 표만 옆으로 민다 */
+.lab-prose table :is(th, td) { overflow-wrap: break-word; }
+
 /* 이전·다음 / 관련 글 등 헤어라인 표 셀 링크 공통 hover·focus */
 .cell-link {
 	display: flex;
