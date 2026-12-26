@@ -30,13 +30,13 @@ Day 1의 목표는 **"Next.js + Cloudflare + Tailwind + shadcn 기본 구성"** 
 pnpm dlx shadcn@latest init -y -f --css-variables -b radix -p nova
 ```
 
-CLI 플래그가 바뀌어서 여러 번 시도가 필요했습니다.
-결국 `radix` + `nova` 프리셋 조합으로 성공했습니다.
+[CLI 플래그가 바뀌어서](https://ui.shadcn.com/docs/changelog/2026-03-cli-v4) 여러 번 시도가 필요했습니다.
+결국 [`radix` + `nova` 프리셋 조합](https://ui.shadcn.com/docs/cli#init)으로 성공했습니다.
 
 ### ESLint 이슈
 
-Next.js 16에서 `next lint`가 제거되었습니다.
-공식 codemod를 사용해 `eslint .`로 전환했습니다.
+Next.js 16에서 [`next lint`가 제거](https://nextjs.org/docs/app/guides/upgrading/version-16#next-lint-command)되었습니다.
+[공식 codemod](https://nextjs.org/docs/app/guides/upgrading/codemods#next-lint-to-eslint-cli)를 사용해 `eslint .`로 전환했습니다.
 에러 메시지와 실행한 명령은 [Day 0 & Day 1 기록](/blog/building-with-claude-day0-day1)에 남겨 두었습니다.
 
 ### 공통 레이아웃
