@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { FirstCard } from "./apple-cert-labs";
 import { AgentSplit } from "./agent-labs";
 import { ApprovalLab } from "./approval-lab";
+import { CatchUp, ThreeWays } from "./bun-compile-labs";
 import { Callout } from "./callout";
 import { ClickStage } from "./click-stage";
 import { ClipPair } from "./clip-pair";
@@ -144,6 +145,8 @@ const defaultComponents = {
   FlowSteps,
   ClickStage,
   GlanceLab,
+  CatchUp,
+  ThreeWays,
   ProductLineup,
   ApprovalLab,
   PickleStage,

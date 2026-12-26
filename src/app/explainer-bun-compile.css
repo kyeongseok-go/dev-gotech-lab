@@ -1,0 +1,101 @@
+/* bun compile 해설 글 도판: 기록지 두 줄(CatchUp) · 세 방식의 시험 기록(ThreeWays)
+   기계어는 잉크로 꽉 채운 띠, JIT은 주홍 빗금, bytecode 는 점무늬다. 움직임은 transform 과 opacity 만 쓴다. */
+
+.bun-check { display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; font-size: 0.9375rem; color: var(--do-on-surface); cursor: pointer; }
+.bun-check input { flex: none; width: 1.25rem; height: 1.25rem; accent-color: var(--do-primary); }
+.bun-clock { display: inline-block; min-width: 2.25em; font-size: 1.375rem; text-align: center; font-variant-numeric: tabular-nums; color: var(--do-on-surface); border-bottom: 2px solid var(--do-primary); }
+/* .stage-control 이 나중에 읽히므로 함께 적어 이긴다 */
+.stage-control.bun-go { color: var(--do-page); background: var(--do-on-surface); }
+.stage-control.bun-go:hover { color: var(--do-page); background: var(--do-on-surface-variant); }
+
+/* 기록지 — 왼쪽 틈에서 구멍 뚫린 종이띠가 밀려 나온다 */
+.bun-race { display: grid; gap: 1rem; padding: 0.75rem 1rem 1.25rem; }
+.bun-lane { display: block; }
+.bun-lane-name { display: block; font-size: 0.9375rem; font-weight: 600; color: var(--do-on-surface); }
+.bun-tag { position: relative; left: var(--at); display: inline-block; transform: translateX(calc(var(--at) * -1)); font-size: 0.9375rem; font-weight: 600; line-height: 1.75rem; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--do-on-surface); }
+.bun-tag b { display: inline-block; margin-right: 0.25rem; padding: 0 0.375rem; font-size: 0.8125rem; line-height: 1.375rem; color: var(--do-page); background: var(--do-on-surface); }
+.bun-track { position: relative; display: block; height: 2.25rem; overflow: hidden; border-left: 3px solid var(--do-on-surface); background: linear-gradient(90deg, var(--do-grid-line) 1px, transparent 1px) 0 0 / var(--grid-minor) 100%, var(--do-surface-container-low); }
+.bun-tape { position: absolute; inset: 0; transition: transform var(--dur-normal) var(--ease-out-expo); }
+.bun-tape::before { content: ""; position: absolute; inset: 0.25rem 0; }
+.bun-tape[data-mode="native"]::before { background: radial-gradient(circle, var(--do-page) 1.5px, transparent 2px) 0 0.125rem / 0.75rem 0.375rem repeat-x, radial-gradient(circle, var(--do-page) 1.5px, transparent 2px) 0 calc(100% - 0.125rem) / 0.75rem 0.375rem repeat-x, var(--do-on-surface); }
+.bun-tape[data-mode="jit"]::before { border: 1.5px solid var(--do-primary); background: repeating-linear-gradient(135deg, var(--do-primary) 0 2px, transparent 2px 7px), var(--do-page); }
+.bun-tape[data-mode="bytecode"]::before { border: 1.5px solid var(--do-primary); background: radial-gradient(circle, var(--do-primary) 1.75px, transparent 2.25px) 0 0 / 0.5rem 0.5rem, var(--do-page); }
+.bun-marks { position: relative; display: block; height: 1.625rem; margin-left: 3px; }
+.bun-mark { position: absolute; top: 0; left: var(--at); height: 0.375rem; margin-left: -1.5px; border-left: 1.5px solid var(--do-on-surface); animation: bun-ink var(--dur-normal) ease-out; }
+.bun-mark:has(b) { height: 0.5rem; }
+.bun-mark b { position: absolute; top: 0.4375rem; left: 0; transform: translateX(calc(var(--at) * -1)); font-size: 0.8125rem; font-weight: 500; line-height: 1.125rem; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--do-on-surface-variant); }
+@keyframes bun-ink { from { opacity: 0; } }
+
+/* 차이 핀과 밀대는 같은 좌우 여백을 써서 초가 나란하다 */
+.bun-gap, .bun-slider { --thumb: 1.75rem; }
+.bun-gap { padding: 0.875rem 1rem 0; border-top: 1px dashed var(--do-outline); }
+.bun-gap-title { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; font-size: 0.9375rem; color: var(--do-on-surface-variant); }
+.bun-gap-title strong { font-variant-numeric: tabular-nums; color: var(--do-on-surface); }
+.bun-pins { position: relative; height: 7rem; margin: 0.75rem calc(var(--thumb) / 2) 0.5rem; }
+.bun-pins::before { content: ""; position: absolute; top: var(--zero); inset-inline: calc(var(--thumb) / -2); border-top: 1.5px solid var(--do-on-surface); }
+.bun-pin { position: absolute; bottom: calc(100% - var(--zero)); width: 3px; margin-left: -1.5px; background: var(--do-on-surface); opacity: 0; transition: opacity var(--dur-normal); }
+.bun-pin[data-reached] { opacity: 1; }
+.bun-pin::after { content: ""; position: absolute; top: -0.25rem; left: calc(50% - 0.25rem); width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--do-on-surface); }
+.bun-pin[data-jit] { top: var(--zero); bottom: auto; background: var(--do-primary); }
+.bun-pin[data-jit]::after { top: auto; bottom: -0.25rem; border: 2px solid var(--do-primary); background: var(--do-page); }
+.bun-pin[data-now]::after { transform: scale(1.6); }
+.bun-slider { padding: 0 1rem 0.75rem; }
+.bun-slider input { display: block; width: 100%; height: 2.75rem; margin: 0; appearance: none; background: linear-gradient(var(--do-on-surface), var(--do-on-surface)) center / 100% 2px no-repeat; cursor: pointer; touch-action: pan-y; }
+.bun-slider input::-webkit-slider-thumb { appearance: none; width: var(--thumb); height: var(--thumb); border: 2px solid var(--do-on-surface); border-radius: 50%; background: radial-gradient(circle, var(--do-primary) 0 0.375rem, var(--do-page) calc(0.375rem + 0.5px)); }
+.bun-slider input::-moz-range-thumb { box-sizing: border-box; width: var(--thumb); height: var(--thumb); border: 2px solid var(--do-on-surface); border-radius: 50%; background: radial-gradient(circle, var(--do-primary) 0 0.375rem, var(--do-page) calc(0.375rem + 0.5px)); }
+.bun-slider input:focus-visible { outline: 2px solid var(--do-primary); outline-offset: 2px; }
+.bun-seconds { position: relative; height: 1.25rem; margin-inline: calc(var(--thumb) / 2); font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--do-on-surface-variant); }
+.bun-seconds span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+
+/* 시험 기록 — 빌드 칸에서 실행 칸으로 이어진 선이 멈춘 자리에서 끊긴다 */
+.bun-code { margin: 1rem 1rem 0; padding: 0.875rem 1rem; overflow-x: auto; white-space: pre; border-left: 3px solid var(--do-on-surface); background: var(--do-surface-container-low); font-family: var(--font-code); font-size: 0.875rem; line-height: 1.7; color: var(--do-on-surface); }
+.bun-code:focus-visible { outline: 2px solid var(--do-primary); outline-offset: 2px; }
+.bun-ways { padding: 0.5rem 1rem 1rem; }
+.bun-way { padding: 0.875rem 0; }
+.bun-way + .bun-way { border-top: 1px dashed var(--do-outline); }
+.bun-way-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 2rem; margin-bottom: 0.5rem; font-size: 1rem; font-weight: 600; color: var(--do-on-surface); }
+.bun-stages { display: grid; gap: 1rem; }
+.bun-stage { --rail: solid var(--do-on-surface); position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.625rem; min-height: 3rem; padding: 0.5rem 0.75rem; border: 1.5px solid var(--do-on-surface); background: var(--do-page); font-size: 0.9375rem; color: var(--do-on-surface); animation: bun-ink 0.3s ease-out backwards; }
+.bun-stage + .bun-stage { animation-delay: 0.2s; }
+.bun-stage code { font-family: var(--font-code); font-size: 0.875rem; }
+.bun-step { font-size: 0.875rem; color: var(--do-on-surface-variant); }
+.bun-word { font-weight: 700; }
+.bun-stage + .bun-stage::before { content: ""; position: absolute; left: 1.25rem; bottom: calc(100% + 1.5px); height: 1rem; border-left: 2px var(--rail); }
+/* 멈춘 칸은 빗금을 깔고, 글자마다 종이를 덧댄다 */
+.bun-stage[data-state="stopped"] { border-color: var(--do-primary); background: repeating-linear-gradient(135deg, var(--do-primary) 0 1.5px, transparent 1.5px 7px), var(--do-page); }
+.bun-stage[data-state="stopped"] > * { padding: 0 0.375rem; background: var(--do-page); }
+.bun-stage[data-state="stopped"] .bun-word { color: var(--do-primary); }
+.bun-stage[data-state="unreached"] { --rail: dashed var(--do-outline); border-style: dashed; border-color: var(--do-outline); color: var(--do-on-surface-muted); }
+.bun-stage[data-state="silent"] { border: 2px dotted var(--do-primary); }
+.bun-stage[data-state="silent"] code { padding: 0 0.375rem; font-weight: 700; color: var(--do-on-primary); background: var(--do-primary); }
+.bun-warning { margin-left: auto; font-size: 0.8125rem; color: var(--do-on-surface-muted); }
+.bun-warning[data-any] { padding: 0 0.5rem 0 1rem; font-weight: 700; line-height: 1.5rem; color: var(--do-page); background: var(--do-on-surface); clip-path: polygon(0 50%, 0.5rem 0, 100% 0, 100% 100%, 0.5rem 100%); }
+.bun-stamp { flex: none; padding: 0.0625rem 0.625rem; border: 1.5px solid; font-size: 0.875rem; font-weight: 700; white-space: nowrap; color: var(--do-primary); outline: 1px solid; outline-offset: 2px; transform: rotate(-3deg); animation: bun-stamp 0.3s 0.45s var(--ease-out-expo) backwards; }
+.bun-stamp[data-verdict="same"] { color: var(--do-on-surface-muted); outline: 0; transform: none; }
+.bun-stamp[data-verdict="silent"] { color: var(--do-on-primary); background: var(--do-primary); outline-color: var(--do-primary); }
+@keyframes bun-stamp { from { transform: rotate(-3deg) scale(1.5); opacity: 0; } }
+@media (min-width: 640px) {
+	.bun-way { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); align-items: center; gap: 1rem; }
+	.bun-way-head { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.5rem; margin: 0; }
+	.bun-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem; }
+	.bun-stage { min-height: 3.5rem; }
+	.bun-stage:only-child { grid-column: 2; }
+	/* 빌드가 없는 bun run 은 빈 자리를 곧은 선으로 지나간다 */
+	.bun-stage[data-stage="run"]::before { content: ""; position: absolute; top: calc(50% - 1px); bottom: auto; left: auto; right: calc(100% + 1.5px); width: 1.75rem; height: 0; border-left: 0; border-top: 2px var(--rail); }
+	.bun-stage:only-child::before { width: calc(100% + 1.75rem); }
+}
+
+.bun-table td { white-space: nowrap; }
+.bun-race-table :is(th, td):nth-child(n+3) { text-align: right; font-variant-numeric: tabular-nums; }
+.trial-all .bun-ways-table :is(th, td):last-child { text-align: left; }
+
+/* 이 글의 본문 표: 좁은 화면에서 "Expr/ess", "91/6"처럼 낱말 가운데가 끊기지 않게 한다. 긴 코드 이름만 접는다 */
+.lab-prose:has(.bun-race) > div > table :is(td, th) { overflow-wrap: normal; }
+/* 머리글을 대문자로 바꾸면 ms 가 MS 로, bun run 이 BUN RUN 으로 보인다 */
+.lab-prose:has(.bun-race) > div > table th { text-transform: none; }
+.lab-prose:has(.bun-race) > div > table code { overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: reduce) {
+	.bun-tape, .bun-pin { transition: none; }
+	.bun-mark, .bun-stage, .bun-stamp { animation: none; }
+}

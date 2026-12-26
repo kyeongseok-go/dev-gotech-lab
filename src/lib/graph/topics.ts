@@ -24,7 +24,7 @@ export const TOPICS: readonly TopicDef[] = [
   { id: "llm-wiki", label: "LLM Wiki", aliases: ["llmwiki", "karpathy", "지식관리", "obsidian", "librarian", "크로스레퍼런스", "claude.md", "아키텍처"], blurb: "원본을 AI가 서로 연결된 문서로 정리하고 계속 고쳐 가는 개인 지식 관리 방식입니다." },
   { id: "automation", label: "자동화", aliases: ["자동화", "생산성", "슬래시커맨드", "ingest", "automation", "celery"], blurb: "반복 작업을 파이프라인과 명령으로 넘긴 기록입니다." },
   { id: "nextjs", label: "Next.js · React", aliases: ["next.js", "nextjs", "react", "vite", "zustand", "pwa"], blurb: "이 사이트와 대부분의 프로젝트가 쓰는 웹 프레임워크입니다." },
-  { id: "typescript", label: "TypeScript", aliases: ["typescript", "zod", "node.js", "javascript"], blurb: "타입으로 잘못된 상태를 미리 막는 쪽에 관심이 많습니다." },
+  { id: "typescript", label: "TypeScript", aliases: ["typescript", "zod", "node.js", "javascript", "자바스크립트", "bun"], blurb: "타입으로 잘못된 상태를 미리 막는 쪽에 관심이 많습니다." },
   { id: "cloudflare", label: "Cloudflare", aliases: ["cloudflare", "cloudflare workers", "cloudflare pages", "cloudflare d1", "cloudflare r2", "workers", "d1", "r2", "opennext"], blurb: "Workers, D1, R2로 서버비 0원 서비스를 운영합니다." },
   { id: "serverless", label: "엣지 · 서버리스", aliases: ["edge runtime", "서버리스", "serverless", "hono", "vercel", "railway"], blurb: "서버를 직접 두지 않고 요청이 올 때만 코드를 돌립니다." },
   { id: "database", label: "Postgres · Supabase", aliases: ["supabase", "postgresql", "postgres", "postgis", "rls", "drizzle orm", "sqlite", "redis", "database", "datasette"], blurb: "데이터 모델링과 행 단위 권한을 다룬 기록입니다." },
