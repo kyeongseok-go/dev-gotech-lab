@@ -7,7 +7,7 @@ import { CaseStudyCard } from "@/components/projects/case-study-card";
 import { JsonLd } from "@/components/seo/json-ld";
 import { DocHeader } from "@/components/section/doc-header";
 import { getPublishedProjects, getProjectBySlug, getPostsForProject } from "@/lib/content";
-import { getCaseStudy, getShowcaseForProject } from "@/lib/case-studies";
+import { getCaseStudy } from "@/lib/case-studies";
 import { formatDateDot, padNumber } from "@/lib/format";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -42,7 +42,6 @@ export default async function ProjectDetailPage({ params }: Props) {
   const number = all.findIndex((p) => p.slug === slug) + 1;
   const study = getCaseStudy(slug);
   const posts = getPostsForProject(slug);
-  const showcaseSlug = getShowcaseForProject(slug);
   const url = `${SITE_URL}/projects/${slug}`;
 
   const jsonLd = [
@@ -90,7 +89,6 @@ export default async function ProjectDetailPage({ params }: Props) {
         techStack={project.techStack}
         repoUrl={project.repoUrl}
         demoUrl={project.demoUrl}
-        showcaseSlug={showcaseSlug}
       />
 
       <section aria-labelledby="body-title" className="mt-16 grid grid-cols-12 gap-x-6">

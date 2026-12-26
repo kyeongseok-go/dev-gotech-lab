@@ -7,7 +7,6 @@ interface CaseStudyCardProps {
   techStack: string[];
   repoUrl?: string;
   demoUrl?: string;
-  showcaseSlug?: string | null;
 }
 
 /** 기록지 한 줄 머리 — "01 · 문제" */
@@ -26,7 +25,7 @@ function RowHead({ no, label, note }: { no: string; label: string; note?: string
  * §01 문제 → §02 접근 → §03 측정값(근거는 각주) → §04 스택 → §05 링크.
  * 값이 없는 칸은 렌더하지 않는다(가짜 수치 금지).
  */
-export function CaseStudyCard({ study, techStack, repoUrl, demoUrl, showcaseSlug }: CaseStudyCardProps) {
+export function CaseStudyCard({ study, techStack, repoUrl, demoUrl }: CaseStudyCardProps) {
   const outcomes = study?.outcomes ?? [];
   return (
     <section aria-labelledby="case-title" className="border-t border-on-surface">
@@ -125,12 +124,7 @@ export function CaseStudyCard({ study, techStack, repoUrl, demoUrl, showcaseSlug
                 소스 코드 <ArrowUpRight aria-hidden size={14} />
               </a>
             )}
-            {showcaseSlug && (
-              <Link href={`/showcase/${showcaseSlug}`} className="text-link mt-1 inline-flex items-center gap-1 text-sm">
-                쇼케이스에서 보기 <ArrowUpRight aria-hidden size={14} />
-              </Link>
-            )}
-            {!demoUrl && !repoUrl && !showcaseSlug && <span className="type-small text-on-surface-muted">공개 링크 준비 중</span>}
+            {!demoUrl && !repoUrl && <span className="type-small text-on-surface-muted">공개 링크 준비 중</span>}
           </dd>
         </div>
       </dl>

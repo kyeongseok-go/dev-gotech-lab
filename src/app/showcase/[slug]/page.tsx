@@ -7,7 +7,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { DocHeader } from "@/components/section/doc-header";
 import { padNumber } from "@/lib/format";
 import { getPublishedShowcase, getShowcaseBySlug, STATUS_LABEL } from "@/lib/content";
-import { SHOWCASE_PROJECT_LINKS } from "@/lib/case-studies";
+import { hasShowcaseDetail } from "@/lib/case-studies";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
 import { pageMetadata } from "@/lib/page-metadata";
 
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getPublishedShowcase().map((item) => ({ slug: item.slug }));
+  return getPublishedShowcase().filter((item) => hasShowcaseDetail(item.slug)).map((item) => ({ slug: item.slug }));
 }
 
 export default async function ShowcaseDetailPage({ params }: Props) {
@@ -39,7 +39,6 @@ export default async function ShowcaseDetailPage({ params }: Props) {
     notFound();
   }
 
-  const projectSlug = SHOWCASE_PROJECT_LINKS[slug];
   const number = getPublishedShowcase().findIndex((s) => s.slug === slug) + 1;
   const breadcrumb = {
     "@context": "https://schema.org",
@@ -85,16 +84,6 @@ export default async function ShowcaseDetailPage({ params }: Props) {
                       <li key={tech} className="tag-chip tag-chip-sm">{tech}</li>
                     ))}
                   </ul>
-                </dd>
-              </>
-            )}
-            {projectSlug && (
-              <>
-                <dt>Case</dt>
-                <dd>
-                  <Link href={`/projects/${projectSlug}`} className="text-link inline-flex items-center gap-1">
-                    케이스 스터디 보기 <ArrowUpRight aria-hidden size={14} />
-                  </Link>
                 </dd>
               </>
             )}

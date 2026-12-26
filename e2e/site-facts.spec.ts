@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "./support/fixtures";
-import { blogs, projects, showcase } from "./support/site";
+import { blogs, projects, showcaseAll } from "./support/site";
 
 const ROOT = path.resolve(__dirname, "..");
 const PDF_SERVICE = { name: "PDF 링크공유기", oldName: "(옛 이름 SafeShare)", url: "https://pdf-link-share.pages.dev/", oldHost: "pdfweblink" };
@@ -19,14 +19,12 @@ test("PDF 링크공유기의 옛 주소가 어디에도 남지 않는다", () =>
 
 test("PDF 링크공유기: 프로젝트와 쇼케이스가 같은 이름과 주소를 쓰고, 옛 이름은 한 번만 알린다", async ({ page }) => {
   const project = projects.find((p) => p.slug === "safe-share")!;
-  const item = showcase.find((s) => s.slug === "safeshare")!;
+  const item = showcaseAll.find((s) => s.slug === "safeshare")!;
   expect([project.demoUrl, item.externalUrl]).toEqual([PDF_SERVICE.url, PDF_SERVICE.url]);
   for (const doc of [project, item]) expect(doc.title).toContain(PDF_SERVICE.name);
-  for (const route of ["/projects/safe-share", "/showcase/safeshare"]) {
-    await page.goto(route);
-    // 아래쪽 "개발 기록"에는 그때 이름을 쓴 글 제목이 그대로 나오므로 괄호 표기만 센다
-    expect((await page.locator("main").innerText()).split(PDF_SERVICE.oldName).length - 1, route).toBe(1);
-  }
+  await page.goto("/projects/safe-share");
+  // 아래쪽 "개발 기록"에는 그때 이름을 쓴 글 제목이 그대로 나오므로 괄호 표기만 센다
+  expect((await page.locator("main").innerText()).split(PDF_SERVICE.oldName).length - 1).toBe(1);
 });
 
 test("SafeShare 개발기는 그때 이름을 살리고, 맨 앞에서 지금 이름과 주소를 알린다", async ({ page }) => {

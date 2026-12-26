@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
+import { showcaseRedirects } from "./src/lib/case-studies";
 import { securityHeaders } from "./src/lib/security/headers";
 
 // Velite: dev/build 시 콘텐츠 파이프라인 먼저 실행
@@ -24,6 +25,9 @@ const nextConfig: NextConfig = {
   async headers() {
     if (process.env.NODE_ENV === "development") return [];
     return [{ source: "/:path*", headers: securityHeaders() }];
+  },
+  async redirects() {
+    return showcaseRedirects();
   },
 };
 

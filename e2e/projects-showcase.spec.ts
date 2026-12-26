@@ -1,9 +1,9 @@
 /**
  * 프로젝트 목록·상세(케이스 스터디 각주, 개발 기록, 외부 링크) + 쇼케이스 목록·상세.
  */
-import { getCaseStudy } from "../src/lib/case-studies";
+import { SHOWCASE_PROJECT_LINKS, getCaseStudy, showcaseHref } from "../src/lib/case-studies";
 import { POST_PROJECT_LINKS } from "../src/lib/series";
-import { PRODUCTION_ORIGIN, blogs, projects, showcase } from "./support/site";
+import { PRODUCTION_ORIGIN, blogs, projects, showcaseAll, showcase } from "./support/site";
 import { expect, headerBottom, test, gotoReady } from "./support/fixtures";
 
 test.use({ viewport: { width: 1440, height: 900 } });
@@ -63,13 +63,6 @@ for (const [i, project] of projects.entries()) {
     if (posts.length) expect(await devLog.locator("a").evaluateAll((els) => els.map((e) => e.getAttribute("href")))).toEqual(posts);
     else await expect(devLog).toHaveCount(0);
 
-    // 쇼케이스 연결이 있으면 실제 쇼케이스로
-    const toShowcase = page.getByRole("link", { name: /쇼케이스에서 보기/ });
-    if ((await toShowcase.count()) > 0) {
-      const href = (await toShowcase.getAttribute("href"))!;
-      expect(showcase.map((s) => `/showcase/${s.slug}`)).toContain(href);
-    }
-
     const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent())!) as Record<string, unknown>[];
     expect(ld[0].name).toBe(project.title);
     expect(ld[0].url).toBe(`${PRODUCTION_ORIGIN}${path}`);
@@ -83,14 +76,14 @@ for (const [i, project] of projects.entries()) {
 
 test("쇼케이스 목록: 모든 공개 항목이 나오고 상세·프로젝트·외부 링크가 올바르다", async ({ page, diag }) => {
   await gotoReady(page, "/showcase");
-  const hrefs = await page.locator('main a[href^="/showcase/"]').evaluateAll((els) => els.map((e) => e.getAttribute("href")));
+  const hrefs = await page.locator("main li > a").evaluateAll((els) => els.map((e) => e.getAttribute("href")));
   // showcase/page.tsx 규칙: 데모 링크 있는 운영 중(live) 항목 먼저, 그다음 상태 순(live→wip→archived)
   const order: Record<string, number> = { live: 0, wip: 1, archived: 2 };
-  const want = [...showcase].sort((a, b) => {
+  const want = [...showcaseAll].sort((a, b) => {
     const live = Number(!!b.externalUrl && b.status === "live") - Number(!!a.externalUrl && a.status === "live");
     return live || (order[a.status] ?? 3) - (order[b.status] ?? 3);
   });
-  expect(hrefs).toEqual(want.map((s) => `/showcase/${s.slug}`));
+  expect(hrefs).toEqual(want.map((s) => showcaseHref(s.slug)));
   const external = page.locator('main a[target="_blank"]');
   for (const a of await external.all()) await expect(a).toHaveAttribute("rel", /noopener/);
   const projectLinks = await page.locator('main a[href^="/projects/"]').evaluateAll((els) => els.map((e) => e.getAttribute("href")!));
@@ -98,6 +91,20 @@ test("쇼케이스 목록: 모든 공개 항목이 나오고 상세·프로젝�
   await page.locator(`a[href="/showcase/${showcase[0].slug}"]`).click();
   await expect(page.locator("h1")).toHaveText(showcase[0].title);
   diag.assertClean();
+});
+
+test("프로젝트와 같은 쇼케이스: 옛 주소는 프로젝트로 영구 이동하고 데모 링크도 그대로 있다", async ({ page, request }) => {
+  const moved = showcaseAll.filter((s) => SHOWCASE_PROJECT_LINKS[s.slug]);
+  expect(moved.map((s) => s.slug).sort()).toEqual(Object.keys(SHOWCASE_PROJECT_LINKS).sort());
+  for (const item of moved) {
+    const target = `/projects/${SHOWCASE_PROJECT_LINKS[item.slug]}`;
+    const res = await request.get(`/showcase/${item.slug}`, { maxRedirects: 0 });
+    expect(res.status(), item.slug).toBe(308);
+    expect(new URL(res.headers().location, PRODUCTION_ORIGIN).pathname).toBe(target);
+    await page.goto(`/showcase/${item.slug}`);
+    await expect(page).toHaveURL(new RegExp(`${target}$`));
+    if (item.externalUrl) await expect(page.getByRole("link", { name: /라이브 데모/ })).toHaveAttribute("href", item.externalUrl);
+  }
 });
 
 for (const item of showcase) {
@@ -110,13 +117,6 @@ for (const item of showcase) {
       await expect(a).toHaveAttribute("rel", /noopener/);
     }
     if (item.repoUrl) await expect(page.locator(`main a[href="${item.repoUrl}"]`).first()).toHaveAttribute("target", "_blank");
-    const projectLink = page.locator('main a[href^="/projects/"]').first();
-    if ((await projectLink.count()) > 0) {
-      const href = (await projectLink.getAttribute("href"))!;
-      await projectLink.click();
-      await expect(page).toHaveURL(new RegExp(`${href}$`));
-      await page.goBack();
-    }
     await page.locator('main a[href="/showcase"]').last().click();
     await expect(page).toHaveURL(/\/showcase$/);
     diag.assertClean();
