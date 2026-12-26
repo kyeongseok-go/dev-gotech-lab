@@ -16,6 +16,23 @@ export const metadata: Metadata = pageMetadata({
 export const CARD_NEWS_DATA: CardNewsItem[] = [
 /* TECH-NEWS-PIPELINE-DATA:START */
   {
+    id: 259,
+    slug: "how-i-build-and-release-datasette-plugins-datasette-advent-d",
+    title: "Datasette 플러그인 제작·배포 과정 공개",
+    summary: "Simon Willison이 새 Datasette 플러그인을 만들어 배포하는 전체 과정을 영상으로 공개했다. 제작에는 cookiecutter 템플릿, GitHub Actions, Claude Code의 보조가 쓰였다. datasette-sparklines는 숫자 JSON 배열을 작은 인라인 차트로 바꾼다.",
+    content: "",
+    category: "dev",
+    image_url: "/card-news/how-i-build-and-release-datasette-plugins-datasette-advent-d.png",
+    external_link: "https://simonwillison.net/2026/Dec/25/building-datasette-plugins/",
+    tags: ["Datasette", "플러그인", "Claude Code"],
+    created_at: "2026-12-26",
+    span: "",
+    original_title: "How I build and release Datasette plugins (Datasette Advent Day 25)",
+    points: ["글쓴이는 Datasette Advent 시리즈 25일차 글에서 새 플러그인을 만들고 출시하는 자신의 전체 절차를 영상으로 보여 준다.", "뼈대는 cookiecutter 템플릿으로 만들고, 배포 자동화에는 GitHub Actions를 쓰며, Claude Code가 일부 보조한다.", "영상에서 만든 플러그인은 datasette-sparklines로, 숫자가 담긴 JSON 배열을 작은 인라인 차트로 표시한다.", "datasette-sparklines는 PyPI에 올라가 있고, 브라우저에서 돌아가는 Datasette Lite로 직접 써 볼 수 있다."],
+    why: "Datasette 플러그인을 만든다면 cookiecutter 템플릿과 GitHub Actions 배포 흐름을 따라 해 볼 수 있다.",
+    cover: {"kind": "code", "alt": "Datasette 로고, Datasette 플러그인, 만들고 배포하는 과정", "head": ["Datasette 플러그인,", "만들고 배포하는 과정"], "logo": {"name": "Datasette", "owner": "Datasette"}},
+  },
+  {
     id: 258,
     slug: "a-sonnet-for-another-machine",
     title: "OpenAI EIM-1 에이전트의 뜻밖의 창작 행동",
