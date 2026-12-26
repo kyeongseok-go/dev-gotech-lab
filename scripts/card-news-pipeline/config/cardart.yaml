@@ -1,0 +1,4 @@
+# 카드 그림 설정(lib/cardart)
+#
+# characters  GoTechy 캐릭터를 이름 옆 빈자리에 작은 조연으로 넣을지. 뜻이 소식과 하나로 맞을 때만 나온다(lib/cardart/cast.py)
+characters: false

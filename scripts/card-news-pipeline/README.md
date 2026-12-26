@@ -30,16 +30,50 @@ uv run scripts/card-news-pipeline/lib/publish.py --entries all.json
 
 ## 카드 그림 (`lib/cardart`)
 
-매일 붙는 그림은 그림 도구나 외부 서비스 없이 코드로 조판한다. 회사 이름(또는 공식 로고), 짧은 한국어 제목, 핵심 숫자나 주제 그림이 들어가고
+매일 붙는 그림(A+)은 회사 이름이나 공식 로고, 크게 보이는 말 하나, 원문에 나온 숫자나 관계 그림, 짧은 제목으로 이뤄진다. 코드가 그리므로 그림 도구나 외부 서비스를 쓰지 않고,
 결과는 `public/card-news/<slug>.png` 한 장(800px)이다. 화면과 공유 미리보기가 같은 파일을 쓴다.
+
+### 그림에 넣을 내용 (`lib/figure`)
+
+문구가 승인된 뒤 `auto_daily.py` 가 따로 부른다. 구독으로 도는 `claude` 호출이 하루 2번(모두 대조에서 떨어지면 3번) 늘고 API 사용료는 없다.
+
+1. **고르기** (`plan.py`): 큰 말 하나와 그림 0~3개를 고르게 한다.
+2. **글자 대조** (`spec.py`, `evidence.py`, `wording.py`, 모델 없이): 근거 구절이 든 문장 전체를 원문에서 다시 찾아, 숫자·규모·단위·이름이 글자 그대로 있는지, 이름과 값의 짝이 맞는지, 늘었다·줄었다가 그 숫자에 붙은 말인지, 길이가 자리에 맞는지 본다. 막대는 단위가 똑같은 값끼리만 그린다. 글자만으로 가릴 수 없으면 버린다. 모두 떨어지면 까닭을 주고 한 번만 고치게 한다.
+3. **판정**: 남은 그림이 원문과 뜻이 같고, 제목의 소식을 뒷받침하고, 위에 놓일 큰 말과 같은 이야기인지 묻는다. 아니면 버린다.
+
+| 종류 | 그림 | 알맞은 소식 |
+|---|---|---|
+| `rank` | 막대 2~4개 | 원문이 견준 같은 단위 값 |
+| `change` | 앞뒤 값 | "A에서 B로" |
+| `number` | 큰 숫자 하나 | 대표 숫자. 약·최대·이상은 근거에서 읽어 붙인다 |
+| `flow` | 상자와 화살표 | 무엇이 무엇을 거쳐 무엇이 되는지 |
+| `split` | 문제 있는 쪽과 없는 쪽 | 보안 |
+| `code` | 원문의 명령·설정·응답 값 | 개발 도구 |
+
+**내려가는 순서**: 고른 그림 → 다음 그림 → 큰 말만 있는 그림(A) → 예전 조판(`render.py`) → 그림 없이 게시. 까닭은 로그의 `[figure]` 줄에 남는다. 그림 때문에 그날 게시가 멈추지는 않는다.
+그린 명세는 PNG 안(`card-figure` 칸)에 적어 두므로 글을 고친 뒤 `recompose.py` 로 다시 그릴 수 있다. 버린 것까지 든 계획은 artifact 의 `figure-plan.json` 에 있다.
+
+```bash
+# 최근 카드로 미리 보기. page.tsx 와 공개 그림은 바꾸지 않는다
+uv run scripts/card-news-pipeline/figure_preview.py --recent 12 --out-dir /tmp/figures
+uv run scripts/card-news-pipeline/figure_preview.py --recent 12 --out-dir /tmp/figures --redraw   # 모델을 부르지 않고 조판만 다시
+```
+
+**캐릭터 조연**은 `config/cardart.yaml` 의 `characters` 로 켠다(기본 꺼짐). 제목의 뜻이 캐릭터 하나와 맞고 이름 옆에 자리가 있을 때만 나온다.
+
+### 조판 (`lib/cardart`)
 
 | 파일 | 하는 일 |
 |---|---|
+| `aplus.py` | A+ 의 입구. 계획대로 그리고, 못 그리면 더 단순한 그림으로 내려간다 |
+| `story.py` | 카드 글에서 이름, 짧은 제목, 큰 말, 사건을 고른다 |
+| `event.py`, `figures.py`, `icons.py`, `poster.py` | A 그림, 숫자·관계 그림, 아이콘, 그림판 |
+| `cast.py` | 캐릭터 조연 |
 | `subject.py` | 소식의 주인공을 고른다. 제목 앞부분 → 원문 제목 → 공식 주소 순서로 보고, 확실하지 않으면 회사를 붙이지 않고 출처 도메인을 쓴다 |
-| `news.py` | 소식 종류(출시·가격·연구·보안·도구·회사 소식)와 크게 보여 줄 숫자·버전을 고른다. 종류마다 구도가 다르다 |
-| `layouts.py`, `ink.py`, `glyphs.py` | 구도, 글자, 주제 그림 |
 | `logos.py` | 공식 로고 파일을 읽는다. 받지 못하면 이름을 글자로 적는다 |
-| `render.py` | 위를 묶어 PNG 와 `cover` 자료를 만든다 |
+| `render.py`, `news.py`, `layouts.py`, `ink.py`, `glyphs.py` | 예전 조판. A+ 단계가 통째로 실패한 날과 장면 그림의 머리글에 쓴다 |
+
+글꼴은 `assets/fonts` 의 Pretendard, Black Han Sans, IBM Plex Mono 이고 뒤의 둘은 OFL 1.1 이다(허가서를 함께 둔다).
 
 **회사 자료는 `config/brands.yaml` 한 곳에 있다.** 로고마다 받은 주소(`source`), 사용 규정(`rule.url`), 확인일(`rule.checked`)을 적는다.
 - `use: lead` 로고를 크게, `small` 작게(가장 눈에 띄는 요소로 쓰지 말라는 규정), `text` 이름을 글자로(허락이 필요하거나 규정을 확인하지 못한 회사).
