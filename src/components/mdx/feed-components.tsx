@@ -13,6 +13,7 @@ import { MIDDLE_FRAME_ALT, PLAN_NAMES, TABLE_SPOTS, tableCell } from "@/lib/midd
 import { stepsOf, WORDS } from "@/lib/font-rules";
 import { FeedReviewGates } from "./review-feed";
 import { SIGN_IN } from "@/lib/nomodem";
+import { BARED_ALT, SAMPLE_NOTE, SPOT_COLUMNS, spotRow, SPOTS } from "@/lib/png-sample";
 import { clipScene } from "@/lib/shorts-clips";
 import { SCENES, trialRows, TRIALS } from "@/lib/skill-effect";
 import { FILMS, STAGES, TIME_CAVEAT, TIME_SUMMARY, inMinutes, minutes, totalMinutes } from "@/lib/shorts-time";
@@ -292,6 +293,19 @@ function FeedEditRipple() {
   );
 }
 
+function FeedAlphaStage() {
+  return (
+    <>
+      <p><strong>시험 그림의 세 점에 적힌 값</strong> 셋 다 알파가 0이라 안 보이지만 색은 남아 있어요. 알파를 255로 올리면 이렇게 돼요: {BARED_ALT}</p>
+      <table>
+        <thead><tr>{SPOT_COLUMNS.map((name) => <th key={name}>{name}</th>)}</tr></thead>
+        <tbody>{SPOTS.map((spot) => <tr key={spot.id}>{spotRow(spot).map((cell, i) => <td key={SPOT_COLUMNS[i]}>{cell}</td>)}</tr>)}</tbody>
+      </table>
+      <p>{SAMPLE_NOTE}</p>
+    </>
+  );
+}
+
 /**
  * RSS 본문에서 MDX 컴포넌트를 대신하는 글. 리더에서는 스크립트와 꾸밈이 동작하지 않는다.
  * mdx-content.tsx 에 컴포넌트를 더하면 여기에도 더한다. 공개 글이 여기 없는 컴포넌트를 쓰면 빌드가 실패한다.
@@ -313,6 +327,8 @@ export function feedComponents(postUrl: string) {
     FlowSteps: FeedFlowSteps,
     ErrorPath: FeedErrorPath,
     UnitBoard: FeedUnitBoard,
+    AlphaStage: FeedAlphaStage,
+    PngChecker: interactive("내 PNG에 숨은 배경 확인하고 지우기"),
     HearAndFix: FeedHearAndFix,
     ScoreRules: FeedScoreRules,
     CatchUp: FeedCatchUp,
