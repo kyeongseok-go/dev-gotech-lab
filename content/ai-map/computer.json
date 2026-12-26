@@ -119,13 +119,13 @@
       "license": "MIT",
       "released": "2026-12-15",
       "latest": {
-        "label": "v0.3.1",
-        "date": "2026-12-23"
+        "label": "v0.3.2. 확인창이 빠지던 동작을 고친 판",
+        "date": "2026-12-26"
       },
       "korea": null,
       "also": [],
       "links": {
-        "site": null,
+        "site": "https://freefall.run",
         "docs": null,
         "repo": "https://github.com/walidboulanouar/freefall"
       },
@@ -136,7 +136,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-25"
+      "verifiedAt": "2026-12-27"
     },
     {
       "id": "opensky",
@@ -153,8 +153,8 @@
       "license": "MIT",
       "released": "2026-12-14",
       "latest": {
-        "label": "v0.9.14",
-        "date": "2026-12-24"
+        "label": "v0.9.17",
+        "date": "2026-12-26"
       },
       "korea": "화면 언어로 한국어를 고를 수 있다",
       "also": [],
@@ -174,7 +174,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-25"
+      "verifiedAt": "2026-12-27"
     },
     {
       "id": "deskdive",
