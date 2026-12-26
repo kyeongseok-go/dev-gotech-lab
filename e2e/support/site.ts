@@ -12,7 +12,7 @@ import { hasShowcaseDetail } from "../../src/lib/case-studies";
 const ROOT = path.resolve(__dirname, "..", "..");
 
 /** 운영 주소 — canonical·사이트맵·공유 링크가 가리켜야 하는 곳 */
-export const PRODUCTION_ORIGIN = (process.env.E2E_SITE_URL ?? "https://dev-gotech-lab.kugll9606.workers.dev").replace(/\/$/, "");
+export const PRODUCTION_ORIGIN = (process.env.E2E_SITE_URL ?? "https://gotech.blog").replace(/\/$/, "");
 
 export interface BlogDoc {
   title: string;

@@ -44,7 +44,7 @@ from auto_daily import (  # noqa: E402
 
 HN_SEARCH = "https://hn.algolia.com/api/v1/search"
 HN_ITEM = "https://news.ycombinator.com/item?id="
-USER_AGENT = "gotechy-card-news-backfill/1.0 (+https://dev-gotech-lab.kugll9606.workers.dev)"
+USER_AGENT = "gotechy-card-news-backfill/1.0 (+https://gotech.blog)"
 
 # 카테고리 분류 (compositor.CATEGORY_STYLE: ai/dev/trend/news)
 # 단어 경계 필수 — "ai" 를 부분 문자열로 두면 "explained"/"available" 이 AI 로 분류된다.
