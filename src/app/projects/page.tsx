@@ -5,12 +5,13 @@ import { getPublishedProjects } from "@/lib/content";
 import { getCaseStudy } from "@/lib/case-studies";
 import { PageHeading } from "@/components/section/page-heading";
 import { padNumber } from "@/lib/format";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "프로젝트",
   description: "문제 → 접근 → 결과 수치로 정리한 프로젝트 케이스 스터디 목록입니다.",
-  alternates: { canonical: "/projects" },
-};
+  path: "/projects",
+});
 
 /**
  * 프로젝트 = 케이스 스터디 목록. 잡지 목차형 행:

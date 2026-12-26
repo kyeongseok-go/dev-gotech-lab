@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { SubscribeForm } from "@/components/subscribe-form";
 import { PageHeading } from "@/components/section/page-heading";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "구독",
   description: "새 글과 서비스 업데이트를 이메일로 받아보세요.",
-  alternates: { canonical: "/subscribe" },
-};
+  path: "/subscribe",
+});
 
 export default function SubscribePage() {
   return (

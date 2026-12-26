@@ -24,6 +24,7 @@ import {
 } from "@/lib/content";
 import { formatDateDot, padNumber } from "@/lib/format";
 import { SITE_URL, SITE_NAME } from "@/lib/constants";
+import { pageMetadata } from "@/lib/page-metadata";
 import { cn } from "@/lib/utils";
 import { lastModified } from "@/lib/post-updates";
 import avatar from "../../../../public/images/avatar.webp";
@@ -44,22 +45,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = getBlogBySlug(slug);
   if (!post) return {};
-  return {
+  return pageMetadata({
     title: post.title,
     description: post.description ?? `${post.title} — GoTechy 블로그`,
-    alternates: { canonical: `/blog/${slug}` },
-    openGraph: {
-      type: "article",
-      title: post.title,
-      description: post.description ?? undefined,
-      publishedTime: post.date,
-      modifiedTime: lastModified(post),
-      authors: [AUTHOR.name],
-      tags: post.tags,
-      images: [{ ...ogImageOf(slug), alt: post.title }],
-    },
-    twitter: { card: "summary_large_image" },
-  };
+    path: `/blog/${slug}`,
+    image: { ...ogImageOf(slug), alt: post.title },
+    article: { publishedTime: post.date, modifiedTime: lastModified(post), authors: [AUTHOR.name], tags: post.tags },
+  });
 }
 
 /** 빌드 때 만든 글만 연다 — 없는·초안 slug 는 런타임 렌더 없이 404 (open-next.config.ts 정적 자산 캐시 전제) */

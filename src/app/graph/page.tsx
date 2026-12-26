@@ -4,12 +4,13 @@ import { GraphExplorer } from "@/components/graph/graph-explorer";
 import { PageHeading } from "@/components/section/page-heading";
 import { neighborsOf } from "@/lib/graph/build-graph";
 import { getSiteGraph } from "@/lib/graph/site-graph";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "지식 그래프",
   description: "글, 프로젝트, 짧은 노트, 카드뉴스를 주제로 이어 3차원 그래프로 탐색합니다. 주제별 색인으로도 볼 수 있습니다.",
-  alternates: { canonical: "/graph" },
-};
+  path: "/graph",
+});
 
 export default function GraphPage() {
   const graph = getSiteGraph();

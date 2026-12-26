@@ -11,8 +11,9 @@ import { getAiMap } from "@/lib/ai-map/load";
 import { getTrends } from "@/lib/ai-map/load-trends";
 import { recentTools } from "@/lib/ai-map/select";
 import type { AiMap } from "@/lib/ai-map/types";
-import { checkedRange, fieldHref, SHARE_IMAGE, toolHref } from "@/lib/ai-map/view";
+import { checkedRange, fieldHref, toolHref } from "@/lib/ai-map/view";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
+import { pageMetadata } from "@/lib/page-metadata";
 import { formatDateDot } from "@/lib/format";
 
 const RECENT_COUNT = 6;
@@ -21,7 +22,7 @@ const TITLE = "AI 도구 지도";
 export function generateMetadata(): Metadata {
   const { fields, toolCount } = getAiMap();
   const description = `코딩, 이미지, 영상, 자동화처럼 하려는 일 ${fields.length}가지에서 고르면 먼저 볼 도구와 이유를 알려 줍니다. AI 도구와 AI가 아니어도 유용한 도구 ${toolCount}개의 가격, 최신 변화, 한국 이용 조건을 출처와 함께 정리했습니다.`;
-  return { title: TITLE, description, alternates: { canonical: "/ai-map" }, openGraph: { type: "website", title: TITLE, description, images: [SHARE_IMAGE] } };
+  return pageMetadata({ title: TITLE, description, path: "/ai-map" });
 }
 
 export default function AiMapPage() {

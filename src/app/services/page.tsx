@@ -12,12 +12,13 @@ import {
   Terminal,
   Cpu,
 } from "lucide-react";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "서비스",
   description: "GoTechy에서 제공하는 도구와 서비스 모음입니다.",
-  alternates: { canonical: "/services" },
-};
+  path: "/services",
+});
 
 const STATUS_LABEL: Record<string, string> = {
   live: "배포완료",

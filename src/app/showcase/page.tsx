@@ -5,12 +5,13 @@ import { getPublishedShowcase, STATUS_LABEL } from "@/lib/content";
 import { SHOWCASE_PROJECT_LINKS } from "@/lib/case-studies";
 import { PageHeading } from "@/components/section/page-heading";
 import { padNumber } from "@/lib/format";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "AI Showcase",
   description: "직접 써 볼 수 있는 AI 결과물과 실험 모음입니다. 케이스 스터디는 프로젝트에서 다룹니다.",
-  alternates: { canonical: "/showcase" },
-};
+  path: "/showcase",
+});
 
 const STATUS_BADGE: Record<string, string> = { live: "badge-live", wip: "badge-wip", archived: "badge-archived" };
 const STATUS_ORDER: Record<string, number> = { live: 0, wip: 1, archived: 2 };

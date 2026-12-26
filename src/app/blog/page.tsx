@@ -11,12 +11,13 @@ import {
 } from "@/lib/content";
 import { formatDateDot } from "@/lib/format";
 import { PageHeading } from "@/components/section/page-heading";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "블로그",
   description: "AI 실험, 개발 기록, 기술 인사이트를 공유합니다.",
-  alternates: { canonical: "/blog" },
-};
+  path: "/blog",
+});
 
 /**
  * 정적 페이지 — searchParams 를 읽지 않는다(읽으면 요청마다 SSR 되는 동적 경로가 된다).

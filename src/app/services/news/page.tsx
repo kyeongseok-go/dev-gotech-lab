@@ -6,12 +6,13 @@ import {
   getNewsByCategory,
   getNewsCategories,
 } from "@/lib/db/news";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "AI 뉴스",
   description: "AI·개발 관련 뉴스를 한눈에 모아봅니다.",
-  alternates: { canonical: "/services/news" },
-};
+  path: "/services/news",
+});
 
 const CATEGORY_LABEL: Record<string, string> = {
   ai: "AI",

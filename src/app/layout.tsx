@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { WebAnalytics } from "@/components/seo/web-analytics";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/constants";
+import { pageMetadata } from "@/lib/page-metadata";
 import "./globals.css";
 
 /* 서체 2패밀리 규율 (Lab Notebook)
@@ -16,25 +17,13 @@ const geistMono = Geist_Mono({
 	display: "swap",
 });
 
+/* 페이지마다 pageMetadata 로 모두 채운다. 여기 값은 메타데이터가 없는 화면(404)에 쓰인다 */
 export const metadata: Metadata = {
+	...pageMetadata({ title: SITE_NAME, description: SITE_DESCRIPTION, path: "/" }),
 	metadataBase: new URL(SITE_URL),
 	title: {
 		default: SITE_NAME,
 		template: `%s | ${SITE_NAME}`,
-	},
-	description: SITE_DESCRIPTION,
-	openGraph: {
-		type: "website",
-		locale: "ko_KR",
-		siteName: SITE_NAME,
-		title: SITE_NAME,
-		description: SITE_DESCRIPTION,
-	},
-	twitter: {
-		card: "summary",
-	},
-	alternates: {
-		canonical: "/",
 	},
 };
 

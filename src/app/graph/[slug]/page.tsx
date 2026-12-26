@@ -6,6 +6,7 @@ import { MDXContent } from "@/components/mdx/mdx-content";
 import { JsonLd } from "@/components/seo/json-ld";
 import { DocHeader } from "@/components/section/doc-header";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
+import { pageMetadata } from "@/lib/page-metadata";
 import { getBlogBySlug, getNoteBySlug, getNotes, getProjectBySlug } from "@/lib/content";
 import { formatDateDot } from "@/lib/format";
 import { KIND_LABEL } from "@/lib/graph/labels";
@@ -18,12 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const note = getNoteBySlug(slug);
   if (!note) return {};
-  return {
-    title: note.title,
-    description: note.summary,
-    alternates: { canonical: `/graph/${slug}` },
-    openGraph: { type: "article", title: note.title, description: note.summary, modifiedTime: note.updated },
-  };
+  return pageMetadata({ title: note.title, description: note.summary, path: `/graph/${slug}`, article: { modifiedTime: note.updated } });
 }
 
 /** 빌드 때 만든 노트만 연다. 없는 slug 는 런타임 렌더 없이 404 */

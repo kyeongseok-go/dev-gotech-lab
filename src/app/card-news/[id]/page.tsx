@@ -23,6 +23,7 @@ import {
 import { getPublishedBlogs } from "@/lib/content";
 import { formatDateDot } from "@/lib/format";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
+import { pageMetadata } from "@/lib/page-metadata";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -55,20 +56,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const shareSize = card.cover ? SHARE_IMAGE_SIZE : OLD_IMAGE_SIZE;
   const description = card.excerpt || `${card.title} — GoTechy 카드뉴스`;
   return {
-    title: `${card.title} · 카드뉴스 ${card.serial}`,
-    description,
-    alternates: { canonical: `/card-news/${card.id}` },
+    ...pageMetadata({
+      title: `${card.title} · 카드뉴스 ${card.serial}`,
+      shareTitle: card.title,
+      description,
+      path: `/card-news/${card.id}`,
+      image: shareImage ? { url: shareImage, width: shareSize, height: shareSize, alt: `${card.title} 카드 썸네일` } : undefined,
+      // 정사각형 그림이라 작은 카드가 맞다
+      card: shareImage ? "summary" : undefined,
+      article: { publishedTime: card.created_at },
+    }),
     // 외부 글의 짧은 요약이라 검색 결과에는 내지 않는다. 링크는 따라가게 둔다.
     // robots.txt 로 막으면 검색 로봇이 이 표시를 읽지 못하므로 막지 않는다
     robots: { index: false, follow: true },
-    openGraph: {
-      type: "article",
-      title: card.title,
-      description,
-      publishedTime: card.created_at,
-      ...(shareImage ? { images: [{ url: shareImage, width: shareSize, height: shareSize, alt: `${card.title} 카드 썸네일` }] } : {}),
-    },
-    twitter: { card: "summary", title: card.title, description },
   };
 }
 
