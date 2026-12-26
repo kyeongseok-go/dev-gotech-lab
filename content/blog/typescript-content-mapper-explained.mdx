@@ -1,0 +1,204 @@
+---
+title: "한글 네 글자에 밀린 오류 위치: TypeScript 7.1로 .toml까지 타입 검사하기"
+slug: typescript-content-mapper-explained
+date: 2026-12-26
+description: "TypeScript 7.1의 콘텐츠 매퍼는 .toml 같은 다른 형식의 파일에도 타입 검사를 붙여요. 작은 매퍼를 만들어 일부러 고장 내 보니, 영어만 든 시험 파일에서는 멀쩡하던 버그가 한글 파일에서 드러났어요."
+tldr:
+  - "문구를 모아 둔 .toml의 키를 잘못 적으면 tsc가 오타를 짚고, 원본 파일의 몇 행인지까지 알려 줬어요."
+  - "그 줄 번호는 매퍼가 건넨 위치 짝을 따라가요. 짝을 빼니 10행의 잘못이 4행으로 나왔고, 글자 세는 단위를 착각하게 하니 영어 시험 파일은 멀쩡하고 한글이 든 파일에서 탈이 났어요."
+  - "실행할 자바스크립트는 만들어 주지 않아요. 검사를 통과한 코드도 Node로 바로 돌리면 .toml을 읽지 못하고 멈췄어요."
+cover:
+  src: /images/covers/typescript-content-mapper-explained.webp
+  alt: "파란 벽에 걸린 종이 두 장의 줄과 줄이 나란한 실로 이어져 있는데, 주황색 실 하나만 비스듬히 올라가 엉뚱한 줄에 꽂혀 있고 앞치마를 두른 사람이 돋보기로 그 줄을 들여다보며 고개를 갸웃하는 그림"
+  kind: generated
+category: explainer
+tags: ["TypeScript", "타입 검사", "컴파일러", "오픈소스"]
+draft: false
+---
+
+안녕하세요, 고텍이예요! 화면에 나오는 문구를 코드에서 떼어 `messages.toml` 같은 파일에 모아 둘 때가 있어요.
+
+```toml
+# 장바구니 화면에 나오는 문구
+[cart]
+empty = "장바구니가 비어 있어요"
+pay = "결제하기"
+```
+
+코드에서 `messages.cart.emtpy`라고 써 볼게요. `empty`를 잘못 친 거예요. TypeScript는 `.toml`을 읽을 줄 모르니 불러오는 줄부터 오류를 내요. `.toml`을 `any`로 적어 두면 그 오류는 사라지지만, 오타까지 조용히 통과해요.
+
+12월 18일 아침(한국 시각)에 나온 [TypeScript 7.1](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/)에는 이 틈을 메우는 **콘텐츠 매퍼**(content mapper)가 들어 있어요. `.toml`을 읽는 작은 매퍼를 만들어 붙이니 같은 오타에 이렇게 답했어요. 긴 줄은 나누고 끝줄은 뺐어요.
+
+```text
+src/main.ts:3:27 - error TS2551: Property 'emtpy' does not exist on type
+'{ empty: "장바구니가 비어 있어요"; pay: "결제하기"; }'. Did you mean 'empty'?
+
+3 console.log(messages.cart.emtpy);
+                            ~~~~~
+
+  src/messages.toml:3:1 - 'empty' is declared here.
+    3 empty = "장바구니가 비어 있어요"
+      ~~~~~
+```
+
+그 키가 `messages.toml` 3행에 있다는 것까지 알려 줘요. 이 "3행"이 어디서 오는지 궁금해서 매퍼를 일부러 고장 내 봤어요. **영어만 든 시험 파일에서는 멀쩡하던 버그가 한글 파일에서 드러났어요.**
+
+## TypeScript에게는 번역본을 보여 줘요
+
+매퍼는 다른 형식의 파일을 TypeScript 코드로 옮겨 주는 작은 프로그램이에요. `tsc`가 `messages.toml`의 내용을 건네면 이런 글을 돌려줘요. 읽기 좋게 줄만 맞췄어요.
+
+```ts
+declare const messages: {
+  cart: {
+    empty: "장바구니가 비어 있어요";
+    pay: "결제하기";
+  };
+};
+export default messages;
+```
+
+TypeScript 혼자 보는 번역본이라 **가상 코드**라고 불러요. 오류는 원본 자리에 적어 줘야 하니 매퍼는 **위치 짝**도 함께 건네요. "번역본의 이 `empty`는 원본의 26번째 글자부터 다섯 글자"라는 식의 목록이에요.
+
+덕분에 매퍼가 하지 않는 검사까지 따라와요. 제 매퍼에는 같은 키를 두 번 적었는지 보는 코드가 없는데도, `submit`을 두 번 적으니 TypeScript가 `messages.toml`의 두 줄을 모두 짚었어요.
+
+## 짝을 빼니 10행의 잘못이 4행으로 나왔어요
+
+주석이 많은 파일의 10행과 11행에 `submit`을 두 번 적었어요. 그리고 위치 짝을 빼 보고, 12칸씩 밀어도 봤어요. 여기부터는 고장 스위치가 있고 키마다 `readonly`를 붙이는, 조금 더 큰 제 매퍼를 썼어요.
+
+<ErrorPath />
+
+짝을 하나도 주지 않으면 `tsc`는 번역본의 행 번호를 원본 파일 이름 뒤에 붙여요. 가상 코드라는 안내가 붙지만, `messages.toml:4:14`만 보고 파일을 열면 빈 줄이 나와요.
+
+짝이 밀렸을 때는 짝의 **종류**가 결과를 갈랐어요. [문서](https://www.typescriptlang.org/docs/handbook/content-mappers/implementation.html)에 나오는 세 가지 가운데 두 가지를 견줬어요.
+
+- `verbatim`: 두 곳의 글자가 똑같다는 약속이에요. TypeScript가 견줘 보고, 다르면 거절해요.
+- `atom`: 글자는 달라도 서로 짝이라는 뜻이에요. 그래서 견주지 않고, 밀리면 경고 없이 틀린 줄이 나와요.
+
+원본에서 그대로 옮긴 글자라면 `verbatim`으로 적어야 실수를 잡아 줘요.
+
+## 알파벳만으로 시험하면 보이지 않는 버그
+
+12칸을 미는 것은 억지스러운 고장이에요. 실제로 할 법한 실수는 위치를 세는 **단위**를 착각하는 거예요.
+
+`장`은 UTF-8에서 3바이트, 자바스크립트 문자열이 쓰는 UTF-16에서 한 칸이에요. 알파벳은 양쪽 모두 한 칸이고요. 매퍼는 처음 인사할 때 무엇으로 셀지 말하고, 그 뒤로는 그 단위로만 세야 해요. 그래서 말한 단위와 세는 단위를 어긋나게 해 봤어요. 제가 일부러 넣은 버그예요. 실제로 쓰이는 매퍼에서 찾은 것은 아니에요.
+
+<UnitBoard />
+
+영어 파일의 네 칸은 버그가 있는데도 모두 맞아요. 다만 영어라서 안전한 것은 아니에요. 같은 파일의 첫 줄을 `# It’s the cart screen`으로 바꿔 둥근 따옴표를 하나 넣으니 네 번 모두 틀어졌어요. 세 번은 거절됐고, 한 번은 경고 없이 한 줄 위를 짚었어요. 이모지를 넣어도 같았어요.
+
+한글 문구가 든 파일은 네 번 모두 거절됐어요. 만들기 전에 저는 `atom`이면 오류가 조금 앞쪽에 찍힐 거라고 적어 뒀는데 틀렸어요. [7.1.2의 소스](https://github.com/microsoft/TypeScript/blob/v7.1.2/tsc/internal/contentmapper/hostimpl.go)를 보면 글자 가운데를 가리키거나 파일 끝을 넘는 위치가 하나라도 있으면 파일 전체를 물려요. 화면에는 "invalid transform response"라고만 나와요.
+
+열두 칸 가운데 조용히 틀린 것은 하나예요. 첫 줄 주석만 `# 결제 문구`인 파일에서, 7행 1열이어야 할 오류가 7행 9열로 나왔어요. 이마저 파일 끝에 영어 주석이 한 줄 더 있어서예요. 그 줄을 지우니 위치가 파일 끝을 넘어 거절됐어요.
+
+매퍼를 만든다면 시험 파일에 한글 주석 한 줄을 넣어 두세요. 자바스크립트로 만든다면 문서가 권하는 대로 `utf-16`이라고 말하면 돼요.
+
+## 미리 만든 선언 파일은 낡을 수 있어요
+
+전에도 스크립트로 `messages.d.toml.ts` 같은 선언 파일을 만들어 두면 타입을 붙일 수 있었어요(`allowArbitraryExtensions`를 켜야 해요). 매퍼에는 그렇게 **낡을 파일이 없어요.** `messages.toml`의 `pay`를 `payNow`로 바꾸고 선언 파일은 그대로 뒀더니, 미리 만드는 쪽은 틀린 코드를 통과시켰고 매퍼 쪽은 바로 알려 줬어요.
+
+시간은 키 40개짜리 파일로 쟀어요. 500개를 검사만 하면 매퍼 쪽이 0.22초쯤 더 걸렸어요. 선언 파일을 만드는 시간까지 넣으면 500개에서는 매퍼가 0.11초쯤 짧았고, 50개에서는 차이라고 할 수 없어요. 하는 일이 거의 없는 매퍼를 다른 작업도 돌아가는 인텔 맥 한 대에서 15번씩 잰 값이니, 매퍼가 더 빠르다고 받아들이지는 마세요.
+
+## 켜기 전에 알아 둘 네 가지
+
+### 실행은 따로 준비해야 해요
+
+매퍼는 타입만 다뤄요. `declaration`을 켜니 선언 파일은 나왔지만 `.toml`을 대신할 자바스크립트는 나오지 않았어요. 문서에도 그렇게 적혀 있어요. 검사를 통과한 코드를 `node dist/main.js`로 돌리니 `ERR_MODULE_NOT_FOUND`로 멈췄어요. 번들러 플러그인이나 로더가 따로 있어야 해요. 자바스크립트도 만들어 달라는 [요청](https://github.com/microsoft/TypeScript/issues/66042)은 아직 열려 있어요.
+
+### 남이 만든 프로그램을 돌리는 일이에요
+
+`tsconfig.json`에 적는 것만으로는 켜지지 않고, 명령에 `--runExternalCode`를 붙여야 해요. 매퍼는 사실상 아무 일이나 할 수 있는 실행 파일이라서예요. 만든 사람은 [PR 댓글](https://github.com/microsoft/typescript-go/pull/4712#issuecomment-5333849939)에서 이 조건은 물러설 수 없다며, `tsc`가 이렇게 바뀐 것을 가장 먼저 놓칠 사용자로 AI 에이전트를 꼽았어요. 설치 스크립트가 도는 `npm install`은 막아 두고 `tsc`는 안전하다며 허용해 둔 경우예요. 에이전트에게 `tsc`를 허락해 뒀다면 이 옵션이 붙은 명령까지 통과하는지 보세요.
+
+VS Code에서는 폴더를 신뢰해야 돌아가지만, 매퍼 [설정](https://github.com/microsoft/TypeScript/blob/v7.1.2/packages/vscode-typescript/package.json)은 처음부터 켜져 있어요. 낯선 저장소라면 신뢰 단추를 누르기 전에 `tsconfig.json`의 `contentMappers`를 살펴보세요.
+
+### 문구 파일이 깨지면 다른 타입 오류가 숨어요
+
+`.toml`의 따옴표를 하나 닫지 않았더니 그 오류만 나오고, 관계없는 `unrelated.ts`의 타입 오류는 사라졌어요. TypeScript가 매퍼의 오류를 문법 오류로 다루기 때문이에요. 다른 파일까지 가려진다는 것은 문서가 링크한 [이슈](https://github.com/microsoft/TypeScript/issues/65462)에 적혀 있고, 만든 사람은 [일부러 그렇게 했다](https://github.com/microsoft/TypeScript/issues/65462#issuecomment-6866042277)고 답했어요. 오류가 하나만 보인다고 하나만 남은 것은 아니에요.
+
+### 정식인 것과 시험판이 섞여 있어요
+
+`tsc`의 매퍼 기능은 정식판에 들어 있지만, VS Code의 매퍼 설정에는 실험 기능 표시가 붙어 있어요. 12월 26일 현재 Vue 매퍼는 4.0.0의 시험판이고 Astro, Svelte, MDX, Ember 매퍼는 1.0 전이에요. CSS Modules 매퍼는 1.0.1이고요.
+
+문서가 실제와 다른 곳도 있었어요. [소개 문서](https://www.typescriptlang.org/docs/handbook/content-mappers/introduction.html)는 `--runExternalCode`가 없으면 매퍼를 무시한다고 하는데, 7.1.2로 돌리니 `TS18068` 오류로 멈췄어요. `tsconfig.json`을 바꿀 때 CI의 명령도 함께 고치세요.
+
+## 빈 폴더에서 따라 해 보기
+
+```bash
+mkdir toml-types && cd toml-types
+npm init -y
+npm pkg set type=module
+npm install -D typescript@7.1.2
+mkdir mapper src
+```
+
+`mapper/package.json`에는 어떤 확장자를 맡고 무엇을 실행할지 적어요.
+
+```json
+{
+  "name": "my-toml-mapper",
+  "version": "0.1.0",
+  "type": "module",
+  "typescript": {
+    "contentMapper": { "exec": ["node", "./mapper.js"], "extensions": [".toml"] }
+  }
+}
+```
+
+매퍼 코드는 의존성 없는 파일 하나예요. [mapper.js](/files/ts-mapper/mapper.js)를 내려받아 `mapper` 폴더에 넣으세요. `.toml`에서 구역 이름과 문구를 찾아 가상 코드로 옮기고, `tsc`와 표준 입출력으로 묻고 답해요. 이것도 남이 만든 실행 파일이니 돌리기 전에 읽어 보세요. 위치 짝은 이 부분이 남겨요.
+
+```js
+// 원본에서 그대로 옮긴 글자만 위치 짝을 남긴다
+const copy = (piece, at) => {
+  mappings.push([text.length, piece.length, at, piece.length, VERBATIM]);
+  text += piece;
+};
+```
+
+배열은 차례로 가상 코드의 시작과 길이, 원본의 시작과 길이, 짝의 종류예요. 맨 앞의 문구 네 줄을 `src/messages.toml`로 저장하고, `tsconfig.json`과 `src/main.ts`를 만들어요.
+
+```json
+{
+  "compilerOptions": { "noEmit": true, "strict": true, "module": "nodenext", "types": [] },
+  "include": ["src"],
+  "contentMappers": [{ "package": "my-toml-mapper" }]
+}
+```
+
+```ts
+import messages from "./messages.toml";
+
+console.log(messages.cart.emtpy);
+```
+
+매퍼를 깔고 검사하면 앞에서 본 오류가 나와요.
+
+```bash
+npm install -D ./mapper
+npx tsc --runExternalCode
+```
+
+`mapper.js`의 `"utf-16"`을 `"utf-8"`로 바꾸고 다시 돌리면 `TS18069`로 거절돼요. 주석과 문구를 모두 알파벳으로 바꾸면 같은 잘못을 안고도 멀쩡히 돌아가고요.
+
+이 매퍼는 TOML의 일부만 읽고 모르는 줄은 건너뛰니 실험에만 쓰세요. `incremental`을 켜거나 `tsc -b`로 빌드하는 프로젝트라면 매퍼를 고칠 때 `version`도 올리세요. 코드만 망가뜨리고 다시 돌리니 예전 결과로 통과했어요.
+
+## 문구 파일에는 쓰고 싶고, 화면 파일은 기다릴래요
+
+이 기능에서 제가 가장 좋게 본 것은 새 문법도 속도도 아니고, 사람이 잊을 일이 하나 줄어든다는 점이에요. 파일을 고친 뒤 스크립트를 한 번 더 돌려야 하는 규칙은 언젠가 누군가 잊어요.
+
+그래서 저라면 문구나 설정처럼 **구조가 단순하고 내가 직접 고치는 파일**부터 써 보겠어요. 매퍼도 직접 만들거나 끝까지 읽을 수 있는 크기로 두고요. Vue나 Svelte 같은 화면 파일은 매퍼가 정식으로 나올 때까지 쓰던 검사 도구를 그대로 두는 편이 나아 보여요.
+
+매퍼를 고를 때는 기능 목록보다 먼저 한글이 든 파일을 하나 넣고 일부러 틀려 보세요. 줄 번호가 맞으면 그때 믿어도 늦지 않아요.
+
+## 어떻게 확인했나요
+
+- macOS 26.5.2, 인텔 i9-9880H, Node 25.8.0, TypeScript 7.1.2에서 돌렸어요.
+- VS Code 화면은 직접 눌러 보지 않았어요. 언어 서버에 스크립트로 물어 "정의로 이동"이 맞는 줄로 가는 것만 봤어요.
+- Vue, Astro 같은 남의 매퍼와 `--watch`는 돌려 보지 않았어요. 단위를 착각한 매퍼가 실제로 있는지도 찾아보지 않았어요.
+
+## 확인한 자료
+
+본문에 링크한 것까지 모두 2026년 12월 26일에 열어 봤어요.
+
+- 만든 과정: [콘텐츠 매퍼 PR #4712](https://github.com/microsoft/typescript-go/pull/4712)
+- 매퍼 패키지의 판 번호: npm의 [Vue](https://www.npmjs.com/package/@vue/content-mapper), [Astro](https://www.npmjs.com/package/@astrojs/ts-content-mapper), [Svelte](https://www.npmjs.com/package/@sveltejs/ts-content-mapper), [MDX](https://www.npmjs.com/package/@mdx-js/content-mapper), [Ember](https://www.npmjs.com/package/ember-content-mapper), [CSS Modules](https://www.npmjs.com/package/css-modules-content-mapper)
+
+남이 만든 코드를 돌리기 전에 볼 것은 [AI 에이전트 스킬 글](/blog/agent-skill-safety-checklist)에도 적어 뒀어요. 여러분 프로젝트에는 타입 없이 불러오는 파일이 몇 개나 있나요?

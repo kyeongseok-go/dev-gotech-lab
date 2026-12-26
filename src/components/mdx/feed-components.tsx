@@ -11,6 +11,8 @@ import { SIGN_IN } from "@/lib/nomodem";
 import { clipScene } from "@/lib/shorts-clips";
 import { SCENES, trialRows, TRIALS } from "@/lib/skill-effect";
 import { FILMS, STAGES, TIME_CAVEAT, TIME_SUMMARY, inMinutes, minutes, totalMinutes } from "@/lib/shorts-time";
+import { PATH_COLUMNS, PATH_NOTE, pathRow, PATHS } from "@/lib/ts-mapper-path";
+import { TRIALS as UNIT_TRIALS, UNITS_COLUMNS, UNITS_NOTE, unitsRow } from "@/lib/ts-mapper-units";
 import { explainRipple, PLACE_WORDS, RECOVERIES, RECOVERY_NOTE, RIPPLE_NOTE, rippleScene, UV_VERSIONS, WAYS } from "@/lib/uv-ripple";
 import { PACKAGES, SHELF_COLUMNS, SHELF_NOTE, shelfRow } from "@/lib/uv-shelf";
 
@@ -41,6 +43,30 @@ function FeedFlowSteps({ title, actors, steps }: ComponentProps<typeof FlowSteps
           </li>
         ))}
       </ol>
+    </>
+  );
+}
+
+function FeedErrorPath() {
+  return (
+    <>
+      <p><strong>위치 짝에 따라 tsc가 적은 자리</strong> 원본 10행에 있는 같은 잘못을 네 가지로 돌렸어요. {PATH_NOTE}</p>
+      <table>
+        <thead><tr>{PATH_COLUMNS.map((name) => <th key={name}>{name}</th>)}</tr></thead>
+        <tbody>{PATHS.map((path) => <tr key={path.id}>{pathRow(path).map((cell, i) => <td key={PATH_COLUMNS[i]}>{cell}</td>)}</tr>)}</tbody>
+      </table>
+    </>
+  );
+}
+
+function FeedUnitBoard() {
+  return (
+    <>
+      <p><strong>글자 세는 단위를 착각한 열두 가지 결과</strong> {UNITS_NOTE}</p>
+      <table>
+        <thead><tr>{UNITS_COLUMNS.map((name) => <th key={name}>{name}</th>)}</tr></thead>
+        <tbody>{UNIT_TRIALS.map((trial) => <tr key={trial.key}>{unitsRow(trial).map((cell, i) => <td key={UNITS_COLUMNS[i]}>{cell}</td>)}</tr>)}</tbody>
+      </table>
     </>
   );
 }
@@ -226,6 +252,8 @@ export function feedComponents(postUrl: string) {
   return {
     Callout: FeedCallout,
     FlowSteps: FeedFlowSteps,
+    ErrorPath: FeedErrorPath,
+    UnitBoard: FeedUnitBoard,
     ClipPair: FeedClipPair,
     MakingTime: FeedMakingTime,
     SkillTrials: FeedSkillTrials,
