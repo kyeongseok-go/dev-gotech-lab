@@ -72,7 +72,7 @@ function readOptions() {
   const { values } = parseArgs({
     options: {
       root: { type: "string", default: "." },
-      base: { type: "string", default: "https://dev-gotech-lab.kugll9606.workers.dev" },
+      base: { type: "string", default: "https://gotech.blog" },
       path: { type: "string", multiple: true, default: [] },
       attempts: { type: "string", default: "6" },
       wait: { type: "string", default: "20" },

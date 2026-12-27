@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { feedComponents } from "@/components/mdx/feed-components";
 import { getMdxModule } from "@/generated/mdx/registry";
 import { getPublishedBlogs } from "@/lib/content";
-import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/constants";
+import { FEED_ID_ORIGIN, SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/constants";
 import { CARD_NEWS_DATA } from "@/app/card-news/page";
 import { toCardView } from "@/lib/card-news";
 import { toFeedHtml } from "@/lib/feed-html";
@@ -53,7 +53,7 @@ export async function GET() {
       return `    <item>
       <title>${escapeXml(post.title)}</title>
       <link>${link}</link>
-      <guid isPermaLink="true">${link}</guid>
+      <guid isPermaLink="false">${FEED_ID_ORIGIN}/blog/${post.slug}</guid>
       <pubDate>${pubDate}</pubDate>${
         post.description
           ? `\n      <description>${escapeXml(post.description)}</description>`
@@ -75,7 +75,7 @@ export async function GET() {
     return `    <item>
       <title>${escapeXml(`[카드뉴스] ${card.title}`)}</title>
       <link>${link}</link>
-      <guid isPermaLink="true">${link}</guid>
+      <guid isPermaLink="false">${FEED_ID_ORIGIN}/card-news/${card.id}</guid>
       <pubDate>${new Date(card.created_at).toUTCString()}</pubDate>
       <description>${escapeXml(`${card.points.length > 0 ? "요약" : "원문 발췌"}: ${card.excerpt}${source}`)}</description>
       <category>카드뉴스</category>

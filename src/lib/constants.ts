@@ -1,6 +1,15 @@
-/** 운영 주소 — canonical·사이트맵·RSS·JSON-LD·공유 링크가 모두 이 값을 쓴다. 도메인 확정 시 이 값만 변경.
- *  (이전 기본값 gotech-lab.pages.dev 는 DNS 가 없는 주소라 공유 링크·사이트맵이 죽은 링크였다) */
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://dev-gotech-lab.kugll9606.workers.dev";
+/** 운영 주소 — canonical·사이트맵·RSS·JSON-LD·공유 링크가 모두 이 값을 쓴다. 2026-12-27 에 workers.dev 에서 옮겼다 */
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://gotech.blog";
+/** 옮기기 전 주소. 이미 퍼진 링크가 있어 끄지 않고 새 주소로 넘긴다(next.config.ts) */
+const FIRST_HOST = "dev-gotech-lab.kugll9606.workers.dev";
+export const OLD_HOSTS = [FIRST_HOST, "www.gotech.blog"] as const;
+/** 옛 주소로 온 요청을 새 주소의 같은 쪽으로 넘기는 규칙. Worker 로 묶은 판은 첫 화면에서 빈 :path* 를 지우지 못해 "/:path*" 라는 없는 곳으로 보내므로 "/" 를 따로, 먼저 둔다 */
+export const oldHostRedirects = () =>
+  OLD_HOSTS.flatMap((value) =>
+    ["/", "/:path*"].map((source) => ({ source, has: [{ type: "host" as const, value }], destination: `${SITE_URL}${source}`, permanent: true as const })),
+  );
+/** RSS 고유 번호의 앞부분. 읽는 프로그램은 이 번호로 새 글을 가리므로, 주소를 옮겨도 바꾸지 않는다 */
+export const FEED_ID_ORIGIN = `https://${FIRST_HOST}`;
 export const SITE_NAME = "GoTechy";
 export const SITE_TAGLINE = "Go Build the Technology, more easy.";
 /** 검색 결과의 홈 제목. 화면의 큰 제목(home-hero.tsx)과는 따로다 */
