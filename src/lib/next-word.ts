@@ -27,7 +27,7 @@ export const TREE: readonly WordNode[] = [
   },
   { word: "햇살이", weight: 2, next: [{ word: "들어왔어요.", weight: 5 }, { word: "비쳤어요.", weight: 4 }, { word: "반가웠어요.", weight: 1 }] },
   { word: "국을", weight: 2, next: [{ word: "끓였어요.", weight: 6 }, { word: "먹었어요.", weight: 4 }] },
-  { word: "이불", weight: 1, next: [{ word: "속에서", weight: 9, next: [{ word: "나오기 싫었어요.", weight: 7 }, { word: "뒹굴었어요.", weight: 3 }] }] },
+  { word: "이불", weight: 1, next: [{ word: "속에서", weight: 10, next: [{ word: "나오기 싫었어요.", weight: 7 }, { word: "뒹굴었어요.", weight: 3 }] }] },
 ];
 
 /** 길을 따라가며 지나온 낱말들 */

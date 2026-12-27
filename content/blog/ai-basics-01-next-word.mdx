@@ -24,7 +24,7 @@ draft: false
 
 <NextWordLab />
 
-같은 "오늘 아침에 따뜻한"에서 시작했는데 누를 때마다 다른 문장이 나오죠. 이 글에서 가져갈 것은 이것 하나예요.
+같은 "오늘 아침에 따뜻한"에서 시작했는데 누를 때마다 문장이 달라질 수 있죠. 같은 문장이 또 나오기도 하지만 늘 같지는 않아요. 이 글에서 가져갈 것은 이것 하나예요.
 
 이 글은 AI를 처음 쓰는 분을 위한 연재 "AI 알고 쓰기"의 첫 글이에요. 연재 전체의 지도는 글 끝에 있어요. 내용은 AI를 만든 회사의 공개 문서와 미국 법원의 결정문, 논문을 읽고 썼어요.
 
@@ -42,9 +42,9 @@ draft: false
 
 찾아오는 것과 이어 쓰는 것이 뭐가 그리 다를까요? 실제로 있었던 일이 하나 있어요.
 
-2023년 미국 뉴욕의 한 변호사가 항공사를 상대로 한 소송에서 ChatGPT에 판례를 물었어요. 그리고 받은 판례를 법원에 냈어요. 그런데 그 가운데 여섯 건은 세상에 없는 판결이었어요. 모델이 판결문처럼 보이는 글을 이어 쓴 것이었어요.
+2023년 미국 뉴욕의 한 변호사가 항공사를 상대로 한 소송에서 ChatGPT에 판례를 물었어요. 그렇게 받은 판례가 동료 변호사의 이름으로 법원에 들어갔어요. 그런데 그 가운데 여섯 건은 세상에 없는 판결이었어요. 모델이 판결문처럼 보이는 글을 이어 쓴 것이었어요.
 
-법원이 2023년 6월 22일에 낸 [제재 결정문](https://storage.courtlistener.com/recap/gov.uscourts.nysd.575368/gov.uscourts.nysd.575368.54.0_4.pdf)에 변호사의 말이 남아 있어요. ChatGPT를 대단히 뛰어난 검색엔진 같은 것이라고 잘못 생각했다고 했어요(15~16쪽). 판례가 검색되지 않았을 때도 ChatGPT가 어딘가에서 찾아낸 것이라 여겼고, 지어낸 것일 수 있다고는 생각하지 못했다고 했어요(6쪽). 법원은 두 변호사와 법률사무소에 5,000달러를 내라고 명령했어요(34쪽).
+법원이 2023년 6월 22일에 낸 [제재 결정문](https://storage.courtlistener.com/recap/gov.uscourts.nysd.575368/gov.uscourts.nysd.575368.54.0_4.pdf)에 변호사의 말이 남아 있어요. ChatGPT를 대단히 뛰어난 검색엔진 같은 것이라고 잘못 생각했다고 했어요(15~16쪽). 판례가 검색되지 않았을 때도 ChatGPT가 어딘가에서 찾아낸 것이라 여겼고, 지어낸 것일 수 있다고는 생각하지 못했다고 했어요(6쪽). 법원은 두 변호사와 법률사무소가 함께 5,000달러를 내라고 명령했어요(34쪽).
 
 이 결정문에서 눈여겨볼 곳은 첫 쪽이에요. 법원은 믿을 만한 AI 도구의 도움을 받는 것 자체는 잘못이 아니라고 먼저 적었어요. 문제 삼은 것은 낸 서류가 맞는지 확인할 책임을 다하지 않은 것, 판례가 있느냐는 물음을 받고도 가짜 판결을 계속 내세운 것이었어요.
 
@@ -54,7 +54,7 @@ draft: false
 
 원리를 알면 평소에 고개를 갸웃했던 일들이 풀려요.
 
-첫째, 같은 질문에도 답이 달라져요. 위 도판에서 주사위를 굴릴 때마다 다른 낱말이 뽑혔죠. 실제 모델도 낱말을 고를 때 무작위가 조금 섞여요. Anthropic의 용어집은 이 무작위의 정도를 조절하는 값을 온도(temperature)라고 부르고, 값이 높을수록 다양한 표현이 나온다고 설명해요. 개발자가 이 값을 0으로 맞춰도 결과가 완전히 똑같지는 않을 수 있다고도 적었어요.
+첫째, 같은 질문에도 답이 달라져요. 위 도판에서 주사위를 굴리면 같은 자리에서도 다른 낱말이 뽑히곤 했죠. 실제 모델도 그래요. OpenAI는 같은 도움말에서, 문장을 잇는 그럴듯한 길이 여럿이라 모델의 답에는 본래 무작위가 섞이고, 그래서 같은 질문에도 답이 달라질 수 있다고 적었어요. Anthropic의 용어집은 이 무작위의 정도를 조절하는 값을 온도(temperature)라고 부르고, 값이 높을수록 다양한 표현이 나온다고 설명해요. 개발자가 이 값을 0으로 맞춰도 결과가 완전히 똑같지는 않을 수 있다고도 적었어요.
 
 <TryIt title="같은 질문을 세 번 해 보기">
 
@@ -65,7 +65,7 @@ draft: false
 3. 새 대화를 두 번 더 열어 똑같이 보내요.
 4. 받은 세 문장을 나란히 놓고 견줘 보세요.
 
-어딘가에 적힌 답을 찾아오는 것이라면 세 문장은 글자 하나까지 같아야 해요. 서로 다르다면 그때그때 이어 썼다는 뜻이에요. 드물게 세 문장이 똑같이 나올 수도 있어요. 짧은 질문일수록 그래요. 그럴 때는 "가을 하늘로 짧은 시를 써 줘."처럼 조금 긴 답이 나올 질문으로 바꿔 보세요.
+어딘가에 적힌 답 하나를 찾아오는 것이라면 세 문장이 같을 거예요. 서로 다르다면 그때그때 새로 썼다고 보는 편이 자연스러워요. 세 문장이 똑같이 나올 수도 있어요. 그럴 때는 "가을 하늘로 짧은 시를 써 줘."처럼 조금 긴 답이 나올 질문으로 바꿔 보세요.
 
 쓰는 앱이 없으면 위 도판에서 "다시 뽑기"를 세 번 눌러 보세요. 아래에 문장이 차례로 쌓여요. 막대가 긴 낱말이 자주 뽑히니 같은 문장이 두 번 나올 수도 있어요.
 
@@ -79,7 +79,7 @@ draft: false
 
 "제가 쓰는 앱은 인터넷을 찾아보고 답하던데요?" 맞아요. 요즘 앱에는 검색 기능이 붙어 있어요. OpenAI의 [검색 도움말](https://help.openai.com/en/articles/9237897-chatgpt-search)은 최신 정보가 있으면 좋을 질문에는 ChatGPT가 스스로 웹을 검색할 수 있다고 적어요.
 
-그렇다고 답을 쓰는 방식이 바뀌는 것은 아니에요. Anthropic이 개발자에게 [웹 검색 기능을 설명한 문서](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool)에 순서가 나와요. 모델이 검색할지 정하고, 검색 결과를 모델이 건네받고, 마지막에 모델이 출처를 붙인 답을 써요. 찾는 일은 앱에 붙은 검색 기능이 하고, 답은 건네받은 글을 읽은 모델이 이어 쓰는 거예요.
+그렇다고 답을 쓰는 방식이 바뀌는 것은 아니에요. Anthropic이 개발자에게 [웹 검색 기능을 설명한 문서](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool)에 순서가 나와요. 모델이 검색할지 정하고, 검색 결과를 모델이 건네받고, 마지막에 모델이 출처를 붙인 답을 써요. 이 문서대로라면 언제 검색할지는 모델이 정하고, 실제로 웹을 찾아오는 일은 모델 바깥의 검색 기능이 맡아요. 답은 건네받은 글을 읽은 모델이 이어 써요. Claude의 경우를 적은 문서이고, 다른 회사 앱의 속까지 확인하지는 못했어요.
 
 그러니 "모델은 혼자서 찾아오지 않는다"와 "앱은 검색도 한다"는 둘 다 맞는 말이에요. 검색이 붙으면 다 맞느냐 하면 그렇지도 않아요. OpenAI의 검색 도움말도 검색 결과와 인용이 불완전하거나 오래됐거나 틀릴 수 있으니 출처를 열어 확인하라고 적었어요. 검색 이야기는 다섯째 글에서 자세히 할게요.
 
@@ -87,7 +87,7 @@ draft: false
 
 여기까지 읽으면 "그럼 그저 다음 낱말이나 찍는 기계네" 하고 얕보게 될 수 있어요. 저는 그 생각도 틀렸다고 봐요.
 
-Anthropic이 2025년 3월에 낸 [연구 글](https://www.anthropic.com/research/tracing-thoughts-language-model)이 있어요. 모델에게 운율이 맞는 두 줄짜리 시를 쓰게 하고 모델의 속을 들여다봤어요. 연구자들은 모델이 한 낱말씩 쓰다가 줄 끝에 가서야 운율에 맞는 말을 고를 것이라 짐작했어요. 그런데 모델은 둘째 줄을 시작하기 전에 줄 끝에 올 낱말의 후보를 먼저 떠올려 두고, 거기에 닿도록 문장을 썼어요. 연구 글은 모델이 한 번에 한 낱말씩 내놓도록 훈련됐지만 그러기 위해 훨씬 멀리 내다보며 생각할 수 있다는 강한 증거라고 적었어요.
+Anthropic이 2025년 3월에 낸 [연구 글](https://www.anthropic.com/research/tracing-thoughts-language-model)이 있어요. 자기 회사 모델 하나(Claude 3.5 Haiku)에게 운율이 맞는 시의 둘째 줄을 쓰게 하고 속을 들여다봤어요. 연구자들은 모델이 한 낱말씩 쓰다가 줄 끝에 가서야 운율에 맞는 말을 고를 것이라 짐작했어요. 그런데 모델은 둘째 줄을 시작하기 전에 줄 끝에 올 낱말의 후보를 먼저 떠올려 두고, 거기에 닿도록 문장을 썼어요. 연구 글은 모델이 한 번에 한 낱말씩 내놓도록 훈련됐지만 그러기 위해 훨씬 멀리 내다보며 생각할 수 있다는 강한 증거라고 적었어요.
 
 한 낱말씩 쓴다는 것은 겉으로 드러나는 방식이에요. 그 한 낱말을 잘 고르려면 문법도, 글의 흐름도, 세상일도 꽤 알아야 해요. 그래서 번역도 하고 요약도 하고 글도 고쳐 줘요. 얕볼 것도 아니고 무엇이든 아는 존재로 믿을 것도 아니에요. 글을 아주 잘 이어 쓰는 도구이고, 그래서 사실인지는 따로 확인해야 하는 도구예요. 저는 이렇게 알고 쓰는 것이 가장 덜 속고 가장 잘 쓰는 길이라고 생각해요.
 
@@ -109,7 +109,7 @@ Anthropic이 2025년 3월에 낸 [연구 글](https://www.anthropic.com/research
 
 모두 2026년 12월 28일에 원문을 열어 읽었어요. 본문에는 우리말로 풀어 적었고, 기댄 원문 문장은 여기에 그대로 옮겨요.
 
-- OpenAI 도움말 [How ChatGPT and our foundation models are developed](https://help.openai.com/en/articles/7842364-how-chatgpt-and-our-language-models-are-developed): "predict the next most likely word when generating a response, one word at a time", "The model does not retain copies of the sentences, images, or audio it processes during training."
+- OpenAI 도움말 [How ChatGPT and our foundation models are developed](https://help.openai.com/en/articles/7842364-how-chatgpt-and-our-language-models-are-developed): "predict the next most likely word when generating a response, one word at a time", "The model does not retain copies of the sentences, images, or audio it processes during training.", "there is an inherent element of randomness in how the model responds. As a result, the same question may yield different answers across different queries."
 - Anthropic [용어집](https://platform.claude.com/docs/en/about-claude/glossary)의 Pretraining, LLM, Temperature, Tokens 항목: "pretrained to predict the next word, given the previous context of text in the document", "Even with temperature set to 0, the results will not be fully deterministic"
 - Mata v. Avianca, 뉴욕 남부 연방지방법원 [제재 결정문](https://storage.courtlistener.com/recap/gov.uscourts.nysd.575368/gov.uscourts.nysd.575368.54.0_4.pdf)(2023년 6월 22일, 43쪽): 1쪽의 AI 도구에 대한 판단, 6쪽과 15~16쪽의 변호사 진술("I falsely assumed was like a super search engine called ChatGPT"), 15쪽의 존재하지 않는 판결 여섯 건, 34쪽의 제재 내용
 - Schneller 외, [Behind the screen: laypersons' mental models about ChatGPT](https://www.frontiersin.org/journals/computer-science/articles/10.3389/fcomp.2026.1915035/full), Frontiers in Computer Science(2026년 9월 7일): 2024년 11~12월에 21명을 면담했고, 3.3절의 아홉 명 묶음이 "Input → Search in database → Output"으로 요약돼요
