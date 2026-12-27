@@ -218,7 +218,8 @@ export function startEngine(o: EngineOptions): Engine {
     } else wake();
   });
   resize.observe(canvas);
-  const sight = new IntersectionObserver(([entry]) => {
+  const sight = new IntersectionObserver((entries) => {
+    const entry = entries[entries.length - 1];
     isVisible = entry.isIntersecting;
     if (entry.intersectionRatio > 0.3 && assembledAt === "waiting") assembledAt = performance.now();
     wake();

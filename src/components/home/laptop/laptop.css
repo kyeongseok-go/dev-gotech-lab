@@ -1,0 +1,283 @@
+/* 홈 첫 장면(뜯어보는 노트북)
+   기본은 위에서 아래로 읽는 정지 그림이다. 움직임을 줄이지 않았고 자바스크립트가 켜진 창에서만
+   .lap 이 긴 스크롤이 되고 무대가 화면에 붙는다. 조건은 use-story.ts 의 MOVING 과 같아야 한다. */
+/* 첫 장면만 화면 끝까지 쓰고, 그 아래 절은 모두 가운데 단에 놓인다 */
+.home-main {
+	display: grid;
+	grid-template-columns: minmax(var(--gutter), 1fr) minmax(0, calc(84rem - 2 * var(--gutter))) minmax(var(--gutter), 1fr);
+}
+.home-main > * { grid-column: 2; min-width: 0; }
+.home-main > .lap { grid-column: 1 / -1; }
+
+.lap {
+	/* 층 바탕색. 물건을 비추는 무대색이라 두 테마가 같고, 첫 장면과 끝 장면은 사이트 바탕을 쓴다 */
+	--lap-hot: #F2693C;
+	--lap-0: #101116;
+	--lap-1: #EAE5D8;
+	--lap-2: #06251F;
+	--lap-3: #23207A;
+	--lap-4: #F2693C;
+	--lap-ink: #14130F;
+	--lap-chalk: #F1EFE8;
+
+	--lap-bg: var(--do-page);
+	--lap-fg: var(--do-on-surface);
+	--lap-on: var(--do-page);
+	--lap-pad: max(var(--gutter), calc((100% - 84rem) / 2 + var(--gutter)));
+	/* 첫 화면의 높이. 낮은 창에서도 글이 다음 띠로 넘치지 않게 한다 */
+	--lap-h: max(100svh, 33rem);
+	/* 3D 카메라가 쓰는 길이 단위. engine.ts 의 fit 과 같은 식이라 정지 그림이 3D 와 겹쳐진다 */
+	--lap-unit: min(var(--lap-h), calc(100vw / 1.45));
+	position: relative;
+}
+.lap-stage {
+	position: relative;
+	padding-top: var(--lap-h);
+	background: var(--lap-bg);
+	color: var(--lap-fg);
+}
+.lap-canvas, .lap-wires, .lap-veil, .lap-live-only, .lap-hint { display: none; }
+
+/* ── 첫 화면 ── */
+.lap-poster {
+	position: absolute;
+	left: 70%;
+	top: calc(var(--lap-h) * 0.52);
+	width: calc(var(--lap-unit) * 1.3);
+	translate: -50% -50%;
+	pointer-events: none;
+}
+.lap-poster img { display: block; width: 100%; height: auto; }
+.lap-hero {
+	position: absolute;
+	inset: 0 var(--lap-pad) auto;
+	min-height: var(--lap-h);
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	align-items: flex-start;
+	gap: 1.75rem;
+	padding: 6rem 0 clamp(5.5rem, 13svh, 8.5rem);
+	pointer-events: none;
+}
+.lap-hero > * { pointer-events: auto; }
+.lap-hero h1 { font-size: clamp(2.75rem, min(5.5vw, 10.5svh), 5.25rem); }
+.lap-hero .lead-rule { max-width: min(27rem, 36vw); }
+.lap-rail {
+	position: absolute;
+	inset: calc(var(--lap-h) - 4rem) var(--lap-pad) auto;
+	margin-inline: -0.75rem;
+	z-index: 5;
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+}
+.lap-rail a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0 0.75rem;
+	border-radius: 0.375rem;
+	font-size: 15px;
+	font-weight: 650;
+	white-space: nowrap;
+}
+.lap-rail a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.lap-rail a[aria-current] { background: var(--lap-fg); color: var(--lap-on); }
+.lap-skip { margin-left: auto; }
+
+/* ── 층 설명 ── */
+.lap-panel, .lap-open {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+	align-items: center;
+	gap: clamp(1.5rem, 5vw, 5rem);
+	padding: clamp(3.5rem, 8vw, 7rem) var(--lap-pad);
+	background: var(--lap-bg);
+	color: var(--lap-fg);
+	scroll-margin-top: 4rem;
+}
+.lap-panel h2 { font-size: clamp(2.1rem, min(3.9vw, 7svh), 4.1rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1.12; }
+.lap-panel h2:focus { outline: none; }
+.lap-panel h2:focus-visible { outline: 3px solid currentColor; outline-offset: 6px; }
+.lap-panel[data-layer="0"] { --lap-bg: var(--lap-0); --lap-fg: var(--lap-chalk); --lap-on: var(--lap-ink); }
+.lap-panel[data-layer="1"] { --lap-bg: var(--lap-1); --lap-fg: var(--lap-ink); --lap-on: var(--lap-chalk); }
+.lap-panel[data-layer="2"] { --lap-bg: var(--lap-2); --lap-fg: var(--lap-chalk); --lap-on: var(--lap-ink); }
+.lap-panel[data-layer="3"] { --lap-bg: var(--lap-3); --lap-fg: var(--lap-chalk); --lap-on: var(--lap-ink); }
+.lap-panel[data-layer="4"], .lap-open { --lap-bg: var(--lap-4); --lap-fg: var(--lap-ink); --lap-on: var(--lap-chalk); }
+.lap-lead { margin-top: 1rem; max-width: 30em; font-size: clamp(1rem, 1.15vw, 1.15rem); line-height: 1.7; text-wrap: pretty; }
+.lap-keys { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.4rem; }
+.lap-keys button {
+	min-height: 44px;
+	padding: 0.4rem 0.95rem;
+	border: 1.5px solid currentColor;
+	border-bottom-width: 4px;
+	border-radius: 0.4375rem;
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1.3;
+	text-align: left;
+	cursor: pointer;
+	transition: translate var(--dur-fast) var(--ease-out-expo);
+}
+.lap-keys button:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.lap-keys button:active { translate: 0 2px; }
+.lap-keys button[aria-pressed="true"] { background: var(--lap-fg); border-color: var(--lap-fg); color: var(--lap-on); translate: 0 2px; }
+.lap-keys[data-kind="big"] button { padding: 0.55rem 1.4rem; font-size: 1.35rem; }
+.lap-keys[data-kind="tall"] { flex-direction: column; align-items: flex-start; }
+.lap-out { margin-top: 1.3rem; min-height: 6.6rem; max-width: 31rem; }
+.lap-out strong { display: block; font-size: clamp(1.2rem, 1.6vw, 1.5rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.35; }
+.lap-out p { margin-top: 0.35rem; font-size: 1.0625rem; line-height: 1.65; text-wrap: pretty; }
+.lap-out a { text-decoration: underline; text-underline-offset: 4px; }
+.lap-title-link { display: inline-block; margin-top: 0.9rem; font-weight: 700; line-height: 1.5; }
+.lap-picks { margin-top: 1.3rem; border-top: 1.5px solid currentColor; }
+.lap-picks li {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	column-gap: 1rem;
+	align-items: baseline;
+	padding: 0.6rem 0;
+	border-bottom: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+	line-height: 1.45;
+}
+.lap-picks span { grid-column: 1 / -1; font-size: 15px; }
+.lap-picks strong { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+.lap-picks em { font-size: 15px; font-style: normal; font-weight: 650; }
+.lap-picks[data-kind="work"] li { grid-template-columns: 4.5em 1fr; }
+.lap-picks[data-kind="work"] span { grid-column: 1; }
+.lap-picks[data-kind="work"] strong { font-size: 1.0625rem; font-weight: 700; }
+.lap-btn {
+	display: inline-flex;
+	align-items: center;
+	min-height: 48px;
+	margin: 1.4rem 0.6rem 0 0;
+	padding: 0 1.4rem;
+	border-radius: 0.125rem;
+	background: var(--lap-fg);
+	color: var(--lap-on);
+	font-size: 16px;
+	font-weight: 650;
+	transition: translate var(--dur-normal) var(--ease-out-expo);
+}
+.lap-btn:hover { translate: 0 -3px; }
+.lap-btn[data-kind="ghost"] { background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; }
+.lap :is(a, button):focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.lap .lap-btn:focus-visible, .lap-keys button[aria-pressed="true"]:focus-visible, .lap-rail a[aria-current]:focus-visible { outline-color: var(--lap-fg); }
+.lap-still { display: block; width: 100%; height: auto; }
+/* 아래 층은 잘린 자리가 보이지 않게 옅어지고, 가까이 본 칩은 네 귀퉁이가 바탕에 묻힌다 */
+.lap-panel:is([data-layer="1"], [data-layer="3"]) .lap-still { mask-image: linear-gradient(#000 78%, transparent); }
+.lap-panel[data-layer="2"] .lap-still { mask-image: linear-gradient(90deg, transparent, #000 14% 88%, transparent), linear-gradient(transparent, #000 14% 84%, transparent); mask-composite: intersect; }
+.lap-still[data-card] { max-width: 34rem; justify-self: center; border-radius: 0.25rem; }
+
+/* ── 벌어진 모습과 마무리 ── */
+.lap-turn { font-size: clamp(2.3rem, 5.6vw, 6rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.14; }
+.lap-open { grid-template-areas: "art turn" "art parts"; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); row-gap: 2rem; }
+.lap-open .lap-turn { grid-area: turn; align-self: end; font-size: clamp(2.1rem, 3.9vw, 4.1rem); }
+.lap-open .lap-still { grid-area: art; }
+.lap-parts { grid-area: parts; align-self: start; }
+.lap-parts a { display: grid; grid-template-columns: 4.4em 1fr; column-gap: 0.6rem; align-items: baseline; padding: 0.5rem 0; line-height: 1.4; }
+.lap-parts b { font-size: 15px; font-weight: 650; }
+.lap-parts strong { font-size: clamp(1.15rem, 1.7vw, 1.75rem); font-weight: 800; letter-spacing: -0.02em; }
+.lap-parts a:hover strong { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
+.lap-end { padding: clamp(3.5rem, 8vw, 7rem) var(--lap-pad); }
+.lap-end p { font-size: clamp(2.1rem, 4.1vw, 3.9rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1.12; }
+
+@media (max-width: 820px) {
+	.lap { --lap-unit: min(var(--lap-h), calc(100vw / 0.576)); }
+	.lap-poster { left: 50%; top: calc(var(--lap-h) / 2 - 153px); width: calc(var(--lap-unit) * 0.576); }
+	.lap-hero .lead-rule { max-width: 31rem; }
+	.lap-hero { gap: 1.1rem; padding-bottom: 4.6rem; }
+	.lap-hero h1 { font-size: clamp(2.5rem, min(12vw, 6.6svh), 4.6rem); }
+	.lap-rail { gap: 0; inset-block-start: calc(var(--lap-h) - 3.4rem); margin-inline: -0.5rem; }
+	.lap-rail a { padding: 0 0.5rem; font-size: 14px; }
+	.lap-panel, .lap-open { grid-template-columns: minmax(0, 1fr); grid-template-areas: none; }
+	.lap-open > * { grid-area: auto !important; }
+	.lap-panel h2 { font-size: clamp(1.65rem, 7.4vw, 2.4rem); }
+	.lap-panel h2 br { display: none; }
+	.lap-still { max-width: 34rem; }
+}
+
+/* ── 움직이는 장면 ── */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) and ((orientation: portrait) or (min-height: 600px)) {
+	.lap:not([data-still]) {
+		--lap-h: 100svh;
+		height: 950vh;
+
+		.lap-stage { position: sticky; top: 0; height: 100svh; padding: 0; overflow: hidden; }
+		.lap-canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+		&[data-live] .lap-canvas { opacity: 1; }
+		&[data-live] .lap-poster { visibility: hidden; }
+		&[data-live] .lap-live-only { display: inline; }
+		.lap-still { display: none; }
+		.lap-open { --lap-fg: inherit; --lap-on: inherit; display: contents; color: inherit; }
+		.lap-wires { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+		.lap-wires polyline { fill: none; stroke: var(--lap-ink); stroke-width: 1.5; }
+		.lap-wires circle { fill: var(--lap-ink); }
+		.lap-veil {
+			display: block;
+			position: absolute;
+			inset: 0;
+			opacity: var(--lap-veil, 0);
+			pointer-events: none;
+			background: linear-gradient(90deg, var(--lap-2) 34%, transparent 58%);
+		}
+		.lap-hint { display: block; position: absolute; right: var(--lap-pad); bottom: 4.6rem; font-size: 15px; font-weight: 600; }
+		/* 첫 칠하기 전, 아직 차례가 아닌 글은 숨겨 둔다. 그 뒤로는 use-story 가 값을 쓴다 */
+		.lap-turn, .lap-parts li, .lap-panel, .lap-end { opacity: 0; visibility: hidden; }
+		.lap-turn, .lap-end { position: absolute; left: var(--lap-pad); top: 50%; translate: 0 -50%; padding: 0; pointer-events: none; }
+		.lap-turn { font-size: clamp(2.5rem, 5vw, 4.9rem); }
+		.lap-end .lap-btn { pointer-events: auto; }
+		.lap-parts { position: absolute; inset: 0; pointer-events: none; }
+		.lap-parts li { position: absolute; right: var(--lap-pad); width: min(27rem, 29vw); translate: 0 -50%; }
+		.lap-parts a { pointer-events: auto; color: var(--lap-ink); }
+		.lap-panel {
+			--lap-bg: inherit;
+			display: block;
+			position: absolute;
+			left: var(--lap-pad);
+			top: calc(50% + 0.5rem);
+			translate: 0 -50%;
+			width: min(31rem, 34.5vw);
+			padding: 0;
+			background: none;
+		}
+	}
+	/* 낮은 창에서는 고르는 법을 둘만 두어 머리말과 바로가기 사이에 들게 한다 */
+	@media (max-height: 760px) {
+		.lap:not([data-still]) :is(.lap-picks:not([data-kind]) li:nth-child(3), .lap-live-only) { display: none; }
+	}
+	@media (max-width: 820px) {
+		.lap:not([data-still]) {
+			height: 620vh;
+
+			.lap-hint { display: none; }
+			.lap-turn { top: 58%; translate: none; font-size: clamp(2.3rem, 10.5vw, 3.6rem); }
+			.lap-end { top: auto; bottom: 6rem; translate: none; }
+			.lap-veil { background: linear-gradient(0deg, var(--lap-2) 52%, transparent 66%); }
+			.lap-wires { display: none; }
+			.lap-parts { inset: auto var(--lap-pad) 4.2rem; }
+			.lap-parts li { position: static; width: auto; translate: none; }
+			.lap-parts a { padding: 0.3rem 0; }
+			.lap-panel { top: auto; bottom: 4.2rem; right: var(--lap-pad); width: auto; translate: none; }
+			/* 노트북 위로 글이 올라와도 읽히게 뒤에 같은 바탕을 옅게 깐다 */
+			.lap-panel::before {
+				content: "";
+				position: absolute;
+				z-index: -1;
+				inset: -2.6rem -50vw -4.2rem;
+				background: linear-gradient(transparent, var(--lap-bg) 2.4rem);
+			}
+			.lap-lead { margin-top: 0.45rem; line-height: 1.5; }
+			.lap-keys { gap: 0.4rem; margin-top: 0.8rem; }
+			.lap-keys button { padding: 0.3rem 0.75rem; font-size: 15px; }
+			.lap-keys[data-kind="big"] button { font-size: 1.15rem; }
+			.lap-out { min-height: 5.4rem; margin-top: 0.8rem; }
+			.lap-out p { font-size: 1rem; line-height: 1.5; }
+			.lap-picks { margin-top: 0.8rem; }
+			.lap-picks li { padding: 0.35rem 0; }
+			.lap-picks strong { font-size: 1.05rem; }
+			.lap-picks span { font-size: 14px; }
+			.lap-btn { margin-top: 0.8rem; min-height: 46px; }
+		}
+	}
+}
