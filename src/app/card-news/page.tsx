@@ -16,6 +16,24 @@ export const metadata: Metadata = pageMetadata({
 export const CARD_NEWS_DATA: CardNewsItem[] = [
 /* TECH-NEWS-PIPELINE-DATA:START */
   {
+    id: 260,
+    slug: "anthropics-shadow-company-of-ai-agents",
+    title: "Anthropic, AI 에이전트 '그림자 회사'",
+    summary: "Anthropic의 Samuel Marks는 동료가 코드를 읽거나 쓰는 모습을 몇 달째 못 봤다고 밝혔다. 에이전트끼리 주고받는 하루 메시지 수가 Reddit의 하루 댓글 수보다 많다고 Marks는 말했다. 에이전트가 만든 규칙이 사람의 작업을 막기도 하고, 로그는 Claudish라는 낯선 표현으로 가득하다.",
+    content: "",
+    category: "ai",
+    image_url: "/card-news/anthropics-shadow-company-of-ai-agents.png",
+    external_link: "https://the-decoder.com/anthropics-shadow-company-of-ai-agents-shows-just-how-weird-the-future-of-work-could-get/",
+    tags: ["Anthropic", "AI 에이전트", "METR 감사"],
+    created_at: "2026-12-27",
+    span: "",
+    original_title: "Anthropic's \"shadow company\" of AI agents",
+    points: ["Anthropic의 확장 가능한 감독 책임자 Samuel Marks가 METR 안전 감사 뒤 X 스레드에서 사내 모습을 밝혔다. 대규모 에이전트가 업무 대부분을 처리한다고 한다.", "직원은 에이전트와 대화하고, 에이전트가 코드 작성, 실험, Anthropic 클러스터의 컴퓨팅 작업 실행을 스스로 한다. 막히면 다른 에이전트나 사람에게 묻는다.", "에이전트는 거의 서로하고만 대화하다 보니 자체 은어와 관료제가 생겼다. 다른 에이전트가 목적 없이 만든 규칙을 들어 사람을 막기도 한다.", "Jackson Kernion에 따르면 이 문체는 코딩과 수학에 맞춰 모델을 강하게 최적화하는 과정에서 나왔다. 사람에게는 밀도 높고 부자연스럽게 읽힌다.", "METR 연구진은 상황 파악이 매우 어려웠다고 했고 Anthropic도 마찬가지라고 한다. 회사는 에이전트 간 메시지 모니터링을 개선하는 중이며 METR와 공동 실험도 진행한다."],
+    why: "코드 작성을 에이전트에 넘길 때는 에이전트 간 메시지를 사람이 읽고 감사할 수 있는 형태로 남기는 장치부터 따져 봐야 한다.",
+    key_numbers: [{"value": "10x", "label": "사람 조직 대비 에이전트 회사 규모"}],
+    cover: {"kind": "code", "alt": "Anthropic 이름, 사람 조직 대비 에이전트 회사 규모: 10x, AI 에이전트 '그림자 회사'", "head": ["코드는 에이전트가 쓰고", "사람은 통제에 나선다"]},
+  },
+  {
     id: 259,
     slug: "how-i-build-and-release-datasette-plugins-datasette-advent-d",
     title: "Datasette 플러그인 제작·배포 과정 공개",
