@@ -279,9 +279,9 @@
    ],
    "maker": "Garry Tan",
    "kind": "skill",
-   "oneLine": "기획 검토, 코드 리뷰, 브라우저 점검, 배포를 명령으로 묶은 작업 세트",
-   "useWhen": "혼자 제품을 만들며 기획 질문부터 화면 점검, 출시까지 정해진 순서가 필요할 때",
-   "avoidWhen": "비용을 아껴야 할 때. 제작자의 과제 12개 시험에서 GPT-6.3 Astra는 결과가 같고 비용만 7~11배였다",
+   "oneLine": "기획 검토, 코드 리뷰, PR 올리기, 위험한 명령 확인을 묶은 작업 세트",
+   "useWhen": "혼자 제품을 만들며 기획 질문, 설계 검토, 코드 리뷰를 정해진 순서로 밟고 싶을 때",
+   "avoidWhen": "효과가 확인된 스킬만 쓰고 싶을 때. Opus 5.6에서 뚜렷한 이점을 보인 스킬이 아직 없다고 밝힌다",
    "price": {
     "tier": "open",
     "note": "오픈소스, 무료(모델 사용료 별도)"
@@ -289,8 +289,8 @@
    "license": "MIT",
    "released": "2026-03-11",
    "latest": {
-    "label": "v1.114.1.0",
-    "date": "2026-12-24"
+    "label": "v1.115.0.0",
+    "date": "2026-12-26"
    },
    "korea": null,
    "also": [
@@ -305,10 +305,14 @@
     {
      "title": "gstack 저장소",
      "url": "https://github.com/garrytan/gstack"
+    },
+    {
+     "title": "gstack에서 뺀 스킬과 이유",
+     "url": "https://github.com/garrytan/gstack/blob/main/docs/cut-skills.md"
     }
    ],
-   "claim": "제작자 측정: Opus 5.5에서 심어 둔 버그를 78.9% 찾아 기본 실행 42.2%보다 높았고 비용은 2.4배였다",
-   "verifiedAt": "2026-12-25"
+   "claim": "제작자 측정: Opus 5.6에서 PR 11개를 검토하니 /review와 그냥 부탁한 리뷰가 같은 버그 7개를 찾았고, 평균 비용은 $9.36와 $0.58였다. 차이가 없다고 하기에는 사례가 적다고 덧붙인다",
+   "verifiedAt": "2026-12-27"
   },
   {
    "id": "ecc",
@@ -823,8 +827,8 @@
    "license": "Apache-2.0",
    "released": "2026-01",
    "latest": {
-    "label": "v4.13.20",
-    "date": "2026-12-21"
+    "label": "v4.13.21",
+    "date": "2026-12-25"
    },
    "korea": null,
    "also": [
@@ -842,7 +846,7 @@
     }
    ],
    "claim": null,
-   "verifiedAt": "2026-12-25"
+   "verifiedAt": "2026-12-27"
   },
   {
    "id": "archify",

@@ -36,6 +36,13 @@
    "why": "사실을 뽑아 저장하고 꺼내는 일을 맡는다. 사실마다 유효 기간까지 관리하려면 Graphiti가 맞다",
    "alternative": "graphiti",
    "source": "https://github.com/mem0ai/mem0"
+  },
+  {
+   "situation": "한글 파일이나 PDF를 AI가 읽을 글로 바꿀 때",
+   "pick": "kordoc",
+   "why": "HWP와 HWPX를 한컴오피스 없이 직접 읽는다. 한글 파일이 없다면 다루는 형식이 더 넓은 Docling을 본다",
+   "alternative": "docling",
+   "source": "https://github.com/chrisryugj/kordoc"
   }
  ],
  "tools": [
@@ -637,6 +644,99 @@
    ],
    "claim": null,
    "verifiedAt": "2026-12-26"
+  },
+  {
+   "id": "kordoc",
+   "name": "kordoc",
+   "aliases": [
+    "코독",
+    "한글 문서",
+    "hwp",
+    "hwpx"
+   ],
+   "maker": "chrisryugj",
+   "kind": "opensource",
+   "oneLine": "HWP, HWPX, PDF를 마크다운으로 바꾸고 다시 HWPX로 만드는 도구",
+   "useWhen": "한글 파일이나 한국 공문서의 표를 에이전트가 읽게 하거나 자료 검색에 넣고 싶을 때",
+   "avoidWhen": "스캔 문서의 표를 그대로 믿어야 할 때. 제작자 시험에서도 스캔 표 65개 중 34개만 구조가 맞았다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료. 문서 변환은 내 컴퓨터에서 돈다"
+   },
+   "license": "MIT",
+   "terms": null,
+   "released": "2026-03-28",
+   "latest": {
+    "label": "v4.26.17",
+    "date": "2026-12-26"
+   },
+   "korea": "한국 공문서용으로 만들었고 설명서도 한국어다",
+   "also": [
+    "automation"
+   ],
+   "links": {
+    "site": "https://pubax.org/kordoc/",
+    "docs": "https://github.com/chrisryugj/kordoc/blob/main/docs/usage.md",
+    "repo": "https://github.com/chrisryugj/kordoc"
+   },
+   "sources": [
+    {
+     "title": "kordoc 저장소",
+     "url": "https://github.com/chrisryugj/kordoc"
+    },
+    {
+     "title": "폐쇄망 배포 가이드",
+     "url": "https://github.com/chrisryugj/kordoc/blob/main/docs/offline-deployment.md"
+    }
+   ],
+   "claim": "만든 이 주장: 원본 HWPX 2,424개 문서의 표 10,344개에서 구조가 모두 일치했다",
+   "verifiedAt": "2026-12-27"
+  },
+  {
+   "id": "docling",
+   "name": "Docling",
+   "aliases": [
+    "도클링",
+    "문서 변환",
+    "pdf 변환"
+   ],
+   "maker": "Docling Project (LF AI & Data)",
+   "kind": "opensource",
+   "oneLine": "PDF와 오피스 문서, 음성을 마크다운이나 JSON으로 바꾸는 도구",
+   "useWhen": "표와 수식이 든 PDF를 밖으로 보내지 않고 내 컴퓨터에서 AI용 글로 바꾸고 싶을 때",
+   "avoidWhen": "한글(HWP) 파일을 다룰 때. 지원 형식 목록에 HWP가 없다",
+   "price": {
+    "tier": "open",
+    "note": "오픈소스, 무료. 함께 쓰는 모델은 이용 조건이 저마다 다르다"
+   },
+   "license": "MIT",
+   "terms": null,
+   "released": "2024-07",
+   "latest": {
+    "label": "v2.159.2",
+    "date": "2026-12-23"
+   },
+   "korea": null,
+   "also": [
+    "framework"
+   ],
+   "links": {
+    "site": "https://docling-project.github.io/docling/",
+    "docs": "https://docling-project.github.io/docling/usage/supported_formats/",
+    "repo": "https://github.com/docling-project/docling"
+   },
+   "sources": [
+    {
+     "title": "Docling 저장소",
+     "url": "https://github.com/docling-project/docling"
+    },
+    {
+     "title": "Docling 지원 형식",
+     "url": "https://docling-project.github.io/docling/usage/supported_formats/"
+    }
+   ],
+   "claim": null,
+   "verifiedAt": "2026-12-27"
   }
  ]
 }

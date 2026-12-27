@@ -314,7 +314,7 @@
       "kind": "opensource",
       "oneLine": "HTML로 쓴 장면을 MP4로 뽑는 오픈소스 영상 도구",
       "useWhen": "코딩 에이전트에게 설명 영상, 자막, 모션 그래픽을 코드로 만들게 하고 싶을 때",
-      "avoidWhen": "실사 장면을 새로 만들어야 할 때. 영상 생성 모델이 아니라 화면을 렌더하는 도구다",
+      "avoidWhen": "실사 장면을 새로 만들어야 할 때. 오픈소스판은 화면을 렌더하고, 생성 모델은 별도 서비스인 Studio에 있다",
       "price": {
         "tier": "open",
         "note": "오픈소스는 렌더 요금 없이 무료. Studio는 무료로 시작하고 Pro $25, Max $59(월)"
@@ -322,8 +322,8 @@
       "license": "Apache-2.0",
       "released": null,
       "latest": {
-        "label": "v0.10.70",
-        "date": "2026-12-25"
+        "label": "v0.10.75",
+        "date": "2026-12-26"
       },
       "korea": null,
       "also": [
@@ -331,7 +331,7 @@
         "coding"
       ],
       "links": {
-        "site": "https://github.com/heygen-com/hyperframes",
+        "site": "https://hyperframes.studio",
         "docs": null,
         "repo": "https://github.com/heygen-com/hyperframes"
       },
@@ -346,7 +346,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-25"
+      "verifiedAt": "2026-12-27"
     },
     {
       "id": "creatify",

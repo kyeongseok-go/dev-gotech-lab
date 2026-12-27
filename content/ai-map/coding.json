@@ -348,8 +348,8 @@
       "license": "Apache-2.0",
       "released": "2025-07-22",
       "latest": {
-        "label": "v0.31.1. 11월 11일 1.0 미리보기 공개",
-        "date": "2026-12-24"
+        "label": "v0.32.0. 11월 11일 1.0 미리보기 공개",
+        "date": "2026-12-26"
       },
       "korea": "한국어 사용자 문서가 있다",
       "also": [
@@ -371,7 +371,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-24"
+      "verifiedAt": "2026-12-27"
     },
     {
       "id": "kiro",
@@ -512,8 +512,8 @@
       "license": "MIT",
       "released": "2025-11-12",
       "latest": {
-        "label": "v1.11.0. 1.0은 10월 1일 공개",
-        "date": "2026-12-21"
+        "label": "v1.12.0. 1.0은 10월 1일 공개",
+        "date": "2026-12-25"
       },
       "korea": null,
       "also": [
@@ -535,7 +535,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-24"
+      "verifiedAt": "2026-12-27"
     },
     {
       "id": "kimi-code",
@@ -681,8 +681,8 @@
       "license": "MIT",
       "released": "2026-03",
       "latest": {
-        "label": "v1.4.322",
-        "date": "2026-12-24"
+        "label": "v1.4.323",
+        "date": "2026-12-25"
       },
       "korea": "한국어 README가 있다",
       "also": [
@@ -700,7 +700,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-25"
+      "verifiedAt": "2026-12-27"
     },
     {
       "id": "t3code",
@@ -722,8 +722,8 @@
       "license": "MIT",
       "released": "2026-03",
       "latest": {
-        "label": "v0.1.17",
-        "date": "2026-12-19"
+        "label": "v0.1.18",
+        "date": "2026-12-26"
       },
       "korea": null,
       "also": [],
@@ -739,7 +739,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-24"
+      "verifiedAt": "2026-12-27"
     },
     {
       "id": "deepseek-harness",
@@ -760,8 +760,8 @@
       "license": "MIT",
       "released": "2026-08-13",
       "latest": {
-        "label": "v0.4.0-alpha.1",
-        "date": "2026-12-23"
+        "label": "v0.4.0-alpha.2",
+        "date": "2026-12-26"
       },
       "korea": null,
       "also": [
@@ -783,7 +783,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-24"
+      "verifiedAt": "2026-12-27"
     },
     {
       "id": "rea",

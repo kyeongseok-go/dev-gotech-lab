@@ -78,7 +78,7 @@
       "license": null,
       "released": null,
       "latest": {
-        "label": "지출 한도 설정 추가",
+        "label": "엔터프라이즈용 지출 한도 설정 추가",
         "date": "2026-11-20"
       },
       "korea": null,
@@ -101,7 +101,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-27"
     },
     {
       "id": "lovable",
@@ -156,7 +156,7 @@
       "kind": "app",
       "oneLine": "브라우저 안에서 앱을 만들고 실행까지 하는 도구",
       "useWhen": "설치 없이 브라우저에서 코드를 보며 웹앱을 만들고 싶을 때",
-      "avoidWhen": "휴대폰으로 작업할 때. 모바일에서는 코드 보기와 DB 편집이 안 된다",
+      "avoidWhen": "휴대폰으로 작업할 때. 모바일에서는 코드 보기, 화면 직접 편집, DB 편집이 안 된다",
       "price": {
         "tier": "freemium",
         "note": "무료 월 100만 토큰(하루 30만, Bolt 표시), Pro $25부터, Teams 1인 $30(월)"
@@ -165,7 +165,7 @@
       "released": null,
       "latest": {
         "label": "새로 만든 DB 테이블을 기본 비공개로 바꿈",
-        "date": "2026-12-20"
+        "date": "2026-12-14"
       },
       "korea": null,
       "also": [
@@ -187,7 +187,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-27"
     },
     {
       "id": "figma",
@@ -202,13 +202,13 @@
       "avoidWhen": "AI만 무료로 많이 쓰려 할 때. 스타터는 AI 크레딧이 하루 150, 월 500이다",
       "price": {
         "tier": "freemium",
-        "note": "스타터 무료, 풀 시트 기준 프로페셔널 $16, 오거니제이션 $55, 엔터프라이즈 $90(월)"
+        "note": "스타터 무료. 풀 시트는 연간 결제 기준 월 $16(프로페셔널, 월간 결제는 $20), $55(오거니제이션), $90(엔터프라이즈)"
       },
       "license": null,
       "released": null,
       "latest": {
-        "label": "Slack에서 Figma 에이전트 사용",
-        "date": "2026-12-16"
+        "label": "ChatGPT용 Figma 플러그인을 관리자가 승인하는 기능 추가",
+        "date": "2026-12-17"
       },
       "korea": "한국어 페이지가 있다. 가격은 달러로 표시",
       "also": [],
@@ -232,7 +232,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-27"
     },
     {
       "id": "claude-design",
@@ -275,7 +275,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-27"
     },
     {
       "id": "canva",
@@ -331,7 +331,7 @@
       "avoidWhen": "상업 이용 범위를 바로 확인해야 할 때. 라이선스 정책 문서를 따로 읽어야 한다",
       "price": {
         "tier": "freemium",
-        "note": "무료 요금제 있음(템플릿 5만 개 이상, 1GB). Pro 금액은 공식 페이지에서 확인 못 함"
+        "note": "무료(템플릿 5만 개 이상, 1GB). Pro는 멤버당 월 ₩14,900, 연간 결제는 ₩160,800(월 ₩13,400꼴, VAT 포함)"
       },
       "license": null,
       "terms": {
@@ -380,7 +380,7 @@
       "avoidWhen": "무료로 내 도메인을 연결할 때. 무료에서는 사용자 도메인을 쓸 수 없다",
       "price": {
         "tier": "freemium",
-        "note": "무료(월 500 AI 크레딧), Basic $10, Pro $30(월). 편집자 추가는 $20"
+        "note": "무료(월 500 AI 크레딧). 월간 결제 Basic $15, Pro $45, 편집자 추가 $30. 연간 결제는 월 $10, $30, $20꼴"
       },
       "license": null,
       "released": null,
@@ -406,7 +406,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-27"
     },
     {
       "id": "replit",
@@ -421,13 +421,13 @@
       "avoidWhen": "화면 시안만 필요할 때. 실행과 배포까지 묶인 개발 도구다",
       "price": {
         "tier": "paid",
-        "note": "Core $20, Pro $100(월). 무료 Starter는 2026년 11월부터 새로 가입할 수 없다"
+        "note": "Core $20, Pro $100(월, 연간 결제는 $18, $90꼴). 무료 Starter는 2026년 11월부터 새로 가입할 수 없다"
       },
       "license": null,
       "released": null,
       "latest": {
-        "label": "최신 변경 날짜는 확인 못 함",
-        "date": null
+        "label": "엔터프라이즈용 PR 검토 기능, 데스크톱 앱 음성 입력 베타",
+        "date": "2026-12-18"
       },
       "korea": null,
       "also": [
@@ -435,7 +435,7 @@
       ],
       "links": {
         "site": "https://replit.com/",
-        "docs": null,
+        "docs": "https://docs.replit.com/updates/2026/12/18/changelog",
         "repo": null
       },
       "sources": [
@@ -446,10 +446,14 @@
         {
           "title": "Replit Starter 안내",
           "url": "https://docs.replit.com/billing/plans/starter-plan"
+        },
+        {
+          "title": "Replit 12월 18일 변경 기록",
+          "url": "https://docs.replit.com/updates/2026/12/18/changelog"
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-27"
     },
     {
       "id": "penpot",
@@ -487,7 +491,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-27"
     },
     {
       "id": "onlook",
@@ -496,10 +500,10 @@
       "kind": "opensource",
       "oneLine": "화면에서 고친 내용을 코드에 바로 반영하는 디자인 편집기",
       "useWhen": "이미 있는 웹 코드를 디자인 도구처럼 보면서 고치고 싶을 때",
-      "avoidWhen": "코드 없이 그림만 다룰 때. 실제 코드를 고치는 도구다",
+      "avoidWhen": "코드 없이 그림만 다루거나 Linux를 쓸 때. 실제 코드를 고치는 도구이고 Linux판은 대기 명단만 있다",
       "price": {
         "tier": "open",
-        "note": "오픈소스는 무료. 별도 유료 서비스 요금은 확인 못 함"
+        "note": "앱은 무료. 쓰던 Claude Code나 ChatGPT/Codex 계정을 연결해 쓴다. 팀용은 문의"
       },
       "license": "Apache-2.0",
       "released": null,
@@ -512,7 +516,7 @@
         "coding"
       ],
       "links": {
-        "site": "https://github.com/onlook-dev/onlook",
+        "site": "https://onlook.com",
         "docs": null,
         "repo": "https://github.com/onlook-dev/onlook"
       },
@@ -520,10 +524,14 @@
         {
           "title": "Onlook 저장소",
           "url": "https://github.com/onlook-dev/onlook"
+        },
+        {
+          "title": "Onlook 공식 사이트",
+          "url": "https://onlook.com"
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-23"
+      "verifiedAt": "2026-12-27"
     },
     {
       "id": "open-artifacts",
@@ -541,8 +549,8 @@
       "terms": null,
       "released": "2026-11-19",
       "latest": {
-        "label": "v0.36.0. 12월 5일 0.23.0부터 지금 이름을 쓴다",
-        "date": "2026-12-25"
+        "label": "v0.37.1. 12월 5일 0.23.0부터 지금 이름을 쓴다",
+        "date": "2026-12-26"
       },
       "korea": null,
       "also": [
@@ -564,7 +572,7 @@
         }
       ],
       "claim": null,
-      "verifiedAt": "2026-12-25"
+      "verifiedAt": "2026-12-27"
     },
     {
       "id": "open-design",
@@ -659,7 +667,7 @@
       "kind": "opensource",
       "oneLine": "에이전트가 짧은 스크립트로 3D 모델과 그림, 영상을 만드는 도구",
       "useWhen": "코딩 에이전트에게 말로 시켜 3D 프린트용 부품이나 웹에 올릴 3D 모델, 제품 그림을 만들 때",
-      "avoidWhen": "나무나 대리석 무늬까지 게임 엔진으로 옮겨야 할 때. 내보낸 파일에는 바탕색만 담긴다",
+      "avoidWhen": "나무나 대리석 무늬를 게임 엔진에 바로 옮길 때. Blender 애드온으로 이미지로 굽는 단계가 더 든다",
       "price": {
         "tier": "open",
         "note": "오픈소스, 무료(에이전트 사용료 별도)"
@@ -668,8 +676,8 @@
       "terms": null,
       "released": "2026-12-19",
       "latest": {
-        "label": "v1.3. Windows·macOS판은 아직 실험 단계",
-        "date": "2026-12-24"
+        "label": "v1.3.1. Windows·macOS판은 아직 실험 단계",
+        "date": "2026-12-26"
       },
       "korea": null,
       "also": [
@@ -686,12 +694,12 @@
           "url": "https://github.com/Bndrwe/bob"
         },
         {
-          "title": "Bob v1.3 릴리스",
-          "url": "https://github.com/Bndrwe/bob/releases/tag/v1.3"
+          "title": "Bob v1.3.1 릴리스",
+          "url": "https://github.com/Bndrwe/bob/releases/tag/v1.3.1"
         }
       ],
-      "claim": "만든 이 주장: 작은 부품 31개를 만드는 시험에서 Blender보다 평균 265배 빠르다. 다만 Blender가 켜지는 시간이 큰 몫이고, 모델링 단계만 재면 31배다",
-      "verifiedAt": "2026-12-26"
+      "claim": "만든 이 주장: 작은 부품 31개를 만드는 시험에서 Blender보다 평균 258배 빠르다. 다만 Blender가 켜지는 시간이 큰 몫이고, 모델링 단계만 재면 31배다",
+      "verifiedAt": "2026-12-27"
     }
   ]
 }
