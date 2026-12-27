@@ -1,4 +1,4 @@
-import { COVER_SMALL_WIDTHS, coverFile, coverSrcSet, type PostCover } from "@/lib/post-cover";
+import { COVER_NARROW_SIZES, COVER_SMALL_WIDTHS, coverFile, coverSrcSet, type PostCover } from "@/lib/post-cover";
 
 interface CoverImageProps {
   cover: PostCover;
@@ -42,7 +42,7 @@ export function coverCredit({ kind, source }: PostCover): string {
 export function PostCoverFigure({ cover }: { cover: PostCover }) {
   return (
     <figure className="post-cover">
-      <CoverImage cover={cover} alt={cover.alt} sizes="(min-width: 1440px) 840px, (min-width: 1024px) 60vw, 94vw" priority />
+      <CoverImage cover={cover} alt={cover.alt} sizes={`(min-width: 1440px) 840px, (min-width: 1024px) 60vw, ${COVER_NARROW_SIZES}`} priority />
       <figcaption>
         {cover.source ? (
           <>

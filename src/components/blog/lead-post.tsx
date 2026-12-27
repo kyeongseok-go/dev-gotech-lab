@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import type { ListRowProps } from "@/components/blog/list-row";
 import { CoverImage, coverCredit } from "@/components/blog/post-cover";
 import { padNumber } from "@/lib/format";
-import type { PostCover } from "@/lib/post-cover";
+import { COVER_NARROW_SIZES, type PostCover } from "@/lib/post-cover";
 
 /** 블로그 목록의 맨 위 글. 대표 그림을 크게 보여 준다. 그림이 없는 글은 ListRow 로 그린다 */
 export function LeadPost({ post, cover, number, dateLabel, readingMinutes, seriesLabel }: ListRowProps & { cover: PostCover }) {
@@ -27,7 +27,7 @@ export function LeadPost({ post, cover, number, dateLabel, readingMinutes, serie
       {/* 읽는 순서는 제목 먼저, 화면에서는 그림 먼저 (blog.css) */}
       <div className="lead-post-art">
         <div className="cover-frame" data-kind={cover.kind}>
-          <CoverImage cover={cover} alt="" sizes="(min-width: 1440px) 724px, (min-width: 768px) 56vw, 94vw" priority />
+          <CoverImage cover={cover} alt="" sizes={`(min-width: 1440px) 724px, (min-width: 768px) 56vw, ${COVER_NARROW_SIZES}`} priority />
         </div>
         <span className="mt-2 block font-code text-[11px] text-on-surface-muted">{coverCredit(cover)}</span>
       </div>
