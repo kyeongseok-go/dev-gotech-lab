@@ -1,7 +1,7 @@
-import { BoxGeometry, Color, CylinderGeometry, Group, Mesh, MeshStandardMaterial, PlaneGeometry, TorusGeometry } from "three";
+import { BoxGeometry, Color, CylinderGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, PlaneGeometry, TorusGeometry } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import type { LaptopQuiz } from "@/lib/home-laptop";
-import { box, D, drawn, FONT, metal, PAINT, plate, seeded, W, type Drawn } from "./kit";
+import { box, D, drawn, FONT, fuse, metal, PAINT, plate, seeded, W, type Drawn } from "./kit";
 
 /** 가로로 달리다 45도로 꺾이는 회로 선 */
 function traces(c: CanvasRenderingContext2D, w: number, h: number, count: number, color: string, random: () => number) {
@@ -44,6 +44,7 @@ function buildFan(black: MeshStandardMaterial, silver: MeshStandardMaterial) {
     arm.add(blade);
     blades.add(arm);
   }
+  fuse(blades);
   fan.add(ring, new Mesh(new CylinderGeometry(0.1, 0.1, 0.06, 32), silver), blades);
   fan.position.set(-1.05, 0.06, -0.5);
   return { fan, blades };
@@ -52,20 +53,47 @@ function buildFan(black: MeshStandardMaterial, silver: MeshStandardMaterial) {
 /** 98칸 가운데 결과가 갈린 스킬이 놓이는 자리. 흩어져 보이게 미리 정했다 */
 const SPOTS = [17, 38, 61, 86, 29, 73, 8, 52, 95, 44] as const;
 const COLUMNS = 14;
-export interface Cell { mesh: Mesh<MeshStandardMaterial>; kind: number; grown: number }
+const CELL_FLOOR = 0.027;
+const CELL_LOOK = { color: "#5d5a52", roughness: 0.35, metalness: 0.3 } as const;
+export interface Cell {
+  kind: number;
+  grown: number;
+  /** 결과가 갈린 칸만 색이 바뀌어 재질을 따로 갖는다 */
+  material: MeshStandardMaterial | null;
+  grow(height: number): void;
+}
+export interface Cells { group: Group; list: Cell[] }
 
-function buildCells(chip: Group, quiz: LaptopQuiz): Cell[] {
+/** 칸 98개. 색이 바뀌는 몇 칸만 따로 두고, 나머지는 한 번에 그린다 */
+function buildCells(quiz: LaptopQuiz): Cells {
+  const group = new Group();
   const shape = new RoundedBoxGeometry(0.042, 1, 0.058, 1, 0.004);
-  return Array.from({ length: quiz.total }, (_, i) => {
-    const mesh = new Mesh(shape, new MeshStandardMaterial({ color: "#5d5a52", roughness: 0.35, metalness: 0.3 }));
-    mesh.position.set(((i % COLUMNS) - 6.5) * 0.0515, 0.03, (Math.floor(i / COLUMNS) - 3) * 0.0695);
+  const isPlain = (i: number) => { const spot = SPOTS.indexOf(i as (typeof SPOTS)[number]); return spot < 0 || spot >= quiz.helped + quiz.harmed; };
+  const plain = new InstancedMesh(shape, new MeshStandardMaterial(CELL_LOOK), Array.from({ length: quiz.total }, (_, i) => i).filter(isPlain).length);
+  Object.assign(plain, { castShadow: true, frustumCulled: false });
+  group.add(plain);
+  const place = new Matrix4();
+  let next = 0;
+  const list = Array.from({ length: quiz.total }, (_, i): Cell => {
+    const [x, z] = [((i % COLUMNS) - 6.5) * 0.0515, (Math.floor(i / COLUMNS) - 3) * 0.0695];
+    if (isPlain(i)) {
+      const at = next++;
+      return { kind: 0, grown: 0, material: null, grow(height) {
+        plain.setMatrixAt(at, place.makeScale(1, height, 1).setPosition(x, CELL_FLOOR + height / 2, z));
+        plain.instanceMatrix.needsUpdate = true;
+      } };
+    }
+    const material = new MeshStandardMaterial(CELL_LOOK);
+    const mesh = new Mesh(shape, material);
     mesh.castShadow = true;
-    chip.add(mesh);
+    group.add(mesh);
     const spot = SPOTS.indexOf(i as (typeof SPOTS)[number]);
-    const isHelped = spot >= 0 && spot < quiz.helped;
-    const isHarmed = spot >= quiz.helped && spot < quiz.helped + quiz.harmed;
-    return { mesh, kind: isHelped ? 1 : isHarmed ? -1 : 0, grown: 0 };
+    return { kind: spot < quiz.helped ? 1 : -1, grown: 0, material, grow(height) {
+      mesh.scale.y = height;
+      mesh.position.set(x, CELL_FLOOR + height / 2, z);
+    } };
   });
+  return { group, list };
 }
 
 function buildLid(silver: MeshStandardMaterial) {
@@ -90,8 +118,8 @@ function buildLid(silver: MeshStandardMaterial) {
 /** 메인보드: 회로, 팬, 그리고 뚜껑을 열면 스킬 실험 결과가 솟는 칩 */
 export function buildBoard(quiz: LaptopQuiz) {
   const group = new Group();
-  const random = seeded(7);
   const circuit = drawn(1536, 1048, (c, w, h) => {
+    const random = seeded(7);
     c.fillStyle = "#0c3f3c";
     c.fillRect(0, 0, w, h);
     traces(c, w, h, 90, "#2f8f7c", random);
@@ -120,22 +148,24 @@ export function buildBoard(quiz: LaptopQuiz) {
   const die = box(0.76, 0.014, 0.52, metal("#0F0F0D", 0.35, 0.5), 0.006);
   die.position.y = 0.02;
   const { lid, text } = buildLid(silver);
-  chip.add(die, lid);
-  const drawings: Drawn[] = [text];
-  return { group, chip, lid, blades, cells: buildCells(chip, quiz), drawings };
+  const cells = buildCells(quiz);
+  chip.add(die, lid, cells.group);
+  fuse(group, [chip, blades]);
+  const drawings: Drawn[] = [circuit, text];
+  return { group, chip, lid, blades, cells, drawings };
 }
 
 const TONES = { flat: new Color("#5d5a52"), up: new Color("#19e3b8"), down: new Color("#ff4b33") };
 /** 답을 고르면 도움이 된 스킬은 초록, 해로웠던 스킬은 빨강으로 솟는다 */
-export function moveCells(cells: Cell[], isOpen: boolean, isShown: boolean) {
-  cells.forEach((cell, i) => {
+export function moveCells({ group, list }: Cells, isOpen: boolean, isShown: boolean) {
+  group.visible = isShown;
+  list.forEach((cell, i) => {
     cell.grown += ((isOpen ? 1 : 0) - cell.grown) * (0.06 + (i % 7) * 0.012);
     const height = 0.018 + cell.grown * (cell.kind ? 0.3 : 0.012);
-    const { mesh, kind, grown } = cell;
-    mesh.scale.y = height;
-    mesh.position.y = 0.027 + height / 2;
-    mesh.visible = isShown;
-    mesh.material.color.copy(TONES.flat).lerp(kind > 0 ? TONES.up : kind < 0 ? TONES.down : TONES.flat, grown);
-    mesh.material.emissive.copy(mesh.material.color).multiplyScalar(kind ? grown * 0.45 : 0);
+    const { material, kind, grown } = cell;
+    if (isShown) cell.grow(height);
+    if (!material) return;
+    material.color.copy(TONES.flat).lerp(kind > 0 ? TONES.up : TONES.down, grown);
+    material.emissive.copy(material.color).multiplyScalar(grown * 0.45);
   });
 }

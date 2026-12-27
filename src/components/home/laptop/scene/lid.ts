@@ -80,7 +80,7 @@ function buildShell(mark: HTMLImageElement) {
   logo.rotation.x = -Math.PI / 2;
   logo.position.set(0, 0.0565, D / 2);
   shell.add(cover, logo);
-  return { shell, logo, drawings: [pattern, badge] };
+  return { shell, logo, badge, drawings: [pattern, badge] };
 }
 
 const ART = 700;
@@ -113,16 +113,17 @@ function drawCard(c: CanvasRenderingContext2D, w: number, h: number, card: Lapto
 /** 덮개: 뒤판(무늬와 G)과 화면. 화면에는 홈페이지나 카드뉴스가 뜬다 */
 export function buildHinge(cards: readonly LaptopCard[], homeSrc: string, mark: HTMLImageElement, onChange: () => void) {
   const group = new Group();
-  const { shell, logo, drawings } = buildShell(mark);
+  const { shell, logo, badge, drawings } = buildShell(mark);
   const screen = new Group();
   const flip = new Group();
   flip.position.z = D / 2;
   const bezel = box(W - 0.03, 0.03, D - 0.03, metal("#0b0b0a", 0.4, 0.3), 0.014, 3);
   bezel.position.y = -0.01;
   let [showsHome, at] = [true, 0];
-  const refresh = () => { picture.redraw(); onChange(); };
-  const home = loadImage(homeSrc, refresh);
-  const arts = cards.map((card) => (card.image ? loadImage(card.image, refresh) : null));
+  const refresh = () => { picture.refresh(); onChange(); };
+  // 늦게 온 그림이 지금 화면에 떠 있을 때만 다시 그린다
+  const home = loadImage(homeSrc, () => { if (showsHome) refresh(); });
+  const arts = cards.map((card, i) => (card.image ? loadImage(card.image, () => { if (!showsHome && at === i) refresh(); }) : null));
   const picture: Drawn = drawn(1440, 900, (c, w, h) => {
     if (!showsHome) return drawCard(c, w, h, cards[at], arts[at], at, cards.length);
     c.fillStyle = "#0F0F0D";
@@ -136,8 +137,8 @@ export function buildHinge(cards: readonly LaptopCard[], homeSrc: string, mark: 
   screen.add(flip);
   group.add(screen, shell);
   return {
-    group, screen, shell, flip, logo, drawings: [...drawings, picture],
-    setCard(i: number) { at = i; refresh(); },
+    group, screen, shell, flip, logo, badge, home, drawings: [...drawings, picture],
+    setCard(i: number) { if (i !== at) { at = i; if (!showsHome) refresh(); } },
     setHome(next: boolean) { if (next !== showsHome) { showsHome = next; refresh(); } },
   };
 }

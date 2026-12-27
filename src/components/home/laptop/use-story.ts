@@ -3,6 +3,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { clamp, copyAt, COPY_SPANS, ease, LAYER_COUNT, layerAt, layerStop, over, BEATS, mix, paintAt, panelAt, seg } from "@/lib/laptop-timeline";
 import type { LaptopData } from "@/lib/home-laptop";
+import { createPace } from "./pace";
 import type { Engine } from "./scene/engine";
 
 /** laptop.css 의 조건과 같아야 한다. 맞지 않으면 정지 그림으로 차례로 읽는다. 눕힌 휴대폰처럼 낮은 창도 정지 그림이다 */
@@ -11,7 +12,7 @@ const MOVING = "(prefers-reduced-motion: no-preference) and (scripting: enabled)
 const AWAKE_MS = 6000;
 const FOLLOW = 0.1;
 const CALM = 0.05;
-/** 3D 를 받기 시작하는 손길. 이전에는 정지 그림만 보여 주어 첫 화면이 무거워지지 않는다 */
+/** 정지 그림을 3D 로 바꾸는 손길. 3D 는 첫 화면이 다 뜬 뒤 한가할 때 미리 만들어 두고, 아직이면 이때 서두른다 */
 const TOUCHES = ["scroll", "pointermove", "pointerdown", "touchstart", "keydown"] as const;
 const LABEL_GAP = 118;
 const LINE_SPACE = 14;
@@ -104,6 +105,9 @@ function canDraw(): boolean {
   return !SOFTWARE.test(device);
 }
 
+/** 데이터를 아끼는 방문자에게는 손대기 전에 3D 를 받지 않는다 */
+const savesData = () => (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+
 /** 글꼴이 캔버스에 쓰이려면 먼저 받아 두어야 한다. 받을 글자를 알려 주면 그 조각만 온다 */
 const loadFonts = (data: LaptopData) => {
   const text = `고텍이 GoTechy 고경석 다룬 것 지금 만든 곳 문서 엔진 응용 풀스택 서울 뚜껑을 열어 보세요 ${data.maker.engine} ${data.jobs.map((j) => j.key).join("")} ${data.records.map((r) => r.big + r.small.join("")).join("")} ${data.cards.map((c) => c.day + c.title + c.point).join("")}`;
@@ -116,8 +120,11 @@ function runStory({ root, stage, canvas, options }: Host, engineRef: RefObject<E
   const painter = createPainter(root, stage);
   const stop = new AbortController();
   const { signal } = stop;
+  const pace = createPace(signal);
   let [raf, last, shown, model, clock, calm, awakeUntil] = [0, 0, -1, 0, 0, 0, 0];
-  let [isVisible, isLoading, hasCaughtUp] = [false, false, false];
+  let [isVisible, isLoading, isTouched, hasCaughtUp] = [false, false, false, false];
+  /** 만들어 두고 아직 보여 주지 않은 3D */
+  let ready: Engine | null = null;
 
   const goal = () => clamp(-root.getBoundingClientRect().top / Math.max(1, root.offsetHeight - window.innerHeight));
   function drawModel(step: (rate: number) => number, isAwake: boolean, dt: number): boolean {
@@ -145,7 +152,8 @@ function runStory({ root, stage, canvas, options }: Host, engineRef: RefObject<E
     shown = shown < 0 || Math.abs(to - shown) < 0.00004 ? to : shown + (to - shown) * step(FOLLOW);
     painter.paint(shown);
     const isBusy = drawModel(step, now < awakeUntil, dt);
-    if (isVisible && (shown !== to || isBusy)) raf = requestAnimationFrame(tick);
+    // 그리는 사이에 화면 그림이 바뀌면 wake 가 이미 다음 장을 예약했다. 또 예약하면 한 프레임에 두 번씩 그리게 된다
+    if (!raf && isVisible && (shown !== to || isBusy)) raf = requestAnimationFrame(tick);
   }
   function wake() {
     awakeUntil = performance.now() + AWAKE_MS;
@@ -164,25 +172,39 @@ function runStory({ root, stage, canvas, options }: Host, engineRef: RefObject<E
     if (isPast) window.scrollBy({ top: root.offsetHeight - before, behavior: "instant" });
     else if (layer >= 0) document.getElementById(`lap-${layer}`)?.scrollIntoView({ behavior: "instant" });
   }
+  /** 만들어 둔 3D 를 정지 그림과 바꾼다. 만드는 사이에 고른 것과 창 크기를 맞춘다 */
+  function goLive() {
+    if (!ready) return;
+    const engine = ready;
+    ready = null;
+    applyChoice(engine);
+    engine.resize();
+    engine.draw(model, clock);
+    engineRef.current = engine;
+    root.dataset.live = "";
+    wake();
+  }
+  function applyChoice(engine: Engine) {
+    const { choice } = options();
+    engine.setJob(choice.job);
+    engine.setPack(choice.pack);
+    engine.setCard(choice.card);
+    if (choice.isOpen) engine.openChip();
+  }
   async function load() {
     if (isLoading) return;
     isLoading = true;
     try {
       const { createEngine } = await import("./scene/engine");
       if (signal.aborted) return;
-      const { data, homeSrc, markSrc, choice } = options();
-      const engine = createEngine({ canvas, data, homeSrc, markSrc, onChange: wake });
-      engine.setJob(choice.job);
-      engine.setPack(choice.pack);
-      engine.setCard(choice.card);
-      if (choice.isOpen) engine.openChip();
-      engine.resize();
-      engine.draw(model, clock);
-      engineRef.current = engine;
-      root.dataset.live = "";
-      loadFonts(data).catch(() => undefined).finally(() => { if (!signal.aborted) { engine.redraw(); wake(); } });
-      wake();
+      const { data, homeSrc, markSrc } = options();
+      const engine = await createEngine({ canvas, data, homeSrc, markSrc, onChange: wake, fonts: loadFonts(data), rest: pace.rest });
+      if (signal.aborted) return engine.dispose();
+      ready = engine;
+      root.dataset.ready = "";
+      if (isTouched) goLive();
     } catch (error) {
+      if (signal.aborted) return;
       console.warn("첫 장면의 3D 를 그리지 못해 정지 그림으로 보여 줍니다", error);
       giveUp();
     }
@@ -200,9 +222,10 @@ function runStory({ root, stage, canvas, options }: Host, engineRef: RefObject<E
     stop.abort();
     watcher.disconnect();
     cancelAnimationFrame(raf);
-    engineRef.current?.dispose();
-    engineRef.current = null;
+    (engineRef.current ?? ready)?.dispose();
+    engineRef.current = ready = null;
     delete root.dataset.live;
+    delete root.dataset.ready;
     painter.clear();
     wakeRef.current = () => undefined;
   }
@@ -214,9 +237,22 @@ function runStory({ root, stage, canvas, options }: Host, engineRef: RefObject<E
   canvas.addEventListener("click", press, { signal });
   canvas.addEventListener("pointermove", (e) => { canvas.style.cursor = pickAt(e) ? "pointer" : ""; }, { passive: true, signal });
   canvas.addEventListener("webglcontextlost", giveUp, { signal });
-  const begin = () => { if (isVisible || goal() < 1) void load(); };
+  const begin = () => {
+    if (!isVisible && goal() >= 1) return;
+    isTouched = true;
+    pace.hurry();
+    if (ready) goLive();
+    else void load();
+  };
+  /** 첫 화면이 다 뜨고 한가해지면 미리 만든다 */
+  const prepare = () => { if (!savesData()) pace.rest().then(load, () => undefined); };
   for (const type of TOUCHES) window.addEventListener(type, begin, { passive: true, signal });
-  const checking = window.setTimeout(() => { if (!canDraw()) giveUp(); else if (goal() > 0 && goal() < 1) void load(); }, 0);
+  const checking = window.setTimeout(() => {
+    if (!canDraw()) return giveUp();
+    if (goal() > 0 && goal() < 1) return begin();
+    if (document.readyState === "complete") prepare();
+    else window.addEventListener("load", prepare, { once: true, signal });
+  }, 0);
   signal.addEventListener("abort", () => window.clearTimeout(checking));
   return dispose;
 }
