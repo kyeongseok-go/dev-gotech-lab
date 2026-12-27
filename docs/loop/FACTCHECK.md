@@ -48,3 +48,14 @@
 | uv-content-addressed-cache | 약 130 | 4(낮음) | django는 이웃한 버전이 아님, "이상"과 "초과" |
 
 고침은 #71에 있다. 용량 표와 번지는 범위는 다시 재서 글과 같았다. 빈 캐시에서 느려지는 배율은 이번에 1.6배로 글의 "두 배쯤"보다 작았다. 바쁜 컴퓨터에서 잰 값이라 27일 새벽 한가할 때 열두 번 넘게 다시 쟀다. 0.13.17은 2.07초, 0.14.0은 3.77초쯤으로 1.8배였다. 글의 "두 배쯤"을 그대로 둔다.
+
+## 2026-12-28 몫 두 편
+
+| 글 | 확인한 주장 | 문제 | 비고 |
+|---|---|---|---|
+| bun-native-compile-explained | 약 118 | 3(낮음) | 다른 CPU용도 못 만듦, PR 표의 조건, 빌드 출력 설명 |
+| typescript-content-mapper-explained | 약 80 | 1(낮음) | 매퍼는 `extends`로 이어진 설정과 `jsconfig.json`에도 적을 수 있음 |
+
+고침은 `docs/fact-1228`에 있다. 부하가 높아 시간과 메모리 값은 다시 재지 못했다. 이 맥은 인텔(x86_64)이다.
+
+다음 차례: tinyasr-korean-in-browser-explained, transparent-png-hidden-background-explained
