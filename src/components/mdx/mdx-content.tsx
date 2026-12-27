@@ -104,9 +104,9 @@ const defaultComponents = {
   strong: (props: ComponentPropsWithoutRef<"strong">) => (
     <strong className="font-bold text-on-surface" {...props} />
   ),
-  // 테이블: 기본 가독성 스타일
+  // 테이블: 기본 가독성 스타일. 좁은 화면에서는 옆으로 밀리므로 키보드로도 밀 수 있게 초점을 받는다
   table: (props: ComponentPropsWithoutRef<"table">) => (
-    <div className="my-6 overflow-x-auto border border-hairline">
+    <div className="my-6 overflow-x-auto border border-hairline" tabIndex={0} role="group" aria-label="표">
       <table className="w-full border-collapse text-sm" {...props} />
     </div>
   ),
