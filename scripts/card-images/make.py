@@ -28,7 +28,7 @@ import headline  # noqa: E402  (카드 파이프라인 lib 를 import 경로에 
 import picture  # noqa: E402
 import plan as planning  # noqa: E402
 import scene as scenes  # noqa: E402
-from cardart import render  # noqa: E402
+from cardart import aplus, render  # noqa: E402
 from merge_and_publish import extract_existing  # noqa: E402
 from publish import DEFAULT_TARGET as PAGE, REPO_ROOT, write_to_page_tsx  # noqa: E402
 from PIL import Image  # noqa: E402
@@ -61,10 +61,17 @@ def needs_cover(card: Mapping[str, Any]) -> bool:
     return (card.get("cover") or {}).get("kind", "code") == "code"
 
 
+def has_daily_figure(card: Mapping[str, Any]) -> bool:
+    """매일 단계가 원문을 읽고 고른 그림(A+, A)이 붙은 카드. 장면 그림으로 덮지 않는다."""
+    url = str(card.get("image_url") or "")
+    plan = aplus.read_plan(REPO_ROOT / "public" / url.lstrip("/")) if url.endswith(".png") else None
+    return bool(plan and (plan.get("word") or plan.get("figures")))
+
+
 def pick(cards: list[dict], recent: int, ids: list[int] | None = None) -> list[dict]:
     if ids:
         return [c for c in cards if c["id"] in ids]
-    return [c for c in cards[:recent] if needs_cover(c)]
+    return [c for c in cards[:recent] if needs_cover(c) and not has_daily_figure(c)]
 
 
 # ── 그림 얻기 ─────────────────────────────────────────────

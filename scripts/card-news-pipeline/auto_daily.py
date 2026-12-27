@@ -298,7 +298,7 @@ class NoClaudeClient(RuntimeError):
     """--auto-publish 인데 Claude 호출 경로가 없다(키 미등록 등). 설정 오류라 워크플로를 실패시킨다."""
 
 
-CAPTION_EXTRA_FIELDS = ("points", "why", "key_numbers", "comparison")
+CAPTION_EXTRA_FIELDS = ("points", "why", "key_numbers", "comparison", "figure_plan")
 
 
 def apply_caption(entry: dict, patch: dict) -> dict:
@@ -318,6 +318,24 @@ def apply_caption(entry: dict, patch: dict) -> dict:
     return {**out, **{key: patch[key] for key in CAPTION_EXTRA_FIELDS if patch.get(key)}}
 
 
+def with_figure_plan(result: dict, source_text: str, client, out_dir: Path) -> dict:
+    """게시할 문구에 그림 계획(figure_plan)을 더한 새 결과. 실패하면 문구는 그대로 두고 까닭만 남긴다(그림은 A 로 나간다)."""
+    try:
+        from figure import plan as planning
+
+        plan = planning.make(result["final_card"], source_text, client)
+        for note in plan["notes"]:
+            print(f"[figure] {note}", file=sys.stderr)
+        print(f"[figure] 그릴 순서: {', '.join(f['kind'] for f in plan['figures']) or '없음(A 로 그림)'}, 큰 말: {plan['word'] or '제목에서 고름'}", file=sys.stderr)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        (out_dir / "figure-plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
+        kept = {k: plan[k] for k in ("word", "motion", "figures")}
+        return {**result, "proposed_entry_patch": {**result["proposed_entry_patch"], "figure_plan": kept}}
+    except Exception as e:  # 그림 때문에 그날 카드가 멈추지 않게 한다
+        print(f"[figure] 그림 계획 실패, A 로 그림(게시 영향 없음): {type(e).__name__}: {e}", file=sys.stderr)
+        return result
+
+
 def select_with_caption(pool: list[dict], max_attempts: int, out_dir: Path,
                         run_one=None, client_choice=None) -> tuple[dict, dict] | None:
     """순위대로 Claude 문구를 만들어 approve_candidate 인 첫 후보와 patch 를 돌려준다.
@@ -333,7 +351,7 @@ def select_with_caption(pool: list[dict], max_attempts: int, out_dir: Path,
     cfg = load_config()
     if run_one is None:
         from caption.clients import select_client
-        from caption.flow import run_caption
+        from caption.flow import REC_APPROVE, run_caption
         from caption.report import write_outputs
 
         choice = client_choice or select_client(cfg)
@@ -344,7 +362,9 @@ def select_with_caption(pool: list[dict], max_attempts: int, out_dir: Path,
             item = item_from_candidate(picked)
             result, source_text = run_caption(item, cfg, choice.client, client_reason=choice.reason)
             write_outputs(result, source_text, out_dir, item.item_id or item.title)
-            return result
+            if result.get("recommendation") != REC_APPROVE:
+                return result
+            return with_figure_plan(result, source_text, choice.client, out_dir)
 
     attempts = 0
     for picked in pool:

@@ -5,7 +5,7 @@ import io
 import re
 from typing import Any, Mapping
 
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, PngImagePlugin
 
 from . import layouts, logos, news, subject
 from .ink import SIZE, Page
@@ -49,13 +49,14 @@ def draw(card: Mapping[str, Any], picture: Image.Image | None = None) -> tuple[I
     return page.finish(), scene
 
 
-def png(image: Image.Image) -> bytes:
+def png(image: Image.Image, note: PngImagePlugin.PngInfo | None = None) -> bytes:
+    """note 는 파일 안에 함께 적어 둘 글."""
     buf = io.BytesIO()
     fewer = image.quantize(COLORS, method=Image.MEDIANCUT, dither=Image.Dither.NONE)
     drift = max(high for _, high in ImageChops.difference(image, fewer.convert("RGB")).getextrema())
     if drift <= COLOR_DRIFT:
         image = fewer
-    image.save(buf, "PNG", optimize=True)
+    image.save(buf, "PNG", optimize=True, pnginfo=note)
     return buf.getvalue()
 
 
