@@ -2,6 +2,8 @@ import { type ComponentPropsWithoutRef, type ComponentType, type ReactNode } fro
 import { notFound } from "next/navigation";
 import { FirstCard } from "./apple-cert-labs";
 import { AgentSplit } from "./agent-labs";
+import { NextWordLab } from "./ai-basics-labs";
+import { AiBasicsMap } from "./ai-basics-map";
 import { ApprovalLab } from "./approval-lab";
 import { CatchUp, ThreeWays } from "./bun-compile-labs";
 import { Callout } from "./callout";
@@ -27,6 +29,7 @@ import { SkillChain, SkillSpotter } from "./skill-labs";
 import { SkillPath, SkillTrials } from "./skill-effect-labs";
 import { HearAndFix, ScoreRules } from "./tinyasr-labs";
 import { TrustLayers } from "./trust-layers";
+import { TryIt } from "./try-it";
 import { ErrorPath, UnitBoard } from "./ts-mapper-labs";
 import { EditRipple, SharedShelf } from "./uv-cache-labs";
 import { getMdxModule } from "@/generated/mdx/registry";
@@ -183,6 +186,10 @@ const defaultComponents = {
   UnitBoard,
   AlphaStage,
   PngChecker,
+  // 연재 "AI 알고 쓰기"의 틀
+  NextWordLab,
+  TryIt,
+  AiBasicsMap,
 };
 
 interface MDXContentProps {

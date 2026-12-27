@@ -1,0 +1,123 @@
+---
+title: "AI는 답을 찾아오지 않아요, 한 낱말씩 이어 써요"
+slug: ai-basics-01-next-word
+date: 2026-12-28
+description: "챗GPT 같은 대화형 AI가 답을 만드는 방식을 직접 눌러 보며 알아봐요. 어딘가에서 찾아오는 것이 아니라 다음 낱말을 이어 쓴다는 것, 그래서 같은 질문에도 답이 달라진다는 것을 회사 문서와 판결문, 논문에서 확인했어요."
+tldr:
+  - "대화형 AI는 저장된 답을 꺼내 오지 않아요. 지금까지 쓴 글 뒤에 올 법한 낱말을 하나씩 골라 이어 써요."
+  - "그래서 같은 질문에도 답이 달라질 수 있고, 매끄럽지만 틀린 말이 섞일 수 있어요."
+  - "검색 기능이 붙은 앱은 웹을 읽기도 해요. 그때도 마지막 답은 읽은 글을 바탕으로 같은 방식으로 써요."
+cover:
+  src: /images/covers/ai-basics-01-next-word.webp
+  alt: "'오늘', '아침에', '따뜻한' 낱말 카드가 종이띠 위에 테이프로 이어 붙어 있고, 집게 손이 주홍색 '커피를' 카드를 물음표가 적힌 빈자리로 가져가는 그림. 아래에는 '햇살이', '국을', '이불' 카드가 길이가 다른 막대와 함께 차례를 기다린다"
+  kind: generated
+category: explainer
+tags: ["AI 기초", "LLM", "입문"]
+draft: false
+---
+
+안녕하세요, 고텍이예요! 챗GPT 같은 대화형 AI에 무언가를 물으면 답이 술술 나오죠. 그 답은 어디서 오는 걸까요?
+
+어딘가에 적혀 있던 정답을 찾아서 꺼내 오는 것처럼 보이지만, 그렇지 않아요. AI는 지금까지 쓴 글 뒤에 올 법한 낱말을 하나 골라 붙여요. 그러고는 그 낱말까지 붙인 글 뒤에 올 낱말을 또 골라요. 이 일을 문장이 끝날 때까지 되풀이해요. 찾아오는 것이 아니라 **이어 쓰는** 거예요.
+
+말로만 들으면 와닿지 않으니 직접 해 볼게요. 아래에서 낱말을 누르면 문장 뒤에 붙어요. 막대가 길수록 그 자리에 오기 쉬운 낱말이에요. "다시 뽑기"를 몇 번 눌러 보세요.
+
+<NextWordLab />
+
+같은 "오늘 아침에 따뜻한"에서 시작했는데 누를 때마다 다른 문장이 나오죠. 이 글에서 가져갈 것은 이것 하나예요.
+
+이 글은 AI를 처음 쓰는 분을 위한 연재 "AI 알고 쓰기"의 첫 글이에요. 연재 전체의 지도는 글 끝에 있어요. 내용은 AI를 만든 회사의 공개 문서와 미국 법원의 결정문, 논문을 읽고 썼어요. 제가 직접 해 본 것은 위 도판을 만들고 눌러 본 것뿐이에요.
+
+## 빈칸 채우기를 아주 많이 해 본 기계예요
+
+"비가 와서 우산을 ___." 빈칸에 무엇이 올까요? 대부분 "썼다"나 "챙겼다"를 떠올려요. 한국어 문장을 많이 읽어 봤기 때문이에요.
+
+대화형 AI의 속에는 이 빈칸 채우기를 엄청나게 많이 연습한 프로그램이 들어 있어요. OpenAI는 [ChatGPT를 어떻게 만드는지 설명한 도움말](https://help.openai.com/en/articles/7842364-how-chatgpt-and-our-language-models-are-developed)에서 비슷한 예를 들어요. 왼쪽으로 도는 대신 그녀는 어느 쪽으로 돌았는지를 맞히는 문장이에요. 처음에는 아무 말이나 내놓다가, 글을 많이 읽을수록 낱말이 이어지는 무늬를 알아채고 다음에 올 낱말을 잘 맞히게 된다고 해요.
+
+답을 쓸 때는 이 솜씨를 그대로 써요. 같은 도움말은 낱말들이 어떻게 함께 나타나는지 익힌 것으로, 다음에 올 가능성이 가장 높은 낱말을 한 번에 하나씩 예측해 답을 만든다고 적었어요. Claude를 만든 Anthropic의 [용어집](https://platform.claude.com/docs/en/about-claude/glossary)도 앞에 놓인 글을 보고 다음 낱말을 맞히도록 먼저 훈련한다고 설명해요.
+
+이런 프로그램을 거대 언어 모델이라고 불러요. 영어 줄임말로는 LLM이에요. 이 글에서는 줄여서 모델이라고 할게요. ChatGPT나 Claude 같은 앱은 저마다 이런 모델을 속에 두고 있어요.
+
+## 대단한 검색엔진인 줄 알았던 변호사
+
+찾아오는 것과 이어 쓰는 것이 뭐가 그리 다를까요? 실제로 있었던 일이 하나 있어요.
+
+2023년 미국 뉴욕의 한 변호사가 항공사를 상대로 한 소송에서 ChatGPT에 판례를 물었어요. 그리고 받은 판례를 법원에 냈어요. 그런데 그 가운데 여섯 건은 세상에 없는 판결이었어요. 모델이 판결문처럼 보이는 글을 이어 쓴 것이었어요.
+
+법원이 2023년 6월 22일에 낸 [제재 결정문](https://storage.courtlistener.com/recap/gov.uscourts.nysd.575368/gov.uscourts.nysd.575368.54.0_4.pdf)에 변호사의 말이 남아 있어요. ChatGPT를 대단히 뛰어난 검색엔진 같은 것이라고 잘못 생각했다고 했어요(15~16쪽). 판례가 검색되지 않았을 때도 ChatGPT가 어딘가에서 찾아낸 것이라 여겼고, 지어낸 것일 수 있다고는 생각하지 못했다고 했어요(6쪽). 법원은 두 변호사와 법률사무소에 5,000달러를 내라고 명령했어요(34쪽).
+
+이 결정문에서 눈여겨볼 곳은 첫 쪽이에요. 법원은 믿을 만한 AI 도구의 도움을 받는 것 자체는 잘못이 아니라고 먼저 적었어요. 문제 삼은 것은 낸 서류가 맞는지 확인할 책임을 다하지 않은 것, 판례가 있느냐는 물음을 받고도 가짜 판결을 계속 내세운 것이었어요.
+
+이 변호사만 그렇게 생각한 것도 아니에요. 2026년 9월 학술지 Frontiers in Computer Science에 실린 [면담 연구](https://www.frontiersin.org/journals/computer-science/articles/10.3389/fcomp.2026.1915035/full)는 전문가가 아닌 21명에게 ChatGPT가 어떻게 답을 만드는지 설명해 보라고 했어요. 연구자들은 설명을 세 갈래로 나눴는데, 가장 큰 갈래인 9명의 생각은 '입력, 데이터베이스에서 찾기, 출력'의 순서를 따랐어요. 낱말을 확률로 고른다는 쪽에 가깝게 설명한 사람은 8명이었어요. 답이 어딘가에 이미 만들어져 있다고 본 사람도 있었고요. 21명을 만나 본 연구라서 사람들 전체가 그렇다는 뜻으로 읽으면 안 돼요. 연구자들도 대표성 있는 표본이 아니라고 적었어요. 검색엔진에 익숙한 우리가 그렇게 짐작하기 쉽다는 정도로 받아들이면 돼요.
+
+## 이어 쓰기 때문에 생기는 일 세 가지
+
+원리를 알면 평소에 고개를 갸웃했던 일들이 풀려요.
+
+첫째, 같은 질문에도 답이 달라져요. 위 도판에서 주사위를 굴릴 때마다 다른 낱말이 뽑혔죠. 실제 모델도 낱말을 고를 때 무작위가 조금 섞여요. Anthropic의 용어집은 이 무작위의 정도를 조절하는 값을 온도(temperature)라고 부르고, 값이 높을수록 다양한 표현이 나온다고 설명해요. 개발자가 이 값을 0으로 맞춰도 결과가 완전히 똑같지는 않을 수 있다고도 적었어요.
+
+<TryIt title="같은 질문을 세 번 해 보기">
+
+평소에 쓰는 대화형 AI 앱이 있으면 이렇게 해 보세요.
+
+1. 새 대화를 열어요.
+2. "가을 하늘을 한 문장으로 표현해 줘."라고 그대로 보내요.
+3. 새 대화를 두 번 더 열어 똑같이 보내요.
+4. 받은 세 문장을 나란히 놓고 견줘 보세요.
+
+어딘가에 적힌 답을 찾아오는 것이라면 세 문장은 글자 하나까지 같아야 해요. 서로 다르다면 그때그때 이어 썼다는 뜻이에요. 저는 가입과 로그인을 하지 않고 이 글을 써서 앱에서 직접 해 보지는 못했어요. 세 문장이 다를 것이라는 말은 위 문서들에 기대어 하는 예상이에요. 여러분이 해 본 결과가 궁금해요.
+
+쓰는 앱이 없으면 위 도판에서 "다시 뽑기"를 세 번 눌러 보세요. 아래에 문장이 차례로 쌓여요. 막대가 긴 낱말이 자주 뽑히니 같은 문장이 두 번 나올 수도 있어요.
+
+</TryIt>
+
+둘째, 배운 글을 통째로 넣어 뒀다가 꺼내 붙이는 것이 아니에요. OpenAI는 같은 도움말에서 모델이 훈련 때 본 문장의 복사본을 보관하지 않는다고 설명해요. 글을 읽으며 모델 속의 숫자들을 조금씩 고칠 뿐이고, 답할 때 훈련 자료에서 복사해 붙이는 것이 아니라고요. 공부를 많이 한 선생님이 책을 외우지 않고도 개념을 설명하는 것에 견줘요. 여기까지는 회사가 자기 제품을 설명한 말이라는 점도 함께 적어 둘게요.
+
+셋째, 매끄러운데 틀린 말이 나올 수 있어요. 낱말이 자연스럽게 이어지는 것과 그 내용이 사실인 것은 다른 일이니까요. OpenAI는 [언어 모델이 왜 없는 말을 지어내는지 설명한 글](https://openai.com/index/why-language-models-hallucinate/)에서 그 까닭을 이렇게 풀어요. 맞춤법이나 괄호 짝 맞추기는 일정한 무늬가 있어서 많이 배우면 틀리지 않게 돼요. 하지만 누군가의 반려동물 생일처럼 드물고 무늬가 없는 사실은 무늬만으로 맞힐 수 없어요. 앞의 변호사가 받은 판례가 바로 이런 경우예요. 판결문다운 무늬는 완벽했지만 사실이 아니었어요. 틀린 답을 가려내는 방법은 이 연재의 여섯째 글에서 따로 다룰게요.
+
+## 그럼 검색해서 답하는 건 뭐예요?
+
+"제가 쓰는 앱은 인터넷을 찾아보고 답하던데요?" 맞아요. 요즘 앱에는 검색 기능이 붙어 있어요. OpenAI의 [검색 도움말](https://help.openai.com/en/articles/9237897-chatgpt-search)은 최신 정보가 있으면 좋을 질문에는 ChatGPT가 스스로 웹을 검색할 수 있다고 적어요.
+
+그렇다고 답을 쓰는 방식이 바뀌는 것은 아니에요. Anthropic이 개발자에게 [웹 검색 기능을 설명한 문서](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool)에 순서가 나와요. 모델이 검색할지 정하고, 검색 결과를 모델이 건네받고, 마지막에 모델이 출처를 붙인 답을 써요. 찾는 일은 앱에 붙은 검색 기능이 하고, 답은 건네받은 글을 읽은 모델이 이어 쓰는 거예요.
+
+그러니 "모델은 혼자서 찾아오지 않는다"와 "앱은 검색도 한다"는 둘 다 맞는 말이에요. 검색이 붙으면 다 맞느냐 하면 그렇지도 않아요. OpenAI의 검색 도움말도 검색 결과와 인용이 불완전하거나 오래됐거나 틀릴 수 있으니 출처를 열어 확인하라고 적었어요. 검색 이야기는 다섯째 글에서 자세히 할게요.
+
+## '다음 낱말'이라는 말에 속지 않기
+
+여기까지 읽으면 "그럼 그저 다음 낱말이나 찍는 기계네" 하고 얕보게 될 수 있어요. 저는 그 생각도 틀렸다고 봐요.
+
+Anthropic이 2025년 3월에 낸 [연구 글](https://www.anthropic.com/research/tracing-thoughts-language-model)이 있어요. 모델에게 운율이 맞는 두 줄짜리 시를 쓰게 하고 모델의 속을 들여다봤어요. 연구자들은 모델이 한 낱말씩 쓰다가 줄 끝에 가서야 운율에 맞는 말을 고를 것이라 짐작했어요. 그런데 모델은 둘째 줄을 시작하기 전에 줄 끝에 올 낱말의 후보를 먼저 떠올려 두고, 거기에 닿도록 문장을 썼어요. 연구 글은 모델이 한 번에 한 낱말씩 내놓도록 훈련됐지만 그러기 위해 훨씬 멀리 내다보며 생각할 수 있다는 강한 증거라고 적었어요.
+
+한 낱말씩 쓴다는 것은 겉으로 드러나는 방식이에요. 그 한 낱말을 잘 고르려면 문법도, 글의 흐름도, 세상일도 꽤 알아야 해요. 그래서 번역도 하고 요약도 하고 글도 고쳐 줘요. 얕볼 것도 아니고 무엇이든 아는 존재로 믿을 것도 아니에요. 글을 아주 잘 이어 쓰는 도구이고, 그래서 사실인지는 따로 확인해야 하는 도구예요. 저는 이렇게 알고 쓰는 것이 가장 덜 속고 가장 잘 쓰는 길이라고 생각해요.
+
+## 여기서 자주 엇갈려요
+
+대화형 AI는 검색엔진의 한 종류인가요? 아니에요. 검색엔진은 이미 있는 글을 찾아 주고, 모델은 글을 새로 이어 써요. 앱에 검색 기능이 따로 붙어 있을 뿐이에요.
+
+같은 질문에는 같은 답이 나오나요? 아닐 수 있어요. 낱말을 고를 때 무작위가 섞이기 때문이에요. 답이 달라졌다고 고장 난 것이 아니에요.
+
+정확히는 '낱말'이 아니라던데요? 맞아요. 모델은 글을 낱말보다 작은 토막으로 나눠 다루기도 해요. OpenAI의 도움말과 Anthropic의 용어집 모두 이 토막을 토큰이라고 불러요. 이 글에서는 이해하기 쉽게 낱말이라고 했어요. 토큰은 다음 글의 주제예요.
+
+## 이 연재에서 함께 볼 것들
+
+"AI 알고 쓰기"는 질문 열세 개에 하나씩 답해 가요. 답을 어떻게 만드는지에서 시작해, 잘 부탁하고 확인하는 법, 돈과 한도, 내 정보를 거쳐 무엇을 맡길지까지 가요. 준비 중이라고 적힌 글은 아직 쓰지 않았어요. 나오는 대로 여기에서 이어 읽을 수 있게 할게요.
+
+<AiBasicsMap current="ai-basics-01-next-word" />
+
+## 확인한 자료
+
+모두 2026년 12월 28일에 원문을 열어 읽었어요. 본문에는 우리말로 풀어 적었고, 기댄 원문 문장은 여기에 그대로 옮겨요.
+
+- OpenAI 도움말 [How ChatGPT and our foundation models are developed](https://help.openai.com/en/articles/7842364-how-chatgpt-and-our-language-models-are-developed): "predict the next most likely word when generating a response, one word at a time", "The model does not retain copies of the sentences, images, or audio it processes during training."
+- Anthropic [용어집](https://platform.claude.com/docs/en/about-claude/glossary)의 Pretraining, LLM, Temperature, Tokens 항목: "pretrained to predict the next word, given the previous context of text in the document", "Even with temperature set to 0, the results will not be fully deterministic"
+- Mata v. Avianca, 뉴욕 남부 연방지방법원 [제재 결정문](https://storage.courtlistener.com/recap/gov.uscourts.nysd.575368/gov.uscourts.nysd.575368.54.0_4.pdf)(2023년 6월 22일, 43쪽): 1쪽의 AI 도구에 대한 판단, 6쪽과 15~16쪽의 변호사 진술("I falsely assumed was like a super search engine called ChatGPT"), 15쪽의 존재하지 않는 판결 여섯 건, 34쪽의 제재 내용
+- Schneller 외, [Behind the screen: laypersons' mental models about ChatGPT](https://www.frontiersin.org/journals/computer-science/articles/10.3389/fcomp.2026.1915035/full), Frontiers in Computer Science(2026년 9월 7일): 2024년 11~12월에 21명을 면담했고, 3.3절의 아홉 명 묶음이 "Input → Search in database → Output"으로 요약돼요
+- OpenAI [Why language models hallucinate](https://openai.com/index/why-language-models-hallucinate/)(2025년 9월 5일): "arbitrary low-frequency facts, like a pet’s birthday, cannot be predicted from patterns alone"
+- OpenAI 도움말 [Searching the web with ChatGPT](https://help.openai.com/en/articles/9237897-chatgpt-search): "ChatGPT may search the web automatically when your question would benefit from current information."
+- Anthropic 개발자 문서 [Web search tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool)의 How web search works
+- Anthropic [Tracing the thoughts of a large language model](https://www.anthropic.com/research/tracing-thoughts-language-model)(2025년 3월 27일): "even though models are trained to output one word at a time, they may think on much longer horizons to do so"
+
+도판에 나오는 낱말과 막대 길이는 설명하려고 제가 지은 것이에요. 실제 모델에서 잰 값이 아니에요.
+
+AI가 쓴 것을 어디까지 믿을지는 [테스트와 증명을 견준 글](/blog/rattle-tests-vs-proofs-explained)에서, 자료를 찾아서 답하게 만드는 방식은 [RAG와 위키를 견준 글](/blog/karpathy-wiki-series-01-rag-vs-wiki)에서도 다뤘어요. 다음 글에서는 AI가 내 글을 어떻게 쪼개서 세는지, 토큰을 볼게요.

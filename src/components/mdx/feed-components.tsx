@@ -1,5 +1,6 @@
 import { type ComponentProps, Fragment, type ReactNode } from "react";
 import { FeedAgentSplit } from "./agent-feed";
+import { AI_BASICS, AI_BASICS_GROUPS } from "@/lib/ai-basics";
 import type { Callout } from "./callout";
 import type { ClipPair } from "./clip-pair";
 import type { FlowSteps } from "./flow-steps";
@@ -12,6 +13,7 @@ import { brokenName, connect, explain, FIRST_CARD_ALT, MODE_NAMES, STATES } from
 import { MIDDLE_FRAME_ALT, PLAN_NAMES, TABLE_SPOTS, tableCell } from "@/lib/middle-frame";
 import { stepsOf, WORDS } from "@/lib/font-rules";
 import { FeedReviewGates } from "./review-feed";
+import { ALL_SENTENCES, LAB_NOTE, START } from "@/lib/next-word";
 import { SIGN_IN } from "@/lib/nomodem";
 import { BARED_ALT, SAMPLE_NOTE, SPOT_COLUMNS, spotRow, SPOTS } from "@/lib/png-sample";
 import { clipScene } from "@/lib/shorts-clips";
@@ -306,6 +308,40 @@ function FeedAlphaStage() {
   );
 }
 
+/** 눌러서 뽑는 대신, 같은 시작에서 나올 수 있는 문장을 모두 편다 */
+function FeedNextWordLab() {
+  return (
+    <>
+      <p><strong>{`"${START}"`} 뒤에 낱말을 하나씩 이어 붙이면</strong> 같은 시작에서 이런 문장들이 나올 수 있어요. 사이트에서는 직접 고르거나 주사위로 뽑아 볼 수 있어요.</p>
+      <ul>{ALL_SENTENCES.map((sentence) => <li key={sentence}>{sentence}</li>)}</ul>
+      <p>{LAB_NOTE}</p>
+    </>
+  );
+}
+
+function FeedTryIt({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <blockquote>
+      <p><strong>3분 실습</strong> {title}</p>
+      {children}
+    </blockquote>
+  );
+}
+
+/** 리더에서는 어느 편이 공개됐는지 가리지 않고 질문만 싣는다 */
+function FeedAiBasicsMap() {
+  return (
+    <>
+      {AI_BASICS_GROUPS.map(({ name, parts }) => (
+        <Fragment key={name}>
+          <p><strong>{name}</strong></p>
+          <ul>{AI_BASICS.filter(({ part }) => parts.includes(part)).map(({ part, question }) => <li key={part}>{String(part).padStart(2, "0")}. {question}</li>)}</ul>
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
 /**
  * RSS 본문에서 MDX 컴포넌트를 대신하는 글. 리더에서는 스크립트와 꾸밈이 동작하지 않는다.
  * mdx-content.tsx 에 컴포넌트를 더하면 여기에도 더한다. 공개 글이 여기 없는 컴포넌트를 쓰면 빌드가 실패한다.
@@ -363,5 +399,8 @@ export function feedComponents(postUrl: string) {
     AgentSplit: FeedAgentSplit,
     SharedShelf: FeedSharedShelf,
     EditRipple: FeedEditRipple,
+    NextWordLab: FeedNextWordLab,
+    TryIt: FeedTryIt,
+    AiBasicsMap: FeedAiBasicsMap,
   };
 }
