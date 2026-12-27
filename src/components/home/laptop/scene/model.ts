@@ -5,7 +5,8 @@ import { buildBase, buildBattery } from "./body";
 import { buildBoard, moveCells } from "./board";
 import { buildDeck } from "./deck";
 import { buildHinge } from "./lid";
-import { D, loadImage, PAINT, W } from "./kit";
+import type { Rest } from "../pace";
+import { D, loadImage, PAINT, W, type Drawn } from "./kit";
 
 export interface Sources { data: LaptopData; homeSrc: string; markSrc: string }
 
@@ -22,20 +23,30 @@ function anchor(parent: Object3D, x: number, y: number, z: number) {
   return point;
 }
 
-export function buildLaptop({ data, homeSrc, markSrc }: Sources, onChange: () => void) {
-  const mark = loadImage(markSrc, () => { redraw(); onChange(); });
+/** 층마다 만들고 쉰다(rest). 한 번에 만들면 그동안 화면이 멈춘다 */
+export async function buildLaptop({ data, homeSrc, markSrc }: Sources, onChange: () => void, rest: Rest) {
+  const mark = loadImage(markSrc, () => {
+    // 층을 만드는 사이에 왔으면 아직 그리기 전이라 할 일이 없다
+    marked.forEach((d) => d.refresh());
+    onChange();
+  });
+  const marked: Drawn[] = [];
   const base = buildBase(data.maker, mark);
+  await rest();
   const battery = buildBattery(data.records);
+  await rest();
   const board = buildBoard(data.quiz);
+  await rest();
   const deck = buildDeck(data.jobs.map((j) => j.key));
+  await rest();
   const hinge = buildHinge(data.cards, homeSrc, mark, onChange);
+  marked.push(base.label, hinge.badge);
   const root = new Group();
   root.add(base.group, battery.group, board.group, deck.group, hinge.group);
   /** 위에서 아래 순서. 시간표의 층 번호와 같다 */
   const layers = [hinge.group, deck.group, board.group, battery.group, base.group] as const;
   const anchors = [anchor(hinge.screen, W / 2, 0, D * 0.55), anchor(deck.group, W / 2, 0.03, 0.1), anchor(board.chip, 0.42, 0.05, 0), anchor(battery.group, 1.48, 0, 0.45), anchor(base.group, W / 2, 0, 0.3)];
   const drawings = [base, battery, board, deck, hinge].flatMap((part) => part.drawings);
-  function redraw() { drawings.forEach((d) => d.redraw()); }
 
   let [pack, isOpen] = [0, false];
   /** 벌어진 만큼 층을 띄운다. 닫혔을 때는 얇게 눌러 서로 뚫지 않게 한다 */
@@ -78,7 +89,7 @@ export function buildLaptop({ data, homeSrc, markSrc }: Sources, onChange: () =>
     return dive;
   }
   return {
-    root, layers, anchors, chip: board.chip, keys: deck.keys, packs: battery.packs, redraw,
+    root, layers, anchors, chip: board.chip, keys: deck.keys, packs: battery.packs, drawings, images: [mark, hinge.home],
     /** 같은 자세면 언제나 같은 그림이다. 누른 것만 부드럽게 따라간다. clock 은 팬이 도는 시간(ms) */
     pose(p: Pose, t: number, clock: number) {
       stack(p);
@@ -102,4 +113,4 @@ export function buildLaptop({ data, homeSrc, markSrc }: Sources, onChange: () =>
     openChip() { isOpen = true; },
   };
 }
-export type Laptop = ReturnType<typeof buildLaptop>;
+export type Laptop = Awaited<ReturnType<typeof buildLaptop>>;

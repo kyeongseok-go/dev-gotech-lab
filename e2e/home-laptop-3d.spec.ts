@@ -7,6 +7,8 @@ import { LAYER_COUNT, LAYER_NAMES, layerStop } from "../src/lib/laptop-timeline"
 import { expect, gotoReady, test } from "./support/fixtures";
 
 const TRACK = ".lap";
+/** 한 장을 그리는 호출의 상한. 부품을 재질별로 합쳐 102번이다(2026-12-27) */
+const DRAW_LIMIT = 120;
 /** 맥의 화면 없는 창은 이 인자가 있어야 그래픽 장치를 쓴다 */
 const GPU_ARGS = process.platform === "darwin" ? ["--use-angle=metal", "--enable-gpu"] : [];
 
@@ -30,13 +32,61 @@ test.describe("첫 장면 (3D)", () => {
     test.skip(!(await hasGpu(page)), "이 컴퓨터에는 3D 를 그릴 그래픽 장치가 없다");
   });
 
-  test("손대기 전에는 3D 를 받지 않고 같은 구도의 그림을 보여 주며, 움직이면 받아서 바꾼다", async ({ page, diag }) => {
+  test("한가할 때 3D 를 미리 만들어 두되 손대기 전에는 같은 구도의 그림을 보여 주고, 움직이면 바꾼다", async ({ page, diag }) => {
+    await expect(page.locator(`${TRACK}[data-ready]`)).toBeAttached();
+    await page.waitForTimeout(500);
     await expect(page.locator(".lap-poster")).toBeVisible();
-    await page.waitForTimeout(1500);
     await expect(page.locator(`${TRACK}[data-live]`)).toHaveCount(0);
     await page.mouse.wheel(0, 200);
     await expect(page.locator(`${TRACK}[data-live]`)).toBeAttached();
     diag.assertClean();
+  });
+
+  test("다 만들기 전에 스크롤해도 이어서 만들어 바꾼다", async ({ page, diag }) => {
+    await page.reload({ waitUntil: "commit" });
+    await page.locator(".lap-poster").waitFor();
+    await page.mouse.wheel(0, 200);
+    await expect(page.locator(`${TRACK}[data-live]`)).toBeAttached();
+    diag.assertClean();
+  });
+
+  test("데이터를 아끼는 방문자에게는 손대기 전에 3D 를 받지 않는다", async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, "connection", { value: { saveData: true } }));
+    await gotoReady(page, "/");
+    await page.waitForTimeout(3000);
+    await expect(page.locator(`${TRACK}[data-ready]`)).toHaveCount(0);
+    await page.mouse.wheel(0, 200);
+    await expect(page.locator(`${TRACK}[data-live]`)).toBeAttached();
+  });
+
+  test("한 프레임에 한 번만 그리고, 한 장을 그리는 호출이 상한을 넘지 않는다", async ({ page }) => {
+    await page.addInitScript(() => {
+      const calls = Object.assign(window, { drawCalls: 0 });
+      const proto = WebGL2RenderingContext.prototype;
+      for (const name of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"] as const) {
+        const original = proto[name] as (...args: unknown[]) => void;
+        Object.assign(proto, { [name](this: WebGL2RenderingContext, ...args: unknown[]) { calls.drawCalls++; original.apply(this, args); } });
+      }
+    });
+    await gotoReady(page, "/");
+    await page.mouse.wheel(0, 100);
+    await expect(page.locator(`${TRACK}[data-live]`)).toBeAttached();
+    // 화면 그림이 바뀌는 자리를 오간 뒤에도 그리기 예약이 하나여야 한다
+    for (const t of [0.1, 0.26, 0.1, 0.26]) { await scrollToBeat(page, t); await page.waitForTimeout(900); }
+    const { perFrame, callsPerDraw } = await page.evaluate(async () => {
+      const frames = () => Number(document.querySelector<HTMLElement>(".lap-canvas")!.dataset.frames);
+      const next = () => new Promise(requestAnimationFrame);
+      const counter = window as unknown as { drawCalls: number };
+      const COUNT = 40;
+      window.dispatchEvent(new Event("scroll"));
+      await next();
+      const [drawn, calls] = [frames(), counter.drawCalls];
+      for (let i = 0; i < COUNT; i++) await next();
+      return { perFrame: (frames() - drawn) / COUNT, callsPerDraw: (counter.drawCalls - calls) / (frames() - drawn) };
+    });
+    expect(perFrame).toBeGreaterThan(0.5);
+    expect(perFrame).toBeLessThanOrEqual(1.05);
+    expect(callsPerDraw).toBeLessThanOrEqual(DRAW_LIMIT);
   });
 
   test("층마다 설명이 나오고, 누르면 내용이 바뀐다", async ({ page, diag }) => {

@@ -1,6 +1,6 @@
 import { CylinderGeometry, Group, Mesh, MeshStandardMaterial, PlaneGeometry } from "three";
 import type { LaptopMaker, LaptopRecord } from "@/lib/home-laptop";
-import { box, D, drawn, FONT, isReady, metal, PAINT, plate, W, type Drawn } from "./kit";
+import { box, D, drawn, FONT, fuse, isReady, metal, PAINT, plate, W, type Drawn } from "./kit";
 
 const NAME_ROWS = [352, 466, 580] as const;
 
@@ -40,8 +40,9 @@ function nameplate(maker: LaptopMaker, mark: HTMLImageElement): Drawn {
 export function buildBase(maker: LaptopMaker, mark: HTMLImageElement) {
   const group = new Group();
   group.add(box(W, 0.15, D, metal("#53514a", 0.42, 0.7), 0.05, 5));
+  const [rubber, hole, steel] = [metal("#111", 0.9, 0), metal("#0b0b0a", 0.8, 0.2), metal("#b9b4a6", 0.3, 0.9)];
   for (const x of [-1, 1]) for (const z of [-1, 1]) {
-    const foot = new Mesh(new CylinderGeometry(0.09, 0.09, 0.03, 24), metal("#111", 0.9, 0));
+    const foot = new Mesh(new CylinderGeometry(0.09, 0.09, 0.03, 24), rubber);
     foot.position.set(x * 1.4, -0.085, z * 0.9);
     group.add(foot);
   }
@@ -49,7 +50,7 @@ export function buildBase(maker: LaptopMaker, mark: HTMLImageElement) {
   rib.position.y = 0.07;
   group.add(rib);
   for (let i = 0; i < 9; i++) {
-    const vent = box(0.035, 0.012, 0.55, metal("#0b0b0a", 0.8, 0.2), 0.005, 1);
+    const vent = box(0.035, 0.012, 0.55, hole, 0.005, 1);
     vent.position.set(-0.4 + i * 0.1, 0.082, -0.75);
     group.add(vent);
   }
@@ -58,11 +59,12 @@ export function buildBase(maker: LaptopMaker, mark: HTMLImageElement) {
   board.position.set(0, 0.09, 0.2);
   group.add(board);
   for (const x of [-1.08, 1.08]) for (const z of [-0.36, 0.76]) {
-    const screw = new Mesh(new CylinderGeometry(0.028, 0.028, 0.02, 20), metal("#b9b4a6", 0.3, 0.9));
+    const screw = new Mesh(new CylinderGeometry(0.028, 0.028, 0.02, 20), steel);
     screw.position.set(x, 0.1, z);
     group.add(screw);
   }
-  return { group, drawings: [label] };
+  fuse(group);
+  return { group, drawings: [label], label };
 }
 
 /** 칸마다 가운데 자리와 폭 */

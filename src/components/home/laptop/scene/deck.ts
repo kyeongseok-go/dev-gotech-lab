@@ -1,5 +1,5 @@
 import { Group, MeshStandardMaterial, type Mesh } from "three";
-import { box, D, drawn, FONT, metal, PAINT, plate, W, type Drawn } from "./kit";
+import { box, D, drawn, FONT, fuse, metal, PAINT, plate, W, type Drawn } from "./kit";
 
 const KEYS_WIDTH = W - 0.52;
 /** 둘째 줄부터 아래로, 자판마다의 상대 폭 */
@@ -67,6 +67,7 @@ export function buildDeck(jobNames: readonly string[]) {
       x += w;
     });
   });
+  fuse(group);
   const keys = jobNames.map((name, i) => jobKey(name, i, jobNames.length, drawings));
   group.add(...keys.map((k) => k.mesh));
   return { group, keys, drawings };

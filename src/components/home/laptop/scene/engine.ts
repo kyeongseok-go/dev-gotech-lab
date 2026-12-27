@@ -1,8 +1,9 @@
 import {
-  DirectionalLight, Mesh, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Raycaster, Scene, ShadowMaterial, Vector2, Vector3, WebGLRenderer,
+  DirectionalLight, InstancedMesh, Mesh, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Raycaster, Scene, ShadowMaterial, Vector2, Vector3, WebGLRenderer,
 } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { clamp, ease, LAYER_COUNT, mix, poseAt, type Pose } from "@/lib/laptop-timeline";
+import { clamp, ease, LAYER_COUNT, layerStop, mix, poseAt, type Pose } from "@/lib/laptop-timeline";
+import type { Rest } from "../pace";
 import { D } from "./kit";
 import { buildLaptop, SPREAD, type Laptop, type Sources } from "./model";
 
@@ -14,6 +15,8 @@ const PHONE_LIFT = 153;
 const PIXEL_RATIO = { phone: 1.75, wide: 1.6 } as const;
 /** 층이 위로 빠져도 카메라는 제자리에 있던 곳을 본다(빠지는 높이) */
 const LEAVE = 6.2;
+/** 글꼴과 그림을 이만큼만 기다린다. 더 늦으면 먼저 그려 두고 오는 대로 다시 그린다 */
+const WAIT_MS = 800;
 
 const between = (list: readonly number[], focus: number) => {
   const i = Math.min(LAYER_COUNT - 2, Math.floor(focus));
@@ -105,18 +108,49 @@ export interface EngineOptions extends Sources {
   canvas: HTMLCanvasElement;
   /** 그림이나 글꼴이 늦게 와서 다시 그려야 할 때 */
   onChange: () => void;
+  /** 캔버스에 쓸 글꼴 */
+  fonts: Promise<unknown>;
+  /** 조각 사이마다 쉰다. 그만두면 던진다 */
+  rest: Rest;
 }
 
-/** 노트북 3D. 스크롤 위치를 받아 한 장을 그리고, 층마다 이름표를 붙일 자리를 돌려준다 */
-export function createEngine({ canvas, onChange, ...sources }: EngineOptions) {
+/** 글꼴과 그림이 오면 하나씩 그려 그래픽 장치에 올린다 */
+async function paintDrawings(renderer: WebGLRenderer, laptop: Laptop, { fonts, rest, onChange }: Pick<EngineOptions, "fonts" | "rest" | "onChange">) {
+  let hasFonts = false;
+  const loaded = fonts.catch(() => undefined).then(() => { hasFonts = true; });
+  // 늦은 그림은 loadImage 의 onload 가 다시 그린다
+  const images = laptop.images.map((image) => image.decode().catch(() => undefined));
+  await Promise.race([Promise.all([loaded, ...images]), new Promise((done) => setTimeout(done, WAIT_MS))]);
+  if (!hasFonts) void loaded.then(() => { laptop.drawings.forEach((d) => d.refresh()); onChange(); });
+  for (const drawing of laptop.drawings) {
+    await rest();
+    drawing.redraw();
+    renderer.initTexture(drawing.texture);
+  }
+}
+
+/**
+ * 노트북 3D. 스크롤 위치를 받아 한 장을 그리고, 층마다 이름표를 붙일 자리를 돌려준다.
+ * 만드는 일을 조각내어 사이마다 쉬므로 다 될 때까지 화면이 멈추지 않는다.
+ */
+export async function createEngine(options: EngineOptions) {
+  const { canvas, onChange, rest, data, homeSrc, markSrc } = options;
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance", failIfMajorPerformanceCaveat: true });
   renderer.toneMapping = NeutralToneMapping;
   renderer.toneMappingExposure = 1.02;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   const scene = new Scene();
-  lightUp(renderer, scene);
-  const laptop = buildLaptop(sources, onChange);
+  const laptop = await assemble().catch((error: unknown) => { renderer.dispose(); throw error; });
+  async function assemble() {
+    await rest();
+    lightUp(renderer, scene);
+    await rest();
+    const made = await buildLaptop({ data, homeSrc, markSrc }, onChange, rest);
+    await paintDrawings(renderer, made, options);
+    await rest();
+    return made;
+  }
   const shade = new ShadowMaterial({ opacity: 0.45 });
   const floor = new Mesh(new PlaneGeometry(16, 16), shade);
   floor.rotation.x = -Math.PI / 2;
@@ -127,9 +161,11 @@ export function createEngine({ canvas, onChange, ...sources }: EngineOptions) {
   const frame: Frame = { w: 1, h: 1, isPhone: false };
   const [spot, count] = [new Vector3(), { frames: 0 }];
 
-  return {
+  const engine = {
     resize() {
-      Object.assign(frame, { w: canvas.clientWidth, h: canvas.clientHeight, isPhone: canvas.clientWidth <= PHONE_WIDTH });
+      const [w, h] = [canvas.clientWidth, canvas.clientHeight];
+      if (w === frame.w && h === frame.h) return;
+      Object.assign(frame, { w, h, isPhone: w <= PHONE_WIDTH });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, frame.isPhone ? PIXEL_RATIO.phone : PIXEL_RATIO.wide));
       renderer.setSize(frame.w, frame.h, false);
     },
@@ -158,10 +194,10 @@ export function createEngine({ canvas, onChange, ...sources }: EngineOptions) {
     setJob: laptop.setJob,
     setPack: laptop.setPack,
     openChip: laptop.openChip,
-    redraw: laptop.redraw,
     dispose() {
       scene.traverse((o) => {
         if (!(o instanceof Mesh)) return;
+        if (o instanceof InstancedMesh) o.dispose();
         o.geometry.dispose();
         for (const m of Array.isArray(o.material) ? o.material : [o.material]) m.dispose();
       });
@@ -169,5 +205,16 @@ export function createEngine({ canvas, onChange, ...sources }: EngineOptions) {
       renderer.dispose();
     },
   };
+  /** 셰이더를 기다린 뒤 장면마다 한 번씩 그려 둔다. 스크롤하다 처음 보이는 부품 때문에 멈추지 않는다 */
+  async function warmUp() {
+    engine.resize();
+    await renderer.compileAsync(scene, view.camera);
+    for (const t of [0, ...Array.from({ length: LAYER_COUNT }, (_, i) => layerStop(i)), 0]) {
+      await rest();
+      engine.draw(t, 0);
+    }
+  }
+  await warmUp().catch((error: unknown) => { engine.dispose(); throw error; });
+  return engine;
 }
-export type Engine = ReturnType<typeof createEngine>;
+export type Engine = Awaited<ReturnType<typeof createEngine>>;
