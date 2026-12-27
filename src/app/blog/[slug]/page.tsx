@@ -7,6 +7,7 @@ import { MDXContent } from "@/components/mdx/mdx-content";
 import { Toc } from "@/components/mdx/toc";
 import { Backlinks } from "@/components/blog/backlinks";
 import { ChangeLog, UpdatedLink } from "@/components/blog/change-log";
+import { MapFields } from "@/components/blog/map-fields";
 import { NeighborMap } from "@/components/blog/neighbor-map";
 import { PostCoverFigure } from "@/components/blog/post-cover";
 import { ReadingProgress } from "@/components/blog/reading-progress";
@@ -294,6 +295,8 @@ export default async function BlogPostPage({ params }: Props) {
           </ul>
         </section>
       )}
+
+      <MapFields slug={slug} className={related.length > 0 ? "mt-4" : "mt-20"} />
 
       {/* 이전/다음 */}
       {(prev || next) && (

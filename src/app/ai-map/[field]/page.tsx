@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { blogs } from "@/.velite";
 import { MapNote } from "@/components/ai-map/map-note";
 import { PickList } from "@/components/ai-map/pick-list";
 import { LimitBadges, ToolFacts } from "@/components/ai-map/tool-facts";
@@ -8,12 +9,11 @@ import { DocHeader } from "@/components/section/doc-header";
 import { JsonLd } from "@/components/seo/json-ld";
 import { pickViews } from "@/lib/ai-map/explorer";
 import { getAiMap } from "@/lib/ai-map/load";
-import { relatedPosts, type RelatedPost } from "@/lib/ai-map/select";
+import { relatedPosts, type RelatedPost } from "@/lib/ai-map/post-links";
 import type { AiMap, MapField, Tool } from "@/lib/ai-map/types";
-import { checkedRange, fieldHref, KIND_NAME, toolHref } from "@/lib/ai-map/view";
+import { checkedRange, fieldHref, fieldTitle, KIND_NAME, toolHref } from "@/lib/ai-map/view";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
 import { pageMetadata } from "@/lib/page-metadata";
-import { getPublishedBlogs } from "@/lib/content";
 import { padNumber } from "@/lib/format";
 
 interface Props {
@@ -27,7 +27,6 @@ export function generateStaticParams() {
   return getAiMap().fields.map(({ id }) => ({ field: id }));
 }
 
-const titleOf = (field: MapField) => `${field.name} 고르는 법`;
 const descriptionOf = (field: MapField) =>
   `${field.summary}. 상황 ${field.picks.length}가지에서 먼저 볼 도구와 이유, ${field.tools.length}개 도구의 가격, 최신 변화, 한국 이용 조건을 출처와 함께 정리했습니다.`;
 
@@ -35,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { field: id } = await params;
   const field = getAiMap().fields.find((f) => f.id === id);
   if (!field) return {};
-  const [title, description] = [titleOf(field), descriptionOf(field)];
+  const [title, description] = [fieldTitle(field), descriptionOf(field)];
   return pageMetadata({ title, description, path: fieldHref(id), article: {} });
 }
 
@@ -45,7 +44,7 @@ export default async function AiMapFieldPage({ params }: Props) {
   const index = map.fields.findIndex((f) => f.id === id);
   if (index < 0) notFound();
   const field = map.fields[index];
-  const posts = relatedPosts(id, getPublishedBlogs());
+  const posts = relatedPosts(id, blogs, map.fields);
   const days = field.tools.map((t) => t.verifiedAt).sort();
   const checked = checkedRange(days[0], days[days.length - 1]);
 
@@ -56,7 +55,7 @@ export default async function AiMapFieldPage({ params }: Props) {
         crumbs={[{ href: "/ai-map", label: "AI 도구 지도" }]}
         stamp={{ k: "분야", v: `${padNumber(index + 1, 2)} / ${padNumber(map.fields.length, 2)}` }}
         meta={[`도구 ${field.tools.length}개`, checked]}
-        title={titleOf(field)}
+        title={fieldTitle(field)}
         lead={<>{field.summary}. 공식 문서와 보도로 확인한 정보이고, 직접 써 보고 쓴 평가는 아니에요.</>}
       >
         <p className="mt-6"><Link href={`/ai-map?field=${id}`} prefetch={false} className="text-link type-small">3D 지도에서 보기</Link></p>
@@ -80,7 +79,7 @@ function jsonLdOf(field: MapField) {
     {
       "@context": "https://schema.org",
       "@type": "ItemList",
-      name: titleOf(field),
+      name: fieldTitle(field),
       description: descriptionOf(field),
       url,
       inLanguage: "ko-KR",
@@ -104,8 +103,13 @@ function Posts({ posts }: { posts: readonly RelatedPost[] }) {
   return (
     <section aria-labelledby="posts" className="mt-14">
       <h2 id="posts" className="type-title text-on-surface">이 분야를 다룬 글</h2>
-      <ul className="mt-3">
-        {posts.map((p) => <li key={p.href}><Link href={p.href} className="text-link">{p.title}</Link></li>)}
+      <ul className="mt-4 border-b border-hairline">
+        {posts.map((p) => (
+          <li key={p.href} className="relative grid gap-x-8 gap-y-1 border-t border-hairline py-4 md:grid-cols-[5fr_7fr]">
+            <Link href={p.href} prefetch={false} className="font-semibold leading-snug text-on-surface transition-colors after:absolute after:inset-0 hover:text-do-primary">{p.title}</Link>
+            <p className="type-small text-on-surface-variant">{p.why}</p>
+          </li>
+        ))}
       </ul>
     </section>
   );

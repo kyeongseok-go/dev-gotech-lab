@@ -32,24 +32,3 @@ export function limitOf(map: AiMap, field: MapField, source: string): { id: stri
   const found = tools.find((t) => [t.links.site, ...t.sources.map((s) => s.url)].some((url) => url && pageOf(url) === pageOf(source)));
   return found?.misses ? { id: found.id, name: found.name, misses: found.misses } : null;
 }
-
-/** 이 블로그에서 그 분야를 다룬 글. 공개 전인 글은 목록에 없으므로 저절로 빠진다 */
-const POSTS: readonly { slug: string; field: string; tools: string[] }[] = [
-  { slug: "skydive-computer-use-explained", field: "computer", tools: ["openai-skydive", "freefall", "opensky", "deskdive"] },
-  { slug: "pickle-ai-agent-explained", field: "assistant", tools: ["pickle"] },
-  { slug: "karpathy-wiki-series-01-rag-vs-wiki", field: "knowledge", tools: ["llm-wiki"] },
-];
-
-export interface RelatedPost {
-  href: string;
-  title: string;
-  /** 이 글이 다룬 도구 id */
-  tools: string[];
-}
-
-export function relatedPosts(field: string, published: readonly { slug: string; title: string }[]): RelatedPost[] {
-  return POSTS.filter((p) => p.field === field).flatMap(({ slug, tools }) => {
-    const post = published.find((p) => p.slug === slug);
-    return post ? [{ href: `/blog/${slug}`, title: post.title, tools }] : [];
-  });
-}

@@ -1,4 +1,4 @@
-import type { RelatedPost } from "./select";
+import type { RelatedPost } from "./post-links";
 import type { Tool } from "./types";
 
 /** /ai-map/<분야>/data.json 의 모양 */
