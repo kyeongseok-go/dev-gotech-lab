@@ -26,7 +26,7 @@ draft: false
 
 ## .claude/skills/ 구조가 전부예요
 
-복잡한 거 없어요. `.claude/skills/` 폴더 안에 스킬 이름으로 디렉터리 만들고 `SKILL.md` 파일 하나 넣으면 끝이에요.
+복잡한 거 없어요. `.claude/skills/` 폴더 안에 [스킬 이름으로 디렉터리 만들고 `SKILL.md` 파일 하나 넣으면](https://code.claude.com/docs/ko/skills#where-skills-live) 끝이에요.
 
 ```
 .claude/
@@ -39,7 +39,7 @@ draft: false
         └── SKILL.md      # /lint 워크플로 명세
 ```
 
-Claude Code에서 `/ingest`라고 치면 Claude가 `ingest/SKILL.md`를 자동으로 로드해요. MCP 서버 따로 안 만들어도 되고, API 따로 안 뚫어도 돼요. 파일이에요. 그냥 마크다운 파일. 베리 이지이지~
+Claude Code에서 [`/ingest`라고 치면](https://code.claude.com/docs/ko/skills#how-a-skill-gets-its-command-name) Claude가 `ingest/SKILL.md`를 자동으로 로드해요. MCP 서버 따로 안 만들어도 되고, API 따로 안 뚫어도 돼요. 파일이에요. 그냥 마크다운 파일. 베리 이지이지~
 
 이게 중요한 이유: `git pull`만 하면 어떤 디바이스·어떤 Claude 세션에서도 즉시 쓸 수 있어요. Claude Code만 깔려 있으면 따로 설치하거나 설정할 게 없어요. 코딩할 때 쓰는 스킬과 훅은 [내 AI 개발 환경 전부 공개](/blog/my-ai-dev-environment)에서 따로 다뤘어요.
 
@@ -70,7 +70,7 @@ find raw -type f -name "*.md" -exec stat -f "%m %N" {} \; | sort -rn | head -5
 
 이게 핵심이에요. 이 3가지 질문 없이 만든 wiki 페이지는 "내 맥락"이 없는 거예요. 범용 요약이 되어버려요.
 
-예를 들어 LY Corp MCP 아티클을 ingest할 때:
+예를 들어 [LY Corp MCP 아티클](https://techblog.lycorp.co.jp/ko/improving-development-efficiency-with-secure-mcp-servers)을 ingest할 때:
 
 - 캡처 이유: "Claude Code 주력 사용자로서 MCP 안전 활용법 관심"
 - 현재 연결: "커리어 + 1인 개발 워크플로 + 블로그 모두 연관"
@@ -102,7 +102,7 @@ find raw -type f -name "*.md" -exec stat -f "%m %N" {} \; | sort -rn | head -5
 
 ## /query와 Knowledge Flywheel
 
-`/query`의 핵심 아이디어는 "질문이 다시 wiki를 풍요롭게 한다"예요.
+`/query`의 핵심 아이디어는 "[질문이 다시 wiki를 풍요롭게 한다](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)"예요.
 
 흐름:
 
@@ -133,7 +133,7 @@ wiki가 쌓일수록 어딘가 썩어요. /lint가 막아줘요.
 
 frontmatter 누락: 새 페이지 만들 때 `sources` 빠뜨리면 나중에 출처 추적이 안 돼요. SKILL.md에 "frontmatter 필수 필드 체크리스트"를 박아뒀어요.
 
-wikilink 깨짐: 파일명 변경하면 wikilink도 같이 업데이트해야 하는데, Obsidian은 자동으로 해주지만 Claude Code는 안 해줘요. 파일명은 한 번 정하면 최대한 안 바꾸는 게 좋아요.
+wikilink 깨짐: 파일명 변경하면 wikilink도 같이 업데이트해야 하는데, [Obsidian은 자동으로 해주지만](https://obsidian.md/help/links) Claude Code는 안 해줘요. 파일명은 한 번 정하면 최대한 안 바꾸는 게 좋아요.
 
 index 갱신 까먹기: 새 페이지 만들고 index.md 업데이트를 빠뜨리면, 다음 세션 Claude가 그 페이지를 모르고 새로 만들어버려요. 중복 생성이에요. SKILL.md 마지막에 체크리스트를 붙여뒀어요.
 
@@ -147,7 +147,7 @@ index 갱신 까먹기: 새 페이지 만들고 index.md 업데이트를 빠뜨�
 
 ## 다른 디바이스에서도 즉시 쓸 수 있어요
 
-이 스킬들은 vault와 함께 GitHub에 올라가 있어요. obsidian-git 플러그인이 10분마다 자동 sync를 해줘요. 기본은 꺼져 있어서 설정에서 간격을 직접 넣어야 해요.
+이 스킬들은 vault와 함께 GitHub에 올라가 있어요. [obsidian-git](https://github.com/Vinzent03/obsidian-git) 플러그인이 10분마다 자동 sync를 해줘요. [기본은 꺼져 있어서](https://github.com/Vinzent03/obsidian-git/blob/2.45.0/src/constants.ts#L14) 설정에서 [간격을 직접](https://github.com/Vinzent03/obsidian-git/blob/2.45.0/src/setting/settings.ts#L212-L213) 넣어야 해요.
 
 다른 맥에서 열어도 `git pull`만 하면 `.claude/skills/` 폴더가 그대로 있어서 `/ingest`, `/query`, `/lint` 바로 쓸 수 있어요. 다른 Claude 세션에서도 동일한 스킬로 일관되게 작동해요.
 

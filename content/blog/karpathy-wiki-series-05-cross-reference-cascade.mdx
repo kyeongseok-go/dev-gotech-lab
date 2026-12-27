@@ -32,7 +32,7 @@ draft: false
 
 ### 케이스 1: LY Corp MCP 아티클 (4월 23일)
 
-LY Corp이 사내 MCP 서버 도입 사례를 정리한 아티클 하나를 ingest했어요. 결과:
+LY Corp이 [사내 MCP 서버 도입 사례를 정리한 아티클](https://techblog.lycorp.co.jp/ko/improving-development-efficiency-with-secure-mcp-servers) 하나를 ingest했어요. 결과:
 
 - wiki/References/mcp-secure-usage-ly-corp.md (소스 요약)
 - wiki/Concepts/Model Context Protocol (MCP).md (허브 개념)
@@ -61,7 +61,7 @@ LY Corp이 사내 MCP 서버 도입 사례를 정리한 아티클 하나를 inge
 
 **영상 1개 → 페이지 7개.**
 
-두 ingest로만 벌써 17개 페이지가 한꺼번에 만들어지거나 갱신됐어요. 이게 LLM Wiki의 복리예요.
+두 ingest로만 벌써 17개 페이지가 한꺼번에 만들어지거나 갱신됐어요. 이게 [LLM Wiki의 복리](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)예요.
 
 ## 왜 1개가 아니라 N개를 갱신하는가
 
@@ -96,13 +96,13 @@ wiki에 같은 질문을 하면, `wiki/Concepts/Enterprise MCP Governance.md`를
 
 ## 다른 디바이스·다른 세션에서 활용
 
-이 wiki는 GitHub에 private repo로 올라가 있어요. obsidian-git 플러그인이 10분마다 자동 sync를 해줘요. 기본은 꺼져 있어서 설정에서 간격을 직접 넣어야 해요.
+이 wiki는 GitHub에 private repo로 올라가 있어요. [obsidian-git](https://github.com/Vinzent03/obsidian-git) 플러그인이 10분마다 자동 sync를 해줘요. [기본은 꺼져 있어서](https://github.com/Vinzent03/obsidian-git/blob/2.45.0/src/constants.ts#L14) 설정에서 [간격을 직접](https://github.com/Vinzent03/obsidian-git/blob/2.45.0/src/setting/settings.ts#L212-L213) 넣어야 해요.
 
 그래서:
 - 맥미니에서 ingest 돌리면 → 자동 push
 - 맥북에서 열면 → 자동 pull → 같은 wiki
 
-Claude Code에서 다른 세션 열 때 vault 디렉터리를 추가 컨텍스트로 지정하면, 그 세션도 같은 지식 베이스로 질문에 답해줘요. 세션마다 처음부터 설명하는 비효율이 없어지는 거예요.
+Claude Code에서 다른 세션 열 때 vault 디렉터리를 [추가 컨텍스트로 지정](https://code.claude.com/docs/ko/permissions#working-directories)하면, 그 세션도 같은 지식 베이스로 질문에 답해줘요. 세션마다 처음부터 설명하는 비효율이 없어지는 거예요.
 
 Karpathy가 [원문](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)에 쓴 "지식은 한 번 컴파일해 두고 계속 최신으로 유지한다"를 제 vault에 옮겨 본 모습이에요.
 
@@ -114,7 +114,7 @@ Karpathy가 [원문](https://gist.github.com/karpathy/442a6bf555914893e9891c1151
 
 lint도 제안만 하고 수정은 내가 승인해야 해요. 자동 수정이 더 망가뜨리는 경우가 있어서요.
 
-향후 wiki를 MCP 서버로 만들면 외부 Claude 세션에서 바로 쿼리할 수 있겠지만, 지금은 그 단계까진 안 갔어요. 그게 필요한 시점이 오면 그때 만들면 돼요.
+향후 wiki를 [MCP 서버](https://code.claude.com/docs/ko/mcp)로 만들면 외부 Claude 세션에서 바로 쿼리할 수 있겠지만, 지금은 그 단계까진 안 갔어요. 그게 필요한 시점이 오면 그때 만들면 돼요.
 
 ## 당장 시작하려면 이것만
 

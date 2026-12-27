@@ -42,13 +42,13 @@ Claude한테 "지난번에 정리한 내 경력 강점이 뭐였어?" 물어봐�
 
 ## RAG를 공부해봤는데
 
-이 문제 해결하려고 RAG(Retrieval-Augmented Generation)를 공부했어요.
+이 문제 해결하려고 [RAG(Retrieval-Augmented Generation)](https://arxiv.org/abs/2005.11401)를 공부했어요.
 
-RAG는 문서를 작은 청크로 잘라서 벡터로 임베딩하고, 질문이 들어오면 유사도 높은 청크를 검색해서 LLM에 컨텍스트로 주는 방식이에요. 검색 엔진 + LLM 조합이라고 보면 돼요.
+RAG는 문서를 [작은 청크로 잘라서 벡터로 임베딩](https://arxiv.org/html/2005.11401#S3)하고, 질문이 들어오면 유사도 높은 청크를 검색해서 LLM에 컨텍스트로 주는 방식이에요. 검색 엔진 + LLM 조합이라고 보면 돼요.
 
 근데 제 상황에서 RAG를 쓰려면:
 
-1. 임베딩 파이프라인 구축 (pgvector 세팅, 임베딩 모델 선택)
+1. 임베딩 파이프라인 구축 ([pgvector](https://github.com/pgvector/pgvector) 세팅, 임베딩 모델 선택)
 2. 문서 청킹 전략 설계
 3. 검색 API 개발
 4. LLM 연동
@@ -108,7 +108,7 @@ wiki/    ← AI가 컴파일한 지식 그래프
 Output/  ← 자소서, 블로그, 발표자료
 ```
 
-CLAUDE.md도 오늘 처음 잡았어요. Claude한테 "이 vault에서 어떻게 일해야 해"를 규칙으로 써두는 파일이에요. 자세한 건 [2편](/blog/karpathy-wiki-series-02-3-layer-architecture)에서 다룰게요.
+CLAUDE.md도 오늘 처음 잡았어요. Claude한테 "이 vault에서 어떻게 일해야 해"를 [규칙으로 써두는 파일](https://code.claude.com/docs/ko/memory#claude-md-files)이에요. 자세한 건 [2편](/blog/karpathy-wiki-series-02-3-layer-architecture)에서 다룰게요.
 
 솔직히 아직 wiki 페이지가 거의 없어요. 오늘 막 시작했으니까요. 근데 이게 맞는 방향인 것 같아서 흥분 가시기 전에 먼저 썼어요.
 
