@@ -86,7 +86,7 @@ test.describe("화면", () => {
       test.info().annotations.push({ type: "누른 단추", description: String(pressed) });
       if (blogRoutes.includes(route)) {
         // 막힌 글꼴은 조용히 대체 글꼴로 바뀐다
-        expect(await page.evaluate(() => [...document.fonts].some((f) => f.family.includes("Pretendard") && f.status === "loaded"))).toBe(true);
+        expect(await page.evaluate(() => [...document.fonts].some((f) => /Gotechy Sans|Pretendard/.test(f.family) && f.status === "loaded"))).toBe(true);
       }
       expect(violations, violations.join("\n")).toEqual([]);
     });

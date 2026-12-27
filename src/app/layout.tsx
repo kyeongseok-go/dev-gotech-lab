@@ -9,7 +9,8 @@ import { pageMetadata } from "@/lib/page-metadata";
 import "./globals.css";
 
 /* 서체 2패밀리 규율 (Lab Notebook)
-   · Pretendard Variable — 본문·한글 제목 (CDN 동적 서브셋, 아래 <link>)
+   · Gotechy Sans        — 본문·한글 제목. Pretendard 에서 사이트에 쓰인 글자만 담은 파일 (korean-font.css, pnpm font)
+   · Pretendard Variable — 거기 없는 글자만 맡는다 (CDN 동적 서브셋, 아래 <link>)
    · Geist Mono          — 실험 번호·날짜·태그 라벨, 숫자, 코드 */
 const geistMono = Geist_Mono({
 	variable: "--font-geist-mono",

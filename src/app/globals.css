@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+/* 사이트에 쓰인 글자만 담은 본문 글꼴 */
+@import "./korean-font.css";
 /* 연구 노트 확장 부품(문서 머리·표본 칩·도판·각주·사양 표) */
 @import "./lab-notebook.css";
 /* 해설 글의 움직이는 도판 */
@@ -139,7 +141,7 @@
 	--track-label: 0.12em;
 
 	/* Fonts — 2 패밀리 */
-	--font-body: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+	--font-body: "Gotechy Sans", "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
 	--font-headline: var(--font-body);
 	--font-code: var(--font-geist-mono), "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 

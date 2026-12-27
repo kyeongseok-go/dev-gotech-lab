@@ -75,7 +75,7 @@ san.framer 풍 **에디토리얼 디자이너 포트폴리오**. 다크는 웜 �
 ## 3. Typography — 압축 그로테스크 + 세리프 이탤릭 액센트
 
 - Display: **Space Grotesk** (`--font-headline`) — san의 Sharp Grotesk 대체
-- Body(한글): **Pretendard** (`--font-body`)
+- Body(한글): **Pretendard** (`--font-body`). 영문 조각과 사이트에 쓰인 한글·기호만 묶은 `Gotechy Sans` 두 파일을 우리 주소에서 먼저 받고, 없는 글자는 Pretendard 조각(CDN)이 맡는다. 새 글자가 쌓이면 `pnpm font`로 다시 만들어 커밋한다
 - Code: **Geist Mono** (`--font-code`)
 - 액센트 단어: **시스템 세리프 이탤릭**(Georgia/Times/Noto Serif KR) — `.display-accent`
 
