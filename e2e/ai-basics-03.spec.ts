@@ -322,7 +322,7 @@ test.describe("글", () => {
       "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work",
       "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
       "https://arxiv.org/abs/2307.03172",
-      "https://help.openai.com/en/articles/8590148-memory-faq",
+      "https://help.openai.com/en/articles/8590148-memory-in-chatgpt",
       "https://www.frontiersin.org/journals/computer-science/articles/10.3389/fcomp.2026.1915035/full",
     ]) await expect(prose.locator(`a[href="${href}"]`).first()).toBeVisible();
     await expect(prose).not.toContainText("**");
@@ -366,7 +366,7 @@ test.describe("글", () => {
     // 줄여 적기: 여섯 번째까지 간 창 맨 위의 쪽지와 답
     const note = viewAt(LAST_TURN, "small", "note");
     await says(`"창이 차면"을 "${MODES[1].name}"로, "창 크기"를 "${SIZES[0].name}"으로 바꿔 보세요.`);
-    await says(`"${note.blocks[0].text}" 이름이 쪽지에 남아 있어서 AI는 "${note.blocks.at(-1)!.text}"라고 답해요.`);
+    await says(`"${note.blocks[0].text}" 쪽지는 접을 때마다 새로 적히는데 이름은 늘 남아 있어서, AI는 "${note.blocks.at(-1)!.text}"라고 답해요.`);
     expect(note.blocks[0].who).toBe("note");
     await says("그 쪽지에는 한강공원도, 물과 배변 봉투를 챙기라는 말도 없어요.");
     expect(MEASURED.turns[1].ai!.text).toMatch(/한강공원.*물과 배변 봉투를 챙기세요/);
