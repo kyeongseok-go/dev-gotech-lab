@@ -65,7 +65,7 @@ export const COPY_DONE = "요청문을 복사했어요. 쓰는 AI 앱의 입력 
 export const COPY_FAILED = "복사하지 못했어요. 위의 요청문을 직접 골라 복사해 주세요.";
 
 const [YEAR, MONTH, DAY] = MEASURED.date.split("-").map(Number);
-export const LAB_NOTE = `요청문은 설명하려고 지은 글이에요. 모델에 보내 본 것이 아니고, AI의 답은 이 그림에 없어요. 칸 이름(${SLOTS.map(({ name }) => name).join(", ")})은 이 연재가 쓰는 틀이고 회사가 정한 공식이 아니에요. 토큰 수는 OpenAI가 만든 도구 ${MEASURED.tool}의 ${MEASURED.encoding} 인코딩으로 ${YEAR}년 ${MONTH}월 ${DAY}일에 센 것이고, 다른 모델에서는 다를 수 있어요.`;
+export const LAB_NOTE = `요청문은 설명하려고 지은 글이에요. 모델에 보내 본 것이 아니고, AI의 답은 이 그림에 없어요. 네 칸과 본보기(${SLOTS.map(({ name }) => name).join(", ")})는 이 연재가 쓰는 틀이고 회사가 정한 공식이 아니에요. 토큰 수는 OpenAI가 만든 도구 ${MEASURED.tool}의 ${MEASURED.encoding} 인코딩으로 ${YEAR}년 ${MONTH}월 ${DAY}일에 센 것이고, 다른 모델에서는 다를 수 있어요.`;
 
 export const TABLE_COLUMNS: readonly string[] = ["칸", "켜면 붙는 문장", "비워 두면 요청문에 없는 것", "여기까지 켠 요청문의 길이"];
 
