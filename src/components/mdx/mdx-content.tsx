@@ -21,6 +21,7 @@ import { PickleStage } from "./pickle-stage";
 import { DeadlineLab, IqLab, SignInStage } from "./nomodem-labs";
 import { MiddleFrame } from "./opus-3d-labs";
 import { AlphaStage, PngChecker } from "./png-labs";
+import { PhoneRoutes, PreflightCheck } from "./phone-dive-labs";
 import { ProductLineup } from "./product-lineup";
 import { ContractLab, CoverageLab } from "./rattle-labs";
 import { ReviewGates } from "./review-labs";
@@ -153,6 +154,8 @@ const defaultComponents = {
   ThreeWays,
   ProductLineup,
   ApprovalLab,
+  PhoneRoutes,
+  PreflightCheck,
   PickleStage,
   SeesLab,
   ConsentLab,

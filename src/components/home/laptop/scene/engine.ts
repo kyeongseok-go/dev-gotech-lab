@@ -12,7 +12,8 @@ const VIEWS = { high: [0.98, 0.94, 0.95, 1, 1.02], far: [9.1, 9.3, 4.4, 8.9, 8.8
 const PHONE_WIDTH = 820;
 /** 휴대폰 첫 화면에서 노트북을 가운데보다 올리는 높이(px). 머리말과 제목 사이 한가운데다. laptop.css 의 .lap-poster 와 같다 */
 const PHONE_LIFT = 153;
-const PIXEL_RATIO = { phone: 1.75, wide: 1.6 } as const;
+/** light 는 프레임이 늦는 기기에서 스크롤하는 동안만 쓴다 */
+const PIXEL_RATIO = { phone: 1.75, wide: 1.6, light: 1.25 } as const;
 /** 층이 위로 빠져도 카메라는 제자리에 있던 곳을 본다(빠지는 높이) */
 const LEAVE = 6.2;
 /** 글꼴과 그림을 이만큼만 기다린다. 더 늦으면 먼저 그려 두고 오는 대로 다시 그린다 */
@@ -41,7 +42,7 @@ function lightUp(renderer: WebGLRenderer, scene: Scene) {
   scene.add(key, rim);
 }
 
-interface Frame { w: number; h: number; isPhone: boolean }
+interface Frame { w: number; h: number; isPhone: boolean; isLight: boolean }
 /** 카메라가 볼 곳과 화면에서 노트북이 놓일 자리. 글이 놓일 쪽을 비워 둔다 */
 function createCamera(laptop: Laptop) {
   const camera = new PerspectiveCamera(27, 1, 0.1, 60);
@@ -135,7 +136,8 @@ async function paintDrawings(renderer: WebGLRenderer, laptop: Laptop, { fonts, r
  */
 export async function createEngine(options: EngineOptions) {
   const { canvas, onChange, rest, data, homeSrc, markSrc } = options;
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance", failIfMajorPerformanceCaveat: true });
+  // powerPreference 는 정하지 않는다. high-performance 는 장치가 둘인 맥에서 잠든 쪽을 깨우느라 화면을 0.9초 넘게 막는다
+  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, failIfMajorPerformanceCaveat: true });
   renderer.toneMapping = NeutralToneMapping;
   renderer.toneMappingExposure = 1.02;
   renderer.shadowMap.enabled = true;
@@ -158,16 +160,27 @@ export async function createEngine(options: EngineOptions) {
   scene.add(laptop.root, floor);
   const view = createCamera(laptop);
   const pick = createPicker(canvas, view.camera, laptop);
-  const frame: Frame = { w: 1, h: 1, isPhone: false };
+  const frame: Frame = { w: 1, h: 1, isPhone: false, isLight: false };
   const [spot, count] = [new Vector3(), { frames: 0 }];
+
+  function fit() {
+    const ratio = frame.isLight ? PIXEL_RATIO.light : frame.isPhone ? PIXEL_RATIO.phone : PIXEL_RATIO.wide;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, ratio));
+    renderer.setSize(frame.w, frame.h, false);
+  }
 
   const engine = {
     resize() {
       const [w, h] = [canvas.clientWidth, canvas.clientHeight];
       if (w === frame.w && h === frame.h) return;
       Object.assign(frame, { w, h, isPhone: w <= PHONE_WIDTH });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, frame.isPhone ? PIXEL_RATIO.phone : PIXEL_RATIO.wide));
-      renderer.setSize(frame.w, frame.h, false);
+      fit();
+    },
+    /** 화소를 줄여 가볍게 그리거나 원래대로 선명하게 그린다. 캔버스가 비므로 바로 뒤에 draw 를 부른다 */
+    setLight(isLight: boolean) {
+      if (isLight === frame.isLight) return;
+      frame.isLight = isLight;
+      fit();
     },
     /** clock 은 쉬는 동안 멈추는 시계(ms). 노트북이 살짝 흔들리고 팬이 돈다 */
     draw(t: number, clock: number) {

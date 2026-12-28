@@ -14,6 +14,13 @@ const FOLLOW = 0.1;
 const CALM = 0.05;
 /** 정지 그림을 3D 로 바꾸는 손길. 3D 는 첫 화면이 다 뜬 뒤 한가할 때 미리 만들어 두고, 아직이면 이때 서두른다 */
 const TOUCHES = ["scroll", "pointermove", "pointerdown", "touchstart", "keydown"] as const;
+/** 이보다 늦은 프레임이 거듭되면 느린 기기로 보고, 움직이는 동안만 화소를 줄인다 */
+const LATE_MS = 25;
+const LATE_LIMIT = 3;
+/** 제때 그린 프레임 하나가 늦은 프레임을 이만큼 지운다. 어쩌다 한 번 늦은 것은 느린 기기로 치지 않는다 */
+const LATE_FORGET = 0.1;
+/** 스크롤이 멈추고 이만큼 지나면 다시 선명하게 그린다 */
+const SHARPEN_MS = 160;
 const LABEL_GAP = 118;
 const LINE_SPACE = 14;
 
@@ -121,7 +128,7 @@ function runStory({ root, stage, canvas, options }: Host, engineRef: RefObject<E
   const stop = new AbortController();
   const { signal } = stop;
   const pace = createPace(signal);
-  let [raf, last, shown, model, clock, calm, awakeUntil] = [0, 0, -1, 0, 0, 0, 0];
+  let [raf, last, shown, model, clock, calm, awakeUntil, late, movedAt] = [0, 0, -1, 0, 0, 0, 0, 0, 0];
   let [isVisible, isLoading, isTouched, hasCaughtUp] = [false, false, false, false];
   /** 만들어 두고 아직 보여 주지 않은 3D */
   let ready: Engine | null = null;
@@ -139,6 +146,8 @@ function runStory({ root, stage, canvas, options }: Host, engineRef: RefObject<E
     if (!hasCaughtUp) model += (shown - model) * step(FOLLOW);
     if (Math.abs(shown - model) < 0.0005) hasCaughtUp = true;
     if (hasCaughtUp) model = shown;
+    if (late < LATE_LIMIT) late = Math.max(0, late + (dt > LATE_MS ? 1 : -LATE_FORGET));
+    engine.setLight(late >= LATE_LIMIT && last - movedAt < SHARPEN_MS);
     const { dive } = engine.draw(model, clock);
     painter.label(model, engine.anchors(), dive);
     return calm > 0.01 || !hasCaughtUp;
@@ -149,6 +158,7 @@ function runStory({ root, stage, canvas, options }: Host, engineRef: RefObject<E
     last = now;
     const step = (rate: number) => 1 - Math.pow(1 - rate, dt / 16.7);
     const to = goal();
+    if (shown !== to) movedAt = now;
     shown = shown < 0 || Math.abs(to - shown) < 0.00004 ? to : shown + (to - shown) * step(FOLLOW);
     painter.paint(shown);
     const isBusy = drawModel(step, now < awakeUntil, dt);

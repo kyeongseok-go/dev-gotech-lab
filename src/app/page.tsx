@@ -8,7 +8,7 @@ import {
   getSeriesLabel,
   STATUS_LABEL,
 } from "@/lib/content";
-import { HOME_TITLE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/constants";
+import { HOME_TITLE, SITE_DESCRIPTION, SITE_NAME, SITE_URL, SITE_VERIFICATION } from "@/lib/constants";
 import { showcaseHref } from "@/lib/case-studies";
 import { formatDateDot, padNumber } from "@/lib/format";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -33,6 +33,7 @@ export const metadata: Metadata = {
   ...pageMetadata({ title: HOME_TITLE, description: SITE_DESCRIPTION, path: "/" }),
   // 레이아웃의 "| GoTechy" 틀은 같은 단계인 홈에는 붙지 않는다. 틀을 옮겨도 두 번 붙지 않게 못박는다
   title: { absolute: HOME_TITLE },
+  verification: SITE_VERIFICATION,
 };
 
 /** 검색 결과에 나올 사이트 이름. 검색 기능이 없으므로 검색 상자 항목은 넣지 않는다 */
