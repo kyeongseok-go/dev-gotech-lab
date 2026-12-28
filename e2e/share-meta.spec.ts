@@ -128,6 +128,11 @@ test("홈은 무엇을 하는 사이트인지 한국어로 먼저 말하고, 사
   expect(sites[0]).not.toHaveProperty("potentialAction");
 });
 
+test("홈의 head 에 구글 서치 콘솔 주인 확인 태그가 하나 있다", async ({ page, request }) => {
+  const { meta } = await readHead(page, request, "/");
+  expect(meta["google-site-verification"]).toEqual(["gwUjTQaSYQuvUXMxLG1cKEZS6s514t6qpVfQNK6OEK4"]);
+});
+
 test("카드뉴스 상세는 검색에서 빠진 채로 공유 정보와 RSS 태그를 갖춘다", async ({ page, request }) => {
   const listed = new Set(await sitemapRoutes(request));
   for (const { id, title } of cardViews) {
