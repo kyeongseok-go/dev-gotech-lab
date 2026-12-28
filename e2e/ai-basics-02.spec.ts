@@ -310,10 +310,12 @@ test.describe("글", () => {
     expect([sum((m) => m.chars, "ko"), sum((m) => m.tokens, "ko"), sum((m) => m.chars, "en"), sum((m) => m.tokens, "en")]).toEqual([136, 81, 299, 66]);
     await expect(prose).toContainText("136자에 81토큰");
     await expect(prose).toContainText("299자에 66토큰");
-    // 같은 뜻끼리 견준 여덟 쌍
-    const pairs = ["dinner", "capital", "elevator", "meeting", "gift", "ktx", "sejong", "rice"].map(sampleById);
+    // 같은 뜻끼리 견준 것: 도판에 영어 문장을 붙여 둔 쌍 모두
+    const pairs = SAMPLES.filter(({ en }) => en);
+    expect(pairs).toHaveLength(11);
+    await expect(prose).toContainText("열한 쌍을 모두 보면, 한국어가 토큰이 더 많이 든 것이 여덟, 같은 것이 둘");
     const sign = pairs.map(({ ko, en }) => Math.sign(ko.tokens - en!.tokens));
-    expect([sign.filter((s) => s > 0).length, sign.filter((s) => s === 0).length, sign.filter((s) => s < 0).length]).toEqual([5, 2, 1]);
+    expect([sign.filter((s) => s > 0).length, sign.filter((s) => s === 0).length, sign.filter((s) => s < 0).length]).toEqual([8, 2, 1]);
     const ratios = pairs.map(({ ko, en }) => ko.tokens / en!.tokens);
     expect([Math.min(...ratios).toFixed(2), Math.max(...ratios).toFixed(2)]).toEqual(["0.85", "2.00"]);
   });
