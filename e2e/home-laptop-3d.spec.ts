@@ -50,6 +50,24 @@ test.describe("첫 장면 (3D)", () => {
     diag.assertClean();
   });
 
+  test("잠든 고성능 그래픽 장치를 깨우지 않는다", async ({ page }) => {
+    // 장치가 둘인 맥에서 high-performance 를 청하면 캔버스를 여는 호출 하나가 0.9초 넘게 화면을 막는다
+    await page.addInitScript(() => {
+      const asked: string[] = [];
+      Object.assign(window, { asked });
+      const original = HTMLCanvasElement.prototype.getContext as (...args: unknown[]) => unknown;
+      Object.assign(HTMLCanvasElement.prototype, { getContext(this: HTMLCanvasElement, type: string, options?: WebGLContextAttributes) {
+        if (type.startsWith("webgl")) asked.push(options?.powerPreference ?? "default");
+        return original.call(this, type, options);
+      } });
+    });
+    await gotoReady(page, "/");
+    await expect(page.locator(`${TRACK}[data-ready]`)).toBeAttached();
+    const asked = await page.evaluate(() => (window as unknown as { asked: string[] }).asked);
+    expect(asked.length).toBeGreaterThanOrEqual(2);
+    expect(new Set(asked)).toEqual(new Set(["default"]));
+  });
+
   test("데이터를 아끼는 방문자에게는 손대기 전에 3D 를 받지 않는다", async ({ page }) => {
     await page.addInitScript(() => Object.defineProperty(navigator, "connection", { value: { saveData: true } }));
     await gotoReady(page, "/");
@@ -87,6 +105,31 @@ test.describe("첫 장면 (3D)", () => {
     expect(perFrame).toBeGreaterThan(0.5);
     expect(perFrame).toBeLessThanOrEqual(1.05);
     expect(callsPerDraw).toBeLessThanOrEqual(DRAW_LIMIT);
+  });
+
+  test("프레임이 늦는 기기에서는 스크롤하는 동안만 화소를 줄이고, 멈추면 다시 선명하게 그린다", async ({ browser }) => {
+    const [SHARP, LIGHT] = [1.6, 1.25];
+    const context = await browser.newContext({ viewport: { width: 1000, height: 700 }, deviceScaleFactor: 2 });
+    const page = await context.newPage();
+    await gotoReady(page, "/");
+    await page.mouse.wheel(0, 100);
+    await expect(page.locator(`${TRACK}[data-live]`)).toBeAttached();
+    const ratio = () => page.locator(".lap-canvas").evaluate((el) => (el as HTMLCanvasElement).width / el.clientWidth);
+    await expect.poll(ratio).toBeCloseTo(SHARP, 1);
+    // 프레임마다 일부러 35ms 를 끌며 스크롤한다
+    const moving = await page.evaluate(async () => {
+      const canvas = document.querySelector<HTMLCanvasElement>(".lap-canvas")!;
+      for (let i = 0; i < 25; i++) {
+        const until = performance.now() + 35;
+        while (performance.now() < until);
+        window.scrollBy({ top: 40, behavior: "instant" });
+        await new Promise(requestAnimationFrame);
+      }
+      return canvas.width / canvas.clientWidth;
+    });
+    expect(moving).toBeCloseTo(LIGHT, 1);
+    await expect.poll(ratio).toBeCloseTo(SHARP, 1);
+    await context.close();
   });
 
   test("층마다 설명이 나오고, 누르면 내용이 바뀐다", async ({ page, diag }) => {
