@@ -19,6 +19,7 @@ import { BARED_ALT, SAMPLE_NOTE, SPOT_COLUMNS, spotRow, SPOTS } from "@/lib/png-
 import { clipScene } from "@/lib/shorts-clips";
 import { SCENES, trialRows, TRIALS } from "@/lib/skill-effect";
 import { LAB_NOTE as TOKEN_NOTE, TABLE_COLUMNS, tableRows } from "@/lib/token-split";
+import { LAB_NOTE as WINDOW_NOTE, outcomeLines, TABLE_COLUMNS as WINDOW_COLUMNS, tableRows as windowRows } from "@/lib/context-window";
 import { FILMS, STAGES, TIME_CAVEAT, TIME_SUMMARY, inMinutes, minutes, totalMinutes } from "@/lib/shorts-time";
 import { PATH_COLUMNS, PATH_NOTE, pathRow, PATHS } from "@/lib/ts-mapper-path";
 import { TRIALS as UNIT_TRIALS, UNITS_COLUMNS, UNITS_NOTE, unitsRow } from "@/lib/ts-mapper-units";
@@ -334,6 +335,21 @@ function FeedTokenSplitLab() {
   );
 }
 
+/** 누르는 대신, 차례마다 읽는 양과 설정마다의 마지막 답을 표와 글로 편다 */
+function FeedContextWindowLab() {
+  return (
+    <>
+      <p><strong>대화가 쌓이는 창</strong> 말을 보낼 때마다 AI는 창에 든 대화를 처음부터 다시 읽어요. 사이트에서는 한마디씩 보내며 블록이 쌓이고 밀려나는 모습을 볼 수 있어요.</p>
+      <table>
+        <thead><tr>{WINDOW_COLUMNS.map((name) => <th key={name}>{name}</th>)}</tr></thead>
+        <tbody>{windowRows().map((row) => <tr key={row[0]}>{row.map((cell, i) => <td key={WINDOW_COLUMNS[i]}>{cell}</td>)}</tr>)}</tbody>
+      </table>
+      <ul>{outcomeLines().map((line) => <li key={line}>{line}</li>)}</ul>
+      <p>{WINDOW_NOTE}</p>
+    </>
+  );
+}
+
 function FeedTryIt({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <blockquote>
@@ -416,6 +432,7 @@ export function feedComponents(postUrl: string) {
     EditRipple: FeedEditRipple,
     NextWordLab: FeedNextWordLab,
     TokenSplitLab: FeedTokenSplitLab,
+    ContextWindowLab: FeedContextWindowLab,
     TryIt: FeedTryIt,
     AiBasicsMap: FeedAiBasicsMap,
   };

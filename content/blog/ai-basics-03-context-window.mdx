@@ -1,0 +1,182 @@
+---
+title: "AI가 앞에서 한 말을 놓치는 까닭: 한 번에 볼 수 있는 창"
+slug: ai-basics-03-context-window
+date: 2026-12-29
+description: "대화형 AI는 대화를 기억해 두지 않고, 말을 보낼 때마다 그때까지의 대화를 다시 읽어요. 한 번에 읽을 수 있는 양이 정해져 있어서 긴 대화에서는 앞부분이 밀려나거나 줄여 적혀요. 세 회사의 문서에서 창 크기를 확인하고, 밀려나는 모습을 직접 눌러 볼 수 있게 했어요."
+tldr:
+  - "모델이 답을 만들 때 볼 수 있는 글의 범위를 컨텍스트 창이라고 해요. 크기는 토큰으로 정해져 있어요."
+  - "대화는 기억되는 것이 아니라 말할 때마다 다시 읽혀요. 창이 차면 앞부분이 밀려나거나 줄여 적혀요."
+  - "주제가 바뀌면 새 대화를 열고, 꼭 지킬 조건은 중간에 다시 적어 주면 돼요."
+cover:
+  src: /images/covers/ai-basics-03-context-window.webp
+  alt: "굵은 테두리의 창틀 안에 '나'와 'AI'의 쪽지 일곱 장이 쌓여 있는 그림. 맨 아래 주홍색 쪽지에는 '내 강아지 이름이 뭐였지?'라고 적혀 있고, 창틀 위로는 점선 테두리의 쪽지 '내 강아지 이름은 보리야'가 밀려나 있다. 옆의 눈금에는 '150 가운데 123'이라고 적혀 있다"
+  kind: generated
+category: explainer
+tags: ["AI 기초", "컨텍스트 창", "입문"]
+draft: false
+---
+
+안녕하세요, 고텍이예요! 대화형 AI와 한 대화에서 오래 이야기하다 보면, 처음에 정해 둔 조건이 답에서 빠지거나 앞에서 알려 준 것을 AI가 다시 묻는 일이 생길 수 있어요. 왜 얘기가 길어지면 앞을 놓칠까요?
+
+깜빡한 것이 아니에요. 모델이 답을 만들 때 볼 수 있는 글의 양이 정해져 있기 때문이에요. 이 범위를 **컨텍스트 창**이라고 불러요. 대화가 이어지는 방식도 함께 알아 두면 좋아요. OpenAI, Anthropic, Google의 문서는 저마다, 내가 말을 보낼 때마다 그때까지의 대화가 새 말과 함께 다시 들어가고 모델이 그것을 다시 읽는다고 설명해요. 대화가 길어져 창이 차면 앞부분은 창 밖으로 밀려나거나 짧게 줄여 적혀요. 창 밖에 있는 말은 모델이 답을 만들 때 읽지 못해요.
+
+앞 글을 안 읽었다면 이것만 알고 가면 돼요.
+
+- 대화형 AI는 답을 어딘가에서 찾아오지 않고, 지금까지 쓴 글 뒤에 올 말을 하나씩 골라 이어 써요. [첫 글](/blog/ai-basics-01-next-word)의 이야기예요.
+- AI는 글의 길이를 글자 수가 아니라 토큰이라는 토막의 수로 재요. [앞 글](/blog/ai-basics-02-tokens)의 이야기예요. 이 글에 나오는 "27K" 같은 숫자는 토큰 수이고, K는 천이에요.
+
+아래 그림은 아주 작게 만든 창이에요. "한마디 더"를 누르면 내 말 하나와 AI의 답 하나가 블록으로 쌓여요. 블록의 높이는 그 말의 토큰 수예요. 여섯 번까지 누를 수 있어요.
+
+<ContextWindowLab />
+
+처음 설정(밀어내기, 작은 창) 그대로 여섯 번 눌러 보세요. 네 번째 답이 붙으면 창에 든 것이 157토큰이 되어 150을 넘고, 맨 처음 한 말 "내 강아지 이름은 보리야. 세 살이고 산책을 좋아해."가 창 밖으로 나가요. 다섯 번째에 두 블록이 더 나가고, 여섯 번째 말 "참, 내 강아지 이름이 뭐였지?"를 넣는 순간 한 블록이 더 나가요. 이때 "보리"가 들어 있던 블록 세 개는 모두 창 밖에 있어요. AI는 창에 남은 123토큰만 읽고, 이름이 보이지 않는다고 답해요.
+
+대화도 AI의 답도 제가 설명하려고 지은 것이에요. 실제 모델이 꼭 이렇게 답한다는 뜻은 아니에요. 창 밖에 있는 말은 모델이 답을 만들 때 읽지 못한다는 것 하나를 그린 그림이에요.
+
+이 글은 AI를 처음 쓰는 분을 위한 연재 "AI 알고 쓰기"의 셋째 글이에요. 그림 속 토큰 수는 OpenAI가 공개한 도구 [tiktoken](https://github.com/openai/tiktoken)으로 2026년 12월 29일에 제가 직접 센 것이고, 회사 문서는 같은 날 원문을 열어 읽었어요. 기댄 문장은 글 끝에 그대로 옮겼어요.
+
+## 한 번에 볼 수 있는 범위가 창이에요
+
+회사들은 이 창을 이렇게 설명해요. Claude를 만든 Anthropic은 [컨텍스트 창을 설명한 개발자 문서](https://platform.claude.com/docs/en/build-with-claude/context-windows)에서, 컨텍스트 창은 언어 모델이 답을 만들 때 참고할 수 있는 모든 글이고 그 답 자체도 여기에 들어간다고 적었어요. 모델이 학습한 방대한 자료와는 다른 것이고, 모델의 "작업 기억(working memory)" 같은 것이라고 해요.
+
+Google은 [Gemini 앱의 한도를 설명한 도움말](https://support.google.com/gemini/answer/16275805?hl=en)에서 컨텍스트 창을 읽을 수 있는 용량에 견주고, 한 번에 함께 이해할 수 있는 내용의 양을 정한다고 적었어요. OpenAI는 [대화 상태를 설명한 개발자 문서](https://developers.openai.com/api/docs/guides/conversation-state)에서 컨텍스트 창을 한 번의 요청에 쓸 수 있는 토큰의 최대 수라고 정의해요.
+
+책상에 견주면 이래요. 모델은 책상 위에 올라와 있는 종이만 볼 수 있어요. 책상의 넓이는 정해져 있어서, 꽉 차면 먼저 올린 종이를 치워야 새 종이를 올릴 수 있어요. 치운 종이에 적힌 것은 더는 보이지 않아요.
+
+이 책상에는 내가 쓴 말만 올라가지 않아요. Anthropic의 같은 문서는 시스템 프롬프트(앱이나 개발자가 미리 적어 두는 지시문), 주고받은 메시지와 그 안의 그림과 문서, 모델이 만드는 답까지 모두 창에 든다고 적었어요. OpenAI는 [ChatGPT 요금 페이지](https://chatgpt.com/pricing)의 각주에서, 사용자 입력에 쓸 수 있는 몫은 창 전체보다 작다고 밝혀요. 시스템 지시문과 메모리(켜져 있을 때), 그리고 답을 만드는 내부 처리에도 자리가 쓰이기 때문이라고 해요. Claude의 [한도 도움말](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work)도 창의 일부는 늘 Claude의 답을 위해 남겨 둔다고 적었어요.
+
+위 그림은 이 가운데 주고받은 대화만 그린 것이에요. 실제 창에서는 내 말이 차지할 수 있는 자리가 그림보다 좁아요.
+
+## 기억하는 게 아니라 다시 읽어요
+
+대화가 이어지는 것처럼 보이는 까닭은 모델이 앞의 말을 외우고 있어서가 아니에요. 세 회사의 문서가 저마다 이렇게 적었어요.
+
+Anthropic의 문서에는 대화가 쌓이는 그림이 있어요. 차례마다 모델에 들어가는 입력은 그때까지의 대화 전체에 새 말을 더한 것이고, 모델이 쓴 답은 다음 차례 입력의 일부가 된다고 설명해요. 문서는 이것을 개발자가 모델을 직접 불러 쓸 때의 기본 동작이라고 한정해요.
+
+OpenAI의 개발자 문서는 더 짧게 말해요. 글을 만드는 요청 하나하나는 서로 독립이고 상태를 갖지 않으며, 여러 차례 이어지는 대화는 앞의 메시지들을 요청에 함께 넣어서 만든다고요.
+
+Google의 Gemini 도움말은 앱을 쓰는 사람에게 같은 이야기를 해요. 이어지는 대화에서는 Gemini가 맥락을 지키려고 이전 대화 기록을 다시 읽어야 하고, 대화가 길어질수록 힘이 더 든다고 적었어요.
+
+Anthropic과 OpenAI의 문서는 개발자용이에요. ChatGPT 앱이 속에서 정확히 어떻게 도는지는 이 문서만으로는 알 수 없어요.
+
+다시 읽는다는 것이 무슨 뜻인지는 그림에서 숫자로 볼 수 있어요. "창 크기"를 "큰 창 (300)"으로 바꾼 다음 "처음부터"를 누르고 다시 여섯 번 눌러 보세요. 이 크기에서는 아무것도 밀려나지 않아요. 누를 때마다 "이번에 읽은 양"이 19, 56, 92, 132, 167, 207토큰으로 늘어요. 여섯 번째 물음까지의 대화는 모두 207토큰인데, "지금까지 읽은 양을 다 더하면"은 673토큰이에요. 대화 길이의 세 배가 넘어요. 앞의 말을 차례마다 다시 읽기 때문이에요.
+
+대화가 길수록 말 한마디에 읽는 양이 늘어나는 셈이에요. 회사들이 한도를 설명할 때 대화 길이를 꼽는 것도 이와 이어져 있어요. Claude의 [요금 페이지](https://claude.com/pricing)는 한도에 얼마나 빨리 닿는지가 쓰는 모델, 대화의 길이, 파일의 크기에 달려 있다고 적었고, Google의 도움말도 한도가 대화의 길이를 따진다고 적었어요. 한도와 요금은 일곱째 글에서 따로 다룰게요.
+
+## 창이 차면 밀려나거나 줄여 적혀요
+
+창이 꽉 찼는데 대화가 이어지면 무엇인가는 자리를 내줘야 해요. 문서에서 확인한 방식은 두 가지예요.
+
+하나는 밀어내기예요. Anthropic의 문서는 각주에서, claude.ai 같은 채팅 화면은 창을 "먼저 들어온 것이 먼저 나가는" 방식으로 굴려 가며 관리할 수도 있다고 적었어요. 늘 그렇게 한다고 적은 것은 아니에요.
+
+다른 하나는 줄여 적기예요. Claude의 한도 도움말에는 조건이 붙은 설명이 있어요. 코드 실행 기능을 켠 사용자의 경우, 대화가 창의 한계에 가까워지면 Claude가 앞의 메시지를 요약해서 대화를 이어 간다고 해요. 전체 대화 기록은 보존되어서 요약한 뒤에도 Claude가 참고할 수 있다는 말과, 첫 메시지가 아주 큰 것 같은 드문 경우에는 여전히 한계에 닿을 수 있다는 말이 함께 있어요. 창 밖의 기록을 다시 찾아볼 길을 남겨 둔 셈이에요.
+
+창을 넘겼을 때 생기는 일은 Google이 적어 두었어요. Gemini 도움말은 컨텍스트 창을 넘기면 준 내용을 다 반영하지 못하거나, 내용 곳곳의 연결과 세부를 놓친 답이 나올 수 있다고 해요.
+
+ChatGPT가 긴 대화의 앞부분을 밀어내는지 줄여 적는지는 확인하지 못했어요. 요금 페이지의 각주에는 ChatGPT가 창을 관리한다는 말까지만 있고, 12월 29일에 연 메모리 도움말과 임시 채팅 도움말에도 이 이야기는 없었어요.
+
+줄여 적기도 그림에서 볼 수 있어요. "창이 차면"을 "줄여 적기"로, "창 크기"를 "작은 창 (150)"으로 바꿔 보세요. 고른 설정은 그대로 남고, 여섯 번째까지 눌러 둔 상태라면 처음으로 돌아가지 않고 그 자리에서 다시 계산돼요. 이번에는 창이 넘칠 때마다 가장 오래된 물음과 답 한 쌍이 쪽지로 접혀요. 여섯 번째까지 가면 창 맨 위에 쪽지 한 장이 있어요. "강아지 이름은 보리, 세 살, 산책을 좋아함. 주말 나들이 장소와 비 오는 날 놀이를 이야기함." 이름이 쪽지에 남아 있어서 AI는 "보리예요."라고 답해요.
+
+그런데 그 쪽지에는 한강공원도, 물과 배변 봉투를 챙기라는 말도 없어요. 줄여 적으면 큰 줄기는 남아도 자잘한 것은 빠질 수 있다는 것을 보이려고 쪽지를 그렇게 지었어요. 실제 앱의 요약에 무엇이 남고 무엇이 빠지는지는 제가 읽은 문서에 적혀 있지 않아요.
+
+어느 쪽이든 가져갈 것은 같아요. 긴 대화에서는 내가 처음에 적은 말이 글자 그대로 창에 남아 있다고 믿지 않는 편이 안전해요.
+
+## 창은 앱과 요금제마다 달라요
+
+아래는 2026년 12월 29일에 각 회사 페이지에서 본 숫자예요. 이런 숫자는 자주 바뀌어요.
+
+| 앱 | 요금제 | 창 크기(토큰) | 적힌 곳 |
+|---|---|---|---|
+| ChatGPT (GPT Instant) | Free | 27K | [요금 페이지](https://chatgpt.com/pricing) |
+| ChatGPT (GPT Instant) | Go, Plus | 54K | 같은 곳 |
+| ChatGPT (GPT Instant) | Pro | 128K | 같은 곳 |
+| Gemini | 요금제 없이 | 32k | [Gemini 도움말](https://support.google.com/gemini/answer/16275805?hl=en) |
+| Gemini | AI Plus | 128k | 같은 곳 |
+| Gemini | AI Pro, AI Ultra | 100만 | 같은 곳 |
+| Claude | Free, Pro, Max, Ultra | 최대 100만, 모델에 따라 다름 | [요금 페이지](https://claude.com/pricing) |
+
+ChatGPT의 숫자는 요금 페이지가 "GPT Instant total context window"라고 적은 줄의 값이에요. 같은 표의 "GPT Reasoning total context window" 줄은 Free가 "Varies", Go와 Plus가 256K, Pro가 400K예요.
+
+가장 작은 27K가 어느 정도인지는 같은 페이지에서 짐작할 수 있어요. "GPT Instant input maximum" 줄에 Free는 글 약 12쪽, Go와 Plus는 약 40쪽, Pro는 약 250쪽이라고 적혀 있어요. 어떤 언어의 몇 자짜리 쪽인지는 적혀 있지 않고, 각주는 이 값이 어림이며 쓰는 기능과 메모리 내용에 따라 달라질 수 있다고 해요. Google은 100만 토큰 창이면 글 1,500쪽이나 코드 3만 줄까지 이해할 수 있다고 적었어요.
+
+Claude는 요금 페이지에 요금제마다 같은 말만 적혀 있어서, Free에서 쓰는 모델의 창이 얼마인지는 알 수 없었어요. Claude의 한도 도움말은 유료 요금제에서 가장 새로운 모델들이 100만 토큰까지, 다른 모델들은 50만이나 20만 토큰을 지원한다고 적었어요.
+
+한국어로는 얼마쯤일까요? 앞 글에서 제가 센 한국어 글은 토큰 하나에 1.7자쯤이었어요. 그 비율을 그대로 대면 27K 토큰은 4만 6천 자쯤이에요. 다만 이것은 아주 거친 어림이에요. 27K는 지시문과 AI의 답까지 들어가는 창 전체의 크기이고, 앞 글의 비율은 OpenAI의 한 가지 방식으로 센 것이라 이 표의 모델들이 같은 방식으로 세는지는 확인하지 못했어요.
+
+## 큰 창이 긴 대화를 다 해결해 주지는 않아요
+
+창이 100만 토큰이라면 무엇이든 넣어 두고 물어도 될까요? 창을 만든 회사들이 먼저 선을 그어요.
+
+Anthropic은 컨텍스트 창 문서에서, 맥락이 많다고 저절로 더 좋은 것은 아니라고 적었어요. 토큰 수가 늘수록 정확도와 떠올리는 힘이 떨어지고, 이 현상을 컨텍스트 부패(context rot)라고 부른다고 해요. 그래서 창에 무엇을 넣을지 고르는 일이 자리가 얼마나 남았는지만큼 중요하다고 적었어요.
+
+Google도 [Gemini의 긴 맥락을 설명한 개발자 문서](https://aistudio.google.com/docs/long-context)에 한계를 적어 두었어요. 찾을 것이 하나일 때는 성능이 높지만, 찾을 것이 여럿이면 같은 정확도가 나오지 않고 맥락에 따라 성능이 크게 달라질 수 있다고 해요.
+
+연구도 하나 있어요. 2023년에 나온 논문 ["Lost in the Middle"](https://arxiv.org/abs/2307.03172)은 긴 입력 안에서 필요한 정보가 놓인 자리를 바꿔 가며 모델을 시험했어요. 정보가 입력의 처음이나 끝에 있을 때 성능이 가장 높은 경우가 많았고, 가운데에 있을 때는 크게 떨어졌다고 해요. 이 실험에 쓰인 모델은 GPT-3.5-Turbo와 Claude-1.3 같은 2023년의 모델이에요. 지금의 모델에서도 같은 크기로 나타나는지는 이 논문으로는 알 수 없어요.
+
+그래서 이 글은 창이 크더라도 많이 넣는 쪽보다 필요한 것만 넣는 쪽을 권해요. 큰 창은 긴 자료를 한 번에 볼 수 있게 해 주지만, 관계없는 이야기까지 함께 쌓아 두라는 뜻은 아니에요.
+
+<TryIt title="새 대화는 정말 아무것도 모를까">
+
+쓰는 AI 앱이 있다면 해 볼 수 있어요. 실습에는 실제 가족 이름이나 주소 말고 지어낸 이름을 쓰세요.
+
+1. ChatGPT라면 임시 채팅(영어 도움말의 Temporary chat)을, Claude라면 시크릿 대화(영어 도움말의 incognito chat)를 열어요. 없으면 그냥 새 대화를 열어요.
+2. 이렇게 보내요. "내 강아지 이름은 보리야."
+3. 같은 대화에서 물어요. "내 강아지 이름이 뭐였지?"
+4. 임시 채팅을 하나 더 열어서 3번의 물음만 보내요.
+
+3번에서는 앞의 말이 같은 창에 들어 있으니 이름을 답할 거예요. 4번에서는 창이 비어 있으니 모른다고 답할 거예요. 위 그림에서 "처음부터"를 눌렀을 때의 빈 창과 같은 상태예요.
+
+임시 채팅을 권하는 까닭은 메모리 기능 때문이에요. OpenAI의 도움말은 임시 채팅이 메모리를 만들거나 고치지 않는다고 적었고, Claude의 도움말은 시크릿 대화가 메모리와 대화 기록에 저장되지 않는다고 적었어요. 그냥 새 대화에서 4번을 했는데 "보리"라고 답한다면 메모리 기능이 앞 대화의 내용을 넘겨준 것일 수 있어요. 그 이야기는 아홉째 글에서 다룰게요.
+
+이 실습은 두 도움말에 적힌 대로 짠 것이고, 제가 앱에서 직접 돌려 본 결과는 아니에요. 임시 채팅을 가입하지 않고도 쓸 수 있는지, 한국어 화면에서 이 메뉴가 어떤 이름으로 보이는지도 확인하지 못했어요. 그리고 이 실습이 보여 주는 것은 새 대화의 창이 비어 있다는 것까지예요. 긴 대화에서 앞이 밀려나는 모습은 몇 분 안에 만들기 어려워서 위 그림으로 대신했어요.
+
+</TryIt>
+
+## 긴 대화를 덜 꼬이게 쓰는 네 가지
+
+1. 주제가 바뀌면 새 대화를 열어요. Google의 Gemini 도움말이 권하는 방법이에요. Gemini가 긴 대화 기록을 다시 읽지 않아도 되어서 사용량을 아낄 수 있다고 해요. Claude의 도움말도 길이 한계에 닿으면 새 대화를 시작할 수 있다고 적었어요.
+2. 꼭 지켜야 할 조건은 중간에 다시 적어요. "다시 적을게요. 존댓말로, 300자 안으로요."처럼요. 방금 적은 말은 창 안에 있어요.
+3. 긴 자료를 붙일 때는 자료를 위에, 물음을 맨 끝에 둬요. Anthropic은 [요청문 안내서](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)에서 2만 토큰 이상의 긴 자료를 다룰 때 이렇게 하라고 하고, 물음을 끝에 두면 시험에서 답의 질이 최대 30퍼센트 나아질 수 있다고 적었어요. 회사가 자기 문서에 적은 숫자이고 어떤 시험이었는지는 나와 있지 않아요. 여러 문서가 얽힌 복잡한 입력에서 특히 그렇다는 단서도 붙어 있어요. Google의 Gemini 개발자 문서도 대부분의 경우 물음을 맨 끝에 두면 성능이 더 낫다고 적었어요.
+4. 대화가 길어졌으면 "지금까지 정한 것을 다섯 줄로 정리해 줘."라고 한 다음, 그 다섯 줄을 새 대화에 붙여 넣고 이어 가요. 정리에서 빠진 것이 없는지는 붙여 넣기 전에 읽어 보세요.
+
+첫째와 셋째는 회사 문서에 있는 말이에요. 둘째와 넷째는 앞에서 본 사실에서 끌어낸 요령이고, 효과를 재 본 것은 아니에요.
+
+## 창과 헷갈리는 것들, 물음 셋
+
+새 대화인데 내 이름을 아는 것은 왜인가요? 창이 아니라 메모리 기능이에요. OpenAI의 [메모리 도움말](https://help.openai.com/en/articles/8590148-memory-faq)은 저장된 메모리가 대화 기록과 따로 보관된다고 적었고, Claude의 [메모리 도움말](https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context)은 Claude가 대화의 맥락을 기억해 새 대화로 가져갈 수 있다고 적었어요. 창은 대화 하나의 것이고, 메모리는 대화와 대화를 잇는 별도의 기능이에요. 아홉째 글에서 다뤄요.
+
+틀렸다고 알려 주면 AI가 그 자리에서 배우나요? 창에 든 글을 보는 것과 배우는 것은 달라요. Anthropic의 문서는 컨텍스트 창이 모델이 학습한 자료와 다른 것이라고 구분해요. 같은 대화 안에서 고쳐서 답하는 것은 내 지적이 창에 들어 있기 때문이라고 볼 수 있어요. 이 둘을 한데 묶어 생각한 사례는 연구에도 나와요. 21명을 면담해 ChatGPT를 어떻게 이해하고 있는지 물은 [2026년의 연구](https://www.frontiersin.org/journals/computer-science/articles/10.3389/fcomp.2026.1915035/full)에서, 한 갈래로 묶인 네 명은 "틀렸어"라고 적으면 ChatGPT가 그 지식을 곧바로 저장해 나중에, 심지어 다른 사용자에게도 쓴다고 여겼어요. 21명을 면담한 연구라서 얼마나 많은 사람이 그렇게 여기는지는 이 연구로 말할 수 없어요. 내 대화가 나중에 모델을 고치는 데 쓰이는지는 또 다른 이야기이고, 열한째 글에서 다뤄요.
+
+한 대화 안에서 한 말은 끝까지 다 보이나요? 창에 들어 있는 동안만 보여요. 위에서 본 것처럼 창이 차면 앞부분은 밀려나거나 줄여 적힐 수 있고, ChatGPT 요금 페이지의 각주대로 창 전체가 내 말의 몫인 것도 아니에요.
+
+## 이 연재에서 지금 있는 곳
+
+"AI 알고 쓰기"는 질문 열세 개에 하나씩 답해 가요. 준비 중이라고 적힌 글은 아직 쓰지 않았어요.
+
+<AiBasicsMap current="ai-basics-03-context-window" />
+
+## 확인한 자료와 세는 법
+
+아래 문서는 모두 2026년 12월 29일에 원문을 열어 읽었어요. 본문에는 우리말로 풀어 적었고, 기댄 원문 문장은 여기에 그대로 옮겨요. 요금제와 창 크기는 바뀌기 쉬우니 숫자가 필요한 날에는 표에 건 주소를 다시 열어 보세요.
+
+- Anthropic 개발자 문서 [Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows): "The “context window” refers to all the text a language model can reference when generating a response, including the response itself. This is different from the large corpus of data the language model was trained on, and instead represents a “working memory” for the model.", "more context isn’t automatically better. As token count grows, accuracy and recall degrade, a phenomenon known as context rot. This makes curating what’s in context just as important as how much space is available.", "The following diagram illustrates the standard context window behavior for API requests", "Input phase: Contains all previous conversation history plus the current user message", "Output phase: Generates a text response that becomes part of the input for the next turn", "Chat interfaces such as claude.ai can also manage the context window on a rolling “first in, first out” basis.", "Everything in the request counts toward the context window: the system prompt, every message in messages (including tool results, images, and documents), and your tool definitions. The output Claude generates for the turn, including its extended thinking, counts too."
+- OpenAI [ChatGPT 요금 페이지](https://chatgpt.com/pricing): "GPT Instant total context window" 줄에 Free 27K, Go 54K, Plus 54K, Pro 128K. "GPT Instant input maximum" 줄에 "~12 pages of text", "~40 pages of text", "~40 pages of text", "~250 pages of text". "GPT Reasoning total context window" 줄에 Varies, 256K, 256K, 400K. 각주: "ChatGPT manages a shared context window to understand your request, track the conversation, retrieve relevant information, and generate responses. The portion available for user input is smaller than the total window, as space is also used for system instructions (including tools and personality), memories (if enabled), and internal processing (reviewing information, reasoning, and response generation). The reported space for user input is an approximation and may change dynamically based on features in use and any memory content."
+- OpenAI 개발자 문서 [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state): "While each text generation request is independent and stateless, you can still implement multi-turn conversations by providing additional messages as parameters to your text generation request.", "The context window is the maximum number of tokens that can be used in a single request."
+- Google 도움말 [Gemini Apps limits & feature availability](https://support.google.com/gemini/answer/16275805?hl=en): "The context window is like the reading capacity. It determines how much content can be understood together at one time.", Context window 표에 "Without an AI plan"은 "32k tokens", "AI Plus"는 "128k tokens", "AI Pro & AI Ultra"는 "1 million tokens", "These require Gemini to re-read the previous conversation history to maintain context. As the chat gets longer, this requires more thinking power.", "These limits factor in the complexity of your prompt, the models and features you use, and the length of your chat.", "In normal chats, start a new chat when you move to a new topic. This will help save usage because Gemini won’t have to re-read a long conversation history before creating a response.", "with a 1M token context window, Gemini can understand up to 1,500 pages of text or 30,000 lines of code.", "If you exceed the context window, this could lead to responses that don’t take into account all the content provided or miss connections or details throughout the content."
+- Google 개발자 문서 [Long context](https://aistudio.google.com/docs/long-context): "In cases where you might have multiple “needles” or specific pieces of information you are looking for, the model does not perform with the same accuracy. Performance can vary to a wide degree depending on the context.", "In most cases, especially if the total context is long, the model’s performance will be better if you put your query / question at the end of the prompt (after all the other context)."
+- Anthropic [Claude 요금 페이지](https://claude.com/pricing): Context window 줄이 Free, Pro, Max, Ultra 모두 "Up to 1M varies by model". "How fast you reach a limit depends on the model you use, how long your chats are, and how large your files are."
+- Claude 도움말 [How do usage and length limits work?](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work): "On paid plans, the newest models support up to a 1M token context window, while others support 500K or 200K tokens. A portion of the context window is always reserved for Claude’s response", "For users with code execution enabled, Claude now automatically manages long conversations. When your conversation approaches the context window limit, Claude summarizes earlier messages to continue the conversation seamlessly.", "Your full chat history is preserved so Claude can reference it even after summarization.", "Rare edge cases (such as very large first messages) may still encounter context limits.", "If you hit a length limit, you can start a new conversation"
+- Anthropic 요청문 안내서 [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)의 Long context prompting 절: "When working with large documents or data-rich inputs (20k+ tokens)", "Place your long documents and inputs near the top of your prompt, above your query, instructions, and examples.", "Queries at the end can improve response quality by up to 30 percent in tests, especially with complex, multidocument inputs."
+- Liu 외, ["Lost in the Middle: How Language Models Use Long Contexts"](https://arxiv.org/abs/2307.03172)(TACL에 실리기로 한 2023년 논문): "performance is often highest when relevant information occurs at the beginning or end of the input context, and significantly degrades when models must access relevant information in the middle of long contexts". 실험 모델은 본문에 "open (MPT-30B-Instruct, LongChat-13B (16K)) and closed (OpenAI’s GPT-3.5-Turbo and Anthropic’s Claude-1.3) language models"라고 적혀 있어요.
+- OpenAI 도움말 [Memory FAQ](https://help.openai.com/en/articles/8590148-memory-faq): "Saved memories are stored separately from chat history.", "Temporary chats do not create or update memories, even with personalization on."
+- Claude 도움말 [Use Claude's chat search and memory](https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context): "Claude can also remember context from your chats and carry it into new conversations", "When this mode is switched on, Claude won’t remember your chats, so they won’t be saved to Claude’s memory or your chat history."
+- Schneller 외, ["Behind the screen: laypersons' mental models about ChatGPT"](https://www.frontiersin.org/journals/computer-science/articles/10.3389/fcomp.2026.1915035/full)(Frontiers in Computer Science, 2026): "Anthropomorphic and dynamic thinking patterns (n = 4)", "They also assume that ChatGPT learns directly from corrections, such as giving feedback by typing “That's wrong” as a response to an output, and that it immediately stores this knowledge for future use or even for other users."
+
+그림 속 숫자는 이렇게 셌어요.
+
+- 도구는 tiktoken 0.14.0, 인코딩은 `o200k_base`, 센 날은 2026년 12월 29일이에요. 내가 한 말 여섯, AI의 답 일곱(마지막 답은 두 가지), 쪽지 세 장을 하나씩 셌어요. 저장소의 `scripts/context-window/count.py`가 같은 방법으로 세요.
+- 창 크기 150과 300은 화면에 담으려고 제가 정한 것이에요. 실제 창은 위 표에서 가장 작은 것이 27K예요.
+- 밀어내기는 창에 들 때까지 가장 오래된 블록을 하나씩 내보내고, 줄여 적기는 가장 오래된 물음과 답을 한 쌍씩 쪽지로 접어요. 둘 다 그림을 위해 정한 규칙이에요. 실제 앱이 이 규칙대로 한다는 뜻이 아니에요.
+- 작은 창에서 여섯 번 동안 읽은 양은 밀어내기일 때 570토큰, 줄여 적기일 때 592토큰이에요. 창이 작으면 한 번에 읽는 양에 끝이 있어서 큰 창의 673토큰보다 적어요.
+
+매번 대화 앞에 붙는 지침 글을 어떻게 짜는지는 [Claude를 사서로 쓰는 글](/blog/karpathy-wiki-series-03-claude-as-librarian)에, 작업이 길어지면서 생긴 일은 [로고 디버깅 이야기](/blog/logo-debugging-rabbit-hole)에 있어요. 다음 글에서는 뭐라고 써야 원하는 답이 나오는지, 요청문을 볼게요.
