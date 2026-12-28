@@ -1,4 +1,4 @@
-/* 연재 "AI 알고 쓰기"의 틀: 다음 낱말 뽑기(NextWordLab) · 토큰으로 쪼개 보기(TokenSplitLab) · 대화가 쌓이는 창(ContextWindowLab) · 3분 실습 상자(TryIt) · 연재 지도(AiBasicsMap)
+/* 연재 "AI 알고 쓰기"의 틀: 다음 낱말 뽑기(NextWordLab) · 토큰으로 쪼개 보기(TokenSplitLab) · 대화가 쌓이는 창(ContextWindowLab) · 한 줄 요청에 칸 채우기(AskWellLab) · 3분 실습 상자(TryIt) · 연재 지도(AiBasicsMap)
    잉크는 이미 쓴 글, 주홍은 방금 붙인 낱말과 지금 있는 자리다. 움직임은 transform 과 opacity 만 쓴다. */
 
 /* 낱말 카드를 이어 붙인 띠 */
@@ -51,8 +51,8 @@
 @media (scripting: none) { .nw-option { pointer-events: none; } }
 
 /* .stage-control 이 나중에 읽히므로 함께 적어 이긴다 */
-.stage-control:is(.nw-go, .cw-go) { gap: 0.5rem; color: var(--do-page); background: var(--do-on-surface); }
-.stage-control:is(.nw-go, .cw-go):hover { color: var(--do-page); background: var(--do-on-surface-variant); }
+.stage-control:is(.nw-go, .cw-go, .aw-go) { gap: 0.5rem; color: var(--do-page); background: var(--do-on-surface); }
+.stage-control:is(.nw-go, .cw-go, .aw-go):hover { color: var(--do-page); background: var(--do-on-surface-variant); }
 .nw-dice { width: 1.125rem; height: 1.125rem; }
 .nw-dice rect { fill: var(--do-page); }
 .nw-dice circle { fill: var(--do-on-surface); }
@@ -225,7 +225,58 @@ a.basics-stop:focus-visible { outline: 2px solid var(--do-primary); outline-offs
 @keyframes cw-scan { 35% { opacity: 0.32; } }
 .cw-plain { padding: 0.75rem 1rem; overflow-x: auto; font-size: 0.9375rem; line-height: 1.7; color: var(--do-on-surface-variant); border-top: 1px solid var(--do-hairline); }
 
+/* 한 줄 요청에 칸 채우기 — 공책에 붙인 부탁 쪽지. 왼쪽 여백에 칸 이름이 있고, 채운 줄은 잉크로, 빈 줄은 점선으로 남는다 */
+.aw-controls { display: grid; gap: 0.875rem; padding: 1rem; border-bottom: 1px solid var(--do-hairline); }
+.aw-controls fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.aw-tick { margin-right: 0.375rem; opacity: 0.22; }
+.pick-chip:has(:checked) .aw-tick { opacity: 1; }
+.aw-paper { padding: 1.25rem 1rem 1rem; }
+.aw-sheet {
+	position: relative;
+	display: grid;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	border: 1.5px solid var(--do-on-surface);
+	background: var(--do-surface-container-lowest);
+	box-shadow: 0.375rem 0.375rem 0 var(--do-surface-container-high);
+}
+/* 여백 금 — 칸 이름과 문장 사이를 가르는 주홍 세로줄 */
+.aw-sheet::before { content: ""; position: absolute; inset-block: 0; left: 4.75rem; border-left: 1.5px solid var(--do-primary); opacity: 0.55; }
+.aw-sheet li { display: grid; grid-template-columns: 4.75rem minmax(0, 1fr); align-items: start; min-height: 3.25rem; }
+.aw-sheet li + li { border-top: 1px solid var(--do-hairline); }
+.aw-name { padding: 0.875rem 0.5rem 0.75rem 0.75rem; font-size: 0.8125rem; font-weight: 700; line-height: 1.5; word-break: keep-all; color: var(--do-on-surface-muted); }
+.aw-sheet li[data-on] .aw-name { color: var(--do-on-surface); }
+.aw-text, .aw-blank { padding: 0.75rem 0.875rem; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
+.aw-text { font-size: 1.0625rem; font-weight: 600; color: var(--do-on-surface); }
+/* 처음 한 줄은 늘 있는 것이라 한 단 크게 적는다 */
+.aw-sheet li:first-child .aw-text { font-size: 1.1875rem; font-weight: 700; }
+.aw-blank { margin: 0.5rem 0.625rem 0.5rem 0.75rem; padding: 0.3125rem 0.5rem; font-size: 0.875rem; color: var(--do-on-surface-muted); border: 1px dashed var(--do-outline); }
+/* 방금 켠 줄은 형광펜을 긋듯 주홍 바탕이 지나가며 들어온다 */
+.aw-sheet li[data-fresh] { position: relative; animation: aw-fill 0.45s var(--ease-out-expo) backwards; }
+.aw-sheet li[data-fresh]::after { content: ""; position: absolute; inset: 0 0 0 4.75rem; background: var(--do-primary); opacity: 0; transform-origin: left; pointer-events: none; animation: aw-mark 0.7s var(--ease-out-expo); }
+@keyframes aw-fill { from { transform: translateY(0.5rem); opacity: 0; } }
+@keyframes aw-mark { from { transform: scaleX(0); opacity: 0.3; } 60% { transform: scaleX(1); opacity: 0.3; } }
+
+.aw-counts { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr); gap: 0 0.875rem; margin: 1.25rem 0 0; }
+.aw-counts > div { padding-top: 0.5rem; border-top: 1.5px solid var(--do-on-surface); }
+.aw-counts dt { font-size: 0.8125rem; font-weight: 600; color: var(--do-on-surface-muted); }
+.aw-counts dd { margin: 0.125rem 0 0; font-family: var(--font-code); font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; word-break: keep-all; color: var(--do-on-surface); }
+/* 첫 칸은 숫자가 아니라 글이라 본문 글꼴로 적는다 */
+.aw-counts > div:first-child dd { font-family: inherit; font-size: 0.9375rem; line-height: 1.6; }
+.aw-counts [data-kind="tokens"] dd { color: var(--do-primary); }
+.aw-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.875rem; margin-top: 1rem; }
+.aw-copy p { flex: 1 1 12rem; min-height: 1.5rem; margin: 0; font-size: 0.875rem; line-height: 1.6; word-break: keep-all; color: var(--do-on-surface-variant); }
+@media (min-width: 640px) {
+	.aw-controls { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+	.aw-paper { padding: 1.5rem 1.5rem 1.25rem; }
+	.aw-sheet::before { left: 6rem; }
+	.aw-sheet li { grid-template-columns: 6rem minmax(0, 1fr); }
+	.aw-sheet li[data-fresh]::after { left: 6rem; }
+	.aw-name { padding-left: 1rem; font-size: 0.875rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-	.nw-card[data-fresh], .nw-bar > i, .ts-chip, .ts-bar > i, .cw-block[data-fresh], .cw-scan, .cw-gone li { animation: none; }
+	.nw-card[data-fresh], .nw-bar > i, .ts-chip, .ts-bar > i, .cw-block[data-fresh], .cw-scan, .cw-gone li, .aw-sheet li[data-fresh], .aw-sheet li[data-fresh]::after { animation: none; }
 	.nw-option, .ts-pick { transition: none; }
 }

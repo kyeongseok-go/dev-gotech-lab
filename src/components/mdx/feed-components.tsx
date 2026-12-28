@@ -19,6 +19,7 @@ import { BARED_ALT, SAMPLE_NOTE, SPOT_COLUMNS, spotRow, SPOTS } from "@/lib/png-
 import { clipScene } from "@/lib/shorts-clips";
 import { SCENES, trialRows, TRIALS } from "@/lib/skill-effect";
 import { LAB_NOTE as TOKEN_NOTE, TABLE_COLUMNS, tableRows } from "@/lib/token-split";
+import { LAB_NOTE as ASK_NOTE, TABLE_COLUMNS as ASK_COLUMNS, tableRows as askRows } from "@/lib/ask-well";
 import { LAB_NOTE as WINDOW_NOTE, outcomeLines, TABLE_COLUMNS as WINDOW_COLUMNS, tableRows as windowRows } from "@/lib/context-window";
 import { FILMS, STAGES, TIME_CAVEAT, TIME_SUMMARY, inMinutes, minutes, totalMinutes } from "@/lib/shorts-time";
 import { PATH_COLUMNS, PATH_NOTE, pathRow, PATHS } from "@/lib/ts-mapper-path";
@@ -350,6 +351,20 @@ function FeedContextWindowLab() {
   );
 }
 
+/** 켜고 끄는 대신, 칸을 위에서부터 하나씩 켰을 때의 요청문을 표로 편다. AI의 답은 싣지 않는다 */
+function FeedAskWellLab() {
+  return (
+    <>
+      <p><strong>한 줄 요청에 칸 채우기</strong> 한 줄짜리 요청에 문장을 하나씩 더하면 요청문이 이렇게 채워져요. 사이트에서는 칸을 켜고 끄며 요청문이 달라지는 모습을 보고 복사할 수 있어요.</p>
+      <table>
+        <thead><tr>{ASK_COLUMNS.map((name) => <th key={name}>{name}</th>)}</tr></thead>
+        <tbody>{askRows().map((row) => <tr key={row[0]}>{row.map((cell, i) => <td key={ASK_COLUMNS[i]}>{cell}</td>)}</tr>)}</tbody>
+      </table>
+      <p>{ASK_NOTE}</p>
+    </>
+  );
+}
+
 function FeedTryIt({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <blockquote>
@@ -433,6 +448,7 @@ export function feedComponents(postUrl: string) {
     NextWordLab: FeedNextWordLab,
     TokenSplitLab: FeedTokenSplitLab,
     ContextWindowLab: FeedContextWindowLab,
+    AskWellLab: FeedAskWellLab,
     TryIt: FeedTryIt,
     AiBasicsMap: FeedAiBasicsMap,
   };
