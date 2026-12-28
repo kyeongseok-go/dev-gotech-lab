@@ -59,3 +59,14 @@
 고침은 `docs/fact-1228`에 있다. 부하가 높아 시간과 메모리 값은 다시 재지 못했다. 이 맥은 인텔(x86_64)이다.
 
 다음 차례: tinyasr-korean-in-browser-explained, transparent-png-hidden-background-explained
+
+## 2026-12-29 몫 두 편
+
+| 글 | 확인한 주장 | 문제 | 비고 |
+|---|---|---|---|
+| tinyasr-korean-in-browser-explained | 약 95 | 0 | 받아쓰기 점수는 모델을 다시 돌리지 않고 기록의 출력과만 맞춤 |
+| transparent-png-hidden-background-explained | 약 105 | 1(낮음) | 훑은 PNG 수 245장을 221장으로. 26일 기록에는 245라고 적혀 있어 경석님 확인이 필요함 |
+
+고침은 #86에 있다. 저장소로 다시 세어 나오는 숫자와 그때의 기록이 다르면, 고치되 PR에 두 숫자를 다 적고 묻는다.
+
+다음 차례: apple-first-certificate, cinetic-vs-hyperframes (26일 전체 재확인 뒤로 다시 보지 않은 글 가운데 오래된 순)
