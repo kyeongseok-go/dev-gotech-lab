@@ -1,0 +1,129 @@
+---
+title: "스카이다이브, 아이폰과 갤럭시에서도 될까요? 모바일 앱 3종의 조건을 README로 확인했어요"
+slug: mobile-skydive-iphone-galaxy-apps-explained
+date: 2026-12-29
+description: "OpenAI 스카이다이브(Skydive)는 컴퓨터용이에요. 아이폰용 Mobile Dive, 갤럭시 같은 안드로이드 폰용 Skyphone과 Freedive가 무엇을 요구하고, 돈이 드는지, 내 화면이 어디로 가는지 각 저장소의 README와 공식 문서로 확인했어요."
+tldr:
+  - "OpenAI 공식 문서에 나오는 스카이다이브는 Mac과 Windows용뿐이에요. 휴대폰에서 도는 세 앱은 모두 개인 개발자가 만든 비공식 앱이에요."
+  - "셋 다 앱 값은 받지 않는다고 적혀 있어요. Mobile Dive와 Skyphone에 ChatGPT를 연결하면 Skydive가 되는 요금제가 필요하고 화면이 OpenAI로 가요. Mobile Dive와 Freedive에는 화면을 폰이나 내 컴퓨터 안에 두는 선택지도 있어요."
+  - "Skyphone은 확인 창이 없다고 README에 적었어요. 만든 사람들도 남는 폰에서 먼저 해 보라고 권해요. 저는 깔아 보지 않고 문서만 읽었어요."
+cover:
+  src: /images/covers/mobile-skydive-iphone-galaxy-apps-explained.webp
+  alt: "책상 위에 세워 둔 휴대폰 화면 안에서 커서가 혼자 버튼을 누르고, 화면에서 나온 주홍색 쪽지가 점선을 따라 창밖 건물로 날아가는 그림. 휴대폰 옆에는 서랍이 반쯤 열려 있다"
+  kind: generated
+category: explainer
+tags: ["OpenAI", "에이전트", "보안", "오픈소스"]
+draft: false
+---
+
+안녕하세요, 고텍이예요! 지난번에 [말로 컴퓨터를 움직이는 Skydive가 어떻게 클릭하는지](/blog/skydive-computer-use-explained) 풀어 봤어요. 그 뒤로 "휴대폰에서는 안 되나요?"가 제일 궁금했어요. 찾아보니 OpenAI가 낸 휴대폰 판은 없고, 개인 개발자들이 따라 만든 앱이 여럿 올라와 있었어요.
+
+그중 폰 하나로 쓸 수 있다고 적힌 세 가지를 골랐어요. 아이폰용 **Mobile Dive**, 안드로이드용 **Skyphone**과 **Freedive**예요. 갤럭시도 안드로이드 폰이라 뒤의 둘이 해당돼요.
+
+이 글은 세 저장소의 README와 문서, 릴리스 설명, 이슈, 그리고 OpenAI와 Apple의 공식 문서를 읽고 정리했어요. **앱을 깔거나 돌려 보지는 않았어요.** 그래서 잘 되더라, 빠르더라 같은 이야기는 없고, 만든 사람이 무엇을 요구하고 무엇을 경고했는지만 적었어요. 확인한 때는 2026년 12월 29일 새벽이에요.
+
+## OpenAI가 낸 휴대폰 판은 없어요
+
+OpenAI [도움말](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows)에는 Mac이나 Windows용 ChatGPT 데스크톱 앱을 쓰라고만 적혀 있어요. [발표 글](https://openai.com/index/meet-skydive/)에도 휴대폰 이야기는 없어요.
+
+세 앱은 그 빈자리에 생겼어요. 셋 다 개인 계정에 올라온 저장소예요. Mobile Dive는 README 끝에 Apple, OpenAI와 무관한 독립 프로젝트라고 적었고, Skyphone은 스스로를 ChatGPT의 Skydive 접속 지점에 직접 붙는 제3자 클라이언트라고 소개해요. Freedive는 스스로를 Skydive의 오픈소스 대안이라고 적었어요.
+
+| | Mobile Dive | Skyphone | Freedive |
+|---|---|---|---|
+| 폰 | 아이폰 | 안드로이드 | 안드로이드 |
+| 저장소 | [PallavAg/mobile-dive](https://github.com/PallavAg/mobile-dive) | [qybaihe/skyphone](https://github.com/qybaihe/skyphone) | [LarryWg/freedive](https://github.com/LarryWg/freedive) |
+| 라이선스 | Apache-2.0 | MIT | MIT |
+| 필요한 OS | iOS 27 이상 | Android 11 이상 | Android 12 이상 |
+| 받는 곳 | TestFlight | GitHub 릴리스의 APK | GitHub 릴리스의 APK |
+| 확인한 판 | 12월 28일 README | v0.3.4 | v0.6.2, 베타 v0.7.0-beta.1 |
+| 별 | 442개 | 1,319개 | 374개 |
+
+별 수는 12월 29일 새벽 4시 10분에 본 숫자예요. 세 저장소 모두 12월 16일에서 20일 사이에 만들어졌어요. 생긴 지 2주가 안 된 앱이라는 점을 먼저 기억해 두세요.
+
+## 돈이 드는지는 어떤 AI를 연결하느냐에 달렸어요
+
+앱 값을 받는다고 적은 곳은 없어요. 다만 Mobile Dive는 기다리지 않고 받으려면 10달러가 드는데, 이 이야기는 아래 아이폰 절에 적었어요. 그 밖의 돈은 화면을 보고 판단하는 AI 쪽에서 나가요. 그리고 그 AI가 어디에 있느냐에 따라 내 화면이 가는 곳도 달라져요. 앱과 AI를 바꿔 가며 눌러 보세요.
+
+<PhoneRoutes />
+
+ChatGPT를 연결하는 길은 세 앱에 다 있어요. Skyphone에는 그 길 하나뿐이에요. Mobile Dive와 Freedive는 다른 회사의 모델을 쓴 만큼 내고 쓰는 길, 그리고 화면을 밖으로 보내지 않는 길을 함께 적어 뒀어요.
+
+## 아이폰: Mobile Dive는 준비할 것이 많아요
+
+[README](https://github.com/PallavAg/mobile-dive/blob/bef38f141ced1b81f2e3dc215d571140e64e5d50/README.md)가 요구하는 것은 네 가지예요. iOS 27 이상, 믿을 수 있는 Wi-Fi, 개발자 모드, 그리고 통화 동안 켜지는 임시 VPN이에요. 처음에는 Mac이 탭과 입력을 대신했는데, 1.0(빌드 14)부터 아이폰 혼자 돌아간다고 적혀 있어요.
+
+개발자 모드는 가볍게 볼 설정이 아니에요. [Apple 문서](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device)는 이 스위치를 켜면 기기의 보안이 낮아진다는 경고가 뜬다고 설명해요. 설정에 이 메뉴가 안 보이는 폰도 있어요. README는 앱에서 연결을 기다리면 메뉴가 나타날 수 있고, 그래도 없으면 Mac의 Xcode에 한 번 연결하는 것이 알려진 방법이라고 적었어요. 한 번도 연결해 본 적 없는 폰에서 처음 쓰는 경우는 검증하지 못했다는 말도 함께 있어요.
+
+받는 곳은 Apple의 시험판 배포 앱인 TestFlight예요. 제가 [참여 링크](https://testflight.apple.com/join/v1aUvTQM)를 열었을 때는 새 참여자를 받지 않는다는 안내가 떴고, [홈페이지](https://skydiveios.com/)의 받기 단추는 자리가 찼으니 메일로 알려 주겠다는 대기 명단으로 이어졌어요. 같은 [대기 명단 페이지](https://skydiveios.com/waitlist)에는 10달러를 한 번 내면 몇 분 안에 초대를 보내 준다는 우선 초대 안내도 들어 있었어요. 무료 자리는 몇 주 걸릴 수 있다고 적혀 있고요. 저는 메일을 넣거나 결제해 보지 않았어요. 앱 값은 없다고 적혀 있지만, 기다리지 않으려면 돈이 드는 셈이에요.
+
+AI 쪽에 돈이 안 드는 길은 README가 Local이라고 부르는 선택지예요. 실험 기능이라고 적혀 있어요. AI를 아이폰에 내려받아 돌려요. 조건은 이래요.
+
+- 메모리 8GB인 아이폰이어야 해요. 어느 기종부터인지는 README에 없어요. 시험한 기종으로 iPhone 17 Pro와 iPhone 18 Pro만 적혀 있어요.
+- 모델을 한 번 받아야 해요. README는 2.6GB라고 적었고, 릴리스에 올라온 파일 13개를 더하면 약 2.63GB예요.
+- 처음 준비에 10분에서 40분이 걸린다고 해요.
+- 앱 열기, 설정 바꾸기, 이름을 말한 버튼 누르기는 되지만 긴 일과 긴 웹페이지에서는 길을 잃는다고 만든 사람이 직접 적었어요.
+
+한글 입력도 README에 나와요. 앱은 미국식 자판으로 글자를 넣는데, 한국어는 설정에서 "화면 키보드"를 고르면 화면에 뜬 자판을 하나씩 눌러 적는다고 해요. 한글이 실제로 잘 들어가는지는 제가 확인하지 못했어요.
+
+## 안드로이드: Skyphone은 쉽게 깔리지만 길이 하나예요
+
+[Skyphone](https://github.com/qybaihe/skyphone/blob/03fcc9f3f0d4ef8f4d65d80b29aee02e94130b25/README.md)은 APK 하나를 깔면 컴퓨터도 케이블도 없이 돈다고 적혀 있어요. 접근성 서비스를 켜고, 마이크를 허락하고, 쓸 때마다 화면 공유를 승인하는 순서예요. README가 처음 해 보라고 권하는 말은 "설정을 열고 배터리 잔량을 확인해 줘"예요.
+
+필요한 버전은 Android 11 이상이에요. 이 숫자는 최근에 바뀌었어요. v0.3.2까지는 Android 13 이상이었고, 12월 28일에 나온 [v0.3.3](https://github.com/qybaihe/skyphone/releases/tag/v0.3.3)부터 11과 12에서도 깔린다고 릴리스 설명에 적혀 있어요. 한국어로 번역한 README는 있지만 앱 화면은 영어와 중국어 간체뿐이에요.
+
+갤럭시에서 문제가 있었다는 신고도 봤어요. Galaxy S24(One UI 9.0)에서 v0.3.2를 쓴 사람이 홈 화면으로 나가면 음성 명령이 듣지 않는다는 [이슈](https://github.com/qybaihe/skyphone/issues/71)를 12월 28일에 올렸어요. 만든 사람은 v0.3.3과 v0.3.4에서 고쳤다고 답했는데, 신고한 사람이 다시 확인했다는 글은 아직 없었어요.
+
+비용은 분명해요. 유료 ChatGPT 요금제로 로그인해야 움직여요. README는 Plus도 된다고 적으면서, 자기들이 시험한 결과일 뿐 공식 보장이 아니고 OpenAI 쪽 권한이나 통신 방식이 바뀌면 접속이 끊길 수 있다고 덧붙였어요. 초기 판(v0.1.0)을 컴퓨터에 연결해 쓰던 사람이 Plus 계정에서 거절(HTTP 403)당했다는 [이슈](https://github.com/qybaihe/skyphone/issues/4)도 12월 21일부터 열려 있어요. 만든 사람은 Plus로 된다고 답했고, 어느 쪽이 맞는지는 제가 확인하지 못했어요.
+
+## 안드로이드: Freedive는 AI를 고를 수 있어요
+
+[Freedive](https://github.com/LarryWg/freedive/blob/231a5fb9155ac2b49ae3afd0502310d77be811e8/README.md)는 화면을 조작하는 Control 판이 Android 12 이상에서 돌아요. Freedive 계정은 필요 없고, 연결한 AI 회사가 로그인이나 요금을 요구할 수 있다고 README에 적혀 있어요. [모델 고르는 문서](https://github.com/LarryWg/freedive/blob/231a5fb9155ac2b49ae3afd0502310d77be811e8/docs/custom-models.md)에 나오는 길은 다섯 가지예요. ChatGPT 계정, OpenRouter, 폰에 들어 있는 Gemini Nano, 각 회사의 API 키, 그리고 내가 띄운 모델 서버예요.
+
+Gemini Nano는 되는 폰이 따로 있어요. 문서는 앱이 Android에 물어 쓸 수 있는지 확인한다고만 적었어요. 0.5.0 시험 기록에는 Gemini Nano로 돌려 보는 일이 끝까지 검증하지 못한 항목에 들어 있고, 이 모델이 안 잡히거나 실패한다는 이슈도 열려 있었어요. 요즘 폰이면 된다고 기대하기에는 근거가 얇아요.
+
+[내 컴퓨터의 모델](https://github.com/LarryWg/freedive/blob/231a5fb9155ac2b49ae3afd0502310d77be811e8/docs/local-models.md)을 쓰는 길은 USB 선과 컴퓨터가 필요하고, 폰에서 개발자 옵션의 USB 디버깅을 켜야 해요. 대신 부탁과 화면의 글자가 내 컴퓨터까지만 가고, 건당 요금을 받는 곳이 없다고 문서에 적혀 있어요. 작은 모델은 느리고 실수가 잦다는 말도 같은 문서에 있어요.
+
+베타 판 릴리스 설명에는 실제 기기와 유료 실시간 통화는 검증하지 못했다고 적혀 있어요. README의 시연 영상도 Android 16 에뮬레이터에서 찍었다고 밝혔어요.
+
+## 맡겨도 될까요? 만든 사람들이 적어 둔 경고부터 봐요
+
+세 앱이 적어 둔 경고를 줄여 옮기면 이래요.
+
+Skyphone README는 확인 창도, 앱 허용 목록도, 횟수 제한도 없다고 적었어요. 메시지를 보내거나 물건을 사기 전에 확인하느냐는 질문에 스스로 "아니요"라고 답해요. 그러면서 에뮬레이터나 남는 기기에서 먼저 해 보라고 권해요. 이 문장들은 컴퓨터에 연결해 쓰는 방식을 기준으로 쓰여 있어요. 폰 혼자 도는 앱에 확인 절차가 따로 있다는 말은 README에서 찾지 못했어요.
+
+Mobile Dive는 ChatGPT로 쓰는 동안 OpenAI가 화면 전체와 목소리를 받고, 화면에 뜬 알림도 거기에 들어간다고 적었어요. 결제 앞에서는 Skydive가 물어야 한다고 적었지만, 앱이 화면 내용이나 동작을 가려 막지는 않는다고도 적었어요. 내가 부탁한 일에 들어 있는 보내기, 올리기, 지우기는 부탁한 것으로 친다고 해요. [보안 문서](https://github.com/PallavAg/mobile-dive/blob/bef38f141ced1b81f2e3dc215d571140e64e5d50/SECURITY.md)에는 모델이 엉뚱한 곳을 누르거나 화면 속 글에 속을 수 있으니 비밀번호, 결제, 메시지, 지우는 일 앞에서는 공유를 멈추라고 적혀 있어요.
+
+Freedive는 기본 설정에서 평범한 동작은 내가 누르지 않아도 실행될 수 있다고 [문서](https://github.com/LarryWg/freedive/blob/231a5fb9155ac2b49ae3afd0502310d77be811e8/docs/control-commands.md)에 적었어요. 구매, 전송, 삭제, 로그인, 권한 결정은 늘 사용자 몫으로 남긴다고 하고, 단계마다 확인하는 설정도 있어요. 베타 릴리스 설명은 남는 기기에서 해 보라고 해요.
+
+컴퓨터용 공식 Skydive를 두고는 Axios가 12월 19일에 [기사](https://www.axios.com/2026/12/19/openai-skydive-security-nightmare)를 냈어요. 이 기사는 원문이 열리지 않아 검색 결과에 실린 발췌만 읽었어요. 발췌에 따르면 한 기자에게는 Skydive가 은행 로그인과 송금 제출은 직접 하라고 했고, 다른 동료는 은행 사이트 안에서 자녀에게 돈을 보내는 데 썼다고 해요. 두 사례가 어떻게 달랐는지는 발췌만으로는 알 수 없어요. 그래도 공식 제품을 두고도 은행 일을 어디까지 맡길지가 기사가 될 만큼 이야깃거리라는 점은 알 수 있어요. 확인 창이 없다고 적은 앱이라면 더 조심할 일이에요.
+
+받는 주소도 확인하세요. 12월 14일부터 만들어진 저장소 가운데 "skydive ios"로 찾으면 40개, "skydive android"로 찾으면 103개가 나왔어요(12월 29일, 관계없는 것도 섞여 있어요). 그 안에는 이 글에서 다루지 않은 다른 아이폰 앱의 입력 제한을 풀었다고 소개하는 수정판과, 그 앱을 다시 묶어 설치 파일로 내놓는 저장소도 있었어요. 나쁜 코드가 들었다는 뜻은 아니에요. 다만 이름만 보고 받으면 만든 사람이 다른 앱을 깔게 돼요. Skyphone과 Freedive는 릴리스에 파일 확인용 SHA-256 목록을 함께 올려 둬요.
+
+<PreflightCheck />
+
+## 언제까지 될지는 아무도 약속하지 않았어요
+
+날짜가 정해진 것은 하나예요. Plus 요금제의 Skydive [무료 체험](https://help.openai.com/en/articles/20001753-skydive-holiday-promo)은 일주일에 한 시간까지이고, 2027년 1월 2일 오전 10시(미국 태평양 시각)에 끝나요. 한국 시각으로는 1월 3일 새벽 3시예요. 그 뒤에는 남은 시간이 있어도 Plus로는 Skydive를 못 쓴다고 도움말에 적혀 있어요. 12월 29일에 한국에서 본 [요금 페이지](https://chatgpt.com/pricing/)에는 Plus가 월 29,000원, Skydive가 들어 있는 Pro가 월 159,000원부터라고 나와요.
+
+체험이 끝난 뒤 Plus 계정으로 Skyphone이나 Mobile Dive가 움직일지는 어느 README에도 없었어요. OpenAI가 이런 앱을 막겠다고 한 공식 문장도 찾지 못했어요. 확인된 것은 만든 사람들의 말이에요. Skyphone은 OpenAI 쪽이 바뀌면 끊길 수 있다고 했고, Mobile Dive는 로그인 화면에 Codex라고 뜰 수 있는 실험적인 연결이라고 했어요. 공식으로 열어 준 길이 아니니 어느 날 안 되더라도 이상한 일은 아니에요.
+
+ChatGPT를 거치지 않는 길은 사정이 달라요. Mobile Dive의 Local과 Freedive의 내 컴퓨터 모델은 ChatGPT 요금제 없이 쓰는 길로 적혀 있어요. 대신 Mobile Dive는 간단한 부탁용이라고 했고, Freedive는 작은 모델이 여러 단계짜리 일에서 헤맬 수 있다고 했어요.
+
+## 저는 서랍 속 폰이 생기면 그때 해 볼래요
+
+읽고 나니 지금 매일 쓰는 폰에 깔 이유를 찾지 못했어요. 아이폰 쪽은 무료 자리가 차 있고, 받더라도 개발자 모드를 켜야 해요. 안드로이드 쪽은 접근성 서비스라는 큰 권한을 2주 된 앱에 줘야 하고요. 은행 앱과 인증서가 든 폰에서 할 일은 아니에요.
+
+그래도 방향은 흥미로웠어요. 화면을 밖으로 보내지 않는 길을 두 앱이 벌써 만들어 뒀다는 점이 특히요. 초기화한 옛날 폰이 생기면 Freedive에 내 컴퓨터의 모델을 USB로 이어서 "설정 열어 줘"부터 시켜 볼 생각이에요. 그때는 해 본 이야기로 다시 쓸게요.
+
+## 확인한 자료
+
+- OpenAI 도움말, [Mac과 Windows에서 Skydive 쓰기](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows)와 [연말 체험 안내](https://help.openai.com/en/articles/20001753-skydive-holiday-promo), [요금 페이지](https://chatgpt.com/pricing/), [발표 글](https://openai.com/index/meet-skydive/)
+- Apple, [기기에서 개발자 모드 켜기](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device)
+- Mobile Dive, [README](https://github.com/PallavAg/mobile-dive/blob/bef38f141ced1b81f2e3dc215d571140e64e5d50/README.md)와 [보안 문서](https://github.com/PallavAg/mobile-dive/blob/bef38f141ced1b81f2e3dc215d571140e64e5d50/SECURITY.md), [개인정보 안내](https://skydiveios.com/privacy)와 [대기 명단 페이지](https://skydiveios.com/waitlist), [모델 파일 릴리스](https://github.com/PallavAg/mobile-dive/releases/tag/on-device-model-1)
+- Skyphone, [README](https://github.com/qybaihe/skyphone/blob/03fcc9f3f0d4ef8f4d65d80b29aee02e94130b25/README.md)와 [한국어 README](https://github.com/qybaihe/skyphone/blob/03fcc9f3f0d4ef8f4d65d80b29aee02e94130b25/docs/readme/README_ko.md), [v0.3.3 릴리스](https://github.com/qybaihe/skyphone/releases/tag/v0.3.3), 이슈 [4번](https://github.com/qybaihe/skyphone/issues/4)과 [71번](https://github.com/qybaihe/skyphone/issues/71)
+- Freedive, [README](https://github.com/LarryWg/freedive/blob/231a5fb9155ac2b49ae3afd0502310d77be811e8/README.md)와 [모델 고르기](https://github.com/LarryWg/freedive/blob/231a5fb9155ac2b49ae3afd0502310d77be811e8/docs/custom-models.md), [조작 설명](https://github.com/LarryWg/freedive/blob/231a5fb9155ac2b49ae3afd0502310d77be811e8/docs/control-commands.md), [베타 릴리스](https://github.com/LarryWg/freedive/releases/tag/v0.7.0-beta.1)
+- Axios, [The security nightmare hiding inside OpenAI's Skydive](https://www.axios.com/2026/12/19/openai-skydive-security-nightmare). 원문은 열지 못하고 검색 결과의 발췌만 읽었어요.
+
+세 앱의 실제 동작, 속도, 정확도는 시험하지 않았어요. 설치 파일이 공개된 소스와 같은지도 확인하지 않았어요. 릴리스가 하루에도 몇 번씩 올라오는 앱들이라 숫자와 조건은 금방 달라질 수 있어요.
+
+화면을 보고 클릭하는 원리와 승인 창의 한계는 [앞 글](/blog/skydive-computer-use-explained)에 자세히 있어요. 남이 만든 것을 깔기 전에 무엇을 볼지는 [에이전트 스킬 안전 점검표](/blog/agent-skill-safety-checklist)도 같이 읽어 보세요.

@@ -16,6 +16,25 @@ export const metadata: Metadata = pageMetadata({
 export const CARD_NEWS_DATA: CardNewsItem[] = [
 /* TECH-NEWS-PIPELINE-DATA:START */
   {
+    id: 261,
+    slug: "the-new-chatgpt-for-financial-services-gets-smarter-with-gpt",
+    title: "금융용 ChatGPT에 GPT-6.3 Astra",
+    summary: "OpenAI가 12월 22일 금융 전문가용 ChatGPT 서비스의 업데이트를 발표했다. GPT-6.3 Astra는 OpenAI 자체 투자은행 과제 평가에서 평균 50.9%를 기록했다. LSEG 컨센서스 추정치와 Grata Intelligence 비상장사 데이터가 추가됐다.",
+    content: "",
+    category: "ai",
+    image_url: "/card-news/the-new-chatgpt-for-financial-services-gets-smarter-with-gpt.png",
+    external_link: "https://openai.com/index/chatgpt-financial-services-updates",
+    tags: ["OpenAI", "금융 AI", "GPT-6.3 Astra"],
+    created_at: "2026-12-28",
+    span: "",
+    original_title: "The new ChatGPT for Financial Services gets smarter with GPT-6.3 Astra",
+    points: ["OpenAI는 12월 22일 금융 전문가용 ChatGPT 서비스를 GPT-6.3 Astra 기반으로 갱신했고, 이 모델은 같은 달 초에 공개됐다.", "ChatGPT 웹 검색과 같은 인프라 위에 금융 검색 인덱스를 새로 만들었다. 문서를 검색 전에 미리 처리·요약해 공시 각주 속 정보도 찾기 쉽게 했다.", "OpenAI 자체 평가에서 GPT-6.3 Astra는 FrontierFinance와 Finance Agent v2.1 두 벤치마크의 추론 수준 다섯 단계 모두 새 인덱스에서 더 높았다.", "새 도구로 Company Screeners, 이메일로 보낸 term sheet 비교, Excel·Word·PowerPoint 애드인 기록 공유, 실적 발표 녹취와 녹음 연동이 추가됐다.", "은행, 자산운용사, 투자회사 등 금융기관이 발표 당일부터 쓸 수 있다. 기존 ChatGPT Enterprise 고객은 계정 담당 팀에 접근을 요청하고, 신규 고객은 영업팀에 문의한다."],
+    why: "금융 업무에 AI를 도입하려는 팀은 자사 데이터 구독과 보안 통제 연동 여부, 검색 개선이 실제 문서에서도 통하는지 직접 검증해 볼 만하다.",
+    key_numbers: [{"value": "50.9%", "label": "OpenAI 내부 투자은행 과제 평균 점수"}, {"value": "56", "label": "OpenAI 내부 투자은행 평가 과제 수"}, {"value": "70%", "label": "Claude Fable 5.2 비용차"}],
+    comparison: {"label": "내부 투자은행 평가 평균 점수", "items": [{"name": "GPT-6.3 Astra", "value": "50.9%"}, {"name": "Claude Fable 5.2", "value": "46.8%"}]},
+    cover: {"kind": "code", "alt": "ChatGPT 이름, 내부 투자은행 평가 평균 점수: GPT-6.3 Astra 50.9%, Claude Fable 5.2 46.8%, 금융용 ChatGPT에 GPT-6.3 Astra", "head": ["금융 검색과 추론을 강화한", "OpenAI 금융 업데이트"]},
+  },
+  {
     id: 260,
     slug: "anthropics-shadow-company-of-ai-agents",
     title: "Anthropic, AI 에이전트 '그림자 회사'",

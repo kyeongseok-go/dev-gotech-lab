@@ -15,6 +15,7 @@ import { stepsOf, WORDS } from "@/lib/font-rules";
 import { FeedReviewGates } from "./review-feed";
 import { ALL_SENTENCES, LAB_NOTE, START } from "@/lib/next-word";
 import { SIGN_IN } from "@/lib/nomodem";
+import { CHECKS, PHONE_APPS, ROUTE_COLUMNS, ROUTE_NOTE, routeRows } from "@/lib/phone-dive";
 import { BARED_ALT, SAMPLE_NOTE, SPOT_COLUMNS, spotRow, SPOTS } from "@/lib/png-sample";
 import { clipScene } from "@/lib/shorts-clips";
 import { SCENES, trialRows, TRIALS } from "@/lib/skill-effect";
@@ -310,6 +311,28 @@ function FeedAlphaStage() {
   );
 }
 
+function FeedPhoneRoutes() {
+  return (
+    <>
+      <p><strong>앱과 AI에 따라 내 화면이 가는 곳</strong> {ROUTE_NOTE}</p>
+      <table>
+        <thead><tr>{ROUTE_COLUMNS.map((name) => <th key={name}>{name}</th>)}</tr></thead>
+        <tbody>{routeRows().map((row) => <tr key={row.slice(0, 2).join(" ")}>{row.map((cell, i) => <td key={ROUTE_COLUMNS[i]}>{cell}</td>)}</tr>)}</tbody>
+      </table>
+      <ul>{PHONE_APPS.map(({ name, needs, install }) => <li key={name}>{name}: {needs}. 받는 곳은 {install}</li>)}</ul>
+    </>
+  );
+}
+
+function FeedPreflightCheck() {
+  return (
+    <>
+      <p><strong>깔기 전 확인표</strong></p>
+      <ol>{CHECKS.map(({ id, ask, why }) => <li key={id}>{ask}<br />{why}</li>)}</ol>
+    </>
+  );
+}
+
 /** 눌러서 뽑는 대신, 같은 시작에서 나올 수 있는 문장을 모두 편다 */
 function FeedNextWordLab() {
   return (
@@ -408,6 +431,8 @@ export function feedComponents(postUrl: string) {
     ProductLineup: interactive("프로그램마다 내 화면이 가는 길"),
     GlanceLab: interactive("화면을 보는 간격과 놓치는 알림"),
     ApprovalLab: interactive("승인 창이 숨은 지시를 막는지 시험하기"),
+    PhoneRoutes: FeedPhoneRoutes,
+    PreflightCheck: FeedPreflightCheck,
     PickleStage: interactive("피클에게 맡긴 일이 흘러가는 길"),
     SeesLab: interactive("내 정보가 누구에게 보이는지 확인하기"),
     ConsentLab: interactive("결제 금액이 바뀌면 다시 묻는지 확인하기"),
