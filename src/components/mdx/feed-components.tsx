@@ -15,6 +15,7 @@ import { FeedReviewGates } from "./review-feed";
 import { SIGN_IN } from "@/lib/nomodem";
 import { BARED_ALT, SAMPLE_NOTE, SPOT_COLUMNS, spotRow, SPOTS } from "@/lib/png-sample";
 import { clipScene } from "@/lib/shorts-clips";
+import { BENCH_COLUMNS, BENCH_NOTE, benchRow, type CondId, RUNS, SHEETS, shotOf, TASKS as BENCH_TASKS } from "@/lib/skill-bench";
 import { SCENES, trialRows, TRIALS } from "@/lib/skill-effect";
 import { FILMS, STAGES, TIME_CAVEAT, TIME_SUMMARY, inMinutes, minutes, totalMinutes } from "@/lib/shorts-time";
 import { PATH_COLUMNS, PATH_NOTE, pathRow, PATHS } from "@/lib/ts-mapper-path";
@@ -306,6 +307,34 @@ function FeedAlphaStage() {
   );
 }
 
+/** 골라 보던 아홉 번을 한 표에 펴고, 캡처는 주소로 잇는다 */
+function FeedSkillBench() {
+  return (
+    <>
+      <p><strong>같은 주문을 조건만 바꿔 돌린 아홉 번</strong></p>
+      <ul>{BENCH_TASKS.map(({ id, name, order }) => <li key={id}><strong>{name}</strong>: {order}</li>)}</ul>
+      <table>
+        <thead><tr>{BENCH_COLUMNS.map((name) => <th key={name}>{name}</th>)}<th>캡처</th></tr></thead>
+        <tbody>
+          {RUNS.map((run) => (
+            <tr key={run.id}>
+              {benchRow(run).map((cell, i) => <td key={BENCH_COLUMNS[i]}>{cell}</td>)}
+              <td><a href={shotOf(run, "desk").src}>큰 화면</a>, <a href={shotOf(run, "phone").src}>휴대폰</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>{BENCH_NOTE}</p>
+    </>
+  );
+}
+
+function FeedSkillSheet({ cond }: { cond: CondId }) {
+  const { src, width, height, alt } = SHEETS[cond];
+  // eslint-disable-next-line @next/next/no-img-element
+  return <p><img src={src} width={width} height={height} alt={alt} /></p>;
+}
+
 /**
  * RSS 본문에서 MDX 컴포넌트를 대신하는 글. 리더에서는 스크립트와 꾸밈이 동작하지 않는다.
  * mdx-content.tsx 에 컴포넌트를 더하면 여기에도 더한다. 공개 글이 여기 없는 컴포넌트를 쓰면 빌드가 실패한다.
@@ -363,5 +392,7 @@ export function feedComponents(postUrl: string) {
     AgentSplit: FeedAgentSplit,
     SharedShelf: FeedSharedShelf,
     EditRipple: FeedEditRipple,
+    SkillBench: FeedSkillBench,
+    SkillSheet: FeedSkillSheet,
   };
 }

@@ -25,6 +25,8 @@ import { ReviewGates } from "./review-labs";
 import { SeesLab } from "./sees-lab";
 import { SkillChain, SkillSpotter } from "./skill-labs";
 import { SkillPath, SkillTrials } from "./skill-effect-labs";
+import { SkillBench } from "./skill-bench-labs";
+import { SkillSheet } from "./skill-sheet";
 import { HearAndFix, ScoreRules } from "./tinyasr-labs";
 import { TrustLayers } from "./trust-layers";
 import { ErrorPath, UnitBoard } from "./ts-mapper-labs";
@@ -183,6 +185,8 @@ const defaultComponents = {
   UnitBoard,
   AlphaStage,
   PngChecker,
+  SkillBench,
+  SkillSheet,
 };
 
 interface MDXContentProps {
