@@ -13,10 +13,11 @@ export const FEED_ID_ORIGIN = `https://${FIRST_HOST}`;
 export const SITE_NAME = "GoTechy";
 /**
  * 검색 도구에 사이트 주인임을 알리는 공개 태그. 홈의 <head> 에만 나온다. 확인된 뒤에도 지우면 주인 확인이 풀린다.
- * 네이버 서치어드바이저 값을 받으면 google 아래에 한 줄을 더한다: other: { "naver-site-verification": "받은 값" },
+ * google 은 서치 콘솔, naver-site-verification 은 네이버 서치어드바이저의 값이다.
  */
 export const SITE_VERIFICATION = {
   google: "gwUjTQaSYQuvUXMxLG1cKEZS6s514t6qpVfQNK6OEK4",
+  other: { "naver-site-verification": "0be12b059c6c5e4a7f9b1791d4f3e1d16aa40059" },
 };
 export const SITE_TAGLINE = "Go Build the Technology, more easy.";
 /** 검색 결과의 홈 제목. 화면의 큰 제목(home-hero.tsx)과는 따로다 */
