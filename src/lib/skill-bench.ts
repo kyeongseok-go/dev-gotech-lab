@@ -104,4 +104,4 @@ export function benchRow(run: BenchRun): string[] {
   return [named(TASKS, run.task), named(CONDS, run.cond), `${run.round}회차`, costText(run), secondsText(run), `${run.turns}번`, `${run.fonts}종`, `${run.biggestPx}px`, run.called ?? "없음"];
 }
 
-export const BENCH_NOTE = "빵집은 조건마다 두 번, 가계부는 한 번씩만 돌렸어요. 모델은 claude-sonnet-5-6 하나이고, 비용은 구독 로그인에서 찍힌 정가 기준 추정이라 청구된 돈이 아니에요. 두세 번의 결과라 평균과 배수는 이번에 이랬다는 뜻으로만 읽어 주세요.";
+export const BENCH_NOTE = "빵집은 조건마다 두 번, 가계부는 한 번씩만 돌렸어요. 모델은 claude-sonnet-5-6 하나이고, 비용은 구독 로그인에서 찍힌 정가 기준 추정이라 청구된 돈이 아니에요. 한두 번의 결과라 평균과 배수는 이번에 이랬다는 뜻으로만 읽어 주세요.";
