@@ -1,4 +1,4 @@
-/* 연재 "AI 알고 쓰기"의 틀: 다음 낱말 뽑기(NextWordLab) · 토큰으로 쪼개 보기(TokenSplitLab) · 대화가 쌓이는 창(ContextWindowLab) · 한 줄 요청에 칸 채우기(AskWellLab) · 3분 실습 상자(TryIt) · 연재 지도(AiBasicsMap)
+/* 연재 "AI 알고 쓰기"의 틀: 다음 낱말 뽑기(NextWordLab) · 토큰으로 쪼개 보기(TokenSplitLab) · 대화가 쌓이는 창(ContextWindowLab) · 한 줄 요청에 칸 채우기(AskWellLab) · 학습 마감과 검색을 보는 날짜 띠(CutoffBandLab) · 3분 실습 상자(TryIt) · 연재 지도(AiBasicsMap)
    잉크는 이미 쓴 글, 주홍은 방금 붙인 낱말과 지금 있는 자리다. 움직임은 transform 과 opacity 만 쓴다. */
 
 /* 낱말 카드를 이어 붙인 띠 */
@@ -279,4 +279,61 @@ a.basics-stop:focus-visible { outline: 2px solid var(--do-primary); outline-offs
 @media (prefers-reduced-motion: reduce) {
 	.nw-card[data-fresh], .nw-bar > i, .ts-chip, .ts-bar > i, .cw-block[data-fresh], .cw-scan, .cw-gone li, .aw-sheet li[data-fresh], .aw-sheet li[data-fresh]::after { animation: none; }
 	.nw-option, .ts-pick { transition: none; }
+}
+
+/* 날짜 띠 — 잉크로 찬 칸은 모델이 배운 글, 점선 칸은 마감 뒤, 주홍은 검색이 놓은 다리와 지금 묻는 달 */
+.kc-controls { display: grid; gap: 0.875rem; padding: 1rem; border-bottom: 1px solid var(--do-hairline); }
+.kc-controls fieldset, .kc-months { min-width: 0; margin: 0; padding: 0; border: 0; }
+.kc-pick-when { margin-left: 0.375rem; font-family: var(--font-code); font-size: 0.8125rem; font-weight: 500; opacity: 0.75; }
+.kc-search { justify-self: start; }
+.pick-chip.kc-search:has(:checked) { color: var(--do-on-primary); background: var(--do-primary); box-shadow: inset 0 0 0 1px var(--do-primary); }
+.kc-stage { padding: 1.25rem 1rem 1rem; }
+.kc-band { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2px; }
+.kc-cell { display: grid; grid-template-rows: 1.375rem 0.375rem 2.5rem 2rem; min-width: 0; cursor: pointer; }
+.kc-mark { justify-self: center; font-size: 0.75rem; font-weight: 700; line-height: 1.25rem; white-space: nowrap; color: var(--do-on-surface); }
+/* 다리는 칸 사이 틈까지 덮어 한 줄로 이어진다 */
+.kc-bridge { margin-right: -2px; background: var(--do-primary); transform: scaleX(0); transform-origin: left; }
+.kc-cell:last-child .kc-bridge { margin-right: 0; }
+.kc-cell[data-bridged] .kc-bridge { transform: none; animation: kc-span 0.3s calc(var(--i, 0) * 0.045s) var(--ease-out-expo) backwards; }
+.kc-bar { border: 1.5px dashed var(--do-outline); }
+.kc-cell[data-zone="inside"] .kc-bar { background: var(--do-on-surface); border-style: solid; border-color: var(--do-on-surface); }
+.kc-cell[data-zone="edge"] .kc-bar { background: linear-gradient(90deg, var(--do-on-surface) 50%, transparent 50%); border-style: solid; border-color: var(--do-on-surface); }
+.kc-cell[data-bridged] .kc-bar { background: color-mix(in oklab, var(--do-primary) 14%, transparent); }
+.kc-num { display: grid; place-items: center; margin-top: 2px; font-family: var(--font-code); font-size: 0.875rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--do-on-surface-variant); }
+.kc-cell:hover .kc-num { background: var(--do-surface-container); }
+.kc-cell:has(:checked) .kc-num { color: var(--do-on-primary); background: var(--do-primary); animation: kc-drop 0.3s var(--ease-out-expo) backwards; }
+.kc-cell:has(:checked) .kc-bar { box-shadow: inset 0 0 0 3px var(--do-primary); }
+.kc-cell:has(:focus-visible) { outline: 2px solid var(--do-primary); outline-offset: 2px; }
+@keyframes kc-span { from { transform: scaleX(0); } }
+@keyframes kc-drop { from { transform: translateY(-0.375rem); opacity: 0; } }
+@media (scripting: none) { .kc-cell { pointer-events: none; } }
+.kc-today { margin: 0.25rem 0 0; font-size: 0.75rem; font-weight: 600; line-height: 1.5; text-align: right; color: var(--do-on-surface-muted); }
+.kc-steps { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.kc-key { display: flex; flex-wrap: wrap; gap: 0.375rem 1rem; margin: 1rem 0 0; padding: 0; list-style: none; font-size: 0.8125rem; line-height: 1.5; color: var(--do-on-surface-variant); }
+.kc-key li { display: inline-flex; align-items: center; gap: 0.375rem; word-break: keep-all; }
+.kc-key li::before { content: ""; flex: none; width: 0.875rem; height: 0.875rem; border: 1.5px solid var(--do-on-surface); }
+.kc-key [data-key="inside"]::before { background: var(--do-on-surface); }
+.kc-key [data-key="outside"]::before { border-style: dashed; border-color: var(--do-outline); }
+.kc-key [data-key="bridge"]::before { height: 0.375rem; border: 0; background: var(--do-primary); }
+.kc-key [data-key="here"]::before { border-color: var(--do-primary); background: var(--do-primary); }
+.kc-head { margin: 1.25rem 0 0; font-size: 1.5rem; font-weight: 800; line-height: 1.3; letter-spacing: -0.01em; word-break: keep-all; color: var(--do-on-surface); }
+.kc-head[data-kind="outside-alone"] { color: var(--do-on-surface-muted); }
+.kc-head[data-kind="outside-search"] { color: var(--do-primary); }
+.kc-facts { display: grid; gap: 0.625rem 0.875rem; margin: 0.875rem 0 0; }
+.kc-facts > div { padding-top: 0.5rem; border-top: 1.5px solid var(--do-on-surface); }
+.kc-facts dt { font-size: 0.8125rem; font-weight: 600; color: var(--do-on-surface-muted); }
+.kc-facts dd { margin: 0.125rem 0 0; font-size: 0.9375rem; font-weight: 700; line-height: 1.6; word-break: keep-all; color: var(--do-on-surface); }
+.kc-facts [data-kind="outside-search"] dd { color: var(--do-primary); }
+@media (min-width: 640px) {
+	.kc-controls { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+	.kc-stage { padding: 1.5rem 1.5rem 1.25rem; }
+	.kc-band { gap: 3px; }
+	.kc-bridge { margin-right: -3px; }
+	.kc-cell { grid-template-rows: 1.375rem 0.5rem 3rem 2.25rem; }
+	.kc-num { font-size: 1rem; }
+	.kc-head { font-size: 1.75rem; }
+	.kc-facts { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+	.kc-cell[data-bridged] .kc-bridge, .kc-cell:has(:checked) .kc-num { animation: none; }
 }

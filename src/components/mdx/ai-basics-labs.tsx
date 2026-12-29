@@ -7,3 +7,4 @@ export const NextWordLab = dynamic(() => import("./next-word-lab").then((mod) =>
 export const TokenSplitLab = dynamic(() => import("./token-split-lab").then((mod) => mod.TokenSplitLab));
 export const ContextWindowLab = dynamic(() => import("./context-window-lab").then((mod) => mod.ContextWindowLab));
 export const AskWellLab = dynamic(() => import("./ask-well-lab").then((mod) => mod.AskWellLab));
+export const CutoffBandLab = dynamic(() => import("./cutoff-band-lab").then((mod) => mod.CutoffBandLab));
