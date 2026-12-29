@@ -16,6 +16,22 @@ export const metadata: Metadata = pageMetadata({
 export const CARD_NEWS_DATA: CardNewsItem[] = [
 /* TECH-NEWS-PIPELINE-DATA:START */
   {
+    id: 262,
+    slug: "fraude-anthropic-wall-of-shame",
+    title: "Fraude, Anthropic 비판 페이지 공개",
+    summary: "Fraude라는 제목의 Anthropic 비판 페이지가 Hacker News에 올라왔다. 해당 페이지는 GitHub Pages 주소에 영어 버전 링크로 공유됐다. 요약 기준으로 Hacker News에서 479점, 댓글 93개를 기록했다.",
+    content: "",
+    category: "trend",
+    image_url: "/card-news/fraude-anthropic-wall-of-shame.png",
+    external_link: "https://edison-land.github.io/fraude/?lang=en",
+    tags: ["Anthropic", "Hacker News", "Fraude"],
+    created_at: "2026-12-29",
+    span: "",
+    original_title: "Fraude – Anthropic Wall of Shame",
+    key_numbers: [{"value": "479", "label": "Hacker News 게시글 점수"}, {"value": "93", "label": "Hacker News 댓글 수"}],
+    cover: {"kind": "code", "alt": "Anthropic 이름, 큰 글자 'Fraude', Fraude, Anthropic 비판 페이지 공개", "head": ["Anthropic을 겨냥한", "수치심 게시판 페이지"]},
+  },
+  {
     id: 261,
     slug: "the-new-chatgpt-for-financial-services-gets-smarter-with-gpt",
     title: "금융용 ChatGPT에 GPT-6.3 Astra",
