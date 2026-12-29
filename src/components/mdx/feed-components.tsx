@@ -21,6 +21,7 @@ import { clipScene } from "@/lib/shorts-clips";
 import { SCENES, trialRows, TRIALS } from "@/lib/skill-effect";
 import { LAB_NOTE as TOKEN_NOTE, TABLE_COLUMNS, tableRows } from "@/lib/token-split";
 import { LAB_NOTE as ASK_NOTE, TABLE_COLUMNS as ASK_COLUMNS, tableRows as askRows } from "@/lib/ask-well";
+import { LAB_NOTE as CHECK_NOTE, SHEET_TEXT, SPOT_COLUMNS as CHECK_COLUMNS, spotRows as checkRows, toneLines as checkToneLines } from "@/lib/check-spots";
 import { LAB_NOTE as CUTOFF_NOTE, outcomeLines as cutoffLines, TABLE_COLUMNS as CUTOFF_COLUMNS, tableRows as cutoffRows } from "@/lib/cutoff-band";
 import { LAB_NOTE as WINDOW_NOTE, outcomeLines, TABLE_COLUMNS as WINDOW_COLUMNS, tableRows as windowRows } from "@/lib/context-window";
 import { FILMS, STAGES, TIME_CAVEAT, TIME_SUMMARY, inMinutes, minutes, totalMinutes } from "@/lib/shorts-time";
@@ -404,6 +405,22 @@ function FeedCutoffBandLab() {
   );
 }
 
+/** 누르는 대신, 지어낸 글과 그 안의 확인할 곳을 표로 편다. AI에게 받은 답은 싣지 않는다 */
+function FeedCheckSpotsLab() {
+  return (
+    <>
+      <p><strong>확인할 곳에 형광펜 칠하기</strong> 아래는 연습용으로 지어낸 글이에요. 사이트에서는 이 글에서 확인해야 할 토막을 눌러 칠하고, 무엇으로 확인하는지 볼 수 있어요.</p>
+      <blockquote><p>{SHEET_TEXT}</p></blockquote>
+      <table>
+        <thead><tr>{CHECK_COLUMNS.map((name) => <th key={name}>{name}</th>)}</tr></thead>
+        <tbody>{checkRows().map((row) => <tr key={row[0]}>{row.map((cell, i) => <td key={CHECK_COLUMNS[i]}>{cell}</td>)}</tr>)}</tbody>
+      </table>
+      <ul>{checkToneLines().map((line) => <li key={line}>{line}</li>)}</ul>
+      <p>{CHECK_NOTE}</p>
+    </>
+  );
+}
+
 function FeedTryIt({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <blockquote>
@@ -491,6 +508,7 @@ export function feedComponents(postUrl: string) {
     ContextWindowLab: FeedContextWindowLab,
     AskWellLab: FeedAskWellLab,
     CutoffBandLab: FeedCutoffBandLab,
+    CheckSpotsLab: FeedCheckSpotsLab,
     TryIt: FeedTryIt,
     AiBasicsMap: FeedAiBasicsMap,
   };
