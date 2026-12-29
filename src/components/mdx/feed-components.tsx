@@ -21,6 +21,7 @@ import { clipScene } from "@/lib/shorts-clips";
 import { SCENES, trialRows, TRIALS } from "@/lib/skill-effect";
 import { LAB_NOTE as TOKEN_NOTE, TABLE_COLUMNS, tableRows } from "@/lib/token-split";
 import { LAB_NOTE as ASK_NOTE, TABLE_COLUMNS as ASK_COLUMNS, tableRows as askRows } from "@/lib/ask-well";
+import { LAB_NOTE as CUTOFF_NOTE, outcomeLines as cutoffLines, TABLE_COLUMNS as CUTOFF_COLUMNS, tableRows as cutoffRows } from "@/lib/cutoff-band";
 import { LAB_NOTE as WINDOW_NOTE, outcomeLines, TABLE_COLUMNS as WINDOW_COLUMNS, tableRows as windowRows } from "@/lib/context-window";
 import { FILMS, STAGES, TIME_CAVEAT, TIME_SUMMARY, inMinutes, minutes, totalMinutes } from "@/lib/shorts-time";
 import { PATH_COLUMNS, PATH_NOTE, pathRow, PATHS } from "@/lib/ts-mapper-path";
@@ -388,6 +389,21 @@ function FeedAskWellLab() {
   );
 }
 
+/** 띠를 옮기는 대신, 확인한 모델의 학습 마감 표와 마감 앞뒤의 네 가지 경우를 편다. AI의 답은 싣지 않는다 */
+function FeedCutoffBandLab() {
+  return (
+    <>
+      <p><strong>학습 마감과 검색을 보는 날짜 띠</strong> 모델마다 배운 글이 끝나는 때가 있어요. 사이트에서는 열두 달의 띠에서 질문이 묻는 달을 옮기고 검색을 붙였다 떼며, 그 달의 일에 무엇으로 닿는지 볼 수 있어요.</p>
+      <table>
+        <thead><tr>{CUTOFF_COLUMNS.map((name) => <th key={name}>{name}</th>)}</tr></thead>
+        <tbody>{cutoffRows().map((row) => <tr key={row[0]}>{row.map((cell, i) => <td key={CUTOFF_COLUMNS[i]}>{cell}</td>)}</tr>)}</tbody>
+      </table>
+      <ul>{cutoffLines().map((line) => <li key={line}>{line}</li>)}</ul>
+      <p>{CUTOFF_NOTE}</p>
+    </>
+  );
+}
+
 function FeedTryIt({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <blockquote>
@@ -474,6 +490,7 @@ export function feedComponents(postUrl: string) {
     TokenSplitLab: FeedTokenSplitLab,
     ContextWindowLab: FeedContextWindowLab,
     AskWellLab: FeedAskWellLab,
+    CutoffBandLab: FeedCutoffBandLab,
     TryIt: FeedTryIt,
     AiBasicsMap: FeedAiBasicsMap,
   };
