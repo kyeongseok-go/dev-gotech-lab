@@ -1,0 +1,28 @@
+/* 스킬 셋을 깔아 써 본 글 도판: 과제·조건·회차를 골라 캡처와 숫자를 견준다(SkillBench)
+   캡처는 실험에서 나온 화면 그대로라 테마와 상관없이 원래 색으로 보인다. 움직임은 opacity 만 쓴다. */
+
+.bench-order { margin-top: 1rem; padding: 0.75rem 1rem; border-block: 1px solid var(--do-hairline); background: var(--do-surface-container-low); font-size: 0.9375rem; line-height: 1.7; color: var(--do-on-surface-variant); word-break: keep-all; }
+.bench-order span { margin-right: 0.625rem; font-family: var(--font-code); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; color: var(--do-primary); }
+/* 좁은 화면에서는 큰 화면 캡처 아래에 휴대폰 캡처를 가운데로, 넓은 화면에서는 나란히 */
+.bench-shots { display: grid; gap: 1rem; justify-items: center; padding: 1rem; }
+.bench-shot { box-shadow: 0 0 0 1px var(--do-outline); background: var(--do-surface-container-low); }
+.bench-shot img { display: block; width: 100%; height: auto; animation: bench-in 0.3s var(--ease-out-expo); }
+.bench-desk { width: 100%; }
+.bench-phone { width: min(60%, 13.5rem); border-radius: 1rem; overflow: hidden; }
+.bench-numbers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--do-hairline); }
+.bench-numbers > div { padding: 0.75rem 1rem; box-shadow: inset -1px -1px 0 var(--do-hairline); }
+.bench-numbers dt { font-size: 0.8125rem; color: var(--do-on-surface-muted); }
+.bench-numbers dd { display: grid; gap: 0.125rem; margin-top: 0.25rem; }
+.bench-numbers strong { font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.02em; color: var(--do-on-surface); }
+.bench-numbers dd span { font-size: 0.8125rem; line-height: 1.5; color: var(--do-on-surface-variant); word-break: keep-all; }
+.trial-all .bench-table :is(th, td) { white-space: nowrap; }
+.trial-all .bench-table :is(th, td):last-child { text-align: left; }
+@keyframes bench-in { from { opacity: 0; } }
+@media (min-width: 640px) {
+	.bench-shots { grid-template-columns: minmax(0, 1fr) 11.5rem; align-items: start; justify-items: stretch; }
+	.bench-phone { width: 100%; }
+	.bench-numbers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+	.bench-shot img { animation: none; }
+}

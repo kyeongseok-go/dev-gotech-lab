@@ -28,6 +28,8 @@ import { ReviewGates } from "./review-labs";
 import { SeesLab } from "./sees-lab";
 import { SkillChain, SkillSpotter } from "./skill-labs";
 import { SkillPath, SkillTrials } from "./skill-effect-labs";
+import { SkillBench } from "./skill-bench-labs";
+import { SkillSheet } from "./skill-sheet";
 import { HearAndFix, ScoreRules } from "./tinyasr-labs";
 import { TrustLayers } from "./trust-layers";
 import { TryIt } from "./try-it";
@@ -189,6 +191,8 @@ const defaultComponents = {
   UnitBoard,
   AlphaStage,
   PngChecker,
+  SkillBench,
+  SkillSheet,
   // 연재 "AI 알고 쓰기"의 틀
   NextWordLab,
   TokenSplitLab,
