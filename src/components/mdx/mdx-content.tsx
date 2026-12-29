@@ -2,7 +2,7 @@ import { type ComponentPropsWithoutRef, type ComponentType, type ReactNode } fro
 import { notFound } from "next/navigation";
 import { FirstCard } from "./apple-cert-labs";
 import { AgentSplit } from "./agent-labs";
-import { ContextWindowLab, NextWordLab, TokenSplitLab } from "./ai-basics-labs";
+import { AskWellLab, ContextWindowLab, NextWordLab, TokenSplitLab } from "./ai-basics-labs";
 import { AiBasicsMap } from "./ai-basics-map";
 import { ApprovalLab } from "./approval-lab";
 import { CatchUp, ThreeWays } from "./bun-compile-labs";
@@ -193,6 +193,7 @@ const defaultComponents = {
   NextWordLab,
   TokenSplitLab,
   ContextWindowLab,
+  AskWellLab,
   TryIt,
   AiBasicsMap,
 };
