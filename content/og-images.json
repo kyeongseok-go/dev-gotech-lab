@@ -5,6 +5,7 @@
   "ai-basics-03-context-window": "AI가 앞에서 한 말을 놓치는 까닭: 한 번에 볼 수 있는 창 | 2026-12-29 | explainer | generated | e0a1ba0e0d67",
   "ai-basics-04-ask-well": "AI에게 뭐라고 부탁할까: 한 줄 요청에 네 칸과 본보기 하나 | 2026-12-29 | explainer | generated | 26a78f7d49fc",
   "ai-basics-05-cutoff-and-search": "AI는 어제 일도 알까: 학습 마감과 검색 | 2026-12-29 | explainer | generated | 1f748c0dcfed",
+  "ai-basics-06-check-answers": "자신 있게 말하는 AI, 믿어도 될까: 환각과 확인할 다섯 가지 | 2026-12-29 | explainer | generated | 3e86e30572ea",
   "apple-first-certificate-explained": "첫 장이 사라진 인증서: 애플 CVE-2026-114015, 아이폰은 왜 남의 노트북을 주인으로 알았을까 | 2026-12-25 | explainer | generated | a6fa1b593c6d",
   "building-with-claude-day0-day1": "Claude Code로 개인 홈페이지 만들기, Day 0과 Day 1 | 2026-03-10 | devlog | generated | 30b990326c80",
   "bun-native-compile-explained": "Bun으로 내 코드를 기계어로 만들면: 4배 빨라진 것과 4배 느려진 것 | 2026-12-25 | explainer | generated | 910d5e18d8be",
