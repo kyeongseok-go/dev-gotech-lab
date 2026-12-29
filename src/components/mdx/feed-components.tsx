@@ -1,5 +1,6 @@
 import { type ComponentProps, Fragment, type ReactNode } from "react";
 import { FeedAgentSplit } from "./agent-feed";
+import { AI_BASICS, AI_BASICS_GROUPS } from "@/lib/ai-basics";
 import type { Callout } from "./callout";
 import type { ClipPair } from "./clip-pair";
 import type { FlowSteps } from "./flow-steps";
@@ -12,12 +13,18 @@ import { brokenName, connect, explain, FIRST_CARD_ALT, MODE_NAMES, STATES } from
 import { MIDDLE_FRAME_ALT, PLAN_NAMES, TABLE_SPOTS, tableCell } from "@/lib/middle-frame";
 import { stepsOf, WORDS } from "@/lib/font-rules";
 import { FeedReviewGates } from "./review-feed";
+import { ALL_SENTENCES, LAB_NOTE, START } from "@/lib/next-word";
 import { SIGN_IN } from "@/lib/nomodem";
 import { CHECKS, PHONE_APPS, ROUTE_COLUMNS, ROUTE_NOTE, routeRows } from "@/lib/phone-dive";
 import { BARED_ALT, SAMPLE_NOTE, SPOT_COLUMNS, spotRow, SPOTS } from "@/lib/png-sample";
 import { clipScene } from "@/lib/shorts-clips";
 import { BENCH_COLUMNS, BENCH_NOTE, benchRow, type CondId, RUNS, SHEETS, shotOf, TASKS as BENCH_TASKS } from "@/lib/skill-bench";
 import { SCENES, trialRows, TRIALS } from "@/lib/skill-effect";
+import { LAB_NOTE as TOKEN_NOTE, TABLE_COLUMNS, tableRows } from "@/lib/token-split";
+import { LAB_NOTE as ASK_NOTE, TABLE_COLUMNS as ASK_COLUMNS, tableRows as askRows } from "@/lib/ask-well";
+import { LAB_NOTE as CHECK_NOTE, SHEET_TEXT, SPOT_COLUMNS as CHECK_COLUMNS, spotRows as checkRows, toneLines as checkToneLines } from "@/lib/check-spots";
+import { LAB_NOTE as CUTOFF_NOTE, outcomeLines as cutoffLines, TABLE_COLUMNS as CUTOFF_COLUMNS, tableRows as cutoffRows } from "@/lib/cutoff-band";
+import { LAB_NOTE as WINDOW_NOTE, outcomeLines, TABLE_COLUMNS as WINDOW_COLUMNS, tableRows as windowRows } from "@/lib/context-window";
 import { FILMS, STAGES, TIME_CAVEAT, TIME_SUMMARY, inMinutes, minutes, totalMinutes } from "@/lib/shorts-time";
 import { PATH_COLUMNS, PATH_NOTE, pathRow, PATHS } from "@/lib/ts-mapper-path";
 import { TRIALS as UNIT_TRIALS, UNITS_COLUMNS, UNITS_NOTE, unitsRow } from "@/lib/ts-mapper-units";
@@ -330,6 +337,114 @@ function FeedPreflightCheck() {
   );
 }
 
+/** 눌러서 뽑는 대신, 같은 시작에서 나올 수 있는 문장을 모두 편다 */
+function FeedNextWordLab() {
+  return (
+    <>
+      <p><strong>{`"${START}"`} 뒤에 낱말을 하나씩 이어 붙이면</strong> 같은 시작에서 이런 문장들이 나올 수 있어요. 사이트에서는 직접 고르거나 주사위로 뽑아 볼 수 있어요.</p>
+      <ul>{ALL_SENTENCES.map((sentence) => <li key={sentence}>{sentence}</li>)}</ul>
+      <p>{LAB_NOTE}</p>
+    </>
+  );
+}
+
+/** 고르는 대신, 세어 둔 예문을 모두 표로 편다 */
+function FeedTokenSplitLab() {
+  return (
+    <>
+      <p><strong>예문을 토큰으로 쪼갠 표</strong> 사이트에서는 예문을 골라 토막을 색으로 볼 수 있어요. 글자 중간에서 갈린 토막은 그 글자의 앞쪽, 뒤쪽이라고 적었어요.</p>
+      <table>
+        <thead><tr>{TABLE_COLUMNS.map((name) => <th key={name}>{name}</th>)}</tr></thead>
+        <tbody>{tableRows().map((row) => <tr key={row[0]}>{row.map((cell, i) => <td key={TABLE_COLUMNS[i]}>{cell}</td>)}</tr>)}</tbody>
+      </table>
+      <p>{TOKEN_NOTE}</p>
+    </>
+  );
+}
+
+/** 누르는 대신, 차례마다 읽는 양과 설정마다의 마지막 답을 표와 글로 편다 */
+function FeedContextWindowLab() {
+  return (
+    <>
+      <p><strong>대화가 쌓이는 창</strong> 말을 보낼 때마다 AI는 창에 든 대화를 처음부터 다시 읽어요. 사이트에서는 한마디씩 보내며 블록이 쌓이고 밀려나는 모습을 볼 수 있어요.</p>
+      <table>
+        <thead><tr>{WINDOW_COLUMNS.map((name) => <th key={name}>{name}</th>)}</tr></thead>
+        <tbody>{windowRows().map((row) => <tr key={row[0]}>{row.map((cell, i) => <td key={WINDOW_COLUMNS[i]}>{cell}</td>)}</tr>)}</tbody>
+      </table>
+      <ul>{outcomeLines().map((line) => <li key={line}>{line}</li>)}</ul>
+      <p>{WINDOW_NOTE}</p>
+    </>
+  );
+}
+
+/** 켜고 끄는 대신, 칸을 위에서부터 하나씩 켰을 때의 요청문을 표로 편다. AI의 답은 싣지 않는다 */
+function FeedAskWellLab() {
+  return (
+    <>
+      <p><strong>한 줄 요청에 칸 채우기</strong> 한 줄짜리 요청에 문장을 하나씩 더하면 요청문이 이렇게 채워져요. 사이트에서는 칸을 켜고 끄며 요청문이 달라지는 모습을 보고 복사할 수 있어요.</p>
+      <table>
+        <thead><tr>{ASK_COLUMNS.map((name) => <th key={name}>{name}</th>)}</tr></thead>
+        <tbody>{askRows().map((row) => <tr key={row[0]}>{row.map((cell, i) => <td key={ASK_COLUMNS[i]}>{cell}</td>)}</tr>)}</tbody>
+      </table>
+      <p>{ASK_NOTE}</p>
+    </>
+  );
+}
+
+/** 띠를 옮기는 대신, 확인한 모델의 학습 마감 표와 마감 앞뒤의 네 가지 경우를 편다. AI의 답은 싣지 않는다 */
+function FeedCutoffBandLab() {
+  return (
+    <>
+      <p><strong>학습 마감과 검색을 보는 날짜 띠</strong> 모델마다 배운 글이 끝나는 때가 있어요. 사이트에서는 열두 달의 띠에서 질문이 묻는 달을 옮기고 검색을 붙였다 떼며, 그 달의 일에 무엇으로 닿는지 볼 수 있어요.</p>
+      <table>
+        <thead><tr>{CUTOFF_COLUMNS.map((name) => <th key={name}>{name}</th>)}</tr></thead>
+        <tbody>{cutoffRows().map((row) => <tr key={row[0]}>{row.map((cell, i) => <td key={CUTOFF_COLUMNS[i]}>{cell}</td>)}</tr>)}</tbody>
+      </table>
+      <ul>{cutoffLines().map((line) => <li key={line}>{line}</li>)}</ul>
+      <p>{CUTOFF_NOTE}</p>
+    </>
+  );
+}
+
+/** 누르는 대신, 지어낸 글과 그 안의 확인할 곳을 표로 편다. AI에게 받은 답은 싣지 않는다 */
+function FeedCheckSpotsLab() {
+  return (
+    <>
+      <p><strong>확인할 곳에 형광펜 칠하기</strong> 아래는 연습용으로 지어낸 글이에요. 사이트에서는 이 글에서 확인해야 할 토막을 눌러 칠하고, 무엇으로 확인하는지 볼 수 있어요.</p>
+      <blockquote><p>{SHEET_TEXT}</p></blockquote>
+      <table>
+        <thead><tr>{CHECK_COLUMNS.map((name) => <th key={name}>{name}</th>)}</tr></thead>
+        <tbody>{checkRows().map((row) => <tr key={row[0]}>{row.map((cell, i) => <td key={CHECK_COLUMNS[i]}>{cell}</td>)}</tr>)}</tbody>
+      </table>
+      <ul>{checkToneLines().map((line) => <li key={line}>{line}</li>)}</ul>
+      <p>{CHECK_NOTE}</p>
+    </>
+  );
+}
+
+function FeedTryIt({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <blockquote>
+      <p><strong>3분 실습</strong> {title}</p>
+      {children}
+    </blockquote>
+  );
+}
+
+/** 리더에서는 어느 편이 공개됐는지 가리지 않고 질문만 싣는다 */
+function FeedAiBasicsMap() {
+  return (
+    <>
+      {AI_BASICS_GROUPS.map(({ name, parts }) => (
+        <Fragment key={name}>
+          <p><strong>{name}</strong></p>
+          <ul>{AI_BASICS.filter(({ part }) => parts.includes(part)).map(({ part, question }) => <li key={part}>{String(part).padStart(2, "0")}. {question}</li>)}</ul>
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
 /** 골라 보던 아홉 번을 한 표에 펴고, 캡처는 주소로 잇는다 */
 function FeedSkillBench() {
   return (
@@ -417,6 +532,14 @@ export function feedComponents(postUrl: string) {
     AgentSplit: FeedAgentSplit,
     SharedShelf: FeedSharedShelf,
     EditRipple: FeedEditRipple,
+    NextWordLab: FeedNextWordLab,
+    TokenSplitLab: FeedTokenSplitLab,
+    ContextWindowLab: FeedContextWindowLab,
+    AskWellLab: FeedAskWellLab,
+    CutoffBandLab: FeedCutoffBandLab,
+    CheckSpotsLab: FeedCheckSpotsLab,
+    TryIt: FeedTryIt,
+    AiBasicsMap: FeedAiBasicsMap,
     SkillBench: FeedSkillBench,
     SkillSheet: FeedSkillSheet,
   };

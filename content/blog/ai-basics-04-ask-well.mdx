@@ -1,0 +1,156 @@
+---
+title: "AI에게 뭐라고 부탁할까: 한 줄 요청에 네 칸과 본보기 하나"
+slug: ai-basics-04-ask-well
+date: 2026-12-29
+description: "ChatGPT 도움말, Google의 Workspace 안내서, Anthropic의 개발자용 안내서는 모두 요청을 분명하고 구체적으로 쓰고 필요한 사정을 함께 적으라고 권해요. 한 줄짜리 요청에 상황, 할 일, 자료, 형식, 본보기를 하나씩 더하면 요청문이 어떻게 달라지는지 눌러 볼 수 있게 했어요. AI의 답은 싣지 않았어요."
+tldr:
+  - "제가 읽은 세 회사의 안내서(Anthropic 것은 개발자용)는 모두 요청을 분명하고 구체적으로 쓰고, 필요한 사정을 함께 적으라고 권해요. 그렇게 쓰면 답이 얼마나 나아지는지는 숫자로 적혀 있지 않았어요."
+  - "이 글은 적을 것을 상황, 할 일, 자료, 형식 네 칸과 본보기 하나로 나눠요. 이 연재가 쓰는 틀이고 회사가 정한 공식은 아니에요."
+  - "OpenAI와 Google의 안내서는 답을 보고, 기대에 못 미치면 요청을 고쳐 다시 부탁하라고 해요."
+cover:
+  src: /images/covers/ai-basics-04-ask-well.webp
+  alt: "굵은 테두리의 쪽지에 여섯 줄이 있는 그림. 맨 윗줄에는 '어머니 생신 선물 추천해 줘'가 적혀 있고, 그 아래 상황, 할 일, 자료 줄에는 '올해 칠순, 무릎이 안 좋으심', '서로 다른 종류로 세 가지만', '10만 원 안쪽, 안마기는 빼고'가 적혀 있다. 형식과 본보기 줄은 점선으로 비어 있다. 옆에는 '5칸 가운데 3칸'이라고 적혀 있다"
+  kind: generated
+category: explainer
+tags: ["AI 기초", "요청문", "입문"]
+draft: false
+---
+
+안녕하세요, 고텍이예요! 대화형 AI에 "어머니 생신 선물 추천해 줘."라고 한 줄만 보낸다고 해 볼게요. 어머니가 어떤 분인지, 얼마까지 쓸 수 있는지, 작년에 무엇을 드렸는지는 그 한 줄에 없어요. 뭐라고 써야 원하는 답에 가까워질까요?
+
+제가 읽은 세 회사의 안내서는 같은 쪽을 가리켜요. 요청을 분명하고 구체적으로 쓰고, 필요한 사정을 함께 적으라는 것이에요. OpenAI는 ChatGPT 사용자를 위한 도움말에, Google은 Workspace에서 Gemini를 쓰는 사람을 위한 안내서에, Anthropic은 개발자용 안내서에 그렇게 적었어요. 이 글에서는 AI에게 부탁하는 글을 **요청문**이라고 부를게요. 영어로는 프롬프트(prompt)라고 해요. 요청문에 적을 것을 이 연재에서는 네 칸(상황, 할 일, 자료, 형식)과 본보기 하나로 나눠 봐요. 그리고 OpenAI와 Google의 안내서는 답을 보고, 기대에 못 미치면 고쳐서 다시 부탁하라고 해요.
+
+앞 글을 안 읽었다면 이것만 알고 가면 돼요.
+
+- 대화형 AI는 답을 어딘가에서 찾아오지 않고, 지금까지 쓴 글 뒤에 올 말을 하나씩 골라 이어 써요. [첫 글](/blog/ai-basics-01-next-word)의 이야기예요.
+- 모델이 답을 만들 때 볼 수 있는 글의 범위를 컨텍스트 창이라고 해요. 창에 들어 있지 않은 말은 모델이 읽지 못해요. [앞 글](/blog/ai-basics-03-context-window)의 이야기예요. 이 글에 나오는 토큰은 AI가 글의 길이를 재는 토막이고, [둘째 글](/blog/ai-basics-02-tokens)에서 다뤘어요.
+
+아래 그림은 한 줄짜리 요청에서 시작해요. 채울 칸은 다섯 개예요. 네 칸과 본보기예요. 칸 이름을 누르면 그 칸의 문장이 요청문에 들어가고, 한 번 더 누르면 빠져요. 켜 둔 칸은 다른 칸을 눌러도 그대로 남아요.
+
+<AskWellLab />
+
+처음에는 "어머니 생신 선물 추천해 줘." 한 줄만 있어요. 16자, 11토큰이에요. 처음 한 줄에도 추천해 달라는 할 일은 들어 있어요. 할 일 칸은 그것을 몇 가지, 어떻게로 좁히는 문장이에요. 빈 칸에는 그 칸을 비워 두면 요청문에 없는 것이 적혀 있어요. "상황"을 켜면 어머니가 올해 칠순이고 무릎이 안 좋다는 문장이 들어가고, "자료"를 켜면 예산과 작년에 드린 선물이 들어가요. 어느 순서로 눌러도 요청문 안에서는 상황, 할 일, 자료, 형식, 본보기 순서로 놓여요. "모두 켜기"를 누르면 다섯 칸이 다 차고 요청문은 203자, 142토큰이 돼요. "모두 끄기"를 누르면 처음 한 줄로 돌아가요. "요청문 복사"는 그때 쪽지에 채워져 있는 문장을 한 문단으로 이어서 복사해요.
+
+이 그림이 보여 주는 것은 요청문까지예요. 요청문은 제가 설명하려고 지은 글이고, 모델에 보내 본 것이 아니에요. 그래서 AI의 답도, 이렇게 쓰니 답이 달라졌다는 결과도 이 글에는 없어요. 칸을 채우면 요청문에 무엇이 적히고 무엇이 아직 없는지만 보세요.
+
+이 글은 AI를 처음 쓰는 분을 위한 연재 "AI 알고 쓰기"의 넷째 글이에요. 회사 문서는 2026년 12월 29일에 원문을 열어 읽었고 논문은 같은 날 초록을 읽었어요(역할 논문은 본문의 한계 절까지 읽었어요). 기댄 문장은 글 끝에 그대로 옮겼어요. 그림 속 토큰 수는 OpenAI가 공개한 도구 [tiktoken](https://github.com/openai/tiktoken)으로 같은 날 제가 직접 센 것이에요.
+
+## 세 안내서가 함께 권하는 것
+
+OpenAI는 ChatGPT를 쓰는 사람을 위한 [도움말](https://help.openai.com/en/articles/10032626-prompt-engineering-best-practices-for-chatgpt)을 두고 있어요. 제목에 "프롬프트 엔지니어링"이라는 말이 들어 있는데, 이 도움말은 그것을 언어 모델의 답을 잘 이끌도록 입력을 설계하고 다듬는 일이라고 풀어요. 요청문을 잘 쓰는 일에 붙은 이름이에요. 도움말이 일반 요령으로 꼽은 것은 셋이에요. 분명하고 구체적으로 쓰기, 답을 보고 고쳐 가기, 바라는 말투를 알려 주기예요. 첫째에 대해서는 요청문이 분명하고 구체적이어야 하고, 모델이 무엇을 묻는지 이해할 만큼 맥락을 충분히 줘야 한다고 적었어요.
+
+Google은 Gmail이나 Docs 같은 Workspace에서 Gemini를 쓰는 사람을 위해 [Prompting guide 101](https://services.google.com/fh/files/misc/gemini_for_workspace_prompt_guide_october_2024_digital_final.pdf)이라는 안내서(2024년 10월판)를 냈어요. 첫째 요령이 자연스러운 말을 쓰라는 것이에요. Google의 [한국어 안내 페이지](https://workspace.google.com/resources/ai/writing-effective-prompts/)에는 같은 요령이 "다른 사람에게 말하듯이 작성하세요."라고 적혀 있어요. 둘째 요령은 무엇을 해 달라는지(요약하기, 글쓰기, 어조 바꾸기, 생성하기) 알려 주고 맥락을 될 수 있는 대로 많이 주라는 것이에요. 같은 안내서는 생성형 AI를 쓰려고 프롬프트 엔지니어가 될 필요는 없다고도 적었어요.
+
+Anthropic의 [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)는 프로그램에서 Claude를 직접 불러 쓰는 개발자를 위한 문서예요. 이 문서는 Claude를 뛰어나지만 우리 쪽 규칙과 일하는 방식은 아직 모르는 새 직원처럼 생각하라고 해요. 원하는 것을 정확하게 설명할수록 결과가 좋다고요. 시험도 하나 권해요. 그 일을 거의 모르는 동료에게 요청문을 보여 주고 그대로 해 보라고 했을 때 동료가 어리둥절해한다면 Claude도 그럴 것이라는 시험이에요. 지시만 적지 말고 그 지시의 까닭을 함께 적으면 Claude가 목표를 더 잘 알게 되어 더 맞는 답을 내는 데 도움이 될 수 있다는 말도 있어요.
+
+세 문서는 읽는 사람이 달라요. OpenAI의 도움말은 ChatGPT 사용자에게, Google의 안내서는 Workspace 사용자에게 쓴 글이에요. Anthropic의 문서는 개발자용 안내서의 말이고, Claude 앱에서 채팅할 때도 같은지는 그 문서에 적혀 있지 않아요. 그리고 세 문서 어디에도 분명하게 쓰면 답이 얼마나 나아지는지가 숫자로 적혀 있지는 않았어요.
+
+사정을 왜 적어야 하는지는 앞의 글들과 이어 보면 풀려요. 첫 글에서 본 것처럼 모델은 지금까지 쓴 글 뒤를 이어 쓰고, 앞 글에서 본 것처럼 모델이 읽는 것은 창에 든 글이에요. 어머니의 무릎 이야기는 내 머릿속에 있을 뿐 창에는 없어요. 적지 않은 사정은 모델이 읽을 수 없어요. 이 문단은 회사 문서의 말이 아니라 앞의 두 글에서 끌어낸 풀이예요. 메모리 기능이 켜져 있으면 앱이 지난 대화의 내용을 넣어 주기도 하는데, 그 이야기는 아홉째 글에서 다룰게요.
+
+## 네 칸은 이 연재가 쓰는 틀이에요
+
+무엇을 적을지 떠올리기 쉽게, 이 연재는 요청문을 네 칸으로 나눠요.
+
+- 상황: 누구를 위한 일인지, 어떤 사정이 있는지 적어요.
+- 할 일: 무엇을 해 달라는지 적어요. 몇 가지를, 어떻게 골라 달라는지까지요.
+- 자료: 지켜야 할 조건과 이미 알고 있는 것을 적어요. 예산, 빼야 할 것, 참고할 글이 여기에 들어가요.
+- 형식: 답을 어떤 모양으로 받고 싶은지 적어요. 표인지 목록인지, 몇 줄인지, 어떤 말투인지요.
+
+여기에 바라는 답과 닮은 본보기를 하나 붙일 수 있어요. 그림의 다섯 칸이 이 넷과 본보기예요.
+
+네 칸은 회사가 정한 공식이 아니에요. 회사마다 자기 틀이 따로 있어요. Google의 Prompting guide 101은 요청문을 쓸 때 생각할 것으로 페르소나(Persona), 작업(Task), 맥락(Context), 형식(Format) 넷을 들고, 넷을 다 쓸 필요는 없지만 몇 개만 써도 도움이 된다고 적었어요. 작업에는 동사나 명령을 꼭 넣으라고 하고, 이것이 요청문에서 가장 중요한 부분이라고 해요. Google이 일터에서 Gemini를 쓰는 사람을 위해 낸 또 다른 안내서 [Prompts for Work](https://services.google.com/fh/files/misc/quick_start_guide_to_google_ai_at_work_08_2026.pdf)는 여기에 참고 예시(References)를 선택 요소로 더해 다섯 단계로 적었어요.
+
+| 이 글의 칸 | 적는 것 | Google 안내서에서 가까운 요소 |
+|---|---|---|
+| 상황 | 누구를 위한 일인지, 어떤 사정인지 | 맥락(Context), Prompting guide 101의 페르소나(Persona) |
+| 할 일 | 무엇을 해 달라는지 | 작업(Task) |
+| 자료 | 조건, 이미 아는 것, 참고할 글 | 맥락(Context) |
+| 형식 | 답의 모양, 길이, 말투 | 형식(Format) |
+| 본보기 | 바라는 답과 닮은 예 | 참고 예시(References), 선택 |
+
+표의 짝은 제가 맞춰 본 것이고, Google이 이렇게 짝지은 것은 아니에요. Google의 페르소나는 두 안내서에서 쓰임이 달라요. Prompting guide 101의 예시에서는 "저는 홍보 담당자예요"처럼 쓰는 사람이 누구인지를 밝히는 말이 많고, Prompts for Work는 AI가 어떤 전문성을 끌어오면 좋을지라고 풀었어요. 앞의 것은 이 글의 상황 칸에 들어가고, 뒤의 것(AI에게 역할을 주는 것)은 칸으로 두지 않았어요. 까닭은 아래 물음 넷에 적었어요.
+
+형식과 조건을 적으라는 말은 다른 문서에도 있어요. Anthropic의 개발자용 안내서는 바라는 출력 형식과 제약을 구체적으로 적으라고 하고, Google의 Prompting guide 101은 글자 수 한도나 받고 싶은 선택지의 수 같은 제약을 넣으라고 해요. 그림의 "할 일" 칸이 "세 가지만"이라고 수를 정하고, "형식" 칸이 표와 칸 이름을 정하는 것이 이런 제약이에요. 말투는 OpenAI의 도움말과 Google의 안내서가 함께 다뤄요. OpenAI의 도움말은 격식 있게, 친근하게, 전문가답게 같은 꾸미는 말로 바라는 말투를 알려 주라고 해요.
+
+## 본보기는 필요할 때 하나 붙여요
+
+말로 설명하기 어려운 것은 보여 주는 쪽이 빠를 때가 있어요. 그림의 본보기 칸은 고른 까닭을 어떤 길이와 말투로 써 달라는지를 예문 한 줄로 보여 줘요.
+
+Anthropic의 개발자용 안내서는 본보기가 Claude가 내는 답의 형식, 말투, 구조를 이끄는 가장 믿을 만한 방법 가운데 하나라고 적었어요. 잘 만든 본보기 몇 개가 정확도와 일관성을 높인다고 하고, 가장 좋은 결과를 내려면 셋에서 다섯 개를 넣으라고 해요. 개발자에게 하는 말이에요. 앱에서 한 번 묻는 사람에게 몇 개가 알맞은지는 적혀 있지 않아요. Google의 Prompts for Work는 참고 예시를 선택 요소로 두고, 찾고 있는 것의 예라고 풀었어요.
+
+늘 붙이라는 말은 아니에요. OpenAI는 [추론 모델을 다룬 개발자 문서](https://developers.openai.com/api/docs/guides/reasoning-best-practices)에서, 답하기 전에 속으로 추론을 거치는 모델은 본보기 없이도 좋은 결과를 내는 일이 많으니 먼저 본보기 없이 써 보라고 해요. 바라는 출력의 요구가 복잡하면 본보기 몇 개가 도움이 될 수 있고, 본보기가 지시와 어긋나면 결과가 나빠질 수 있다는 말도 함께 있어요. 이것은 개발자 문서의 말이에요. 다만 OpenAI의 ChatGPT 도움말은 이 문서를 더 읽을 자료로 걸어 두고, API를 말하는 대목이 있어도 권하는 내용은 ChatGPT에도 해당한다고 적었어요. 내가 고른 모델이 추론 모델일 때의 이야기예요. 그래서 이 글은 본보기를 늘 채우는 칸으로 치지 않고, 필요할 때 붙이는 하나로 둬요.
+
+## 한 번에 끝내지 않아도 돼요
+
+처음부터 빈틈없는 요청문을 쓰려고 애쓸 필요는 없어요. OpenAI의 도움말은 처음 요청으로 시작해서, 답을 살펴보고, 그 결과에 맞춰 요청을 다듬으라고 해요. 표현을 바꾸거나, 맥락을 더하거나, 요청을 더 단순하게 하면서요.
+
+Google의 Prompting guide 101도 대화로 이어 가라고 해요(한국어 페이지의 말로는 "대화하듯이 말하세요"). 결과가 기대에 못 미치면 이어지는 요청으로 살펴보고 고치는 과정을 되풀이하라는 것이에요. 같은 안내서의 끝에는 요령이 몇 가지 더 있어요. 서로 이어진 일을 여럿 시키려면 요청을 나눠서 보내라고 하고, Gemini Advanced(2024년 안내서에 적힌 이름)와의 대화에서는 가장 좋은 결과를 내려면 나에게 물어볼 것이 무엇이냐고 되물어 보라고 해요.
+
+같은 대화에서 고쳐 달라고 하면 앞에 적은 사정을 보통은 다시 적지 않아도 돼요. 앞 글에서 본 것처럼 앞의 말이 새 말과 함께 다시 들어가기 때문이에요. 대화가 길어지면 앞부분이 창에서 밀려나거나 줄여 적힐 수 있다는 이야기도 앞 글에 있어요.
+
+답을 그대로 쓰기 전에 볼 것도 Google이 적어 두었어요. 요청문은 때로 예상하지 못한 답을 낼 수 있으니, 결과물을 쓰기 전에 분명한지, 관련이 있는지, 정확한지 살펴보라고 해요. 답을 확인하는 법은 여섯째 글에서 다룰게요.
+
+## 길게 쓰라는 말은 아니에요
+
+Google의 Prompting guide 101에는 숫자가 하나 있어요. 지금까지 자기 사용자들에게서 배운 바로는, 성과가 가장 좋은 요청문은 관련 맥락을 담아 평균 21낱말쯤인데 사람들이 시도하는 요청문은 보통 9낱말이 안 된다는 것이에요. 이 숫자에는 조건이 붙어요. 영어로 쓴 안내서가 낱말(words) 수로 적은 숫자이고, Google이 자기 사용자에게서 배웠다고 2024년 10월판에 적은 것이에요. 어느 언어의 요청문을 어떻게 셌는지는 적혀 있지 않아요. 한국어의 글자 수나 띄어 쓴 마디 수와 바로 견줄 수 있는 숫자도 아니에요.
+
+같은 안내서의 셋째 요령은 간결하게 쓰고 복잡함을 피하라는 것이에요. Google의 한국어 페이지는 이 요령을 "요청할 작업을 간략하면서도 구체적으로 서술하세요."라고 적었어요. 그러니 이 숫자는 길수록 좋다는 뜻이 아니라, 필요한 사정이 빠져 있을 때가 많다는 뜻으로 읽는 편이 맞아요. 앞 글에서 본 것처럼 Anthropic도 개발자 문서에서, 창에 든 글이 많다고 저절로 더 좋은 것은 아니라고 적었어요.
+
+필요한 사정 몇 줄이 창을 채울까 걱정할 크기는 아니에요. 그림에서 다섯 칸을 다 채운 요청문이 142토큰이에요. 앞 글의 표에서 가장 작은 창이 27K, 곧 2만 7천 토큰이었으니 그 1퍼센트가 안 돼요. 다만 142는 OpenAI의 한 가지 방식으로 센 것이고, 그 표의 모델들이 같은 방식으로 세는지는 확인하지 못했어요.
+
+<TryIt title="한 줄 요청과 칸을 채운 요청 견줘 보기">
+
+쓰는 AI 앱이 있다면 해 볼 수 있어요. 실습에는 실제 가족의 이름, 주소, 전화번호, 건강 기록 같은 개인 정보를 넣지 마세요. 그림의 요청문처럼 지어낸 사정이면 충분해요.
+
+메모리 기능을 쓰고 있다면 두 대화 모두 임시 채팅으로 여세요. ChatGPT에서 개인화를 쓸지 고르는 선택이 보이면 쓰지 않는 쪽을 고르세요. 임시 채팅은 떠나면 다시 열 수 없으니, 1번의 답은 메모장에 복사해 두거나 창을 하나 더 띄워서 하세요.
+
+1. 새 대화를 열고 한 줄만 보내요. "어머니 생신 선물 추천해 줘."
+2. 위 그림에서 "모두 켜기"를 누르고 "요청문 복사"를 눌러요.
+3. 새 대화를 하나 더 열어서 복사한 요청문을 붙여 넣고 보내요. 1번의 대화에 이어서 보내면 앞에서 주고받은 말도 함께 읽힐 수 있어요.
+4. 1번에서 받은 답과 지금 답을 견주며 다섯 가지를 봐요. 선물이 세 가지인지, 예산을 넘지 않는지, 안마기가 빠졌는지, 표로 왔는지, 까닭이 한 줄인지요.
+5. 둘째 답에서 마음에 들지 않는 곳이 있으면 같은 대화에서 고쳐 달라고 해요. "둘째 선물은 빼고, 집 안에서 쓰는 것으로 하나 더 골라 줘."처럼요.
+
+안내서들의 말대로라면 둘째 답이 내 조건에 더 맞을 것으로 기대할 수 있어요. 정말 달라지는지 견줘 보세요. 이 실습은 안내서에 적힌 요령대로 짠 것이고, 제가 앱에서 직접 돌려 본 결과는 아니에요. 첫 글에서 본 것처럼 같은 요청에도 답은 보낼 때마다 달라질 수 있어서, 한 번 견준 것으로 늘 그렇다고 말할 수도 없어요.
+
+몇 가지를 더 알아 두세요. 메모리 기능이 켜져 있으면 지난 대화의 내용이 새 대화에 들어올 수 있어서 단계 앞에 임시 채팅 이야기를 적었어요. 그리고 답에 적힌 상품과 값이 실제와 맞는지는 요청문과는 다른 문제예요. 사기 전에 따로 확인하세요. "요청문 복사"가 듣지 않는 브라우저에서는 쪽지의 문장을 직접 골라 복사하면 돼요.
+
+</TryIt>
+
+## 조건이 붙는 요령, 물음 넷
+
+역할을 주면 답이 좋아지나요? 무엇을 바라는지에 따라 달라요. Google의 Prompting guide 101은 창의성을 북돋우려면 역할을 주라고 하고, Prompts for Work는 페르소나를 AI가 끌어올 전문성이라고 풀어요. Anthropic의 개발자용 안내서는 시스템 프롬프트에 역할을 정하면 Claude의 행동과 말투가 쓰임새에 맞게 모인다고 적었어요. 시스템 프롬프트는 앱이나 개발자가 미리 적어 두는 지시문이라, 채팅 창에 "너는 선물 전문가야"라고 적는 것과 같은 자리는 아니에요. 정답률을 잰 연구는 다른 이야기를 해요. 2023년 11월에 처음 공개되어 2024년 학회 논문집에 실린 [논문](https://arxiv.org/abs/2311.10054)은 역할 162가지를 시스템 프롬프트에 넣어 가며, 가중치가 공개된 모델 네 계열에 객관식 사실 문제 2,410개(MMLU라는 문제 묶음에서 뽑은 것)를 풀게 했어요. 역할을 넣는다고 넣지 않았을 때보다 성능이 오르지는 않았고, 어떤 설정에서는 오를 수 있어도 역할마다의 효과는 대체로 무작위에 가까울 수 있다고 정리했어요. 논문은 한계로, GPT-3.5나 GPT-4 같은 비공개 모델은 넣지 못했고 서술형 물음은 다루지 못했다고 적었어요. 그래서 말투나 글의 초점이 달라지는지는 이 연구로 알 수 없어요. 사실을 묻는 일에는 역할이 도움이 된다는 근거를 찾지 못했고, 말투는 형식 칸에 적을 수 있어서 이 연재는 역할 칸을 따로 두지 않았어요. 말투를 바꾸고 싶으면 형식 칸에 말투를 적으면 돼요.
+
+"차근차근 생각해"라고 쓰면 답이 좋아지나요? 이 말을 시험한 2022년의 [논문](https://arxiv.org/abs/2205.11916)이 있어요. 답 앞에 "Let's think step by step"(차근차근 생각해 보자) 한 문장을 붙였더니 산수 문제 묶음 MultiArith의 정답률이 17.7%에서 78.7%로, GSM8K는 10.4%에서 40.7%로 올랐다고 해요. text-davinci-002라는 2022년의 모델에서 나온 숫자예요. 지금의 문서는 다르게 말해요. OpenAI의 개발자 문서는 추론 모델이 속으로 추론을 하므로 "단계별로 생각해"나 "추론을 설명해" 같은 말은 필요 없다고 하고, 성능을 높이지 못할 수 있으며 때로는 방해가 될 수 있다고 적었어요. Anthropic의 개발자용 안내서는 생각하는 기능이 꺼져 있을 때 이 방법으로 돌아갈 수 있다고 적었어요. 다만 모델에 따라 다른 방법이 필요하다는 단서가 붙어 있어요. Anthropic의 문서는 개발자용이에요. OpenAI의 문서도 개발자용이지만 ChatGPT 도움말이 ChatGPT에도 해당한다며 걸어 둔 문서예요. 어느 쪽이든 내가 쓰는 앱의 모델이 추론을 거치는 모델인지에 따라 달라지는 이야기예요. 모델을 고르는 일은 여덟째 글에서 다룰게요.
+
+정중하게 쓰면 답이 좋아지나요? 2024년의 [논문](https://arxiv.org/abs/2402.14531)이 영어, 중국어, 일본어 과제에서 요청문의 공손한 정도를 바꿔 가며 견줬어요. 무례한 요청문은 성능이 나쁜 경우가 많았지만, 지나치게 공손한 말이 더 좋은 결과를 보장하지는 않았다고 해요. 가장 알맞은 정도는 언어마다 달랐고요. 초록이 든 언어는 셋이고 한국어는 없어요. 한국어에서 어느 정도가 알맞은지는 이 연구로 알 수 없어요. Google의 안내서가 권한 대로 다른 사람에게 말하듯 쓰는 데서 시작하면 돼요.
+
+팁을 주겠다고 쓰면 답이 좋아지나요? 이 글을 쓰며 읽은 회사 문서 여섯 편에는 이 이야기가 없었어요. 연구로는 2023년 12월에 나온 [논문](https://arxiv.org/abs/2312.16171)이 요청문 원칙 스물여섯 가지의 하나로 이 말을 싣고, LLaMA와 GPT-3.5, GPT-4에 실험했다고 초록에 적었어요. 2023년의 모델로 한 실험이고, 지금의 모델에서도 그런지는 확인하지 못했어요. 그래서 이 글에서는 권하지 않아요.
+
+## 이 연재에서 지금 있는 곳
+
+"AI 알고 쓰기"는 질문 열세 개에 하나씩 답해 가요. 준비 중이라고 적힌 글은 아직 쓰지 않았어요.
+
+<AiBasicsMap current="ai-basics-04-ask-well" />
+
+## 확인한 자료와 세는 법
+
+아래 문서는 모두 2026년 12월 29일에 원문을 열어 읽었어요. 본문에는 우리말로 풀어 적었고, 기댄 원문 문장은 여기에 그대로 옮겨요. 논문 넷은 초록을 읽었고, 역할 논문만 본문의 한계 절을 더 읽었어요.
+
+- OpenAI 도움말 [Prompt engineering best practices for ChatGPT](https://help.openai.com/en/articles/10032626-prompt-engineering-best-practices-for-chatgpt): "This guide provides resources to help ChatGPT users craft effective prompts for high-quality responses.", "Though some may reference our API, the recommendations themselves are relevant for ChatGPT.", "Prompt engineering is the process of designing and optimizing input prompts to effectively guide a language model's responses.", "Ensure your prompts are clear, specific, and provide enough context for the model to understand what you are asking. Avoid ambiguity and be as precise as possible to get accurate and relevant responses.", "Start with an initial prompt, review the response, and refine the prompt based on the output. Adjust the wording, add more context, or simplify the request as needed to improve the results.", "Use descriptive adjectives to indicate the tone. Words like formal, informal, friendly, professional, humorous, or serious can help guide the model."
+- Google 안내서 [Prompting guide 101](https://services.google.com/fh/files/misc/gemini_for_workspace_prompt_guide_october_2024_digital_final.pdf)(표지에 "October 2024 edition"): "This guide provides you with the foundational skills to write effective prompts when using Gemini for Workspace.", "The four main areas to consider when writing an effective prompt are:"(뒤에 Persona, Task, Context, Format이 목록으로 이어져요), "You don’t need to use all four in every prompt, but using a few will help! Always remember to include a verb or command as part of your task; this is the most important component of a prompt.", "Use natural language. Write as if you’re speaking to another person. Express complete thoughts in full sentences.", "Be specific and iterate. Tell Gemini what you need it to do (summarize, write, change the tone, create). Provide as much context as possible.", 셋째 요령의 제목 "Be concise and avoid complexity.", "Make it a conversation. Fine-tune your prompts if the results don’t meet your expectations or if you believe there’s room for improvement. Use follow-up prompts and an iterative process of review and refinement to yield better results.", "You don’t have to be a prompt engineer to use generative AI.", "Based on what we’ve learned from our users so far, the most fruitful prompts average around 21 words with relevant context, yet the prompts people try are usually less than nine words.", "Even though our models are getting better every day, prompts can sometimes have unpredictable responses. Before putting an output from Gemini for Workspace into action, review it to ensure clarity, relevance, and accuracy.", "Break it up. If you want Gemini for Workspace to perform several related tasks, break them into separate prompts.", "Give constraints. To generate specific results, include details in your prompt such as character count limits or the number of options you’d like to generate.", "Assign a role. To encourage creativity, assign a role.", "Continue the conversation by asking questions like, “What questions do you have for me that would help you provide the best output?”"
+- Google 한국어 페이지 [효과적인 프롬프트 작성](https://workspace.google.com/resources/ai/writing-effective-prompts/): "자연스러운 언어를 사용하세요. 다른 사람에게 말하듯이 작성하세요.", "Gemini에게 어떤 작업이 필요한지 알려 주세요(예: 요약하기, 글쓰기, 어조 바꾸기, 생성하기 등). 맥락을 최대한 자세히 제공해야 합니다.", "복잡하지 않게 간략히 작성하세요. 요청할 작업을 간략하면서도 구체적으로 서술하세요. 전문 용어를 사용하지 마세요."
+- Google 안내서 [Prompts for Work](https://services.google.com/fh/files/misc/quick_start_guide_to_google_ai_at_work_08_2026.pdf)(파일 이름에 08_2026): "There’s no single way to prompt AI. But the key is being clear and specific to what you are trying to achieve and providing context.", 다섯 단계 표에서 Format 줄의 "How you want the results to appear e.g. table, bulleted list, paragraph", References 줄의 "[Optional] Examples of what you are looking for"
+- Anthropic 개발자 문서 [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices): "Think of Claude as a brilliant but new employee who lacks context on your norms and workflows. The more precisely you explain what you want, the better the result.", "Show your prompt to a colleague with minimal context on the task and ask them to follow it. If they’d be confused, Claude will be too.", "Be specific about the output format and constraints you want.", "Providing context or motivation behind your instructions, such as explaining to Claude why such behavior is important, can give Claude more information about your goals and help it deliver more targeted responses.", "Examples are one of the most reliable ways to steer Claude’s output format, tone, and structure. A few well-crafted examples (known as few-shot or multishot prompting) improve accuracy and consistency.", "Include 3–5 examples for best results.", "Setting a role in the system prompt focuses Claude’s behavior and tone for your use case.", "When thinking is off, you can fall back on chain-of-thought (CoT) prompting."
+- OpenAI 개발자 문서 [Reasoning best practices](https://developers.openai.com/api/docs/guides/reasoning-best-practices): "Some prompt engineering techniques, like instructing the model to “think step by step,” may not enhance performance (and can sometimes hinder it).", "Avoid chain-of-thought prompts: Since these models perform reasoning internally, prompting them to “think step by step” or “explain your reasoning” is unnecessary.", "Reasoning models often don’t need few-shot examples to produce good results, so try to write prompts without examples first. If you have more complex requirements for your desired output, it may help to include a few examples of inputs and desired outputs in your prompt. Ensure that the examples align closely with your prompt instructions, as discrepancies between the two may produce poor results."
+- Kojima 외, ["Large Language Models are Zero-Shot Reasoners"](https://arxiv.org/abs/2205.11916)(NeurIPS 2022): "we show that LLMs are decent zero-shot reasoners by simply adding "Let's think step by step" before each answer", "increasing the accuracy on MultiArith from 17.7% to 78.7% and GSM8K from 10.4% to 40.7% with large InstructGPT model (text-davinci-002)"
+- Zheng 외, [When "A Helpful Assistant" Is Not Really Helpful: Personas in System Prompts Do Not Improve Performances of Large Language Models](https://arxiv.org/abs/2311.10054)(Findings of EMNLP 2024): "We curate a list of 162 roles covering 6 types of interpersonal relationships and 8 domains of expertise. Through extensive analysis of 4 popular families of LLMs and 2,410 factual questions, we demonstrate that adding personas in system prompts does not improve model performance across a range of questions compared to the control setting where no persona is added.", "while adding a persona may lead to performance gains in certain settings, the effect of each persona can be largely random." 본문의 한계 절: "we only studied four open-source LLM families and didn’t include closed-source models like GPT3.5 and GPT4." / "we used only MMLU as our testbed, overlooking other factual question datasets and open-ended questions"
+- Bsharat 외, [Principled Instructions Are All You Need for Questioning LLaMA-1/2, GPT-3.5/4](https://arxiv.org/abs/2312.16171)(2023년 12월). 초록과 원칙 목록만 읽었어요. 원칙 6번은 더 나은 답에 팁을 주겠다고 적는 것이에요("I’m going to tip … for a better solution!", 가운데는 금액 자리예요).
+- Yin 외, ["Should We Respect LLMs? A Cross-Lingual Study on the Influence of Prompt Politeness on LLM Performance"](https://arxiv.org/abs/2402.14531)(SICon 2024): "We assess the impact of politeness in prompts on LLMs across English, Chinese, and Japanese tasks. We observed that impolite prompts often result in poor performance, but overly polite language does not guarantee better outcomes. The best politeness level is different according to the language."
+
+그림 속 숫자는 이렇게 셌어요.
+
+- 도구는 tiktoken 0.14.0, 인코딩은 `o200k_base`, 센 날은 2026년 12월 29일이에요. 처음 한 줄에 다섯 칸을 켜고 끈 서른두 가지 요청문을 하나씩 셌어요. 저장소의 `scripts/ask-well/count.py`가 같은 방법으로 세요.
+- 글자 수는 빈칸과 문장 부호까지 센 것이에요. 문장과 문장 사이에는 빈칸을 하나 넣었어요.
+- 칸을 하나만 켰을 때의 요청문은 상황 40토큰, 할 일 23토큰, 자료 40토큰, 형식 37토큰, 본보기 46토큰이에요. 처음 한 줄의 11토큰이 들어 있는 숫자예요.
+
+요청문을 실제로 써 가며 이 사이트를 만든 기록은 [Claude Code로 개인 홈페이지 만들기](/blog/building-with-claude-day0-day1)에 있어요. [다음 글](/blog/ai-basics-05-cutoff-and-search)에서는 AI가 어제 일도 아는지, 학습이 끝난 날과 검색을 볼게요.
