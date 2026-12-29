@@ -2,7 +2,7 @@ import { type ComponentPropsWithoutRef, type ComponentType, type ReactNode } fro
 import { notFound } from "next/navigation";
 import { FirstCard } from "./apple-cert-labs";
 import { AgentSplit } from "./agent-labs";
-import { NextWordLab } from "./ai-basics-labs";
+import { NextWordLab, TokenSplitLab } from "./ai-basics-labs";
 import { AiBasicsMap } from "./ai-basics-map";
 import { ApprovalLab } from "./approval-lab";
 import { CatchUp, ThreeWays } from "./bun-compile-labs";
@@ -191,6 +191,7 @@ const defaultComponents = {
   PngChecker,
   // 연재 "AI 알고 쓰기"의 틀
   NextWordLab,
+  TokenSplitLab,
   TryIt,
   AiBasicsMap,
 };

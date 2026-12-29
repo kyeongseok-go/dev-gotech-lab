@@ -19,6 +19,7 @@ import { CHECKS, PHONE_APPS, ROUTE_COLUMNS, ROUTE_NOTE, routeRows } from "@/lib/
 import { BARED_ALT, SAMPLE_NOTE, SPOT_COLUMNS, spotRow, SPOTS } from "@/lib/png-sample";
 import { clipScene } from "@/lib/shorts-clips";
 import { SCENES, trialRows, TRIALS } from "@/lib/skill-effect";
+import { LAB_NOTE as TOKEN_NOTE, TABLE_COLUMNS, tableRows } from "@/lib/token-split";
 import { FILMS, STAGES, TIME_CAVEAT, TIME_SUMMARY, inMinutes, minutes, totalMinutes } from "@/lib/shorts-time";
 import { PATH_COLUMNS, PATH_NOTE, pathRow, PATHS } from "@/lib/ts-mapper-path";
 import { TRIALS as UNIT_TRIALS, UNITS_COLUMNS, UNITS_NOTE, unitsRow } from "@/lib/ts-mapper-units";
@@ -342,6 +343,20 @@ function FeedNextWordLab() {
   );
 }
 
+/** 고르는 대신, 세어 둔 예문을 모두 표로 편다 */
+function FeedTokenSplitLab() {
+  return (
+    <>
+      <p><strong>예문을 토큰으로 쪼갠 표</strong> 사이트에서는 예문을 골라 토막을 색으로 볼 수 있어요. 글자 중간에서 갈린 토막은 그 글자의 앞쪽, 뒤쪽이라고 적었어요.</p>
+      <table>
+        <thead><tr>{TABLE_COLUMNS.map((name) => <th key={name}>{name}</th>)}</tr></thead>
+        <tbody>{tableRows().map((row) => <tr key={row[0]}>{row.map((cell, i) => <td key={TABLE_COLUMNS[i]}>{cell}</td>)}</tr>)}</tbody>
+      </table>
+      <p>{TOKEN_NOTE}</p>
+    </>
+  );
+}
+
 function FeedTryIt({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <blockquote>
@@ -425,6 +440,7 @@ export function feedComponents(postUrl: string) {
     SharedShelf: FeedSharedShelf,
     EditRipple: FeedEditRipple,
     NextWordLab: FeedNextWordLab,
+    TokenSplitLab: FeedTokenSplitLab,
     TryIt: FeedTryIt,
     AiBasicsMap: FeedAiBasicsMap,
   };
