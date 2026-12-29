@@ -2,6 +2,10 @@
 title: "한글 네 글자에 밀린 오류 위치: TypeScript 7.1로 .toml까지 타입 검사하기"
 slug: typescript-content-mapper-explained
 date: 2026-12-26
+updated: 2026-12-28
+changes:
+  - date: 2026-12-28
+    note: "매퍼는 jsconfig.json이나 extends로 이어진 설정 파일에도 적을 수 있다는 조건을 보탬"
 description: "TypeScript 7.1의 콘텐츠 매퍼는 .toml 같은 다른 형식의 파일에도 타입 검사를 붙여요. 작은 매퍼를 만들어 일부러 고장 내 보니, 영어만 든 시험 파일에서는 멀쩡하던 버그가 한글 파일에서 드러났어요."
 tldr:
   - "문구를 모아 둔 .toml의 키를 잘못 적으면 tsc가 오타를 짚고, 원본 파일의 몇 행인지까지 알려 줬어요."
@@ -108,7 +112,7 @@ TypeScript 혼자 보는 번역본이라 **가상 코드**라고 불러요. 오�
 
 `tsconfig.json`에 적는 것만으로는 켜지지 않고, 명령에 `--runExternalCode`를 붙여야 해요. 매퍼는 사실상 아무 일이나 할 수 있는 실행 파일이라서예요. 만든 사람은 [PR 댓글](https://github.com/microsoft/typescript-go/pull/4712#issuecomment-5333849939)에서 이 조건은 물러설 수 없다며, `tsc`가 이렇게 바뀐 것을 가장 먼저 놓칠 사용자로 AI 에이전트를 꼽았어요. 설치 스크립트가 도는 `npm install`은 막아 두고 `tsc`는 안전하다며 허용해 둔 경우예요. 에이전트에게 `tsc`를 허락해 뒀다면 이 옵션이 붙은 명령까지 통과하는지 보세요.
 
-VS Code에서는 폴더를 신뢰해야 돌아가지만, 매퍼 [설정](https://github.com/microsoft/TypeScript/blob/v7.1.2/packages/vscode-typescript/package.json)은 처음부터 켜져 있어요. 낯선 저장소라면 신뢰 단추를 누르기 전에 `tsconfig.json`의 `contentMappers`를 살펴보세요.
+VS Code에서는 폴더를 신뢰해야 돌아가지만, 매퍼 [설정](https://github.com/microsoft/TypeScript/blob/v7.1.2/packages/vscode-typescript/package.json)은 처음부터 켜져 있어요. 낯선 저장소라면 신뢰 단추를 누르기 전에 `contentMappers`가 어디 적혀 있는지 살펴보세요. `tsconfig.json`만 보면 놓칠 수 있어요. `extends`로 이어진 설정 파일이나 `jsconfig.json`에 적은 매퍼도 `tsc`로 돌려 보니 켜졌어요.
 
 ### 문구 파일이 깨지면 다른 타입 오류가 숨어요
 
