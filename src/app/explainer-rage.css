@@ -1,0 +1,16 @@
+/* 화네스 글 도판 — 화난 말에서 조건 골라내기(RageSifter)
+   보이지 않는 전체 글(.rage-ghost)과 지금 글을 한 칸에 겹쳐, 글이 줄어도 높이가 그대로다. */
+.rage-stack { display: grid; }
+.rage-stack > * { grid-area: 1 / 1; min-width: 0; }
+.rage-ghost { visibility: hidden; }
+.rage-speech {
+	padding: 1.25rem 1rem;
+	border-top: 1px solid var(--do-hairline);
+	font-size: 1.125rem;
+	line-height: 2;
+	color: var(--do-on-surface);
+	background-image: linear-gradient(var(--do-grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--do-grid-line) 1px, transparent 1px);
+	background-size: var(--grid-minor) var(--grid-minor);
+}
+.rage-piece[data-kind="heat"] { font-weight: 700; }
+.rage-piece[data-kind="ask"] { text-decoration: underline; text-decoration-color: var(--do-primary); text-decoration-thickness: 3px; text-underline-offset: 0.3em; }

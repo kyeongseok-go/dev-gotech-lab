@@ -15,6 +15,7 @@ import { FeedReviewGates } from "./review-feed";
 import { SIGN_IN } from "@/lib/nomodem";
 import { CHECKS, PHONE_APPS, ROUTE_COLUMNS, ROUTE_NOTE, routeRows } from "@/lib/phone-dive";
 import { BARED_ALT, SAMPLE_NOTE, SPOT_COLUMNS, spotRow, SPOTS } from "@/lib/png-sample";
+import { explainSift, PIECES, SIFT_NOTE, SIFTS, todosOf } from "@/lib/rage-sifter";
 import { clipScene } from "@/lib/shorts-clips";
 import { SCENES, trialRows, TRIALS } from "@/lib/skill-effect";
 import { FILMS, STAGES, TIME_CAVEAT, TIME_SUMMARY, inMinutes, minutes, totalMinutes } from "@/lib/shorts-time";
@@ -329,6 +330,17 @@ function FeedPreflightCheck() {
   );
 }
 
+function FeedRageSifter() {
+  return (
+    <>
+      <p><strong>화난 말에서 조건 골라내기</strong> {SIFT_NOTE}</p>
+      <blockquote>{PIECES.map(({ kind, text }) => <span key={text}>{kind === "ask" ? <strong>{text}</strong> : text}{" "}</span>)}</blockquote>
+      <ul>{SIFTS.map(({ id, name }) => <li key={id}>{name}: {explainSift(id)}</li>)}</ul>
+      <ol>{todosOf(PIECES).map((todo) => <li key={todo}>{todo}</li>)}</ol>
+    </>
+  );
+}
+
 /**
  * RSS 본문에서 MDX 컴포넌트를 대신하는 글. 리더에서는 스크립트와 꾸밈이 동작하지 않는다.
  * mdx-content.tsx 에 컴포넌트를 더하면 여기에도 더한다. 공개 글이 여기 없는 컴포넌트를 쓰면 빌드가 실패한다.
@@ -366,6 +378,7 @@ export function feedComponents(postUrl: string) {
     ApprovalLab: interactive("승인 창이 숨은 지시를 막는지 시험하기"),
     PhoneRoutes: FeedPhoneRoutes,
     PreflightCheck: FeedPreflightCheck,
+    RageSifter: FeedRageSifter,
     PickleStage: interactive("피클에게 맡긴 일이 흘러가는 길"),
     SeesLab: interactive("내 정보가 누구에게 보이는지 확인하기"),
     ConsentLab: interactive("결제 금액이 바뀌면 다시 묻는지 확인하기"),
