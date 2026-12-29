@@ -126,7 +126,8 @@ test.describe("연재 지도", () => {
   test("두 편이 공개되면 서로를 잇는다", () => {
     const published = blogs.map(({ slug }) => slug);
     expect(published).toEqual(expect.arrayContaining([FIRST_SLUG, SLUG]));
-    expect(mapRows(SLUG, published).slice(0, 3).map(({ state }) => state)).toEqual(["open", "here", "soon"]);
+    expect(mapRows(SLUG, published).slice(0, 2).map(({ state }) => state)).toEqual(["open", "here"]);
+    expect(mapRows(SLUG, [FIRST_SLUG, SLUG])[2].state).toBe("soon");
     expect(mapRows(FIRST_SLUG, published)[1]).toMatchObject({ state: "open", href: POST });
   });
 
@@ -137,15 +138,18 @@ test.describe("연재 지도", () => {
     await expect(prose.locator(`p a[href="${POST}"]`)).toHaveCount(1);
   });
 
-  test("두 글 모두 연재 띠에 두 편이 차례로 나온다", async ({ page }) => {
-    for (const [path, position] of [[`/blog/${FIRST_SLUG}`, "01/02"], [POST, "02/02"]] as const) {
+  test("두 글 모두 연재 띠에 공개된 편이 차례로 나온다", async ({ page }) => {
+    // 편이 더 나와도 깨지지 않게, 공개된 편 수는 글 목록에서 센다
+    const out = AI_BASICS.filter(({ slug }) => blogs.some((post) => post.slug === slug));
+    const total = String(out.length).padStart(2, "0");
+    for (const [path, position] of [[`/blog/${FIRST_SLUG}`, `01/${total}`], [POST, `02/${total}`]] as const) {
       await page.goto(path);
       await expect(page.getByText(position, { exact: true })).toBeVisible();
       const band = page.locator('nav[aria-labelledby="series-title"]');
       await expect(band.locator('[aria-current="page"]')).toHaveCount(1);
-      await expect(band.locator("li")).toHaveCount(2);
+      await expect(band.locator("li")).toHaveCount(out.length);
       await expect(band.locator("li").first()).toContainText(blogs.find(({ slug }) => slug === FIRST_SLUG)!.title);
-      await expect(band.locator("li").last()).toContainText(blogs.find(({ slug }) => slug === SLUG)!.title);
+      await expect(band.locator("li").nth(1)).toContainText(blogs.find(({ slug }) => slug === SLUG)!.title);
     }
   });
 });

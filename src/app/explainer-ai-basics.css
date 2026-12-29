@@ -1,4 +1,4 @@
-/* 연재 "AI 알고 쓰기"의 틀: 다음 낱말 뽑기(NextWordLab) · 토큰으로 쪼개 보기(TokenSplitLab) · 3분 실습 상자(TryIt) · 연재 지도(AiBasicsMap)
+/* 연재 "AI 알고 쓰기"의 틀: 다음 낱말 뽑기(NextWordLab) · 토큰으로 쪼개 보기(TokenSplitLab) · 대화가 쌓이는 창(ContextWindowLab) · 3분 실습 상자(TryIt) · 연재 지도(AiBasicsMap)
    잉크는 이미 쓴 글, 주홍은 방금 붙인 낱말과 지금 있는 자리다. 움직임은 transform 과 opacity 만 쓴다. */
 
 /* 낱말 카드를 이어 붙인 띠 */
@@ -51,8 +51,8 @@
 @media (scripting: none) { .nw-option { pointer-events: none; } }
 
 /* .stage-control 이 나중에 읽히므로 함께 적어 이긴다 */
-.stage-control.nw-go { gap: 0.5rem; color: var(--do-page); background: var(--do-on-surface); }
-.stage-control.nw-go:hover { color: var(--do-page); background: var(--do-on-surface-variant); }
+.stage-control:is(.nw-go, .cw-go) { gap: 0.5rem; color: var(--do-page); background: var(--do-on-surface); }
+.stage-control:is(.nw-go, .cw-go):hover { color: var(--do-page); background: var(--do-on-surface-variant); }
 .nw-dice { width: 1.125rem; height: 1.125rem; }
 .nw-dice rect { fill: var(--do-page); }
 .nw-dice circle { fill: var(--do-on-surface); }
@@ -152,7 +152,80 @@ a.basics-stop:focus-visible { outline: 2px solid var(--do-primary); outline-offs
 .ts-counts [data-kind="tokens"] .ts-bar > i { background: var(--do-primary); }
 .ts-counts [data-kind="tokens"] dd { color: var(--do-primary); }
 
+/* 대화가 쌓이는 창 — 공책에 그린 창틀. 블록의 높이가 토큰 수이고, 새 말이 아래에서 밀고 들어오면 가장 오래된 말이 위로 나간다 */
+.cw-lab { --cw-unit: 2.2px; display: grid; gap: 1.25rem; padding: 1rem; }
+.cw-side { display: grid; gap: 1rem; align-content: start; }
+.cw-stage { min-width: 0; }
+@media (min-width: 640px) {
+	.cw-lab { grid-template-columns: minmax(0, 1fr) minmax(0, 16.5rem); align-items: start; }
+	.cw-side { order: 2; }
+}
+.cw-stats { display: grid; margin: 0; }
+.cw-stats > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 0.75rem; padding-block: 0.4375rem; border-bottom: 1px solid var(--do-hairline); }
+.cw-stats dt { font-size: 0.875rem; color: var(--do-on-surface-variant); }
+.cw-stats dd { margin: 0; font-family: var(--font-code); font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--do-on-surface); }
+.cw-stats [data-kind="read"] dd { color: var(--do-primary); }
+
+.cw-gone > p, .cw-gauge { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.75rem; margin: 0 0 0.375rem; font-size: 0.8125rem; font-weight: 700; color: var(--do-on-surface); }
+:is(.cw-gone > p, .cw-gauge) > span { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--do-on-surface-muted); }
+.cw-gone ol { display: grid; gap: 0.1875rem; margin: 0; padding: 0; list-style: none; }
+.cw-gone li { overflow: hidden; padding: 0.125rem 0.5rem; font-size: 0.75rem; line-height: 1.25rem; white-space: nowrap; text-overflow: ellipsis; color: var(--do-on-surface-muted); border: 1px dashed var(--do-outline); animation: cw-out 0.5s var(--ease-out-expo) backwards; }
+.cw-gone b { margin-right: 0.375rem; font-weight: 700; }
+.cw-gauge { margin-top: 0.875rem; }
+@keyframes cw-out { from { transform: translateY(1.5rem); opacity: 0; } }
+
+/* 창틀. 금은 50토큰마다 하나 */
+.cw-frame {
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	box-sizing: content-box;
+	height: calc(var(--limit) * var(--cw-unit));
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	list-style: none;
+	border: 2px solid var(--do-on-surface);
+	background: repeating-linear-gradient(to top, transparent 0 calc(50 * var(--cw-unit) - 1px), var(--do-hairline) calc(50 * var(--cw-unit) - 1px) calc(50 * var(--cw-unit))) var(--do-surface-container-lowest);
+}
+.cw-frame:empty::before { content: "빈 창"; margin: auto; font-size: 0.875rem; color: var(--do-on-surface-muted); }
+.cw-block {
+	position: relative;
+	display: grid;
+	flex: none;
+	grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+	align-content: center;
+	gap: 0 0.375rem;
+	box-sizing: border-box;
+	height: calc(var(--tokens) * var(--cw-unit));
+	padding: 0 0.5rem;
+	overflow: hidden;
+	font-size: 0.75rem;
+	line-height: 1rem;
+	color: var(--do-on-surface);
+	background: var(--do-surface-container-high);
+	box-shadow: inset 0 1px 0 var(--do-page);
+}
+.cw-block[data-who="ai"] { color: var(--do-on-primary-container); background: var(--do-primary-container); }
+.cw-block[data-who="note"] { background: var(--do-page); outline: 1.5px dashed var(--do-on-surface); outline-offset: -3px; }
+.cw-block[data-fresh] { animation: cw-in 0.45s var(--ease-out-expo) backwards; }
+/* 답은 읽기가 끝난 뒤에 붙는다 */
+.cw-block[data-fresh][data-who="ai"] { animation-delay: 0.55s; }
+/* 한 줄 높이보다 낮은 블록은 글씨를 줄여 담는다 */
+.cw-block[data-tiny] { font-size: 0.625rem; line-height: 0.6875rem; }
+.cw-answer { margin: 0.625rem 0 0; font-size: 0.9375rem; line-height: 1.6; word-break: keep-all; color: var(--do-on-surface); }
+.cw-answer b { display: block; font-size: 0.8125rem; font-weight: 700; color: var(--do-on-surface-muted); }
+.cw-who { font-weight: 700; }
+.cw-text { display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines); }
+.cw-count { font-family: var(--font-code); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* 다시 읽기: 위에서부터 한 블록씩 주홍빛이 지나간다. 방금 붙은 답은 읽은 것이 아니라 쓴 것이라 뺀다 */
+.cw-scan { position: absolute; inset: 0; background: var(--do-primary); opacity: 0; pointer-events: none; animation: cw-scan 0.5s calc(var(--i, 0) * 0.06s) ease-out; }
+.cw-block[data-fresh][data-who="ai"] .cw-scan { animation: none; }
+@keyframes cw-in { from { transform: translateY(1.25rem); opacity: 0; } }
+@keyframes cw-scan { 35% { opacity: 0.32; } }
+.cw-plain { padding: 0.75rem 1rem; overflow-x: auto; font-size: 0.9375rem; line-height: 1.7; color: var(--do-on-surface-variant); border-top: 1px solid var(--do-hairline); }
+
 @media (prefers-reduced-motion: reduce) {
-	.nw-card[data-fresh], .nw-bar > i, .ts-chip, .ts-bar > i { animation: none; }
+	.nw-card[data-fresh], .nw-bar > i, .ts-chip, .ts-bar > i, .cw-block[data-fresh], .cw-scan, .cw-gone li { animation: none; }
 	.nw-option, .ts-pick { transition: none; }
 }

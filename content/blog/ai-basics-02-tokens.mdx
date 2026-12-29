@@ -150,4 +150,4 @@ OpenAI의 도움말은 이 어림 바로 아래에 한마디를 덧붙여요. �
 - 긴 글은 이 블로그의 글 네 편(스킬 실험 글, 5달러 칩 글, 피클 글, 스카이다이브 글)에서 머리말과 코드, 태그, 링크 주소, 마크다운 기호를 빼고 본문만 셌어요. 저장소의 `scripts/token-split/count.py`에 글 파일을 넘기면 같은 방법으로 세요.
 - 다시 세어 보려면 파이썬에서 `pip install tiktoken`으로 도구를 받고 `tiktoken.get_encoding("o200k_base").encode("안녕하세요")`를 돌리면 토큰 두 개가 나와요.
 
-AI를 붙여 서비스를 만들면 이 토큰 수만큼 값을 치르게 돼요. 그렇게 만든 이야기는 [Workmate 개발기](/blog/workmate-dev-story)와 [ParkMate 개발기](/blog/parkmate-dev-story)에 있어요. 다음 글에서는 대화가 길어지면 AI가 왜 앞의 이야기를 놓치는지, 한 번에 볼 수 있는 창을 볼게요.
+AI를 붙여 서비스를 만들면 이 토큰 수만큼 값을 치르게 돼요. 그렇게 만든 이야기는 [Workmate 개발기](/blog/workmate-dev-story)와 [ParkMate 개발기](/blog/parkmate-dev-story)에 있어요. [다음 글](/blog/ai-basics-03-context-window)에서는 대화가 길어지면 AI가 왜 앞의 이야기를 놓치는지, 한 번에 볼 수 있는 창을 봐요.
