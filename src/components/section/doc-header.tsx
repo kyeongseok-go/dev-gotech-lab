@@ -22,6 +22,10 @@ interface DocHeaderProps {
 	children?: ReactNode;
 	/** 제목 최대 폭 (em) */
 	titleWidth?: string;
+	/** 첫 칸(Home)이 가는 곳. 다른 언어판은 그 언어의 홈 */
+	homeHref?: string;
+	/** 스크린리더가 읽는 위치 줄의 이름 */
+	navLabel?: string;
 }
 
 /**
@@ -32,14 +36,14 @@ interface DocHeaderProps {
  * ├ 제목 (type-article-title)
  * └ 리드(잉크 여백선 + 주홍 눈금) · children
  */
-export function DocHeader({ crumbs, stamp, meta, kicker, title, lead, children, titleWidth = "22em" }: DocHeaderProps) {
+export function DocHeader({ crumbs, stamp, meta, kicker, title, lead, children, titleWidth = "22em", homeHref = "/", navLabel = "위치" }: DocHeaderProps) {
 	return (
 		<header className="mb-12 md:mb-16">
 			<div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-on-surface pt-3">
-				<nav aria-label="위치" className="font-code text-xs uppercase tracking-[0.08em] text-on-surface-muted">
+				<nav aria-label={navLabel} className="font-code text-xs uppercase tracking-[0.08em] text-on-surface-muted">
 					<ol className="flex flex-wrap items-center gap-1.5">
 						<li>
-							<Link href="/" className="transition-colors hover:text-on-surface">
+							<Link href={homeHref} className="transition-colors hover:text-on-surface">
 								Home
 							</Link>
 						</li>

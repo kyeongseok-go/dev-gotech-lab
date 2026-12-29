@@ -31,29 +31,37 @@ export function CoverImage({ cover, sizes, alt, priority = false }: CoverImagePr
   );
 }
 
-const GENERATED_LABEL = "AI로 그린 그림";
+/** 그림 아래에 붙는 문구. 다른 언어판은 바꿔 넣는다 */
+export interface CoverLabels {
+  /** 새로 그린 그림이라는 표시 */
+  generated: string;
+  /** 출처 이름 앞에 붙는 말 (쌍점까지) */
+  source: string;
+}
+
+const KO_LABELS: CoverLabels = { generated: "AI로 그린 그림", source: "출처:" };
 
 /** 목록의 큰 그림처럼 링크 안에 들어갈 때 쓰는 글자만 있는 표시 */
-export function coverCredit({ kind, source }: PostCover): string {
-  return kind === "official" && source ? `출처: ${source.name}` : GENERATED_LABEL;
+export function coverCredit({ kind, source }: PostCover, labels: CoverLabels = KO_LABELS): string {
+  return kind === "official" && source ? `${labels.source} ${source.name}` : labels.generated;
 }
 
 /** 글 머리의 대표 그림. 자르지 않고 원본 비율대로 보여 주고, 어디서 온 그림인지 밝힌다 */
-export function PostCoverFigure({ cover }: { cover: PostCover }) {
+export function PostCoverFigure({ cover, labels = KO_LABELS }: { cover: PostCover; labels?: CoverLabels }) {
   return (
     <figure className="post-cover">
       <CoverImage cover={cover} alt={cover.alt} sizes={`(min-width: 1440px) 840px, (min-width: 1024px) 60vw, ${COVER_NARROW_SIZES}`} priority />
       <figcaption>
         {cover.source ? (
           <>
-            출처:{" "}
+            {labels.source}{" "}
             <a href={cover.source.url} target="_blank" rel="noreferrer" className="text-link">
               {cover.source.name}
             </a>{" "}
             ({cover.source.license})
           </>
         ) : (
-          GENERATED_LABEL
+          labels.generated
         )}
         {cover.note && <span className="block">{cover.note}</span>}
       </figcaption>

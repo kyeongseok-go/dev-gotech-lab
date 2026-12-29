@@ -8,7 +8,18 @@ interface TocProps {
   items: TocItem[];
   /** "sidebar" = 데스크톱 고정 목차, "inline" = 모바일 접이식 */
   variant?: "sidebar" | "inline";
+  /** 다른 언어판에서 바꿔 넣는 문구 */
+  labels?: TocLabels;
 }
+
+export interface TocLabels {
+  /** 목차 위에 보이는 이름 */
+  title: string;
+  /** 스크린리더가 읽는 목차 이름 */
+  nav: string;
+}
+
+const KO_LABELS: TocLabels = { title: "목차 · Contents", nav: "글 목차" };
 
 /** 현재 읽는 절을 IntersectionObserver 로 추적 (스크롤 핸들러 없음) */
 function useActiveHeading(idKey: string): string | null {
@@ -68,7 +79,7 @@ function TocList({ items, active }: { items: TocItem[]; active: string | null })
 /**
  * 글 목차 — 데스크톱: 본문 옆 sticky + 현재 절 강조(주홍 2px 선) / 모바일: <details> 접이식.
  */
-export function Toc({ items, variant = "sidebar" }: TocProps) {
+export function Toc({ items, variant = "sidebar", labels = KO_LABELS }: TocProps) {
   const active = useActiveHeading(items.map((i) => i.id).join("|"));
   if (items.length === 0) return null;
 
@@ -76,7 +87,7 @@ export function Toc({ items, variant = "sidebar" }: TocProps) {
     return (
       <details className="group mb-10 border-y border-hairline">
         <summary className="flex cursor-pointer list-none items-center justify-between py-3 font-code text-xs uppercase tracking-[0.12em] text-on-surface">
-          목차 · Contents
+          {labels.title}
           <span aria-hidden className="tabular text-on-surface-muted group-open:hidden">+{String(items.length).padStart(2, "0")}</span>
           <span aria-hidden className="hidden text-on-surface-muted group-open:inline">−</span>
         </summary>
@@ -88,8 +99,8 @@ export function Toc({ items, variant = "sidebar" }: TocProps) {
   }
 
   return (
-    <nav aria-label="글 목차" className="max-h-[calc(100vh-9rem)] overflow-y-auto pr-2 [scrollbar-width:thin]">
-      <p className="mb-3 flex items-baseline justify-between border-t border-on-surface pt-3 font-code text-xs uppercase tracking-[0.12em] text-on-surface">목차 · Contents<span className="text-on-surface-muted tabular">{String(items.length).padStart(2, "0")}</span></p>
+    <nav aria-label={labels.nav} className="max-h-[calc(100vh-9rem)] overflow-y-auto pr-2 [scrollbar-width:thin]">
+      <p className="mb-3 flex items-baseline justify-between border-t border-on-surface pt-3 font-code text-xs uppercase tracking-[0.12em] text-on-surface">{labels.title}<span className="text-on-surface-muted tabular">{String(items.length).padStart(2, "0")}</span></p>
       <TocList items={items} active={active} />
     </nav>
   );

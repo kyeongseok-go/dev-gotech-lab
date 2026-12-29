@@ -1,6 +1,8 @@
 import { type ComponentProps, Fragment, type ReactNode } from "react";
 import { FeedAgentSplit } from "./agent-feed";
 import { AI_BASICS, AI_BASICS_GROUPS } from "@/lib/ai-basics";
+import { DEFAULT_LANG, type Lang } from "@/lib/i18n/config";
+import { FIGURE_TEXT } from "@/lib/i18n/figures";
 import type { Callout } from "./callout";
 import type { ClipPair } from "./clip-pair";
 import type { FlowSteps } from "./flow-steps";
@@ -32,18 +34,19 @@ import { explainRipple, PLACE_WORDS, RECOVERIES, RECOVERY_NOTE, RIPPLE_NOTE, rip
 import { PACKAGES, SHELF_COLUMNS, SHELF_NOTE, shelfRow } from "@/lib/uv-shelf";
 
 type CalloutProps = ComponentProps<typeof Callout>;
-const CALLOUT_LABEL: Record<NonNullable<CalloutProps["type"]>, string> = { info: "정보", warning: "주의", tip: "팁" };
 
-function FeedCallout({ type = "info", children }: CalloutProps) {
+function FeedCallout({ type = "info", children, lang = DEFAULT_LANG }: CalloutProps) {
+  const labels = FIGURE_TEXT[lang].callout;
   return (
     <blockquote>
-      <p><strong>{CALLOUT_LABEL[type] ?? CALLOUT_LABEL.info}</strong></p>
+      <p><strong>{labels[type] ?? labels.info}</strong></p>
       {children}
     </blockquote>
   );
 }
 
-function FeedFlowSteps({ title, actors, steps }: ComponentProps<typeof FlowSteps>) {
+function FeedFlowSteps({ title, actors, steps, lang = DEFAULT_LANG }: ComponentProps<typeof FlowSteps>) {
+  const text = FIGURE_TEXT[lang];
   return (
     <>
       <p><strong>{title}</strong></p>
@@ -51,10 +54,10 @@ function FeedFlowSteps({ title, actors, steps }: ComponentProps<typeof FlowSteps
         {steps.map((step) => (
           <li key={step.title}>
             <strong>{step.title}</strong>{" "}
-            ({step.from === step.to ? `${actors[step.from]} 안에서` : `${actors[step.from]} → ${actors[step.to]}`})
+            ({step.from === step.to ? text.flowInside(actors[step.from]) : `${actors[step.from]} → ${actors[step.to]}`})
             <br />
             {step.body}
-            {step.data && <><br />오가는 것: {step.data}</>}
+            {step.data && <><br />{text.flowData}: {step.data}</>}
           </li>
         ))}
       </ol>
@@ -476,8 +479,9 @@ function FeedSkillSheet({ cond }: { cond: CondId }) {
 /**
  * RSS 본문에서 MDX 컴포넌트를 대신하는 글. 리더에서는 스크립트와 꾸밈이 동작하지 않는다.
  * mdx-content.tsx 에 컴포넌트를 더하면 여기에도 더한다. 공개 글이 여기 없는 컴포넌트를 쓰면 빌드가 실패한다.
+ * @param lang 번역본 피드의 언어. 번역이 끝난 도판(src/lib/i18n/figures.ts)만 그 언어 문구로 나온다
  */
-export function feedComponents(postUrl: string) {
+export function feedComponents(postUrl: string, lang: Lang = DEFAULT_LANG) {
   /** 만져야 뜻이 통하는 도판: 안에 든 글은 살리고, 도판 자리에는 안내와 원문 링크를 둔다 */
   const interactive = (name: string) =>
     function FeedFigureNote({ children }: { children?: ReactNode }) {
@@ -490,8 +494,8 @@ export function feedComponents(postUrl: string) {
     };
 
   return {
-    Callout: FeedCallout,
-    FlowSteps: FeedFlowSteps,
+    Callout: (props: CalloutProps) => FeedCallout({ ...props, lang }),
+    FlowSteps: (props: ComponentProps<typeof FlowSteps>) => FeedFlowSteps({ ...props, lang }),
     ErrorPath: FeedErrorPath,
     UnitBoard: FeedUnitBoard,
     AlphaStage: FeedAlphaStage,

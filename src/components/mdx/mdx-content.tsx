@@ -1,4 +1,4 @@
-import { type ComponentPropsWithoutRef, type ComponentType, type ReactNode } from "react";
+import { type ComponentProps, type ComponentPropsWithoutRef, type ComponentType, type ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { FirstCard } from "./apple-cert-labs";
 import { AgentSplit } from "./agent-labs";
@@ -36,25 +36,25 @@ import { TryIt } from "./try-it";
 import { ErrorPath, UnitBoard } from "./ts-mapper-labs";
 import { EditRipple, SharedShelf } from "./uv-cache-labs";
 import { getMdxModule } from "@/generated/mdx/registry";
+import { headingId } from "@/lib/heading-id";
+import { DEFAULT_LANG, type Lang } from "@/lib/i18n/config";
+import { FIGURE_TEXT } from "@/lib/i18n/figures";
 
 /** children에서 텍스트만 추출하여 id용 slug 생성 */
-function toId(children: ReactNode): string {
+function toId(children: ReactNode, lang: Lang): string {
   const text = typeof children === "string"
     ? children
     : Array.isArray(children)
       ? children.map((c) => (typeof c === "string" ? c : "")).join("")
       : "";
-  return text
-    .toLowerCase()
-    .replace(/\s+/g, "-")
-    .replace(/[^\w가-힣-]/g, "");
+  return headingId(text, lang);
 }
 
-// 기본 MDX 컴포넌트 (코드 블록, 헤딩, 링크)
-const defaultComponents = {
+/** 제목. id 를 만드는 규칙이 언어마다 달라(src/lib/heading-id.ts) 언어를 받아 만든다 */
+const headings = (lang: Lang) => ({
   h2: ({ children, ...props }: ComponentPropsWithoutRef<"h2">) => (
     <h2
-      id={toId(children)}
+      id={toId(children, lang)}
       className="mt-16 mb-5 border-t border-on-surface pt-4 text-[1.625rem] md:text-[2rem] font-bold leading-[1.18] tracking-[-0.03em] text-on-surface"
       {...props}
     >
@@ -62,10 +62,37 @@ const defaultComponents = {
     </h2>
   ),
   h3: ({ children, ...props }: ComponentPropsWithoutRef<"h3">) => (
-    <h3 id={toId(children)} className="mt-10 mb-3 text-xl font-semibold leading-snug tracking-[-0.015em] text-on-surface" {...props}>
+    <h3 id={toId(children, lang)} className="mt-10 mb-3 text-xl font-semibold leading-snug tracking-[-0.015em] text-on-surface" {...props}>
       {children}
     </h3>
   ),
+});
+
+/** 고정 문구가 든 부품. 표의 이름, 체크박스 이름, 번역이 끝난 도판(src/lib/i18n/figures.ts) */
+const worded = (lang: Lang) => {
+  const text = FIGURE_TEXT[lang];
+  return {
+    // 테이블: 기본 가독성 스타일. 좁은 화면에서는 옆으로 밀리므로 키보드로도 밀 수 있게 초점을 받는다
+    table: (props: ComponentPropsWithoutRef<"table">) => (
+      <div className="my-6 overflow-x-auto border border-hairline" tabIndex={0} role="group" aria-label={text.table}>
+        <table className="w-full border-collapse text-sm" {...props} />
+      </div>
+    ),
+    // GFM 체크리스트(- [ ] / - [x])의 읽기 전용 체크박스 — 레이블이 없으면 스크린리더가 "체크박스"만 읽는다(axe label·critical)
+    input: (props: ComponentPropsWithoutRef<"input">) =>
+      props.type === "checkbox" ? (
+        <input aria-label={props.checked ? text.checkboxDone : text.checkboxTodo} className="mr-1 align-middle accent-[var(--do-primary)]" {...props} />
+      ) : (
+        <input {...props} />
+      ),
+    // Callout: <Callout type="info|warning|tip">
+    Callout: (props: ComponentProps<typeof Callout>) => <Callout {...props} lang={lang} />,
+    FlowSteps: (props: ComponentProps<typeof FlowSteps>) => <FlowSteps {...props} lang={lang} />,
+  };
+};
+
+// 기본 MDX 컴포넌트 (코드 블록, 헤딩, 링크)
+const defaultComponents = {
   p: (props: ComponentPropsWithoutRef<"p">) => (
     <p className="mb-5 leading-[1.85] text-on-surface-variant" {...props} />
   ),
@@ -111,12 +138,6 @@ const defaultComponents = {
   strong: (props: ComponentPropsWithoutRef<"strong">) => (
     <strong className="font-bold text-on-surface" {...props} />
   ),
-  // 테이블: 기본 가독성 스타일. 좁은 화면에서는 옆으로 밀리므로 키보드로도 밀 수 있게 초점을 받는다
-  table: (props: ComponentPropsWithoutRef<"table">) => (
-    <div className="my-6 overflow-x-auto border border-hairline" tabIndex={0} role="group" aria-label="표">
-      <table className="w-full border-collapse text-sm" {...props} />
-    </div>
-  ),
   thead: (props: ComponentPropsWithoutRef<"thead">) => (
     <thead className="border-b border-on-surface bg-surface-container-low" {...props} />
   ),
@@ -139,17 +160,7 @@ const defaultComponents = {
       )}
     </span>
   ),
-  // GFM 체크리스트(- [ ] / - [x])의 읽기 전용 체크박스 — 레이블이 없으면 스크린리더가 "체크박스"만 읽는다(axe label·critical)
-  input: (props: ComponentPropsWithoutRef<"input">) =>
-    props.type === "checkbox" ? (
-      <input aria-label={props.checked ? "완료한 항목" : "아직 안 한 항목"} className="mr-1 align-middle accent-[var(--do-primary)]" {...props} />
-    ) : (
-      <input {...props} />
-    ),
-  // Callout: <Callout type="info|warning|tip">
-  Callout,
   // 해설 글용 도판
-  FlowSteps,
   ClickStage,
   GlanceLab,
   CatchUp,
@@ -210,6 +221,8 @@ interface MDXContentProps {
   /** 렌더할 문서 slug */
   slug: string;
   components?: Record<string, ComponentType>;
+  /** 본문의 언어. 제목 id 규칙과 도판의 고정 문구가 달라진다. 적지 않으면 한국어 */
+  lang?: Lang;
 }
 
 /**
@@ -219,7 +232,7 @@ interface MDXContentProps {
  * Cloudflare Workers 는 런타임 코드 생성을 차단하여 상세 페이지가 500 이 됐다.
  * 이제 registry 의 dynamic import 로 표준 ESM 모듈을 불러오므로 eval 이 없다.
  */
-export async function MDXContent({ collection, slug, components }: MDXContentProps) {
+export async function MDXContent({ collection, slug, components, lang = DEFAULT_LANG }: MDXContentProps) {
   const loader = getMdxModule(collection, slug);
   if (!loader) {
     notFound();
@@ -230,7 +243,7 @@ export async function MDXContent({ collection, slug, components }: MDXContentPro
   // lab-prose: h2 앞 "§01" 자동 번호와 이미지 "FIG. 01" 번호를 CSS 카운터로 붙인다
   return (
     <div className="lab-prose">
-      <Component components={{ ...defaultComponents, ...components }} />
+      <Component components={{ ...defaultComponents, ...headings(lang), ...worded(lang), ...components }} />
     </div>
   );
 }

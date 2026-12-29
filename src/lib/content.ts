@@ -1,5 +1,7 @@
 import { blogs, notes, projects, showcase } from "@/.velite";
 import type { Blog, Note, Project, Showcase } from "@/.velite";
+import { headingId } from "@/lib/heading-id";
+import type { Lang } from "@/lib/i18n/config";
 import { SERIES, POST_PROJECT_LINKS, type SeriesDef } from "@/lib/series";
 
 /** 공개된 블로그 글을 최신순으로 반환 */
@@ -72,7 +74,7 @@ export interface TocItem {
   id: string;
 }
 
-export function extractToc(body: string): TocItem[] {
+export function extractToc(body: string, lang: Lang = "ko"): TocItem[] {
   const items: TocItem[] = [];
   // 컴파일된 MDX: x.h2,{children:"텍스트"} — velite minify 로 변수명(t/h/…)이 빌드마다 달라진다
   const re = /\b[A-Za-z_$][\w$]*\.(h[23]),\{children:"((?:[^"\\]|\\.)+)"\}/g;
@@ -80,11 +82,7 @@ export function extractToc(body: string): TocItem[] {
   while ((match = re.exec(body)) !== null) {
     const level = match[1] === "h2" ? 2 : 3;
     const text = JSON.parse(`"${match[2]}"`) as string;
-    const id = text
-      .toLowerCase()
-      .replace(/\s+/g, "-")
-      .replace(/[^\w가-힣-]/g, "");
-    items.push({ level: level as 2 | 3, text, id });
+    items.push({ level: level as 2 | 3, text, id: headingId(text, lang) });
   }
   return items;
 }
