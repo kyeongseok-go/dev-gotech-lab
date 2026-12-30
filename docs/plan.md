@@ -64,3 +64,4 @@
 - Day 6에서 홈 히어로 + 섹션 정리 + 구독 CTA + 광고 placeholder 완료
 - 다크모드 토글, 3D 히어로는 Phase 2 검토 대상
 - Day 7에서 SEO 인프라 + RSS + README + QA 완료, 1주 스프린트 마감
+- 영어·일본어판(/en, /ja) 틀과 번역 글 세 편 추가. 공개 스위치(I18N_PUBLIC)는 꺼 둔 채로 올림. 운영법은 docs/i18n.md

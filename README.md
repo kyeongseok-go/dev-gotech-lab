@@ -103,6 +103,12 @@ content/
 각 MDX 파일의 frontmatter에 title, date, description, tags 등을 정의합니다.
 `draft: true`로 설정하면 빌드에서 제외됩니다.
 
+### 영어·일본어판
+
+번역된 글은 `content/i18n/<en|ja>/blog/` 에 두고 `/en`, `/ja` 아래에서 보여 줍니다.
+검색에 공개할지는 `src/lib/i18n/config.ts` 의 `I18N_PUBLIC_DEFAULT` 한 줄로 켜고 끕니다(지금은 꺼짐).
+번역 글 올리는 법, 원문을 고쳤을 때 할 일은 [docs/i18n.md](docs/i18n.md)에 있습니다.
+
 ## 데이터 인프라
 
 | 저장소 | 역할 | 현재 상태 |
