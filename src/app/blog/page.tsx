@@ -11,12 +11,15 @@ import {
 } from "@/lib/content";
 import { formatDateDot } from "@/lib/format";
 import { PageHeading } from "@/components/section/page-heading";
+import { languageAlternates } from "@/lib/i18n/config";
+import { langsWithPosts } from "@/lib/i18n/posts";
 import { pageMetadata } from "@/lib/page-metadata";
 
 export const metadata: Metadata = pageMetadata({
   title: "블로그",
   description: "AI 실험, 개발 기록, 기술 인사이트를 공유합니다.",
   path: "/blog",
+  languages: languageAlternates("/blog", langsWithPosts()),
 });
 
 /**

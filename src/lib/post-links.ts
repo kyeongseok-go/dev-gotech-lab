@@ -37,14 +37,27 @@ function hrefsIn(node: HastNode): string[] {
   return [...(typeof own === "string" ? [own] : []), ...(node.children ?? []).flatMap(hrefsIn)];
 }
 
+/** MDX 안에 쓴 도판(<Callout>, <FlowSteps> …)의 이름 */
+function figuresIn(node: HastNode & { name?: string | null }): string[] {
+  const own = node.type.startsWith("mdxJsx") && node.name && /^[A-Z]/.test(node.name) ? [node.name] : [];
+  return [...own, ...(node.children ?? []).flatMap(figuresIn)];
+}
+
+/** 본문에서 모은 나머지: 적힌 그대로의 링크 주소와 쓰인 도판 이름 */
+export interface BodyScan {
+  hrefs: string[];
+  figures: string[];
+}
+
 /**
  * 본문이 가리키는 글을 나온 순서대로 한 번씩 모으는 rehype 플러그인.
  * MDX 가 해석을 끝낸 트리를 보므로 코드·주석·이미지는 걸리지 않고 참조형 링크도 풀려 있다.
  */
-export function rehypePostLinks(report: (filePath: string, slugs: string[]) => void) {
+export function rehypePostLinks(report: (filePath: string, slugs: string[], scan: BodyScan) => void) {
   return (tree: unknown, file: { path: string }) => {
-    const slugs = hrefsIn(tree as HastNode).map(postSlugFromHref);
-    report(file.path, [...new Set(slugs.filter((slug) => slug !== null))]);
+    const hrefs = hrefsIn(tree as HastNode);
+    const slugs = hrefs.map(postSlugFromHref);
+    report(file.path, [...new Set(slugs.filter((slug) => slug !== null))], { hrefs, figures: [...new Set(figuresIn(tree as HastNode))] });
   };
 }
 

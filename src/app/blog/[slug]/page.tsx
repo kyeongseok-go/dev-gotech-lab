@@ -25,6 +25,8 @@ import {
 } from "@/lib/content";
 import { formatDateDot, padNumber } from "@/lib/format";
 import { SITE_URL, SITE_NAME } from "@/lib/constants";
+import { languageAlternates } from "@/lib/i18n/config";
+import { langsOfPost } from "@/lib/i18n/posts";
 import { pageMetadata } from "@/lib/page-metadata";
 import { cn } from "@/lib/utils";
 import { lastModified } from "@/lib/post-updates";
@@ -50,6 +52,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: post.title,
     description: post.description ?? `${post.title} — GoTechy 블로그`,
     path: `/blog/${slug}`,
+    languages: languageAlternates(`/blog/${slug}`, langsOfPost(slug)),
     image: { ...ogImageOf(slug), alt: post.title },
     article: { publishedTime: post.date, modifiedTime: lastModified(post), authors: [AUTHOR.name], tags: post.tags },
   });
