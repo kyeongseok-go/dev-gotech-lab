@@ -1,0 +1,113 @@
+---
+title: "Why an LLM Wiki fits a solo developer better than RAG (Karpathy LLM Wiki, part 1)"
+slug: karpathy-wiki-series-01-rag-vs-wiki
+description: "In the middle of a job hunt, my one Notion page got out of hand. Why Karpathy's LLM Wiki pattern suits a solo developer better than RAG, and the first record of the Gotechy-Wiki I started today."
+tldr:
+  - "RAG finds pieces of documents that look like your question and hands them to the AI. An LLM Wiki writes or updates wiki pages every time you add material."
+  - "At the time, building a vector DB for RAG (a database that stores text as lists of numbers so similar text can be found) and a search API by myself was too much. A wiki starts without that."
+  - "With Obsidian, Claude Code, and GitHub you can start today. Keep in mind that this post is a record from the very first day."
+coverAlt: "On the left, a person searching a pile of torn paper scraps with a magnifying glass. On the right, a person sewing sheets of paper into one thick book"
+tags: ["Knowledge management", "LLMWiki", "Karpathy", "RAG", "Obsidian", "ClaudeCode"]
+translated: 2026-12-30
+source:
+  updated: 2026-12-26
+  hash: "aa952ba5e739"
+draft: false
+---
+
+Hi, Gotechy here. Let's go.
+
+To be honest, my hands are shaking a little even now as I write this.
+
+Today I read a post by Andrej Karpathy, an AI researcher. I thought *this is it* and went straight to work: I opened Obsidian, made folders, and started drafting a rules file called CLAUDE.md (more on that below). Obsidian is a note-taking app that keeps your notes as plain files. This post is closer to a memo written before that excitement fades. It is part 1 of a five-part series.
+
+## How my Notion page got out of hand while I was job hunting
+
+In December 2024 I left TmaxGaia, a Korean software company. I had been there for 5 years and 5 months. I worked on the engine of an office software product. The work included the text engine, administrative infrastructure, and PDF rendering optimization.
+
+But once I quit and started preparing to change jobs, a problem came up.
+
+I was under pressure to get into a stable large company within a year. At the same time I had to write cover letters, prepare for coding tests, build an AI project for my portfolio, and prepare for interviews company by company. I crammed all of it into a single Notion page, and at some point I became afraid to open that page.
+
+"What did I write in the cover letter for that company?" Five minutes to find it.
+"What were the key interview keywords for that company last month?" Three more minutes of scrolling.
+And when I asked Claude, an AI chatbot, "What were the career strengths I summed up last time?", it said, "I can't remember earlier conversations."
+
+With no context, I had to explain everything from the beginning each time. It was really inefficient.
+
+## I studied RAG, but it was too much for one person
+
+To solve this problem I studied [RAG (Retrieval-Augmented Generation)](https://arxiv.org/abs/2005.11401).
+
+An LLM is a large language model, the kind of AI behind chatbots like Claude. RAG [cuts documents into small chunks and turns each chunk into a vector](https://arxiv.org/html/2005.11401#S3), a list of numbers that stands for its meaning. When a question comes in, it searches for the chunks that are most similar and gives them to the LLM as context. You can think of it as a search engine combined with an LLM.
+
+But to use RAG in my situation I would need:
+
+1. An embedding pipeline. Embedding is the step that turns text into vectors. This means setting up [pgvector](https://github.com/pgvector/pgvector), a PostgreSQL add-on that stores and searches vectors, and choosing an embedding model
+2. A strategy for cutting documents into chunks
+3. A search API, a program that finds the matching chunks
+4. A connection to the LLM
+
+All of that, alone, while also job hunting? Honestly, it was not realistic.
+
+And there was a more fundamental problem. Basic RAG is a system that finds and weaves things together anew every time you ask. It is not a system that keeps what it has woven.
+
+RAG is weak at a question like "How should the points I stress in my interview at company A differ from my interview strategy for company B?" It does pull chunks from different documents and combine them on the spot. But that result is not kept, so the next time you ask, it has to find and combine everything from the start.
+
+## What I found in Karpathy's post
+
+The core idea of the Karpathy post I read today:
+
+> "The knowledge is compiled once and then *kept current*, not re-derived on every query."
+
+This sentence is in [the original](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f). In my own words: don't use the LLM only as a "search tool" that looks things up every time you ask. Use it as a "compiler" that organizes your material into a wiki. A compiler is a program that turns code a person wrote into a finished program a computer can run.
+
+RAG digs through the stored vectors every time it searches. An LLM Wiki writes or updates wiki pages every time you feed it a new source. It is like a compiler that takes in source code and builds a program that gets more and more complete.
+
+Here is how they compare:
+
+| | RAG | LLM Wiki |
+|---|---|---|
+| Core action | Chunk search | Wiki compilation |
+| Answering a question | Finds and combines chunks each time you ask | Reads pages synthesized in advance, then answers |
+| Shape of the knowledge | Scattered vectors | A connected graph |
+| Maintenance | Re-indexing the vectors | Updating wiki pages |
+| Cost to set up | Vector DB + pipeline | Obsidian + Claude Code |
+
+(Added later: after using it for two weeks I compared the two again in [part 5](/blog/karpathy-wiki-series-05-cross-reference-cascade).)
+
+## Why it fits a solo developer especially well
+
+There are three reasons.
+
+First, you can start without infrastructure. You don't need a vector DB. You need three things: Obsidian, Claude Code (an AI coding tool that can read and write files on your computer), and GitHub (a service that stores files along with their history of changes). With those you can start today. I only started today myself.
+
+Second, knowledge piles up as it is synthesized. RAG stores documents, while an LLM Wiki interprets those documents and turns them into a form you can reuse. If I ingest a hiring process, a pattern like "document screening → presentation interview → executive interview → offer terms" becomes a wiki page, and it gets reused later when I prepare for an interview at another company.
+
+Third, it solves the Claude context problem. I said Claude can't remember earlier conversations, right? But if you have it read the wiki, it has context. If I ask "What are the strengths of my career?", it reads the wiki and answers. The waste of explaining from scratch in every session goes away.
+
+## What I started today
+
+While writing this post I created a vault called Gotechy-Wiki in Obsidian. A vault is what Obsidian calls a folder of notes.
+
+I set it up in three layers:
+
+```
+raw/     ← original sources, kept unchanged
+wiki/    ← knowledge graph compiled by the AI
+Output/  ← cover letters, blog posts, presentations
+```
+
+I also drafted CLAUDE.md for the first time today. It is [a file where you write down the rules](https://code.claude.com/docs/en/memory#claude-md-files) that tell Claude "how to work in this vault." I'll cover the details in [part 2](/blog/karpathy-wiki-series-02-3-layer-architecture).
+
+Honestly, there are almost no wiki pages yet. I only just started today. But this feels like the right direction, so I wrote this first, before the excitement fades.
+
+## Coming next
+
+I'll post part 2 before this weekend. It goes deep into the three-layer architecture: why raw/wiki/Output have to be separated, why it falls apart if you keep everything in one folder, and where I stumbled over the file naming policy.
+
+I am still testing this, but so far it feels right. Let's go.
+
+---
+
+#Gotechy #LLMWiki #Karpathy #RAG #Obsidian #ClaudeCode #KnowledgeManagement #BuildTechLiveEasy

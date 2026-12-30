@@ -1,0 +1,62 @@
+---
+title: "Day 1 recap: setting up shadcn/ui and the site layout"
+slug: claude-day1-recap
+description: "A short summary of Day 1, when I set up the basic project structure with Claude Code: shadcn/ui, the ESLint migration, and the shared layout."
+tldr:
+  - "On Day 1 I installed shadcn/ui, a set of ready-made screen parts. I also made three shared parts, called components: the header, the footer, and a frame that sets the content width."
+  - "The options of the shadcn command had changed, so it took several tries. Next.js 16 also dropped the code-checking command next lint, so I set that up again."
+  - "When you move up a major version, read the official migration guide first. And ask Claude to explain its plan first."
+coverAlt: "An example of a dark dashboard screen built from shadcn/ui parts"
+coverSource:
+  name: "shadcn/ui repository"
+  license: "MIT License"
+tags: ["Claude Code", "shadcn/ui", "devlog"]
+translated: 2026-12-30
+source:
+  updated: 2026-03-10
+  hash: "685f22bc405f"
+draft: false
+---
+
+## What I did on Day 1
+
+This is the short version of Day 1 of a project I set up with Claude Code, an AI coding tool that writes code when you ask it in plain sentences.
+
+The goal for the day was to get four tools working together as the base of the project:
+
+- Next.js, a framework for building websites
+- Cloudflare, a cloud service used to publish and deliver websites
+- Tailwind, a tool for styling pages
+- shadcn/ui, a set of ready-made screen parts such as buttons and menus
+
+### Initializing shadcn/ui
+
+To initialize shadcn/ui I used this command:
+
+```bash
+pnpm dlx shadcn@latest init -y -f --css-variables -b radix -p nova
+```
+
+[The options you add after the command had changed](https://ui.shadcn.com/docs/changelog/2026-03-cli-v4), so it took several tries.
+In the end the setup went through with [`radix` for the `-b` option and the `nova` preset for `-p`](https://ui.shadcn.com/docs/cli#init).
+
+### The ESLint issue
+
+ESLint is a tool that checks code for mistakes. Next.js had its own command for running it, `next lint`, and [Next.js 16 removed that command](https://nextjs.org/docs/app/guides/upgrading/version-16#next-lint-command).
+So I used the [official codemod](https://nextjs.org/docs/app/guides/upgrading/codemods#next-lint-to-eslint-cli), a script that rewrites code for you, to switch to running ESLint directly with `eslint .`.
+The error messages and the commands I ran are in the [Day 0 & Day 1 record](/blog/building-with-claude-day0-day1).
+
+### Shared layout
+
+I made three components. A component is a reusable part of a page, and every page shares these three:
+
+1. `SiteHeader`: the logo and the navigation menu
+2. `SiteFooter`: the copyright line and links
+3. `PageContainer`: an outer frame that sets the maximum width of the content
+
+### What I learned
+
+- When a tool moves up a major version, as Next.js did here, read its official migration guide first. That is the fastest way through
+- Ask Claude to explain its plan first. If the plan is heading the wrong way, you can change it before any code is written
+
+For the opposite case, a day that ran long because I corrected the course too late, see [Four hours to swap one logo](/blog/logo-debugging-rabbit-hole).

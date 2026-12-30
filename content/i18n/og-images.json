@@ -1,0 +1,10 @@
+{
+  "en/claude-day1-recap": "Day 1 recap: setting up shadcn/ui and the site layout | 2026-03-10 | devlog | shadcn/ui repository | a51f4eed41e5 | 38979ab2",
+  "en/gotechy": "New tech\nin plain words,\ntried by hand | Tech blog from Korea | generated | 1d69b9f35871 | generated | a44d88bbca8d | generated | 7afd2cc5def5 | 38979ab2",
+  "en/karpathy-wiki-series-01-rag-vs-wiki": "Why an LLM Wiki fits a solo developer better than RAG (Karpathy LLM Wiki, part 1) | 2026-04-21 | knowledge-management | generated | 4d085ade8b34 | 38979ab2",
+  "en/logo-debugging-rabbit-hole": "Four hours to swap one logo: 5 wrong turns in AI pair programming | 2026-05-20 | devlog | generated | 1df3a9b3dfd4 | 38979ab2",
+  "ja/claude-day1-recap": "Day 1の振り返り: shadcn/uiの初期化とレイアウト作り | 2026-03-10 | devlog | shadcn/uiリポジトリ | a51f4eed41e5 | dfe208ad",
+  "ja/gotechy": "新しい技術を\nやさしく解説し\n実際に触って\n確かめるブログ | 韓国発の技術ブログ | generated | 1d69b9f35871 | generated | a44d88bbca8d | generated | 7afd2cc5def5 | dfe208ad",
+  "ja/karpathy-wiki-series-01-rag-vs-wiki": "なぜ個人開発者にはRAGよりLLM Wikiが合うのか（Karpathy LLM Wiki 第1回） | 2026-04-21 | knowledge-management | generated | 4d085ade8b34 | dfe208ad",
+  "ja/logo-debugging-rabbit-hole": "ロゴ1枚の差し替えに4時間。AIペアプログラミングで遠回りした5つのパターン | 2026-05-20 | devlog | generated | 1df3a9b3dfd4 | dfe208ad"
+}

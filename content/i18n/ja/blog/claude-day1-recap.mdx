@@ -1,0 +1,62 @@
+---
+title: "Day 1の振り返り: shadcn/uiの初期化とレイアウト作り"
+slug: claude-day1-recap
+description: "Claude Codeでプロジェクトの基本構造を整えたDay 1の流れをまとめました。shadcn/ui、ESLintの移行、共通レイアウトについてです。"
+tldr:
+  - "Day 1には、画面部品のセットであるshadcn/uiを入れました。あわせて、ヘッダー、フッター、本文の幅を決める枠という3つの共通部品（コンポーネント）を作りました。"
+  - "shadcnコマンドのオプションが変わっていて何度か試しました。Next.js 16ではコード検査コマンドのnext lintがなくなったので、設定し直しました。"
+  - "メジャーバージョンを上げるときは、まず公式の移行ガイドを見てください。Claudeには先に計画を説明させてください。"
+coverAlt: "shadcn/uiの部品で作った暗い色のダッシュボードの例"
+coverSource:
+  name: "shadcn/uiリポジトリ"
+  license: "MITライセンス"
+tags: ["Claude Code", "shadcn/ui", "devlog"]
+translated: 2026-12-30
+source:
+  updated: 2026-03-10
+  hash: "685f22bc405f"
+draft: false
+---
+
+## Day 1にやったこと
+
+これは、AIコーディングツールのClaude Codeと一緒にプロジェクトの土台を作った、Day 1の短いまとめです。Claude Codeは、文章で頼むとコードを書いてくれるツールです。
+
+この日の目標は、次の4つを組み合わせてプロジェクトの基本構成を作ることでした。
+
+- Next.js: Webサイトを作るためのフレームワーク
+- Cloudflare: Webサイトの公開や配信に使うクラウドサービス
+- Tailwind: ページの見た目を整えるツール
+- shadcn/ui: ボタンやメニューなど、画面の部品をまとめたセット
+
+### shadcn/uiの初期化
+
+shadcn/uiの初期化には、次のコマンドを使いました。
+
+```bash
+pnpm dlx shadcn@latest init -y -f --css-variables -b radix -p nova
+```
+
+[コマンドのうしろに付けるオプションが変わっていた](https://ui.shadcn.com/docs/changelog/2026-03-cli-v4)ため、何度かやり直しました。
+最終的に、[`-b` に `radix`、`-p` に `nova` プリセットを指定する組み合わせ](https://ui.shadcn.com/docs/cli#init)でうまくいきました。
+
+### ESLintの問題
+
+ESLintは、コードの間違いを調べるツールです。Next.jsにはESLintを動かすための `next lint` というコマンドがありましたが、Next.js 16でこのコマンドが[削除](https://nextjs.org/docs/app/guides/upgrading/version-16#next-lint-command)されました。
+そこで、コードを自動で書き換える[公式のcodemod](https://nextjs.org/docs/app/guides/upgrading/codemods#next-lint-to-eslint-cli)を使い、ESLintを直接動かす `eslint .` に切り替えました。
+エラーメッセージと実行したコマンドは[Day 0 & Day 1の記録](/blog/building-with-claude-day0-day1)に残してあります。
+
+### 共通レイアウト
+
+どのページでも共通で使う部品（コンポーネント）を3つ作りました。
+
+1. `SiteHeader`: ロゴとナビゲーションメニュー
+2. `SiteFooter`: 著作権表示とリンク
+3. `PageContainer`: 本文の最大幅を決める外枠
+
+### 学んだこと
+
+- メジャーバージョンを上げるときは、公式の移行ガイドを先に確認するのがいちばん早いです
+- Claudeに先に計画を説明させると、方向が間違っていたときにコードを書く前に直せます
+
+反対に、方向を正すのが遅れて長引いた日の記録は[ロゴ1枚の差し替えに4時間](/blog/logo-debugging-rabbit-hole)にあります。
