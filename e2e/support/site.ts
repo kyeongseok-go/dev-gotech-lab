@@ -128,8 +128,29 @@ export const cardRoutes = cards.map((c) => `/card-news/${c.id}`);
 /** AI 도구 지도와, 자료가 있는 분야마다 한 페이지 */
 export const aiMapRoutes = ["/ai-map", ...loadMap().fields.map((f) => `/ai-map/${f.id}`)];
 
+/** 영어·일본어 번역본. 원문이 공개된 것만 화면에 나온다 */
+export interface TranslatedDoc {
+  title: string;
+  slug: string;
+  description?: string;
+  tldr?: string[];
+  tags: string[];
+  translated: string;
+  source: { updated: string; hash: string };
+  draft: boolean;
+  body: string;
+  links: string[];
+}
+export const LOCALES = ["en", "ja"] as const;
+export type Locale = (typeof LOCALES)[number];
+const published = new Set(blogs.map((b) => b.slug));
+const translatedOf = (file: string) => readJson<TranslatedDoc[]>(file).filter((d) => !d.draft && published.has(d.slug));
+export const translations: Record<Locale, TranslatedDoc[]> = { en: translatedOf(".velite/blogsEn.json"), ja: translatedOf(".velite/blogsJa.json") };
+/** 언어판의 홈, 글 목록, 글 상세 */
+export const localeRoutes = LOCALES.flatMap((lang) => [`/${lang}`, `/${lang}/blog`, ...translations[lang].map((d) => `/${lang}/blog/${d.slug}`)]);
+
 /** 공개된 모든 페이지 */
-export const ALL_ROUTES: string[] = [...STATIC_ROUTES, ...aiMapRoutes, ...blogRoutes, ...projectRoutes, ...showcaseRoutes, ...noteRoutes, ...cardRoutes];
+export const ALL_ROUTES: string[] = [...STATIC_ROUTES, ...aiMapRoutes, ...blogRoutes, ...projectRoutes, ...showcaseRoutes, ...noteRoutes, ...cardRoutes, ...localeRoutes];
 
 /** 컴파일된 MDX 본문에 코드 블록(rehype-pretty-code)이 있는지 */
 export function hasCodeBlock(doc: { body: string }): boolean {

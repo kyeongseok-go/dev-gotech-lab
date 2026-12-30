@@ -34,9 +34,9 @@ const ALLOWLIST: Record<string, AllowEntry> = JSON.parse(
 ).dynamic;
 
 /** 메타 라우트(사이트맵·RSS·robots·카드 인덱스)도 요청마다 렌더되면 안 된다 */
-const META_ROUTES = ["/rss.xml", "/sitemap.xml", "/robots.txt", "/card-news/index.json"];
+const META_ROUTES = ["/rss.xml", "/en/rss.xml", "/ja/rss.xml", "/sitemap.xml", "/robots.txt", "/card-news/index.json"];
 /** 동적 세그먼트에 없는 값 — 런타임 렌더 없이 404 여야 한다(카드 번호 비정규 표기 포함) */
-const MISSING_ROUTES = ["/card-news/0185", "/card-news/185.0", "/card-news/abc", "/card-news/99999", "/blog/no-such-post", "/projects/no-such", "/showcase/no-such"];
+const MISSING_ROUTES = ["/card-news/0185", "/card-news/185.0", "/card-news/abc", "/card-news/99999", "/blog/no-such-post", "/projects/no-such", "/showcase/no-such", "/en/blog/no-such-post", "/ja/blog/no-such-post", "/fr"];
 /** 실제 브라우저로 열어 프리페치까지 포함한 요청을 보는 페이지 (장애 때 프리페치 팬아웃이 컸던 곳) */
 const BROWSE_PAGES = ["/", "/card-news", "/blog", "/card-news/186"];
 /** 시간 측정: 콜드 제외 워밍업 횟수와 표본 수 */
@@ -86,8 +86,8 @@ test.describe.configure({ mode: "serial" });
 
 /** 경로 묶음 */
 const GROUPS: Record<string, string[]> = {
-  "정적·메타": [...ALL_ROUTES.filter((r) => !/^\/(blog|card-news|projects|showcase)\/./.test(r)), ...META_ROUTES],
-  "블로그·프로젝트·쇼케이스 상세": ALL_ROUTES.filter((r) => /^\/(blog|projects|showcase)\/./.test(r)),
+  "정적·메타": [...ALL_ROUTES.filter((r) => !/^\/(?:(?:en|ja)\/)?(blog|card-news|projects|showcase)\/./.test(r)), ...META_ROUTES],
+  "블로그·프로젝트·쇼케이스 상세": ALL_ROUTES.filter((r) => /^\/(?:(?:en|ja)\/)?(blog|projects|showcase)\/./.test(r)),
   "카드뉴스 상세": ALL_ROUTES.filter((r) => r.startsWith("/card-news/")),
 };
 
