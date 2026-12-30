@@ -15,7 +15,7 @@ interface LangSwitchProps {
 export function LangSwitch({ targets, label }: LangSwitchProps) {
   if (targets.length < 2) return null;
   return (
-    <ul aria-label={label} className="lang-switch flex items-center font-code text-[11px] tracking-[0.06em]">
+    <ul aria-label={label} className="lang-switch flex shrink-0 items-center whitespace-nowrap font-code text-[11px] tracking-[0.06em]">
       {targets.map(({ lang, href, current }) => {
         const { short, name } = LANG_NAMES[lang];
         const text = (

@@ -8,7 +8,7 @@ import { LabHead } from "@/components/section/lab-head";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
 import { formatDateDot, padNumber } from "@/lib/format";
 import { DEFAULT_LANG, I18N_PUBLIC, isLocale, languageAlternates, localizePath } from "@/lib/i18n/config";
-import { getTranslatedPosts, langsWithPosts } from "@/lib/i18n/posts";
+import { getTranslatedPosts, langsWithPosts, postNumber } from "@/lib/i18n/posts";
 import { SITE_TEXT } from "@/lib/i18n/site";
 import { UI } from "@/lib/i18n/ui";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -67,12 +67,12 @@ export default async function LocaleHome({ params }: Props) {
       <section aria-labelledby="posts-title" className="mt-20 md:mt-28">
         <LabHead index="01" id="posts-title" title={text.postsTitle} meta={`N = ${padNumber(posts.length)}`} className="mb-0 md:mb-0" />
         <div className="border-b border-hairline">
-          {posts.map((post, i) => (
+          {posts.map((post) => (
             <PostRow
               key={post.slug}
               post={post}
               href={localizePath(`/blog/${post.slug}`, lang)}
-              number={posts.length - i}
+              number={postNumber(post.slug)}
               dateLabel={formatDateDot(post.date)}
               readingMinutes={post.readingMinutes}
               headingLevel="h3"

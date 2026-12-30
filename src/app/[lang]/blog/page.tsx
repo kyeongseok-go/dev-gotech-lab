@@ -5,7 +5,7 @@ import { ListRow } from "@/components/blog/list-row";
 import { PageHeading } from "@/components/section/page-heading";
 import { formatDateDot } from "@/lib/format";
 import { DEFAULT_LANG, I18N_PUBLIC, isLocale, languageAlternates, localizePath } from "@/lib/i18n/config";
-import { getTranslatedPosts, langsWithPosts } from "@/lib/i18n/posts";
+import { getTranslatedPosts, langsWithPosts, postNumber } from "@/lib/i18n/posts";
 import { UI } from "@/lib/i18n/ui";
 import { pageMetadata } from "@/lib/page-metadata";
 
@@ -41,12 +41,12 @@ export default async function LocaleBlogPage({ params }: Props) {
         lead={text.lead}
       />
       <div className="border-b border-hairline">
-        {posts.map((post, i) => (
+        {posts.map((post) => (
           <ListRow
             key={post.slug}
             post={post}
             href={localizePath(`/blog/${post.slug}`, lang)}
-            number={posts.length - i}
+            number={postNumber(post.slug)}
             dateLabel={formatDateDot(post.date)}
             readingMinutes={post.readingMinutes}
           />

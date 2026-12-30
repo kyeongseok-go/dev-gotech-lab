@@ -26,6 +26,12 @@ const NAV_LINKS = [
 const LOCALIZED = new Set(["/", "/blog"]);
 const NO_TRANSLATIONS: Record<Locale, string[]> = { en: [], ja: [] };
 
+/** 메뉴를 펼치는 폭. Tailwind 가 읽을 수 있게 클래스를 통째로 적는다 */
+const WIDE = {
+  lg: { menu: "hidden lg:flex", toggle: "lg:hidden" },
+  xl: { menu: "hidden xl:flex", toggle: "xl:hidden" },
+} as const;
+
 interface SiteHeaderProps {
   /** 언어마다 번역된 글의 slug. 글 상세에서 갈 수 있는 언어를 고르는 데 쓴다 */
   translations?: Record<Locale, string[]>;
@@ -67,6 +73,10 @@ export function SiteHeader({ translations = NO_TRANSLATIONS }: SiteHeaderProps) 
   const isActive = (href: string) => (href === "/" ? basePath === "/" : basePath.startsWith(href));
   // 공개 전에는 한국어 화면에 언어 단추를 내지 않는다. 영어·일본어 화면에서는 한국어로 돌아갈 길이 늘 있어야 한다
   const targets = I18N_PUBLIC || !isKorean ? switchTargets(pathname, translations) : [];
+  // 영어·일본어 메뉴는 이름이 길고 KO 표시가 붙어, 넓은 화면(xl)부터 펼치고 번호를 뺀다
+  const wide = isKorean ? WIDE.lg : WIDE.xl;
+  // 한국어 화면에 언어 단추가 들어오면 1024px 에서 메뉴가 넘친다. 단추가 있을 때만 그 폭에서 항목 사이를 좁힌다
+  const itemPad = !isKorean ? "px-1.5 2xl:px-2.5" : targets.length > 1 ? "px-1.5 xl:px-2.5" : "px-2.5";
 
   return (
     <>
@@ -90,7 +100,7 @@ export function SiteHeader({ translations = NO_TRANSLATIONS }: SiteHeaderProps) 
             <BrandLogo size="sm" priority />
           </Link>
 
-          <ul className="hidden lg:flex items-center gap-1 xl:gap-2">
+          <ul className={`${wide.menu} items-center gap-1 xl:gap-2`}>
             {links.map(({ key, href, label, korean }, i) => {
               const active = isActive(key);
               return (
@@ -99,17 +109,19 @@ export function SiteHeader({ translations = NO_TRANSLATIONS }: SiteHeaderProps) 
                     href={href}
                     hrefLang={korean ? DEFAULT_LANG : undefined}
                     aria-current={active ? "page" : undefined}
-                    className={`group inline-flex items-baseline gap-1.5 px-2.5 py-2 text-[15px] font-medium whitespace-nowrap transition-colors ${
+                    className={`group inline-flex items-baseline gap-1.5 ${itemPad} py-2 text-[15px] font-medium whitespace-nowrap transition-colors ${
                       active ? "text-on-surface" : "text-on-surface-muted hover:text-on-surface"
                     }`}
                   >
-                    <span
-                      className={`font-code text-[10px] tabular ${
-                        active ? "text-do-primary" : "text-on-surface-faint group-hover:text-on-surface-muted"
-                      }`}
-                    >
-                      {String(i).padStart(2, "0")}
-                    </span>
+                    {isKorean && (
+                      <span
+                        className={`font-code text-[10px] tabular ${
+                          active ? "text-do-primary" : "text-on-surface-faint group-hover:text-on-surface-muted"
+                        }`}
+                      >
+                        {String(i).padStart(2, "0")}
+                      </span>
+                    )}
                     <span className={active ? "marker" : ""}>{label}</span>
                     {korean && <KoreanMark label={text.koreanOnly} />}
                   </Link>
@@ -123,7 +135,7 @@ export function SiteHeader({ translations = NO_TRANSLATIONS }: SiteHeaderProps) 
             <ThemeToggle labels={text.theme} />
             <button
               type="button"
-              className="inline-flex size-10 items-center justify-center text-on-surface lg:hidden"
+              className={`inline-flex size-10 items-center justify-center text-on-surface ${wide.toggle}`}
               onClick={() => setMobileOpen((open) => !open)}
               aria-label={mobileOpen ? text.menuClose : text.menuOpen}
               aria-expanded={mobileOpen}
@@ -135,7 +147,7 @@ export function SiteHeader({ translations = NO_TRANSLATIONS }: SiteHeaderProps) 
         </nav>
 
         {mobileOpen && (
-          <div id="mobile-nav" className="lg:hidden border-t border-hairline bg-page px-[var(--gutter)] pb-6">
+          <div id="mobile-nav" className={`${wide.toggle} border-t border-hairline bg-page px-[var(--gutter)] pb-6`}>
             <ul>
               {links.map(({ key, href, label, korean }, i) => {
                 const active = isActive(key);

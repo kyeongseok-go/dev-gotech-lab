@@ -11,10 +11,10 @@ import { Toc } from "@/components/mdx/toc";
 import { DocHeader } from "@/components/section/doc-header";
 import { JsonLd } from "@/components/seo/json-ld";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
-import { extractToc, getPublishedBlogs } from "@/lib/content";
+import { extractToc } from "@/lib/content";
 import { formatDateDot, padNumber } from "@/lib/format";
 import { DEFAULT_LANG, I18N_PUBLIC, LOCALES, isLocale, languageAlternates, localizePath, type Locale } from "@/lib/i18n/config";
-import { MDX_COLLECTION, getTranslatedPost, getTranslatedPosts, langsOfPost, type TranslatedPost } from "@/lib/i18n/posts";
+import { MDX_COLLECTION, getTranslatedPost, getTranslatedPosts, langsOfPost, postNumber, type TranslatedPost } from "@/lib/i18n/posts";
 import { AUTHOR_NAME, UI, type UiText } from "@/lib/i18n/ui";
 import { pageMetadata } from "@/lib/page-metadata";
 import avatar from "../../../../../public/images/avatar.webp";
@@ -155,8 +155,7 @@ export default async function LocalePostPage({ params }: Props) {
 
   const text = UI[post.lang].post;
   // 기록 번호는 한국어 글의 번호를 그대로 쓴다. 언어마다 번호가 다르면 같은 글을 가리키기 어렵다
-  const all = getPublishedBlogs();
-  const number = all.length - all.findIndex((p) => p.slug === slug);
+  const number = postNumber(slug);
   const toc = extractToc(post.body, post.lang);
   const translated = new Set(getTranslatedPosts(post.lang).map((p) => p.slug));
   const listHref = localizePath("/blog", post.lang);

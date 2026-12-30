@@ -376,3 +376,18 @@ test("영어·일본어 화면은 320px 에서도 옆으로 넘치지 않는다"
     expect.soft(overflow, route).toBeLessThanOrEqual(0);
   }
 });
+
+test("머리 메뉴는 언어 단추가 들어와도 1024px 부터 한 줄에 들어가고, 단추가 접히지 않는다", async ({ page }) => {
+  const slug = translations.en[0].slug;
+  for (const width of [1024, 1280, 1366, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const route of ["/", `/blog/${slug}`, "/en", "/ja", `/ja/blog/${slug}`]) {
+      await page.goto(route);
+      const nav = page.locator("header nav").first();
+      const overflow = await nav.evaluate((el) => el.scrollWidth - el.clientWidth);
+      expect.soft(overflow, `${route} @${width} 메뉴 넘침`).toBeLessThanOrEqual(0);
+      const switcher = page.locator("header ul.lang-switch");
+      if ((await switcher.count()) > 0) expect.soft((await switcher.boundingBox())!.height, `${route} @${width} 언어 단추 높이`).toBeLessThanOrEqual(40);
+    }
+  }
+});

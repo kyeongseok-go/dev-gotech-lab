@@ -91,3 +91,9 @@ export function langsWithPosts(): Lang[] {
 
 /** 컴파일된 MDX 를 찾는 컬렉션 이름 (src/generated/mdx/registry.ts) */
 export const MDX_COLLECTION: Record<Locale, string> = { en: "blogsEn", ja: "blogsJa" };
+
+/** 글의 기록 번호. 어느 언어판에서나 한국어 글의 번호를 쓴다(언어마다 다르면 같은 글을 가리키기 어렵다) */
+export function postNumber(slug: string): number {
+  const all = blogs.filter((post) => !post.draft).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  return all.length - all.findIndex((post) => post.slug === slug);
+}
