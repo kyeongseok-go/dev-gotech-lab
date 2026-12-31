@@ -190,17 +190,21 @@ test.describe("고텍이와 친구들", () => {
     diag.assertClean();
   });
 
-  for (const width of [390, 1440]) {
+  for (const width of [320, 390, 1041, 1440]) {
     test(`${width}px 에서 캐릭터를 모두 누를 수 있고 이름표가 서로 겹치지 않는다`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await gotoReady(page, "/");
       await page.locator("#cast-title").scrollIntoViewIfNeeded();
-      const boxes: { x: number; y: number; width: number; height: number }[] = [];
       for (const { id } of CAST) {
         await page.locator(`label[for="cast-${id}"] .cast-name`).click();
         await expect(page.locator(`#cast-${id}`)).toBeChecked();
-        boxes.push((await page.locator(`label[for="cast-${id}"] .cast-name`).boundingBox())!);
       }
+      // 누르는 동안 화면이 스크롤되므로 자리는 다 누른 뒤 한 번에 잰다
+      const boxes = await page.locator(".cast-name").evaluateAll((names) => names.map((el) => {
+        const { x, y, width: w, height } = el.getBoundingClientRect();
+        return { x, y, width: w, height };
+      }));
+      expect(boxes).toHaveLength(CAST.length);
       boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => {
         const isApart = a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
         expect(isApart, "이름표가 겹친다").toBe(true);

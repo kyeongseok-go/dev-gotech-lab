@@ -65,6 +65,13 @@ export const CAST: readonly CastMember[] = [
     target: { post: "pickle-muse-bird-compare" },
     image: { width: 358, height: 560, alt: "보랏빛 머리에 흰 재킷을 입고 손을 들어 이야기하는 아이" },
   },
+  {
+    // 그림은 몸과 머리 두 장이다(cast-section.tsx 의 MintPicture)
+    id: "mint", name: "민트", role: "호기심 많은 사고뭉치 AI",
+    line: "궁금하면 일단 눌러 봐요. AI가 벌인 엉뚱한 일과 소동을 이야기할 때 나와요.",
+    target: { post: "ai-basics-06-check-answers" },
+    image: { width: 477, height: 745, alt: "하얀 몸에 검은 화면 얼굴과 민트색 눈을 가진 로봇 민트" },
+  },
 ];
 
 export interface CastView extends Omit<CastMember, "target"> {
