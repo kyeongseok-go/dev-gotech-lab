@@ -24,6 +24,7 @@ import { AlphaStage, PngChecker } from "./png-labs";
 import { PhoneRoutes, PreflightCheck } from "./phone-dive-labs";
 import { ProductLineup } from "./product-lineup";
 import { ContractLab, CoverageLab } from "./rattle-labs";
+import { QuickWriteKeys } from "./quick-write-keys";
 import { RageSifter } from "./rage-sifter";
 import { ReviewGates } from "./review-labs";
 import { SeesLab } from "./sees-lab";
@@ -159,6 +160,7 @@ const defaultComponents = {
   ApprovalLab,
   PhoneRoutes,
   PreflightCheck,
+  QuickWriteKeys,
   RageSifter,
   PickleStage,
   SeesLab,
