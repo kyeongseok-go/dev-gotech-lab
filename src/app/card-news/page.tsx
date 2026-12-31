@@ -16,6 +16,22 @@ export const metadata: Metadata = pageMetadata({
 export const CARD_NEWS_DATA: CardNewsItem[] = [
 /* TECH-NEWS-PIPELINE-DATA:START */
   {
+    id: 264,
+    slug: "anthropic-claude-desktop-privacy-class-action-complaint",
+    title: "Claude Desktop 개인정보 집단소송 제기",
+    summary: "Hall Attorneys가 Claude Desktop의 개인정보 문제를 다룬 집단소송 제기를 발표했다. 사건명은 Boswell 대 Anthropic, PBC이고 소장은 56쪽 분량이다. 소장은 주장만 담았고 법원의 판단이나 집단 인증은 아직 없다.",
+    content: "",
+    category: "news",
+    image_url: "/card-news/anthropic-claude-desktop-privacy-class-action-complaint.png",
+    external_link: "https://www.hallattorneys.com/dockets/anthropic",
+    tags: ["Anthropic", "개인정보", "집단소송"],
+    created_at: "2026-12-31",
+    span: "",
+    original_title: "Anthropic Claude Desktop Privacy Class Action Complaint",
+    key_numbers: [{"value": "56 pages", "label": "소장 분량"}],
+    cover: {"kind": "code", "alt": "Claude 이름, 소장 분량: 56 pages, Claude Desktop 개인정보 집단소송 제기", "head": ["Claude Desktop", "개인정보 집단소송 제기"]},
+  },
+  {
     id: 263,
     slug: "the-latest-ai-news-we-announced-in-december-2026",
     title: "Gemini Helium·Titanium 공개",
