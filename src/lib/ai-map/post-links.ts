@@ -27,6 +27,7 @@ export const POST_LINKS: PostLinks = {
   skills: [
     { slug: "agent-skill-safety-checklist", tools: ["skills-sh", "vercel-agent-skills"], why: "인기 순위에 악성 스킬이 올랐던 일과, 내가 깐 스킬의 출처를 확인하는 명령, 깔기 전에 볼 순서를 정리했어요." },
     { slug: "do-agent-skills-help-explained", why: "공개 스킬 98개 가운데 92개는 뚜렷한 차이가 없었어요. 내 스킬이 열리는지, 도움이 되는지 확인하는 방법도 있어요." },
+    { slug: "trending-agent-skills-hands-on", why: "별이 많은 스킬 셋을 빈 폴더에 깔아 같은 주문을 스킬 없이, 스킬과 함께 돌렸어요. 달라진 화면과 두 배쯤 든 비용, 따라 하는 명령이 있어요." },
     { slug: "karpathy-wiki-series-04-slash-commands", why: "SKILL.md 파일로 /ingest, /query, /lint를 직접 만든 과정이에요." },
     { slug: "my-ai-dev-environment", tools: ["ecc"], why: "ECC에 무엇이 들어 있는지, 그중 자주 쓰는 에이전트와 훅은 무엇인지 볼 수 있어요." },
   ],

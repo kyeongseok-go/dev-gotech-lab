@@ -16,6 +16,24 @@ export const metadata: Metadata = pageMetadata({
 export const CARD_NEWS_DATA: CardNewsItem[] = [
 /* TECH-NEWS-PIPELINE-DATA:START */
   {
+    id: 263,
+    slug: "the-latest-ai-news-we-announced-in-december-2026",
+    title: "Gemini Helium·Titanium 공개",
+    summary: "Google이 12월에 Gemini Helium을 내놓고 여러 제품으로 배포했다. 보안 모델 Gemini Titanium은 승인된 파트너에게 Fairwind Beacon 등급으로 제공된다. Nano Banana 3는 장면의 나머지를 건드리지 않고 개별 객체만 편집한다.",
+    content: "",
+    category: "ai",
+    image_url: "/card-news/the-latest-ai-news-we-announced-in-december-2026.png",
+    external_link: "https://blog.google/innovation-and-ai/technology/ai/google-ai-updates-december-2026/",
+    tags: ["Gemini Helium", "Gemini Titanium", "Nano Banana 3"],
+    created_at: "2026-12-30",
+    span: "",
+    original_title: "The latest AI news we announced in December 2026",
+    points: ["Helium은 Gemini Hydrogen을 바탕으로 한 모델이다. Google은 Hydrogen과 같은 최고 지능 점수를 내면서 출력 토큰은 40% 넘게 적게 쓴다고 밝혔다.", "Google 내부 시험에서 Helium은 실시간 코딩의 추정 비용을 20~30% 줄였다고 한다.", "Helium은 Gemini API, AI Studio 등으로 배포 중이다. Gemini 앱은 Auto로 모두에게, Search의 AI Mode는 AI Pro·Ultra 구독자에게 제공된다.", "Nano Banana 3는 시각물을 편집 가능한 레이어로 나누고 투명 배경을 만들 수 있으며, 업스케일은 최대 8K까지 지원한다."],
+    why: "Helium의 비용·토큰 절감 수치는 Google 자체 시험 기준이라, 쓰던 모델과 내 워크로드로 직접 비교해 볼 만하다.",
+    key_numbers: [{"value": "40%", "label": "Hydrogen 대비 출력 토큰 절감"}, {"value": "20% to 30%", "label": "Helium 코딩 비용 절감 추정"}, {"value": "5x", "label": "경쟁 모델 대비 취약점 발견 배수"}],
+    cover: {"kind": "code", "alt": "Gemini 로고, 경쟁 모델 대비 취약점 발견 배수: 5x, Gemini Helium·Titanium 공개", "head": ["Gemini Helium 출시", "보안·이미지 모델도 공개"], "logo": {"name": "Gemini", "owner": "Google", "credit": "Source: Google"}},
+  },
+  {
     id: 262,
     slug: "fraude-anthropic-wall-of-shame",
     title: "Fraude, Anthropic 비판 페이지 공개",
