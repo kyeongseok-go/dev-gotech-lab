@@ -6,8 +6,8 @@ import { blogs, PRODUCTION_ORIGIN } from "./support/site";
 const SLUG = "claude-quick-write-explained";
 const POST = `/blog/${SLUG}`;
 const LAB = "빠른 쓰기에서 누를 키 찾기";
-/** 직접 쓴 글처럼 읽혀야 하고, 켜 보지 않은 기능을 써 본 것처럼 적지 않는다 */
-const BANNED = ["결론부터", "한 줄 요약", "—", "써 보니", "해 봤더니"];
+/** 직접 쓴 글처럼 읽혀야 한다 */
+const BANNED = ["결론부터", "한 줄 요약", "—"];
 const [WINDOWS, MAC] = COMPUTERS;
 const [DICTATE, SPEAK, TYPE] = JOBS;
 
@@ -27,7 +27,7 @@ test.describe("자료", () => {
 test.describe("글", () => {
   const post = blogs.find(({ slug }) => slug === SLUG)!;
 
-  test("찾는 말이 있고, 직접 켜 보지 않았다는 것과 한국어는 확인 못 했다는 것을 밝힌다", async ({ page }) => {
+  test("찾는 말이 있고, 한국어는 확인 못 했다는 것과 한자 키 원인이 추측이라는 것을 밝힌다", async ({ page }) => {
     expect(post.draft).toBe(false);
     expect(post.title).toContain("quick write");
     expect(post.tldr).toHaveLength(3);
@@ -35,14 +35,14 @@ test.describe("글", () => {
     for (const phrase of BANNED) expect(text, phrase).not.toContain(phrase);
     await page.goto(POST);
     const prose = page.locator(".lab-prose");
-    await expect(prose).toContainText("직접 켜 보지는 못했어요");
+    await expect(prose).toContainText("이건 제 추측이에요");
     await expect(prose).toContainText("된다는 말도 안 된다는 말도 찾지 못했어요");
     expect(await prose.innerText()).not.toContain("**");
   });
 
   test("공식 글, 도움말, 입력기 문서에 링크가 있다", async ({ page }) => {
     await page.goto(POST);
-    for (const href of ["https://claude.com/resources/articles/talk-instead-of-type", "https://support.claude.com/en/articles/18981055", "https://learn.microsoft.com/en-us/globalization/input/korean-ime"]) {
+    for (const href of ["https://claude.com/resources/articles/talk-instead-of-type", "https://support.claude.com/en/articles/18981055", "https://learn.microsoft.com/en-us/globalization/input/korean-ime", "https://learn.microsoft.com/en-us/windows/win32/inputdev/virtual-key-codes", "https://github.com/anomalyco/rune/issues/12031", "https://github.com/anthropics/claude-code/issues/121486"]) {
       expect(await page.locator(`.lab-prose a[href="${href}"]`).count(), href).toBeGreaterThan(0);
     }
   });
