@@ -17,6 +17,7 @@ import { ALL_SENTENCES, LAB_NOTE, START } from "@/lib/next-word";
 import { SIGN_IN } from "@/lib/nomodem";
 import { CHECKS, PHONE_APPS, ROUTE_COLUMNS, ROUTE_NOTE, routeRows } from "@/lib/phone-dive";
 import { BARED_ALT, SAMPLE_NOTE, SPOT_COLUMNS, spotRow, SPOTS } from "@/lib/png-sample";
+import { explainSift, PIECES, SIFT_NOTE, SIFTS, todosOf } from "@/lib/rage-sifter";
 import { clipScene } from "@/lib/shorts-clips";
 import { BENCH_COLUMNS, BENCH_NOTE, benchRow, type CondId, RUNS, SHEETS, shotOf, TASKS as BENCH_TASKS } from "@/lib/skill-bench";
 import { SCENES, trialRows, TRIALS } from "@/lib/skill-effect";
@@ -337,6 +338,17 @@ function FeedPreflightCheck() {
   );
 }
 
+function FeedRageSifter() {
+  return (
+    <>
+      <p><strong>화난 말에서 조건 골라내기</strong> {SIFT_NOTE}</p>
+      <blockquote>{PIECES.map(({ kind, text }) => <span key={text}>{kind === "ask" ? <strong>{text}</strong> : text}{" "}</span>)}</blockquote>
+      <ul>{SIFTS.map(({ id, name }) => <li key={id}>{name}: {explainSift(id)}</li>)}</ul>
+      <ol>{todosOf(PIECES).map((todo) => <li key={todo}>{todo}</li>)}</ol>
+    </>
+  );
+}
+
 /** 눌러서 뽑는 대신, 같은 시작에서 나올 수 있는 문장을 모두 편다 */
 function FeedNextWordLab() {
   return (
@@ -510,6 +522,7 @@ export function feedComponents(postUrl: string) {
     ApprovalLab: interactive("승인 창이 숨은 지시를 막는지 시험하기"),
     PhoneRoutes: FeedPhoneRoutes,
     PreflightCheck: FeedPreflightCheck,
+    RageSifter: FeedRageSifter,
     PickleStage: interactive("피클에게 맡긴 일이 흘러가는 길"),
     SeesLab: interactive("내 정보가 누구에게 보이는지 확인하기"),
     ConsentLab: interactive("결제 금액이 바뀌면 다시 묻는지 확인하기"),

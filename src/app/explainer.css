@@ -19,6 +19,7 @@
 @import "./explainer-skill-bench.css";
 @import "./explainer-ai-basics.css";
 @import "./explainer-phone-dive.css";
+@import "./explainer-rage.css";
 
 /* 그림 공통 */
 .ink-line { fill: none; stroke: var(--do-on-surface); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
