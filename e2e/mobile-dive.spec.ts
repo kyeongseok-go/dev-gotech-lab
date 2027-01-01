@@ -13,18 +13,18 @@ const BANNED = ["결론부터", "한 줄 요약", "—", "깔아 봤", "써 봤"
 
 test.describe("자료의 계산", () => {
   test("앱은 셋이고, 앱마다 ChatGPT를 연결하는 길이 맨 앞에 있다", () => {
-    expect(PHONE_APPS.map(({ name }) => name)).toEqual(["Mobile Dive", "Skyphone", "Freedive"]);
+    expect(PHONE_APPS.map(({ name }) => name)).toEqual(["모바일 다이브", "스카이폰", "프리다이브"]);
     for (const { name, brains } of PHONE_APPS) {
       expect(brains[0].name, name).toBe("ChatGPT");
       expect(brains[0].reach, name).toBe("outside");
     }
   });
 
-  test("Skyphone에는 화면을 밖으로 보내지 않는 길이 없고, 나머지 둘에는 있다", () => {
+  test("스카이폰에는 화면을 밖으로 보내지 않는 길이 없고, 나머지 둘에는 있다", () => {
     const keepsInside = (name: string) => PHONE_APPS.find((app) => app.name === name)!.brains.some(({ reach }) => reach !== "outside");
-    expect(keepsInside("Skyphone")).toBe(false);
-    expect(keepsInside("Mobile Dive")).toBe(true);
-    expect(keepsInside("Freedive")).toBe(true);
+    expect(keepsInside("스카이폰")).toBe(false);
+    expect(keepsInside("모바일 다이브")).toBe(true);
+    expect(keepsInside("프리다이브")).toBe(true);
   });
 
   test("표는 AI 하나에 한 줄이고 칸 수가 머리와 같다", () => {
@@ -36,7 +36,7 @@ test.describe("자료의 계산", () => {
 
   test("고른 길을 한 문장으로 말한다", () => {
     const [mobileDive] = PHONE_APPS;
-    expect(explainRoute(mobileDive, mobileDive.brains[2])).toContain("Mobile Dive에서 아이폰 안의 모델 쪽을 고르면 내 화면은 폰 안까지 가요.");
+    expect(explainRoute(mobileDive, mobileDive.brains[2])).toContain("모바일 다이브에서 아이폰 안의 모델 쪽을 고르면 내 화면은 폰 안까지 가요.");
   });
 
   test("확인표는 남은 수와 먼저 볼 것을 알려 주고, 원본 목록을 바꾸지 않는다", () => {
@@ -55,6 +55,11 @@ test.describe("글", () => {
   test("제목과 설명에 찾는 말이 있고, 금지한 표현이 없다", () => {
     expect(post.draft).toBe(false);
     for (const word of ["스카이다이브", "아이폰", "갤럭시", "모바일"]) expect(`${post.title} ${post.description}`, word).toContain(word);
+    // 한글 이름으로 찾는 사람이 많다. 제목과 설명, 첫 문단에 모두 있어야 한다
+    const opening = post.body.split("\n\n")[0];
+    for (const place of [post.title, post.description, opening]) expect(place).toContain("모바일 다이브");
+    expect(opening).toContain("공식 앱은 아니에요");
+    for (const name of ["스카이폰(Skyphone)", "프리다이브(Freedive)"]) expect(post.body.replaceAll("**", ""), name).toContain(name);
     expect(post.tldr).toHaveLength(3);
     const text = [post.title, post.description, ...(post.tldr ?? []), post.body].join("\n");
     for (const phrase of BANNED) expect(text, phrase).not.toContain(phrase);
@@ -68,6 +73,12 @@ test.describe("글", () => {
     await expect(page.locator(`.lab-prose a[href="${POST}"]`)).toHaveCount(1);
     await page.goto(POST);
     await expect(page.locator(`.lab-prose a[href="/blog/${PREVIOUS}"]`)).toHaveCount(2);
+  });
+
+  test("굵은 글씨 표시가 글자 그대로 새어 나오지 않는다", async ({ page }) => {
+    await page.goto(POST);
+    await expect(page.locator(".lab-prose")).not.toContainText("**");
+    await expect(page.locator(".lab-prose strong").first()).toHaveText("모바일 다이브");
   });
 
   test("세 저장소를 주인 이름까지 적어 연결한다", async ({ page }) => {
@@ -93,15 +104,15 @@ test.describe("도판", () => {
     await lab.getByText("아이폰 안의 모델").click();
     await expect(lab).toContainText("내 화면은 폰 안까지 가요");
     await expect(lab).toContainText("메모리 8GB 아이폰");
-    await lab.getByText("Skyphone", { exact: true }).click();
+    await lab.getByText("스카이폰", { exact: true }).click();
     await expect(lab.getByRole("radio")).toHaveCount(PHONE_APPS.length + 1);
     await expect(lab).toContainText("확인 창이 없다고 적혀 있어요");
-    await lab.getByText("Freedive", { exact: true }).click();
+    await lab.getByText("프리다이브", { exact: true }).click();
     await lab.getByText("내 컴퓨터의 모델").click();
     await expect(lab).toContainText("내 화면은 내 컴퓨터까지 가요");
     await expect(lab).toContainText("건당 요금이 없어요");
     // 앱을 오가도 고른 AI를 기억한다
-    await lab.getByText("Mobile Dive", { exact: true }).click();
+    await lab.getByText("모바일 다이브", { exact: true }).click();
     await expect(lab.getByRole("radio", { name: "아이폰 안의 모델" })).toBeChecked();
     diag.assertClean("화면이 가는 곳");
   });
@@ -110,11 +121,11 @@ test.describe("도판", () => {
     await page.goto(POST);
     await waitForHydration(page);
     const lab = page.getByRole("figure", { name: ROUTES });
-    await lab.getByRole("radio", { name: /Mobile Dive/ }).focus();
+    await lab.getByRole("radio", { name: /모바일 다이브/ }).focus();
     await page.keyboard.press("ArrowRight");
-    await expect(lab.getByRole("radio", { name: /Skyphone/ })).toBeChecked();
+    await expect(lab.getByRole("radio", { name: /스카이폰/ })).toBeChecked();
     await page.keyboard.press("ArrowRight");
-    await expect(lab.getByRole("radio", { name: /Freedive/ })).toBeChecked();
+    await expect(lab.getByRole("radio", { name: /프리다이브/ })).toBeChecked();
     await lab.getByRole("radio", { name: "ChatGPT" }).focus();
     await page.keyboard.press("ArrowRight");
     await expect(lab.getByRole("radio", { name: "API 키" })).toBeChecked();
@@ -153,7 +164,7 @@ test.describe("화면", () => {
         expect(await seriousA11yViolations(page)).toEqual([]);
         // 가장 긴 선택지를 골라도 넘치지 않는다
         const lab = page.getByRole("figure", { name: ROUTES });
-        await lab.getByText("Freedive", { exact: true }).click();
+        await lab.getByText("프리다이브", { exact: true }).click();
         await lab.getByText("내 컴퓨터의 모델").click();
         expect(await horizontalOverflow(page)).toEqual({ overflow: 0, culprits: [] });
         const box = (await lab.boundingBox())!;
