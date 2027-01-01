@@ -16,6 +16,25 @@ export const metadata: Metadata = pageMetadata({
 export const CARD_NEWS_DATA: CardNewsItem[] = [
 /* TECH-NEWS-PIPELINE-DATA:START */
   {
+    id: 265,
+    slug: "grok-5-and-river-1-base",
+    title: "Grok 5와 River-1-Base 공개",
+    summary: "SpaceX의 Super Intelligence 조직이 2026년 12월 31일 Grok 5를 발표했다. Grok 5는 파라미터 1.8조 개의 루프형 트랜스포머이며 토큰 100조 개로 학습했다. 신생 River가 같은 날 오픈 웨이트 모델 River-1-Base를 공개했다.",
+    content: "",
+    category: "ai",
+    image_url: "/card-news/grok-5-and-river-1-base.png",
+    external_link: "https://simonwillison.net/2026/Dec/31/grok-5-river-1/",
+    tags: ["Grok 5", "River-1-Base", "오픈 웨이트"],
+    created_at: "2027-01-01",
+    span: "",
+    original_title: "Grok 5 and River-1-Base",
+    points: ["SpaceXSI는 Grok 5가 SpaceX·Tesla 실제 엔지니어링 벤치마크에서 공개된 모든 모델을 넘어선다고 밝혔다. 자체 내부 평가다.", "Artificial Analysis는 Grok 5를 Gemini 4 Neon과 같은 점수로 매겼고, OpenAI와 Anthropic의 최고 모델 바로 아래에 두었다.", "Grok 5는 새 C++ 스택을 처음 쓴 모델이며, NVIDIA GPU 22만 개로 11일간 학습했다.", "River-1-Base는 전체 2.66T, 활성 52.8B 파라미터에 컨텍스트 1M인 오픈 웨이트 모델이다. 4명이 약 60일 만에 GB300으로 만들었다.", "River-1-Base는 Hugging Face에 공개됐고, 파생 모델은 이름에 River를 분명히 넣어야 한다는 라이선스 조건이 붙는다."],
+    why: "공개된 GPU 시간과 전력 수치를 학습 비용 추정에 참고하되, 성능 수치는 자체 평가인지 따져 봐야 한다.",
+    key_numbers: [{"value": "220,000", "label": "Grok 5 학습 GPU 수"}, {"value": "25 points", "label": "Grok 4.7 대비 점수 차이"}, {"value": "1.38M", "label": "River-1-Base GPU 시간"}],
+    comparison: {"label": "학습 중 랙 정격 전력 대비 사용률", "items": [{"name": "Grok 5", "value": "86%"}, {"name": "다음 모델", "value": "91%"}]},
+    cover: {"kind": "code", "alt": "simonwillison.net 이름, Grok 4.7 대비 점수 차이: 25 points, Grok 5와 River-1-Base 공개", "head": ["Grok 5 발표", "오픈웨이트 River-1"]},
+  },
+  {
     id: 264,
     slug: "anthropic-claude-desktop-privacy-class-action-complaint",
     title: "Claude Desktop 개인정보 집단소송 제기",
