@@ -20,6 +20,7 @@ import { MakingTime } from "./making-time";
 import { PickleStage } from "./pickle-stage";
 import { DeadlineLab, IqLab, SignInStage } from "./nomodem-labs";
 import { MiddleFrame } from "./opus-3d-labs";
+import { BloodRerunLab } from "./blood-rerun-lab";
 import { AlphaStage, PngChecker } from "./png-labs";
 import { PhoneRoutes, PreflightCheck } from "./phone-dive-labs";
 import { ProductLineup } from "./product-lineup";
@@ -157,6 +158,7 @@ const defaultComponents = {
   ThreeWays,
   ProductLineup,
   ApprovalLab,
+  BloodRerunLab,
   PhoneRoutes,
   PreflightCheck,
   RageSifter,
