@@ -13,6 +13,7 @@ import { brokenName, connect, explain, FIRST_CARD_ALT, MODE_NAMES, STATES } from
 import { MIDDLE_FRAME_ALT, PLAN_NAMES, TABLE_SPOTS, tableCell } from "@/lib/middle-frame";
 import { stepsOf, WORDS } from "@/lib/font-rules";
 import { FeedReviewGates } from "./review-feed";
+import { EDITS, outcomeRows, SHOP_NOTE } from "@/lib/blood-tests";
 import { ALL_SENTENCES, LAB_NOTE, START } from "@/lib/next-word";
 import { SIGN_IN } from "@/lib/nomodem";
 import { CHECKS, PHONE_APPS, ROUTE_COLUMNS, ROUTE_NOTE, routeRows } from "@/lib/phone-dive";
@@ -329,6 +330,17 @@ function FeedPhoneRoutes() {
   );
 }
 
+function FeedBloodRerun() {
+  return (
+    <>
+      <p><strong>고친 곳에 따라 다시 도는 시험</strong> {SHOP_NOTE}</p>
+      <ul>
+        {EDITS.map((edit) => <li key={edit.id}>{edit.name}(<code>{edit.code}</code>). {outcomeRows(edit).join(", ")}. {edit.told}</li>)}
+      </ul>
+    </>
+  );
+}
+
 function FeedPreflightCheck() {
   return (
     <>
@@ -520,6 +532,7 @@ export function feedComponents(postUrl: string) {
     ProductLineup: interactive("프로그램마다 내 화면이 가는 길"),
     GlanceLab: interactive("화면을 보는 간격과 놓치는 알림"),
     ApprovalLab: interactive("승인 창이 숨은 지시를 막는지 시험하기"),
+    BloodRerunLab: FeedBloodRerun,
     PhoneRoutes: FeedPhoneRoutes,
     PreflightCheck: FeedPreflightCheck,
     RageSifter: FeedRageSifter,
