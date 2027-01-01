@@ -1,0 +1,147 @@
+---
+title: "Four hours to swap one logo: 5 wrong turns in AI pair programming"
+slug: logo-debugging-rabbit-hole
+description: "Putting one logo.png I made into the site header should have been simple. It took four hours. An honest look back at the five traps the AI (Claude) fell into."
+tldr:
+  - "A job that normally takes 30 minutes took four hours. What hurt most was that the AI got lost in detailed diagnosis and heard my one-line hint too late."
+  - "The white box did not come from the logo. It came from the frame wrapped around the whole page. If you can't find the cause inside a part, look outside it."
+  - "If the file is right but the screen shows an old version, restart the dev server (the program that runs the site on your computer) first. It takes 30 seconds and is the cheapest check."
+coverAlt: "A robot that has dug a deep pit while holding one small picture frame, and a tired person outside the pit pointing at a red power switch"
+tags: ["AI development", "Claude Code", "Retrospective", "Debugging", "Next.js"]
+translated: 2026-12-30
+source:
+  updated: 2026-12-26
+  hash: "8ec81dd5b47d"
+draft: false
+---
+
+> It took four hours to put one transparent PNG into a header. That day I learned again that AI is not fast by itself. It gets fast when a person points it in the right direction.
+
+Hi, Gotechy here. Today's post is a little different. I usually write "I tried this and it was good" reviews. This one is a look back at **four hours of going in circles with an AI**.
+
+The job itself was simple. I had a `logo.png` that I made myself. I wanted to put it in the header, the bar at the top of every page of the GoTechy site, so that it looked natural in both light mode and dark mode. ([Here is the record of how I first built the site](/blog/building-with-claude-day0-day1).) Normally that is 30 minutes of work. But the AI kept searching in the wrong places, I got frustrated and said the same thing five times, and it turned into four hours.
+
+When it was over I asked myself, "Where did this go wrong?" I found five traps. They are easy to fall into in AI pair programming, which means writing code together with an AI and talking it through as you go. I'll lay them out honestly so that you don't lose the same time in a similar spot.
+
+## Wrong turn #1: Trusting how the Read tool draws an image
+
+The first problem started here.
+
+I work with Claude Code, an AI coding tool. When you open a PNG file with its Read tool, it shows the image **laid over a white background**, even if the PNG is transparent. My `logo.png` is a transparent PNG with the GoTechy wordmark drawn in light gray. So when the AI opened it with Read, it saw faint light-gray letters on white that were almost invisible.
+
+I, on the other hand, had opened the same file in a Mac image viewer in dark mode, taken a screenshot, and sent that. On a dark background, the same light-gray pixels look like clear, nearly white GoTechy letters.
+
+Same pixels, same file. Only the background behind them was different.
+
+But the AI concluded, "This is not logo.png. It looks like a different logo is cached." (A cache is a saved copy that a program keeps so that it does not have to do the same work twice. When the copy is out of date, you see an old version.) I said some version of "That is a screenshot of the file I clicked and opened!" five times.
+
+What I learned: what a tool shows you is always the file drawn on top of something. Keep in mind that the same file can look different from one tool or viewer to the next.
+
+## Wrong turn #2: Mixing up what the eye sees and what the pixels say
+
+My next complaint was this.
+
+> "In light mode the G icon looks washed out, like pastel cyan and lavender. In dark mode it is a clear, deep teal. The colors are different in the two modes."
+
+The AI used numpy, a Python library for working with numbers, to compare, pixel by pixel, the G icon area in the two PNGs. The result:
+
+```
+G icon area diff: 0 pixels
+alpha channel diff: 0 pixels
+```
+
+The pixels were **exactly the same**, both in color and in the alpha channel, the part of the data that stores how transparent each pixel is. So why did they look different? Because of [simultaneous contrast](https://en.wikipedia.org/wiki/Contrast_effect#Simultaneous_contrast): the same color is seen with a different brightness and hue depending on the colors around it. It is the same thing that happens when you put one gray on white paper and then on black paper.
+
+But the AI tried to fix a problem of the eye by converting the PNG. It reached for the CSS declaration `filter: saturate(1.18) brightness(0.88) contrast(1.06)`, and later it even made a converted copy with the RGB values of the PNG multiplied by 0.78 to darken it. I got angry and said, "Stop touching my PNG!"
+
+What I learned: a color that looks different to the eye and pixel data that is different are two separate kinds of problem. Work out which one you have before you change anything. If you don't, all your time goes into something that was never the problem.
+
+## Wrong turn #3: Staying zoomed in (this one was big)
+
+This was the most frustrating part.
+
+When I complained that "a white box shows up" at the top left of the header in light mode, the AI did this. (A component is a reusable piece of a page. BrandLogo is the one that draws the logo.)
+
+1. Looked at the BrandLogo component → no background
+2. Looked at the PNG that BrandLogo uses → cut out cleanly, zero white pixels
+3. Looked at the `.brand-logo*` CSS classes → no background
+4. Looked at the image served by next/image, the Next.js image tool → fully transparent
+5. "I can't find the cause."
+
+It kept circling inside that narrow view. The real cause was one level up, in the wrapper in `layout.tsx`, the file that lays out every page. A wrapper is an outer element placed around other content. This one had the following style:
+
+```css
+/* src/app/globals.css */
+.light .app-frame {
+  background: var(--do-surface);  /* = #FFFFFF (pure white!) */
+  border-radius: 1.5rem;
+  margin: 0 0.75rem;
+  overflow: clip;
+  box-shadow: 0 1px 0 #fff inset, 0 24px 60px -28px rgba(0,0,0,0.22);
+}
+```
+
+A "Figma frame card" design that exists only in light mode was wrapped around all the content. A white corner showed slightly at the top left of the header, and around BrandLogo it looked like a box. In dark mode `--do-surface` is a dark color, so it did not show.
+
+What I learned: very often the cause is not inside the component but in the wrapper around it. Zooming out once before you go in is a habit that matters. Trace in this order: component → wrapper → layout.
+
+## Wrong turn #4: Not suspecting the cache first
+
+This is a classic trap.
+
+I said, "I think it keeps showing the old version." What the AI did was **delete only the files in `.next/cache/images`**. Then it told me, "I cleared the cache, so please do a hard refresh," which means reloading the page without the browser's saved copy.
+
+The dev server is the program that runs the site on my own computer while I work on it. With Next.js 16 and Turbopack, it [keeps build results in the computer's memory as well](https://nextjs.org/blog/turbopack-incremental-computation#file-system-caching), not only in files. Deleting image cache files does not empty the memory. The dev server itself had to be restarted. Turbopack [leaves a cache on disk too](https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopackFileSystemCache), so if nothing changes after a restart, stop the server and delete the `.next` folder.
+
+This simple step was the very last thing we did. The order of diagnosis was backwards.
+
+What I learned: if the file is right but the screen shows an old version, it is the cache 90% of the time. And suspect the memory cache along with the disk cache. Restarting the dev server takes 30 seconds and is the cheapest check, so run it first.
+
+## Wrong turn #5: Hearing my simple hunch too late
+
+This one hurt the most.
+
+Partway through, I said this:
+
+> "Personally I think it's a cache issue, seeing how a completely different image kept coming up earlier. Can't we just turn the server off and on?"
+
+**That was the real answer.** Yet right up to that moment the AI had been sinking into detailed diagnosis: pixel analysis, CSS filter experiments, tracing the layout wrapper. My one sentence was closer to the answer than all that long, careful diagnosis.
+
+What I learned: an AI has many analysis tools, so it tends to slide into detailed diagnosis. That is why it matters to test a person's short, simple hunch within the first five minutes, especially a one-liner like "Can't we just try X?" It is usually close to the answer.
+
+## The five wrong turns on one page
+
+| # | Pattern | What was really going on | The real answer |
+|---|---|---|---|
+| 1 | "A different logo is being used" | The Read tool lays the image over white | What a tool shows is not what a person sees |
+| 2 | Reaching for CSS filters and pixel conversion | What the eye sees ≠ pixel data | If the difference comes from the eye, solve it where the eye sees it |
+| 3 | Looking only at BrandLogo | The zoom-in trap | Zoom out: component → wrapper → layout |
+| 4 | Deleting only `.next/cache/images` | Missed the memory cache | Restarting dev is the cheapest check |
+| 5 | Sinking into detailed diagnosis | Ignored the person's hunch | Test the one-line opinion first |
+
+## Checklist for next time
+
+Next time I will run these first. Take them and use them too:
+
+- [ ] Don't trust how a tool draws things: Read lays the image over one background, my viewer over another. The two can differ
+- [ ] Zoom out first: if you can't find it inside the component, trace wrapper, layout, body in that order
+- [ ] The cache is suspect number one: if the file is right but it doesn't show, it is the cache 90% of the time. Suspect the memory cache too
+- [ ] A person's short hunch is usually close to the answer: don't sink into detailed diagnosis, and test the one-line opinion within the first five minutes
+
+Claude Code can be given rules (written instructions it reads) and hooks (commands that run by themselves at set moments). How I use them is written up in [My whole AI dev environment, opened up](/blog/my-ai-dev-environment).
+
+## An expensive lesson
+
+Those four hours were an expensive lesson. But I came out with five good patterns, and at **one pattern per hour** maybe the price is not so bad.
+
+This is the part that matters most:
+
+> AI pair programming does not mean the AI takes care of everything. It gets fast when a person points it in the right direction.
+
+An AI has many precise diagnostic tools, but that does not always make its path to the answer short. A person's simple hunch is often the faster way. If you accept that and build the habit of testing short hunches from the start, the next four-hour detour can shrink to 30 minutes.
+
+In the end the answer was simple. But when you don't know it, it really costs you four hours.
+
+If you have run into a similar trap while pair-programming with an AI, tell me by [email](/about#contact-title).
+
+The next post will be a look back at the first week of deploying the GoTechy site. See you then.

@@ -65,6 +65,9 @@ FEATURES = ["calt", "ccmp", "clig", "locl", "rlig", "kern", "mark", "mkmk", "ss0
 WEIGHTS = (400, 930)
 CSS_WEIGHTS = "400 920"
 TEXT_SUFFIXES = {".mdx", ".md", ".json", ".ts", ".tsx", ".css"}
+# 영어·일본어 번역본과 일본어 문구 사전. 일본어 화면은 기기에 깔린 일본어 글꼴로 그리므로(globals.css 의 [lang="ja"])
+# 그 글자를 한글 글꼴에 담지 않는다. 담으면 가나만 이 글꼴로 그려져 한자와 모양이 어긋나고 파일도 커진다
+OTHER_LANGUAGE_PATHS = ("content/i18n/", "src/lib/i18n/ja/")
 
 
 def fetch(kind: str) -> bytes:
@@ -91,7 +94,8 @@ def parse_chunks(css: str) -> dict[int, int]:
 def site_characters() -> set[int]:
     """커밋된 글과 화면 코드에 나오는 글자"""
     listed = subprocess.run(["git", "ls-files", "-z", "content", "src"], cwd=ROOT, check=True, capture_output=True)
-    files = [ROOT / name for name in listed.stdout.decode().split("\0") if Path(name).suffix in TEXT_SUFFIXES]
+    names = [name for name in listed.stdout.decode().split("\0") if not name.startswith(OTHER_LANGUAGE_PATHS)]
+    files = [ROOT / name for name in names if Path(name).suffix in TEXT_SUFFIXES]
     return {ord(char) for file in files if file != CSS_FILE for char in file.read_text("utf-8")}
 
 

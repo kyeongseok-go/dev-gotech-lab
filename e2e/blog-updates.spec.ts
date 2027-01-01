@@ -51,7 +51,7 @@ test.describe("형식 검사", () => {
 
 test("화면·JSON-LD·사이트맵의 수정일이 같다", async ({ page, request }) => {
   const xml = await (await request.get("/sitemap.xml")).text();
-  const lastmod = new Map([...xml.matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)].map((m) => [m[1], m[2]]));
+  const lastmod = new Map([...xml.matchAll(/<loc>([^<]+)<\/loc>\s*(?:<xhtml:link[^>]*\/>\s*)*<lastmod>([^<]+)<\/lastmod>/g)].map((m) => [m[1], m[2]]));
   for (const b of blogs) {
     const want = lastModified(b);
     expect(lastmod.get(`${PRODUCTION_ORIGIN}/blog/${b.slug}`), `${b.slug} 사이트맵`).toBe(want);

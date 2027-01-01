@@ -24,6 +24,8 @@ interface PostRowProps {
 	headingLevel?: "h2" | "h3";
 	/** 연재 배지 (예: "Karpathy LLM Wiki 연재 2/5") */
 	seriesLabel?: string | null;
+	/** 글 주소. 적지 않으면 한국어 글(/blog/…) */
+	href?: string;
 }
 
 /**
@@ -39,11 +41,12 @@ export function PostRow({
 	isLead = false,
 	headingLevel = "h2",
 	seriesLabel,
+	href = `/blog/${post.slug}`,
 }: PostRowProps) {
 	const Heading = headingLevel;
 	return (
 		<Link
-			href={`/blog/${post.slug}`}
+			href={href}
 			className="group grid grid-cols-12 gap-x-6 gap-y-3 border-t border-hairline py-6 md:py-8 transition-colors duration-300 hover:bg-surface-container-low focus-visible:bg-surface-container-low"
 		>
 			<div className="col-span-12 md:col-span-2 flex md:flex-col items-baseline md:items-start gap-3 md:gap-1 font-code text-xs tabular text-on-surface-muted md:pl-3">

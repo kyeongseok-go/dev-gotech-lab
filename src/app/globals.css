@@ -333,6 +333,19 @@
 		text-rendering: optimizeLegibility;
 		font-feature-settings: "ss06", "tnum" 0;
 	}
+	/* 일본어판(src/app/[lang]). 한글 글꼴에는 가나·한자가 없어 기기의 일본어 글꼴을 먼저 쓴다.
+	   띄어쓰기가 없는 글이라 keep-all 을 풀고, 줄 머리에 구두점이 오지 않게 strict 로 둔다 */
+	[lang="ja"] {
+		--font-body: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", YuGothic, "Noto Sans JP", "Noto Sans CJK JP", Meiryo, system-ui, sans-serif;
+		--font-headline: var(--font-body);
+		font-family: var(--font-body);
+		word-break: normal;
+		line-break: strict;
+	}
+	/* 영어판은 낱말 가운데서 끊기지 않게 기본값으로 돌린다 */
+	[lang="en"] {
+		word-break: normal;
+	}
 	h1, h2, h3, h4, h5, h6 {
 		font-family: var(--font-headline);
 		line-height: var(--lh-tight);

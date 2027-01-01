@@ -77,6 +77,20 @@ function bars(rnd, { line, mark }) {
   }).join("");
 }
 
+/** 한국어 그림의 고정 문구. 영어·일본어는 content/i18n/og-words.json 에서 받는다 */
+const KO_WORDS = { generated: "AI로 그린 그림", source: "그림:" };
+
+/**
+ * 언어마다 다른 글꼴과 줄바꿈.
+ * 일본어는 Pretendard 에 한자가 없어 기기의 일본어 글꼴로 그리고, 띄어쓰기가 없어 keep-all 을 푼다.
+ * 영어는 낱말 가운데서 끊지 않는다. 낱말이 칸보다 길면 글자 크기를 줄이는 쪽으로 넘어간다
+ */
+const TYPE = {
+  ko: { font: '"Pretendard Variable"', wrap: "word-break: keep-all; overflow-wrap: anywhere;" },
+  en: { font: '"Pretendard Variable"', wrap: "word-break: normal; overflow-wrap: normal;" },
+  ja: { font: '"Hiragino Sans", "Noto Sans JP", "Yu Gothic"', wrap: "word-break: normal; line-break: strict; overflow-wrap: anywhere;" },
+};
+
 const escape = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 /** 붙임표가 든 낱말(3-layer)이 줄 끝에서 끊기지 않게 묶는다 */
@@ -92,38 +106,43 @@ export function splitTitle(title) {
  * 오른쪽 그림판. 새로 그린 그림은 가운데를 잘라 꽉 채우고, 공식 그림은 자르지 않고 통째로 놓는다.
  * 대표 그림이 없는 글은 분류별 도형을 그린다
  */
-function artPanel({ slug, cover, coverUrl }, theme) {
+function artPanel({ slug, cover, coverUrl }, theme, words = KO_WORDS) {
   if (!cover) return { width: 460, html: `<svg width="460" height="675" viewBox="0 0 460 675">${theme.draw(seeded(slug), theme)}</svg>`, credit: "" };
   const official = cover.kind === "official";
   return {
     width: 560,
     html: `<div class="art ${official ? "whole" : "fill"}"><img src="${coverUrl}"></div>`,
-    credit: official ? `그림: ${escape(cover.source.name)}` : "AI로 그린 그림",
+    credit: official ? `${words.source} ${escape(cover.source.name)}` : words.generated,
   };
 }
 
-/** coverUrl: 대표 그림을 data: 주소로 바꾼 것 */
-export function ogHtml({ slug, title, date, category, cover, coverUrl }) {
-  const theme = THEMES[category] ?? THEMES.general;
-  return frame({ ...splitTitle(title), label: theme.label, stamp: date.slice(0, 10).replaceAll("-", "."), art: artPanel({ slug, cover, coverUrl }, theme), panel: theme.panel });
+/**
+ * coverUrl: 대표 그림을 data: 주소로 바꾼 것
+ * lang, words: 번역본 그림일 때의 언어와 고정 문구. 적지 않으면 한국어
+ */
+export function ogHtml({ slug, title, date, category, cover, coverUrl, lang = "ko", words }) {
+  const key = THEMES[category] ? category : "general";
+  const theme = THEMES[key];
+  return frame({ ...splitTitle(title), label: words?.themes[key] ?? theme.label, stamp: date.slice(0, 10).replaceAll("-", "."), art: artPanel({ slug, cover, coverUrl }, theme, words), panel: theme.panel, lang });
 }
 
 /** 자기 그림이 없는 페이지가 함께 쓰는 사이트 공용 그림. 글의 대표 그림 몇 장을 위아래로 쌓는다 */
-export function siteHtml({ title, label, coverUrls }) {
+export function siteHtml({ title, label, coverUrls, lang = "ko", words = KO_WORDS }) {
   const html = `<div class="stack">${coverUrls.map((url) => `<img src="${url}">`).join("")}</div>`;
-  return frame({ main: title, sub: "", label, stamp: "", art: { width: 560, html, credit: "AI로 그린 그림" }, panel: THEMES.general.panel });
+  return frame({ main: title, sub: "", label, stamp: "", art: { width: 560, html, credit: words.generated }, panel: THEMES.general.panel, lang });
 }
 
-function frame({ main, sub, label, stamp, art, panel }) {
-  return `<!doctype html><html lang="ko"><meta charset="utf-8">
+function frame({ main, sub, label, stamp, art, panel, lang = "ko" }) {
+  const { font, wrap } = TYPE[lang];
+  return `<!doctype html><html lang="${lang}"><meta charset="utf-8">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   * { box-sizing: border-box; margin: 0; }
-  body { width: 1200px; height: 675px; overflow: hidden; display: grid; grid-template-columns: ${1200 - art.width}px ${art.width}px; font-family: "Pretendard Variable"; color: ${INK}; background: ${PAPER}; }
+  body { width: 1200px; height: 675px; overflow: hidden; display: grid; grid-template-columns: ${1200 - art.width}px ${art.width}px; font-family: ${font}; color: ${INK}; background: ${PAPER}; }
   main { display: flex; flex-direction: column; padding: 48px 44px 44px 56px; background: linear-gradient(rgba(44,82,140,.09) 1px, transparent 1px) 0 -1px / 32px 32px, linear-gradient(90deg, rgba(44,82,140,.09) 1px, transparent 1px) -1px 0 / 32px 32px; }
   header { display: flex; justify-content: space-between; border-top: 4px solid ${INK}; padding-top: 16px; font-size: 26px; font-weight: 700; }
-  h1 { margin-top: auto; font-weight: 800; letter-spacing: -0.045em; line-height: 1.14; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
-  p { margin-top: 22px; font-size: 31px; font-weight: 600; line-height: 1.35; letter-spacing: -0.02em; word-break: keep-all; color: #3B3830; }
+  h1 { margin-top: auto; font-weight: 800; letter-spacing: -0.045em; line-height: 1.14; ${wrap} text-wrap: balance; }
+  p { margin-top: 22px; font-size: 31px; font-weight: 600; line-height: 1.35; letter-spacing: -0.02em; ${lang === "ko" ? "word-break: keep-all;" : wrap} color: #3B3830; }
   footer { margin-top: auto; font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
   footer::before { content: ""; display: inline-block; width: 20px; height: 20px; margin-right: 12px; background: ${RED}; }
   footer small { float: right; margin-top: 10px; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; color: #6A6659; }

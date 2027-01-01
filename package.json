@@ -6,6 +6,7 @@
     "content": "velite build --strict && node scripts/compile-mdx.mjs && node scripts/og-images.mjs --check",
     "font": "uv run --script scripts/korean-font/build.py",
     "og": "velite build && node scripts/og-images.mjs",
+    "i18n": "I18N_STRICT=1 velite build --strict",
     "predev": "pnpm content",
     "dev": "next dev",
     "build": "pnpm content && next build",

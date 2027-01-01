@@ -10,6 +10,12 @@ import { cardViews, PRODUCTION_ORIGIN } from "./support/site";
 const SITE_NAME = "GoTechy";
 const COMMON_IMAGE = `${PRODUCTION_ORIGIN}/images/og/gotechy.jpg`;
 const RSS_URL = `${PRODUCTION_ORIGIN}/rss.xml`;
+/** 영어·일본어판(/en, /ja)은 공유 카드의 언어와 RSS 주소가 그 언어의 것이어야 한다 */
+const LOCALE_HEAD: Record<string, { locale: string; rss: string }> = {
+  en: { locale: "en_US", rss: `${PRODUCTION_ORIGIN}/en/rss.xml` },
+  ja: { locale: "ja_JP", rss: `${PRODUCTION_ORIGIN}/ja/rss.xml` },
+};
+const headOf = (route: string) => LOCALE_HEAD[route.split("/")[1]] ?? { locale: "ko_KR", rss: RSS_URL };
 const MIN_DESCRIPTION = 15;
 /** 사이트맵에는 없지만 누구나 열고 공유할 수 있는 페이지 */
 const UNLISTED = ["/subscribe", "/services/news"];
@@ -72,12 +78,12 @@ function problemsOf(route: string, { title, meta, canonical, rss }: Head): strin
     [`공유 설명: ${one("og:description")}`, !!description && one("og:description") === description],
     [`공유 주소: ${one("og:url")}`, sameUrl(one("og:url"), absolute(route))],
     [`사이트 이름: ${one("og:site_name")}`, one("og:site_name") === SITE_NAME],
-    [`언어: ${one("og:locale")}`, one("og:locale") === "ko_KR"],
+    [`언어: ${one("og:locale")}`, one("og:locale") === headOf(route).locale],
     [`공유 그림: ${image}`, !!image?.startsWith(`${PRODUCTION_ORIGIN}/`)],
     [`그림 설명: ${one("og:image:alt")}`, !!one("og:image:alt")],
     [`트위터 제목: ${one("twitter:title")}`, !!shareTitle && one("twitter:title") === shareTitle],
     [`트위터 그림: ${one("twitter:image")}`, !!image && one("twitter:image") === image],
-    [`RSS 태그: ${rss}`, rss.length === 1 && sameUrl(rss[0], RSS_URL)],
+    [`RSS 태그: ${rss}`, rss.length === 1 && sameUrl(rss[0], headOf(route).rss)],
     [`검색 제외: ${one("robots")}`, !/noindex/.test(one("robots") ?? "")],
   ];
   return checks.filter(([, ok]) => !ok).map(([label]) => `${route} ${label}`);

@@ -1,0 +1,30 @@
+{
+  "en": {
+    "themes": {
+      "explainer": "Explainer",
+      "devlog": "Dev log",
+      "knowledge-management": "Knowledge",
+      "general": "Notes"
+    },
+    "generated": "AI-generated illustration",
+    "source": "Image:",
+    "site": {
+      "label": "Tech blog from Korea",
+      "title": "New tech\nin plain words,\ntried by hand"
+    }
+  },
+  "ja": {
+    "themes": {
+      "explainer": "技術解説",
+      "devlog": "開発記",
+      "knowledge-management": "ナレッジ管理",
+      "general": "記録"
+    },
+    "generated": "AIで描いた絵",
+    "source": "画像:",
+    "site": {
+      "label": "韓国発の技術ブログ",
+      "title": "新しい技術を\nやさしく解説し\n実際に触って\n確かめるブログ"
+    }
+  }
+}

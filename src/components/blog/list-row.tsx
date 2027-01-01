@@ -16,12 +16,14 @@ export interface ListRowProps {
   readingMinutes: number;
   /** 연재 배지 (예: "Karpathy LLM Wiki 연재 2/5") */
   seriesLabel?: string | null;
+  /** 글 주소. 적지 않으면 한국어 글(/blog/…) */
+  href?: string;
 }
 
 /** 블로그 목록 한 줄. 왼쪽 정보 · 가운데 제목과 요약 · 오른쪽 작은 그림 (자리 배치는 blog.css) */
-export function ListRow({ post, number, dateLabel, readingMinutes, seriesLabel }: ListRowProps) {
+export function ListRow({ post, number, dateLabel, readingMinutes, seriesLabel, href = `/blog/${post.slug}` }: ListRowProps) {
   return (
-    <Link href={`/blog/${post.slug}`} className="list-row">
+    <Link href={href} className="list-row">
       <span className="list-row-meta">
         <span className="text-do-primary">No.{padNumber(number)}</span>
         <time dateTime={post.date}>{dateLabel}</time>

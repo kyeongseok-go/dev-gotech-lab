@@ -11,6 +11,8 @@ import {
 import { HOME_TITLE, SITE_DESCRIPTION, SITE_NAME, SITE_URL, SITE_VERIFICATION } from "@/lib/constants";
 import { showcaseHref } from "@/lib/case-studies";
 import { formatDateDot, padNumber } from "@/lib/format";
+import { languageAlternates } from "@/lib/i18n/config";
+import { langsWithPosts } from "@/lib/i18n/posts";
 import { pageMetadata } from "@/lib/page-metadata";
 import { JsonLd } from "@/components/seo/json-ld";
 import { HeroCopy, HomeIntro } from "@/components/home/home-hero";
@@ -30,7 +32,7 @@ import { CardThumb } from "@/components/card-news/card-thumb";
 import { TitleText } from "@/components/card-news/title-text";
 
 export const metadata: Metadata = {
-  ...pageMetadata({ title: HOME_TITLE, description: SITE_DESCRIPTION, path: "/" }),
+  ...pageMetadata({ title: HOME_TITLE, description: SITE_DESCRIPTION, path: "/", languages: languageAlternates("/", langsWithPosts()) }),
   // 레이아웃의 "| GoTechy" 틀은 같은 단계인 홈에는 붙지 않는다. 틀을 옮겨도 두 번 붙지 않게 못박는다
   title: { absolute: HOME_TITLE },
   verification: SITE_VERIFICATION,

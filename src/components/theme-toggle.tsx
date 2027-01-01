@@ -3,7 +3,10 @@
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 
-export function ThemeToggle() {
+/** 단추의 이름. 적지 않으면 한국어 */
+const KO_LABELS = { toLight: "라이트 모드로 전환", toDark: "다크 모드로 전환" };
+
+export function ThemeToggle({ labels = KO_LABELS }: { labels?: { toLight: string; toDark: string } }) {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
@@ -17,7 +20,7 @@ export function ThemeToggle() {
   return (
     <button
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      aria-label={isDark ? "라이트 모드로 전환" : "다크 모드로 전환"}
+      aria-label={isDark ? labels.toLight : labels.toDark}
       className="flex size-10 items-center justify-center rounded-[2px] text-on-surface shadow-[inset_0_0_0_1px_var(--do-hairline)] transition-colors hover:bg-surface-container hover:text-do-primary"
     >
       {isDark ? (
