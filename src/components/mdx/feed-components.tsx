@@ -18,6 +18,7 @@ import { ALL_SENTENCES, LAB_NOTE, START } from "@/lib/next-word";
 import { SIGN_IN } from "@/lib/nomodem";
 import { CHECKS, PHONE_APPS, ROUTE_COLUMNS, ROUTE_NOTE, routeRows } from "@/lib/phone-dive";
 import { BARED_ALT, SAMPLE_NOTE, SPOT_COLUMNS, spotRow, SPOTS } from "@/lib/png-sample";
+import { clashOf, comboOf, COMPUTERS, JOBS as WRITE_JOBS, KEYS_NOTE } from "@/lib/quick-write";
 import { explainSift, PIECES, SIFT_NOTE, SIFTS, todosOf } from "@/lib/rage-sifter";
 import { clipScene } from "@/lib/shorts-clips";
 import { BENCH_COLUMNS, BENCH_NOTE, benchRow, type CondId, RUNS, SHEETS, shotOf, TASKS as BENCH_TASKS } from "@/lib/skill-bench";
@@ -350,6 +351,19 @@ function FeedPreflightCheck() {
   );
 }
 
+function FeedQuickWriteKeys() {
+  return (
+    <>
+      <p><strong>빠른 쓰기에서 누를 키</strong> {KEYS_NOTE}</p>
+      {COMPUTERS.map((computer) => (
+        <ul key={computer.id}>
+          {WRITE_JOBS.map((job) => <li key={job.id}>{computer.name}, {job.name}: {comboOf(job, computer)}. {job.then} {job.result} {clashOf(job, computer)}</li>)}
+        </ul>
+      ))}
+    </>
+  );
+}
+
 function FeedRageSifter() {
   return (
     <>
@@ -535,6 +549,7 @@ export function feedComponents(postUrl: string) {
     BloodRerunLab: FeedBloodRerun,
     PhoneRoutes: FeedPhoneRoutes,
     PreflightCheck: FeedPreflightCheck,
+    QuickWriteKeys: FeedQuickWriteKeys,
     RageSifter: FeedRageSifter,
     PickleStage: interactive("피클에게 맡긴 일이 흘러가는 길"),
     SeesLab: interactive("내 정보가 누구에게 보이는지 확인하기"),
