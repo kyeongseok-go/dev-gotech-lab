@@ -16,6 +16,24 @@ export const metadata: Metadata = pageMetadata({
 export const CARD_NEWS_DATA: CardNewsItem[] = [
 /* TECH-NEWS-PIPELINE-DATA:START */
   {
+    id: 266,
+    slug: "tell-hn-you-cant-ever-change-your-anthropic-email",
+    title: "Anthropic 계정 이메일은 바꿀 수 없다",
+    summary: "Claude 지원 문서는 계정에 연결된 이메일 주소를 현재 바꿀 수 없다고 안내한다. 지원 챗봇은 데이터를 내보낸 뒤 구독을 취소하고 새 계정을 만들라고 답했다. Anthropic의 Boris는 청구·인증·사기 문제가 얽힌 오랜 기능 요청이라고 밝혔다.",
+    content: "",
+    category: "news",
+    image_url: "/card-news/tell-hn-you-cant-ever-change-your-anthropic-email.png",
+    external_link: "https://news.ycombinator.com/item?id=51145835",
+    tags: ["Anthropic", "Claude", "계정 관리"],
+    created_at: "2027-01-02",
+    span: "",
+    original_title: "Tell HN: You can't ever change your Anthropic email",
+    points: ["글쓴이는 파트너의 메일 제공업체가 계정을 잠가 Claude 구독 계정의 이메일에 접근하지 못하게 되면서 이 제한을 알게 됐다고 썼다.", "Claude 지원 문서에는 계정에 연결된 이메일 주소를 현재는 바꿀 수 없다고 적혀 있고, 내보내기 파일도 기존 이메일로 전송된다.", "Anthropic 직원 Boris는 팀과 논의해 속도를 높일 수 있는지 보겠다고 답했다. 사기 방지 집행에는 오탐이 있어 개선 중이라고도 했다.", "한 댓글은 개인정보 보호법이 강한 국가에서는 이메일 같은 개인정보를 요청 시 수정해야 하는 경우가 일반적이라고 지적했다."],
+    why: "Claude 계정을 회사·학교 메일로 만들어 두었다면 퇴사나 도메인 폐쇄 전에 데이터 내보내기와 계정 이전 계획을 미리 세워야 한다.",
+    key_numbers: [{"value": "423 points", "label": "Hacker News 게시글 추천 수"}],
+    cover: {"kind": "code", "alt": "Anthropic 이름, 큰 글자 '변경 불가', Anthropic 계정 이메일은 바꿀 수 없다", "head": ["Claude 계정 이메일", "변경 불가 안내"]},
+  },
+  {
     id: 265,
     slug: "grok-5-and-river-1-base",
     title: "Grok 5와 River-1-Base 공개",
