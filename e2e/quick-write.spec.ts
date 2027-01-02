@@ -47,6 +47,16 @@ test.describe("글", () => {
     }
   });
 
+  test("에어팟 설명에 애플과 마이크로소프트 출처가 있고, 직접 시험하지 않았다는 것을 밝힌다", async ({ page }) => {
+    await page.goto(POST);
+    const prose = page.locator(".lab-prose");
+    await expect(prose.getByRole("heading", { name: "에어팟에 대고 말하고 싶다면" })).toBeVisible();
+    await expect(prose).toContainText("에어팟으로 시험해 보지도 못했어요");
+    for (const href of ["https://support.apple.com/ko-kr/108786", "https://support.apple.com/ko-kr/108764", "https://support.apple.com/ko-kr/102217", "https://support.microsoft.com/ko-kr/windows/hardware/bluetooth/pair-a-bluetooth-device-in-windows", "https://support.microsoft.com/ko-kr/windows/hardware/drivers/how-to-set-up-and-test-microphones-in-windows", "https://support.microsoft.com/ko-kr/windows/hardware/drivers/fix-microphone-problems"]) {
+      expect(await prose.locator(`a[href="${href}"]`).count(), href).toBeGreaterThan(0);
+    }
+  });
+
   test("사이트맵과 RSS에 나오고, 리더에는 도판 대신 글을 준다", async ({ request }) => {
     expect(await (await request.get("/sitemap.xml")).text()).toContain(`${PRODUCTION_ORIGIN}${POST}`);
     const rss = await (await request.get("/rss.xml")).text();
